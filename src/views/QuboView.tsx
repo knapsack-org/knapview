@@ -10,7 +10,7 @@ import { DataTable, tableData, type Column } from '@/components/DataTable';
 import { WidgetCard } from '@/components/WidgetCard';
 import { detailBool, detailNum } from '@/data/normalize';
 import type { Run } from '@/data/schema';
-import { PARTS, STATUS, algoColor, algoShort, familyColor, familyShape } from '@/domain/colors';
+import { FEASIBILITY, TIME_BREAKDOWN, algoColor, algoShort, familyColor, familyShape } from '@/domain/colors';
 import { algoLabel, exactAlgos, familyStats, headToHead, quboAlgos, rows, timeRatio, wallTime } from '@/domain/selectors';
 import { finite, median } from '@/domain/stats';
 import { instanceHref, useNavigate } from '@/lib/nav';
@@ -200,9 +200,9 @@ export function W63ModelSize({ run, ids }: Many) {
 export function W64TimeBreakdown({ run, ids }: Many) {
   const { t, f, noData } = useLabels();
   const phases = [
-    { key: 'build_time_s', label: t('w64.build'), color: PARTS[0] },
-    { key: 'solve_time_s', label: t('w64.solve'), color: PARTS[1] },
-    { key: 'decode_time_s', label: t('w64.decode'), color: PARTS[2] },
+    { key: 'build_time_s', label: t('w64.build'), color: TIME_BREAKDOWN[0] },
+    { key: 'solve_time_s', label: t('w64.solve'), color: TIME_BREAKDOWN[1] },
+    { key: 'decode_time_s', label: t('w64.decode'), color: TIME_BREAKDOWN[2] },
   ];
   const med = (id: string, key: string) => median(rows(run, id).map((r) => detailNum(r.res.details, key)));
   return (
@@ -282,9 +282,9 @@ function feasibility(run: Run, id: string) {
 export function W66Feasibility({ run, ids }: Many) {
   const { t, f, noData } = useLabels();
   const series = [
-    { key: 'direct', label: t('w66.direct'), color: STATUS.good },
-    { key: 'repaired', label: t('w66.repaired'), color: STATUS.warning },
-    { key: 'infeasible', label: t('status.infeasible'), color: STATUS.critical },
+    { key: 'direct', label: t('w66.direct'), color: FEASIBILITY[0] },
+    { key: 'repaired', label: t('w66.repaired'), color: FEASIBILITY[1] },
+    { key: 'infeasible', label: t('status.infeasible'), color: FEASIBILITY[2] },
   ];
   const data = Object.fromEntries(ids.map((id) => [id, feasibility(run, id)]));
   return (

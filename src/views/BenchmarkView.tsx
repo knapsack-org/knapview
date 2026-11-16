@@ -8,7 +8,7 @@ import { DataTable, type Column } from '@/components/DataTable';
 import { Icon } from '@/components/Icon';
 import { WidgetCard } from '@/components/WidgetCard';
 import type { Run } from '@/data/schema';
-import { algoColor, algoShape, familyColor, familyShape } from '@/domain/colors';
+import { INSTANCE, algoColor, algoShape, familyColor, familyShape } from '@/domain/colors';
 import { algoLabel, consistency, families, sumWeights, trivialInstances } from '@/domain/selectors';
 import { countBy } from '@/domain/stats';
 import { Link, algorithmHref, instanceHref, useNavigate } from '@/lib/nav';
@@ -223,7 +223,7 @@ export function W15Sizes({ run }: P) {
       <Histogram
         values={run.instances.map((i) => i.n)}
         thresholds={10}
-        color={algoColor('dp')}
+        color={INSTANCE}
         xLabel={t('axis.items')}
         yLabel={t('axis.instances')}
         format={(v) => f.int(v)}

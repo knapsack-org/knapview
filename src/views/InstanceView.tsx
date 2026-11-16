@@ -9,7 +9,7 @@ import { DataTable, tableData, type Column } from '@/components/DataTable';
 import { WidgetCard } from '@/components/WidgetCard';
 import { show } from '@/data/normalize';
 import type { Instance, Run } from '@/data/schema';
-import { algoColor, algoInk, algoShort } from '@/domain/colors';
+import { INSTANCE, OPTIMUM as OPTIMUM_COLOR, algoColor, algoInk, algoShort } from '@/domain/colors';
 import { algoLabel, instanceById, isQuboLike, sumWeights, timeRatio, wallTime } from '@/domain/selectors';
 import { Link, instanceHref, useNavigate, useQueryParam } from '@/lib/nav';
 import { useRuns } from '@/state/RunsProvider';
@@ -84,14 +84,19 @@ export function W51Items({ run, inst }: P) {
   const { t, f, noData } = useLabels();
   const [selected, setSelected] = useState<string>(OPTIMUM);
   const chosen = new Set(selected === OPTIMUM ? inst.optimal_items : (inst.results[selected]?.items ?? []));
-  const color = selected === OPTIMUM ? algoColor(run.reference_algorithm) : algoColor(selected);
   const isAlgo = selected !== OPTIMUM;
   const name = isAlgo ? algoShort(selected) : t('col.optimum');
+  // The instance's items are grey; a chosen item takes its solution's colour: the optimum (a
+  // darker grey) or the selected algorithm's colour.
+  const chosenColor = isAlgo ? algoColor(selected) : OPTIMUM_COLOR;
   /** Legend text with the algorithm as a chip in place of {name}. */
-  const legendItem = (key: 'w51.chosen' | 'w51.notChosen', hollow: boolean) =>
-    isAlgo
-      ? { label: t(key).replace('{name}', '{chip}'), color, shape: 'circle' as const, hollow, chip: { text: name, color: algoInk(selected) } }
-      : { label: t(key, { name }), color, shape: 'circle' as const, hollow };
+  const legendItem = (key: 'w51.chosen' | 'w51.notChosen', hollow: boolean) => ({
+    label: isAlgo ? t(key).replace('{name}', '{chip}') : t(key, { name }),
+    color: hollow ? INSTANCE : chosenColor,
+    shape: 'circle' as const,
+    hollow,
+    ...(isAlgo ? { chip: { text: name, color: algoInk(selected) } } : {}),
+  });
   return (
     <WidgetCard
       id="W-51"
@@ -116,7 +121,7 @@ export function W51Items({ run, inst }: P) {
           key: String(k + 1),
           x: w,
           y: inst.values[k] ?? null,
-          color,
+          color: chosen.has(k + 1) ? chosenColor : INSTANCE,
           hollow: !chosen.has(k + 1),
           tip: [
             `${t('col.item')} ${k + 1}`,

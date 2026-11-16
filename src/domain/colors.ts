@@ -1,10 +1,24 @@
 /**
- * Colour roles of the charts (X-2). The same values are declared as Tailwind theme tokens in
- * app/globals.css; charts use the literal values so exported SVG files are self-contained.
+ * Colour roles of the charts (X-2). Charts use literal values so exported SVG files are
+ * self-contained; the app's interface theme lives in app/globals.css (the two stay in sync for
+ * the neutral tokens only).
  *
- * Categorical hues are the GB Design System chart tokens (Okabe–Ito based, colour-blind safe).
- * Every hue is at least 3:1 on the surface; every chart still carries a legend,
- * direct labels or a data-table view, and scatter plots double the colour with a marker shape.
+ * The 20-colour chart palette assigns one colour to each semantic role — never to rank — so a
+ * colour means the same entity everywhere (algorithm chips and charts alike):
+ *
+ *   0–9   algorithms         dp, bnb, ilp, qubo, qubo_chz + 5 reserved slots
+ *  10–12  instance families  uncorrelated, weakly correlated, strongly correlated
+ *  13–15  W-64 time breakdown (build, solve, decode)
+ *  16–18  W-66 feasibility    (feasible without repair, repaired, infeasible)
+ *  19     instance representation
+ *
+ * The optimum solution is a darker shade of the instance colour (OPTIMUM), so a selection reads
+ * as "the instance in grey, the answer in dark grey" and never borrows an algorithm's colour.
+ *
+ * Categorical hues are colour-blind aware (Okabe–Ito based). Every algorithm and family hue is at
+ * least 4.5:1 on CHIP_BG because it doubles as chip text; every chart hue is at least 3:1 on the
+ * surface. Charts still carry a legend, direct labels or a data-table view, and scatter plots
+ * double the colour with a marker shape.
  */
 export const SURFACE = '#ffffff';
 export const INK = '#18181b';
@@ -17,8 +31,37 @@ export const EMPTY_CELL = '#f3f3f4';
 export type Shape = 'circle' | 'square' | 'triangle' | 'diamond' | 'cross';
 const SHAPES: Shape[] = ['circle', 'square', 'triangle', 'diamond', 'cross'];
 
-// GB chart-1, chart-2, chart-4, chart-3, chart-5: the two blues (chart-2, chart-3) are kept apart so families 0–2 never pair them.
-const CATEGORICAL = ['#18181b', '#245edf', '#b35900', '#0072b2', '#8a3fa0'];
+/** Slots 0–9 of the palette: one fixed colour per algorithm id. */
+const ALGORITHMS = [
+  '#18181b', // dp        — ink
+  '#245edf', // bnb       — blue
+  '#b35900', // ilp       — burnt orange
+  '#0072b2', // qubo      — deep cyan
+  '#8a3fa0', // qubo_chz  — purple
+  '#a02d84', // reserved  — magenta
+  '#006c6a', // reserved  — teal
+  '#6b6a00', // reserved  — olive
+  '#334e86', // reserved  — navy
+  '#b63a5e', // reserved  — rose
+];
+
+/** Slots 10–12 of the palette: one fixed colour per instance family. */
+const FAMILIES = [
+  '#0d7a3f', // uncorrelated        — green
+  '#c22b4a', // weakly_correlated   — crimson
+  '#7a4a0f', // strongly_correlated — brown
+];
+
+/** Slots 13–15: W-64 execution-time breakdown (build / solve / decode). */
+export const TIME_BREAKDOWN = ['#5b67d6', '#2a9d8f', '#d1587c'] as const;
+
+/** Slots 16–18: W-66 feasibility (feasible without repair / repaired / infeasible). */
+export const FEASIBILITY = ['#1b9e77', '#d97706', '#c0392b'] as const;
+
+/** Slot 19: instance representation. */
+export const INSTANCE = '#64748b';
+/** The optimum solution: a darker shade of the instance colour. */
+export const OPTIMUM = '#334155';
 
 /** Colour follows the entity, never its rank: known ids have a fixed slot. */
 const ALGO_SLOT: Record<string, number> = { dp: 0, bnb: 1, ilp: 2, qubo: 3, qubo_chz: 4 };
@@ -27,7 +70,7 @@ const FAMILY_SLOT: Record<string, number> = { uncorrelated: 0, weakly_correlated
 /** N-2: an algorithm id the viewer does not know gets a neutral colour. */
 export function algoColor(id: string): string {
   const slot = ALGO_SLOT[id];
-  return slot === undefined ? NEUTRAL : CATEGORICAL[slot];
+  return slot === undefined ? NEUTRAL : ALGORITHMS[slot];
 }
 
 export function algoShape(id: string): Shape {
@@ -37,7 +80,7 @@ export function algoShape(id: string): Shape {
 
 export function familyColor(family: string): string {
   const slot = FAMILY_SLOT[family];
-  return slot === undefined ? NEUTRAL : CATEGORICAL[slot];
+  return slot === undefined ? NEUTRAL : FAMILIES[slot];
 }
 
 export function familyShape(family: string): Shape {
@@ -50,9 +93,6 @@ export const STATUS = { good: '#0b6e7f', warning: '#8a5200', critical: '#b42318'
 
 /** One-hue sequential ramp (light → dark) for magnitudes. */
 export const SEQUENTIAL: [string, string] = ['#cde2fb', '#0d366b'];
-
-/** Neutral hues for sub-parts that are neither an algorithm nor a family (e.g. time phases). */
-export const PARTS = ['#6250d6', '#008300', '#e34948'];
 
 /** Short names shown in algorithm chips; an unknown id is shown upper-cased. */
 const ALGO_SHORT: Record<string, string> = { dp: 'DP', bnb: 'BnB', ilp: 'ILP', qubo: 'QUBO', qubo_chz: 'QUBO CHZ' };
