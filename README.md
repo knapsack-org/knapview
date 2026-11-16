@@ -47,6 +47,19 @@ The loaded files are remembered in the browser (IndexedDB) until you remove them
 `out/` can be opened from any static file server. It must be served over HTTP (not opened as
 `file://`), because the pages load their scripts by absolute path.
 
+## Deployment
+
+Published at https://knapview.adicherafik.com (`www.` redirects there): S3 + CloudFront in AWS,
+created by the Terraform stack `knapview` of
+[knapsack-org/infrastructure](https://github.com/knapsack-org/infrastructure).
+
+- **Automatic:** `.github/workflows/deploy.yml` tests, builds and runs `scripts/deploy.sh` on every
+  push to `main`, with AWS credentials from GitHub OIDC (no stored keys). It is skipped until the
+  repository variables `AWS_DEPLOY_ROLE_ARN`, `AWS_REGION`, `KNAPVIEW_BUCKET` and
+  `KNAPVIEW_DISTRIBUTION_ID` are set (values: `terraform output` of the stack).
+- **By hand:** with AWS credentials and the same two `KNAPVIEW_*` variables exported,
+  `npm run build && bash scripts/deploy.sh`.
+
 ## Pages
 
 | Page | Route | Widgets | Content |
