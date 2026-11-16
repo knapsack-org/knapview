@@ -49,7 +49,7 @@ The loaded files are remembered in the browser (IndexedDB) until you remove them
 
 ## Deployment
 
-Published at https://knapview.adicherafik.com (`www.` redirects there): S3 + CloudFront in AWS,
+Published at https://knapview.rafikadiche.com (`www.` redirects there): S3 + CloudFront in AWS,
 created by the Terraform stack `knapview` of
 [knapsack-org/infrastructure](https://github.com/knapsack-org/infrastructure).
 

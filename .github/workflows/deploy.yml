@@ -1,6 +1,6 @@
 name: Deploy
 
-# Test, build and publish Knapview to https://knapview.adicherafik.com.
+# Test, build and publish Knapview to https://knapview.rafikadiche.com.
 # AWS side: https://github.com/knapsack-org/infrastructure (stack knapview).
 # Repository variables (Settings > Secrets and variables > Actions > Variables), from `terraform output`:
 #   AWS_DEPLOY_ROLE_ARN, AWS_REGION, KNAPVIEW_BUCKET, KNAPVIEW_DISTRIBUTION_ID
