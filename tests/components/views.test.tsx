@@ -16,6 +16,7 @@ import { QuboView } from '@/views/QuboView';
 import { SettingsView } from '@/views/SettingsView';
 import { DocsView } from '@/views/DocsView';
 import { WIDGET_DOCS } from '@/docs/widgets';
+import { en } from '@/i18n/en';
 import { PALETTE_BOOT_SCRIPT } from '@/state/palette-boot';
 import { ChipText } from '@/components/bits';
 import { Shell } from '@/components/Shell';
@@ -24,7 +25,8 @@ import { loadFixture } from '../helpers';
 // The views only need links and the current query string from Next.js.
 const query = vi.hoisted(() => ({ current: '' }));
 vi.mock('next/link', () => ({
-  default: (props: { href: string; className?: string; children?: ReactNode }) => createElement('a', { href: props.href, className: props.className }, props.children),
+  default: (props: { href: string; className?: string; children?: ReactNode }) =>
+    createElement('a', { href: props.href, className: props.className }, props.children),
 }));
 vi.mock('next/navigation', () => ({
   usePathname: () => '/',
@@ -44,7 +46,8 @@ function render(view: ReactNode, runs: LoadedRun[], locale: Locale = 'en', searc
   );
 }
 
-const widgetIds = (html: string): string[] => [...new Set(html.match(/id="(W-\d\d)-title"/g)?.map((m) => m.slice(4, 8)) ?? [])].sort();
+const widgetIds = (html: string): string[] =>
+  [...new Set(html.match(/id="(W-\d\d)-title"/g)?.map((m) => m.slice(4, 8)) ?? [])].sort();
 const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => `W-${from + i}`);
 
 describe('pages show their widgets for the active run (FR-05)', () => {
@@ -119,7 +122,12 @@ describe('pages show their widgets for the active run (FR-05)', () => {
 
 describe('empty states and active run (FR-04)', () => {
   it('analysis pages ask for a run when none is loaded', () => {
-    for (const view of [<BenchmarkView key="b" />, <AlgorithmsView key="a" />, <InstancesView key="i" />, <QuboView key="q" />]) {
+    for (const view of [
+      <BenchmarkView key="b" />,
+      <AlgorithmsView key="a" />,
+      <InstancesView key="i" />,
+      <QuboView key="q" />,
+    ]) {
       expect(render(view, [])).toContain('No run is loaded');
     }
   });
@@ -183,7 +191,10 @@ describe('themes', () => {
   it('boot script applies a saved palette and ignores unknown values', () => {
     const run = (saved: string | null) => {
       const html = { dataset: {} as Record<string, string> };
-      new Function('localStorage', 'document', PALETTE_BOOT_SCRIPT)({ getItem: () => saved }, { documentElement: html });
+      new Function('localStorage', 'document', PALETTE_BOOT_SCRIPT)(
+        { getItem: () => saved },
+        { documentElement: html },
+      );
       return html.dataset.palette;
     };
     expect(run('ocean-blue')).toBe('ocean-blue');
@@ -211,23 +222,41 @@ describe('algorithm chips', () => {
 describe('widget documentation', () => {
   const docLinks = (html: string) => [...html.matchAll(/href="\/docs#(W-\d\d)"/g)].map((m) => m[1]);
 
-  it('documented widgets, and only they, link to their entry', () => {
-    expect(docLinks(render(<BenchmarkView />, [python]))).toEqual(['W-13', 'W-15']);
-    expect(docLinks(render(<AlgorithmsView />, [python]))).toEqual([]);
+  it('every widget links to its entry from its info button', () => {
+    expect(docLinks(render(<BenchmarkView />, [python])).sort()).toEqual(range(10, 16));
+    expect(docLinks(render(<AlgorithmsView />, [python])).sort()).toEqual(range(20, 26));
+    expect(docLinks(render(<LoadView />, [matlab]))).toEqual(['W-01', 'W-02', 'W-02']); // both run cards share W-02
   });
 
-  it('each entry has goal, parameters, representation and a link back to its widget', () => {
+  it('every widget id on a page has an entry whose title key exists', () => {
+    const ids = WIDGET_DOCS.map((d) => d.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const d of WIDGET_DOCS) expect(en).toHaveProperty([d.title]);
+    for (const [view, search] of [
+      [<BenchmarkView key="b" />, ''],
+      [<AlgorithmView key="a" />, 'id=qubo'],
+      [<InstanceView key="i" />, 'id=96'],
+      [<QuboView key="q" />, ''],
+    ] as const)
+      for (const id of widgetIds(render(view, [python], 'en', search))) expect(ids).toContain(id);
+  });
+
+  it('each entry has goal, parameters, representation and a link back to its widget; scaffolds say so', () => {
     const html = render(<DocsView />, []);
     for (const id of ['W-13', 'W-15']) {
       expect(html).toContain(`id="${id}"`);
       expect(html).toContain(`href="/benchmark#${id}-title"`);
     }
-    for (const label of ['Main goal', 'Chart parameters', 'Why this representation']) expect(html.split(label).length - 1).toBe(2);
+    for (const label of ['Main goal', 'Chart parameters', 'Why this representation'])
+      expect(html.split(label).length - 1).toBe(WIDGET_DOCS.length);
+    const written = WIDGET_DOCS.filter((d) => d.text).length;
+    expect(html.split('Not written yet.').length - 1).toBe(3 * (WIDGET_DOCS.length - written));
     expect(html).toContain('<code');
   });
 
-  it('every entry is written in both languages', () => {
+  it('every written entry exists in both languages', () => {
     for (const d of WIDGET_DOCS) {
+      if (!d.text) continue;
       for (const text of Object.values(d.text)) {
         expect(text.goal.length).toBeGreaterThan(0);
         expect(text.parameters.length).toBeGreaterThan(0);
@@ -236,6 +265,27 @@ describe('widget documentation', () => {
       expect(d.text.en.parameters.length).toBe(d.text.fr.parameters.length);
     }
     expect(render(<DocsView />, [], 'fr')).toContain('Pourquoi cette représentation');
+  });
+});
+
+describe('widget card', () => {
+  it('header: title and id on the left, info button and one actions button on the right', () => {
+    const html = render(<BenchmarkView />, [python]);
+    expect(html).toMatch(
+      /<h2 id="W-13-title"[^>]*><span[^>]*>Ranking by median time<\/span><span[^>]*>W-13<\/span><\/h2>/,
+    );
+    expect(html).toContain('href="/docs#W-13"'); // info button (the next/link mock drops aria-label)
+    expect(html).toContain('aria-label="Actions for W-13" title="Actions for W-13" aria-expanded="false"');
+    expect(html).not.toContain('>SVG<'); // exports live in the closed menu
+    expect(html).toContain('class="widget-body');
+  });
+
+  it('a widget with nothing to export or toggle has no actions button', () => {
+    expect(render(<BenchmarkView />, [python])).not.toContain('Actions for W-10');
+  });
+
+  it('clickable chart marks are flagged for the hover cue', () => {
+    expect(render(<InstancesView />, [python])).toContain('data-clickable'); // W-42 heatmap columns open the instance
   });
 });
 

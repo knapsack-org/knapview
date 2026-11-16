@@ -106,6 +106,7 @@ export function ScatterChart({
                 onMouseLeave={tip.hide}
                 onClick={p.onClick}
                 style={p.onClick ? { cursor: 'pointer' } : undefined}
+                data-clickable={p.onClick ? '' : undefined}
               >
                 {/* Hit target larger than the mark */}
                 <circle cx={x(p.x)} cy={y(p.y)} r={radius + 5} fill="transparent" />

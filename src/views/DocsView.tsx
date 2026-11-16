@@ -3,7 +3,7 @@
 import { Fragment } from 'react';
 import { PageTitle } from '@/components/bits';
 import { Icon } from '@/components/Icon';
-import { WIDGET_DOCS, widgetHref, type WidgetDoc } from '@/docs/widgets';
+import { WIDGET_DOCS, widgetHref, type WidgetDoc, type WidgetDocText } from '@/docs/widgets';
 import { useT } from '@/i18n/useT';
 import { Link } from '@/lib/nav';
 
@@ -17,7 +17,7 @@ function Rich({ text }: { text: string }) {
     <>
       {text.split('`').map((part, i) =>
         i % 2 ? (
-          <code key={i} className="rounded-sm bg-muted px-1 font-mono text-[0.85em] text-foreground">
+          <code key={i} className="bg-muted text-foreground rounded-sm px-1 font-mono text-[0.85em]">
             {part}
           </code>
         ) : (
@@ -30,7 +30,7 @@ function Rich({ text }: { text: string }) {
 
 function Entry({ doc }: { doc: WidgetDoc }) {
   const { t, locale } = useT();
-  const text = doc.text[locale];
+  const text = doc.text?.[locale];
   const page = t(doc.pageName);
   const back = t('docs.back', { id: doc.id, page });
   return (
@@ -40,43 +40,81 @@ function Entry({ doc }: { doc: WidgetDoc }) {
           href={widgetHref(doc)}
           aria-label={back}
           title={back}
-          className="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-background text-foreground hover:bg-accent"
+          className="border-border bg-background text-foreground hover:bg-accent inline-flex size-8 shrink-0 items-center justify-center rounded-md border"
         >
           <Icon name="back" size={16} />
         </Link>
         <div className="min-w-0">
-          <h2 id={`doc-${doc.id}-title`} className="text-xl font-semibold tracking-tight text-foreground">
-            {t(doc.title)} <span className="ml-2 font-mono text-sm font-medium tracking-normal text-muted-foreground">{doc.id}</span>
+          <h2 id={`doc-${doc.id}-title`} className="text-foreground text-xl font-semibold tracking-tight">
+            {t(doc.title)}{' '}
+            <span className="text-muted-foreground ml-2 font-mono text-sm font-medium tracking-normal">
+              {doc.id}
+            </span>
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground">{t('docs.onPage', { page })}</p>
+          <p className="text-muted-foreground mt-1 text-sm">{t('docs.onPage', { page })}</p>
         </div>
       </header>
 
+      {text ? <Body text={text} /> : <Scaffold />}
+    </article>
+  );
+}
+
+/** Container of an entry not written yet: the three sections, each marked as to be written. */
+function Scaffold() {
+  const { t } = useT();
+  return (
+    <>
+      {(['docs.goal', 'docs.parameters', 'docs.representation'] as const).map((k) => (
+        <Fragment key={k}>
+          <h3 className={heading}>{t(k)}</h3>
+          <p className="border-border text-muted-foreground rounded-md border border-dashed px-3 py-2 text-sm">
+            {t('docs.todo')}
+          </p>
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
+function Body({ text }: { text: WidgetDocText }) {
+  const { t } = useT();
+  return (
+    <>
       <h3 className={heading}>{t('docs.goal')}</h3>
-      <p className="text-sm text-foreground">
+      <p className="text-foreground text-sm">
         <Rich text={text.goal} />
       </p>
 
       <h3 className={heading}>{t('docs.parameters')}</h3>
-      <div className="overflow-x-auto rounded-md border border-border">
+      <div className="border-border overflow-x-auto rounded-md border">
         <table className="w-full border-collapse text-sm">
           <thead className="bg-muted">
             <tr>
-              <th scope="col" className="border-b border-border px-3 py-1.5 text-left font-semibold text-foreground">
+              <th
+                scope="col"
+                className="border-border text-foreground border-b px-3 py-1.5 text-left font-semibold"
+              >
                 {t('docs.parameter')}
               </th>
-              <th scope="col" className="border-b border-border px-3 py-1.5 text-left font-semibold text-foreground">
+              <th
+                scope="col"
+                className="border-border text-foreground border-b px-3 py-1.5 text-left font-semibold"
+              >
                 {t('docs.value')}
               </th>
             </tr>
           </thead>
           <tbody>
             {text.parameters.map((p) => (
-              <tr key={p.name} className="align-top odd:bg-background">
-                <th scope="row" className="w-1/3 border-b border-border px-3 py-1.5 text-left font-medium text-foreground sm:w-44">
+              <tr key={p.name} className="odd:bg-background align-top">
+                <th
+                  scope="row"
+                  className="border-border text-foreground w-1/3 border-b px-3 py-1.5 text-left font-medium sm:w-44"
+                >
                   {p.name}
                 </th>
-                <td className="border-b border-border px-3 py-1.5 text-muted-foreground">
+                <td className="border-border text-muted-foreground border-b px-3 py-1.5">
                   <Rich text={p.value} />
                 </td>
               </tr>
@@ -86,36 +124,45 @@ function Entry({ doc }: { doc: WidgetDoc }) {
       </div>
 
       <h3 className={heading}>{t('docs.representation')}</h3>
-      <ul className="list-disc space-y-1.5 pl-5 text-sm text-foreground">
+      <ul className="text-foreground list-disc space-y-1.5 pl-5 text-sm">
         {text.representation.map((r) => (
           <li key={r}>
             <Rich text={r} />
           </li>
         ))}
       </ul>
-    </article>
+    </>
   );
 }
 
-/** Documentation page: one entry per documented widget (see src/docs/widgets.ts). Needs no run. */
+/** Documentation page: one entry per widget (see src/docs/widgets.ts), contents grouped by page. Needs no run. */
 export function DocsView() {
   const { t } = useT();
+  const pages = [...new Set(WIDGET_DOCS.map((d) => d.pageName))];
   return (
     <div className="space-y-6">
       <PageTitle intro={t('page.docs.intro')} />
-      <nav aria-labelledby="docs-contents" className="max-w-4xl">
-        <h2 id="docs-contents" className="mb-2 text-sm font-semibold text-foreground">
+      <nav aria-labelledby="docs-contents" className="max-w-4xl space-y-3">
+        <h2 id="docs-contents" className="text-foreground text-sm font-semibold">
           {t('docs.contents')}
         </h2>
-        <ul className="flex flex-wrap gap-2">
-          {WIDGET_DOCS.map((d) => (
-            <li key={d.id}>
-              <a href={`#${d.id}`} className="inline-flex h-8 items-center gap-2 rounded-md border border-border bg-background px-3 text-sm font-medium text-foreground hover:bg-accent">
-                <span className="font-mono text-muted-foreground">{d.id}</span> {t(d.title)}
-              </a>
-            </li>
-          ))}
-        </ul>
+        {pages.map((p) => (
+          <div key={p}>
+            <h3 className="text-muted-foreground mb-1.5 text-sm">{t(p)}</h3>
+            <ul className="flex flex-wrap gap-2">
+              {WIDGET_DOCS.filter((d) => d.pageName === p).map((d) => (
+                <li key={d.id}>
+                  <a
+                    href={`#${d.id}`}
+                    className={`bg-background text-foreground hover:bg-accent inline-flex h-8 items-center gap-2 rounded-md border px-3 text-sm font-medium ${d.text ? 'border-border' : 'border-border border-dashed'}`}
+                  >
+                    <span className="text-muted-foreground font-mono">{d.id}</span> {t(d.title)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </nav>
       {WIDGET_DOCS.map((d) => (
         <Entry key={d.id} doc={d} />

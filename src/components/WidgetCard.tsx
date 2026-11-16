@@ -31,12 +31,72 @@ interface WidgetCardProps {
   children: ReactNode | ((options: { log: boolean }) => ReactNode);
 }
 
-const button =
-  'inline-flex h-8 items-center rounded-md border border-border bg-background px-3 text-sm font-medium text-foreground hover:bg-accent';
+/** Header buttons: muted until the card is hovered or focused, 40 px on touch screens, 32 px from md. */
+const headerButton =
+  'inline-flex size-10 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground group-hover/widget:text-foreground group-focus-within/widget:text-foreground aria-expanded:bg-accent aria-expanded:text-foreground md:size-8';
+const menuItem =
+  'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-foreground hover:bg-accent';
+const menuHeading = 'px-2 pt-1.5 pb-1 text-xs font-medium tracking-wide text-muted-foreground uppercase';
 
-const iconButton = 'inline-flex size-8 items-center justify-center rounded-md border border-border bg-background text-foreground hover:bg-accent';
+/** Disclosure holding the widget's actions; closes on Escape (focus back on its button), a click outside, or a click on an item marked `data-close`. */
+function ActionsMenu({ label, children }: { label: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: PointerEvent) => {
+      if (!root.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', outside);
+    return () => document.removeEventListener('pointerdown', outside);
+  }, [open]);
+  const close = () => {
+    setOpen(false);
+    root.current?.querySelector('button')?.focus();
+  };
+  return (
+    <div
+      ref={root}
+      className="relative"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && open) close();
+      }}
+    >
+      <button
+        type="button"
+        className={headerButton}
+        aria-label={label}
+        title={label}
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <Icon name="more" size={16} />
+      </button>
+      {open && (
+        <div
+          className="border-border bg-card absolute top-full right-0 z-30 mt-1 w-56 rounded-lg border p-1 shadow-md"
+          onClick={(e) => {
+            if ((e.target as Element).closest('[data-close]')) close();
+          }}
+        >
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
 
-export function WidgetCard({ id, title, subtitle, kind = 'chart', data, logToggle = false, exportProject, className = '', children }: WidgetCardProps) {
+export function WidgetCard({
+  id,
+  title,
+  subtitle,
+  kind = 'chart',
+  data,
+  logToggle = false,
+  exportProject,
+  className = '',
+  children,
+}: WidgetCardProps) {
   const { t, family } = useT();
   const { active } = useRuns();
   const body = useRef<HTMLDivElement>(null);
@@ -48,7 +108,10 @@ export function WidgetCard({ id, title, subtitle, kind = 'chart', data, logToggl
     if (window.location.hash === `#${id}-title`) document.getElementById(`${id}-title`)?.scrollIntoView();
   }, [id]);
 
-  const algos = new Set([...(active?.run.algorithms ?? []), ...Object.keys(active?.run.summary.algorithms ?? {})]);
+  const algos = new Set([
+    ...(active?.run.algorithms ?? []),
+    ...Object.keys(active?.run.summary.algorithms ?? {}),
+  ]);
   const fams = new Set(active?.run.instances.map((i) => i.family) ?? []);
   /** Hover text of the chart chips: short name → full algorithm or family name. */
   const chipTitles = new Map<string, string>([
@@ -58,12 +121,18 @@ export function WidgetCard({ id, title, subtitle, kind = 'chart', data, logToggl
   /** In the data table, every word that is an algorithm or family id ("bnb (s)", "Gap qubo", "uncorrelated") shows as a chip; the CSV keeps the raw text. */
   const withChip = (text: string): ReactNode => {
     const parts = text.split(/(\s+)/);
-    const chip = (p: string, i: number) => (algos.has(p) ? <AlgoChip key={i} id={p} /> : fams.has(p) ? <FamilyChip key={i} id={p} /> : p);
+    const chip = (p: string, i: number) =>
+      algos.has(p) ? <AlgoChip key={i} id={p} /> : fams.has(p) ? <FamilyChip key={i} id={p} /> : p;
     return parts.some((p) => algos.has(p) || fams.has(p)) ? parts.map(chip) : text;
   };
 
-  const base = exportBaseName(exportProject ?? active?.run.project ?? 'run', exportProject ? '' : (active?.run.created ?? ''), id);
-  const charts = (): SVGSVGElement[] => Array.from(body.current?.querySelectorAll<SVGSVGElement>('svg[data-chart]') ?? []);
+  const base = exportBaseName(
+    exportProject ?? active?.run.project ?? 'run',
+    exportProject ? '' : (active?.run.created ?? ''),
+    id,
+  );
+  const charts = (): SVGSVGElement[] =>
+    Array.from(body.current?.querySelectorAll<SVGSVGElement>('svg[data-chart]') ?? []);
   const name = (i: number, n: number, ext: string) => `${base}${n > 1 ? `-${i + 1}` : ''}.${ext}`;
 
   const exportSvg = () => {
@@ -75,77 +144,154 @@ export function WidgetCard({ id, title, subtitle, kind = 'chart', data, logToggl
     list.forEach((svg, i) => void downloadPng(svg, name(i, list.length, 'png')));
   };
 
+  // W-02-matlab / W-02-python share the W-02 entry.
+  const doc = widgetDoc(id.slice(0, 4));
+  const canShowData = kind === 'chart' && !!data;
+  const hasActions = logToggle || canShowData || kind === 'chart' || !!data;
+  const check = (on: boolean) => (
+    <span className={on ? 'text-foreground' : 'invisible'}>
+      <Icon name="tick" size={16} />
+    </span>
+  );
+
   return (
-    <section aria-labelledby={`${id}-title`} className={`rounded-xl border border-border bg-card p-6 shadow-sm ${className}`}>
-      <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 id={`${id}-title`} className="scroll-mt-48 text-xl md:scroll-mt-28 font-semibold tracking-tight text-foreground">
-            {title} <span className="ml-2 font-mono text-sm font-medium tracking-normal text-muted-foreground">{id}</span>
-          </h2>
-          {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {widgetDoc(id) && (
-            <Link href={docHref(id)} aria-label={t('card.docs', { id })} title={t('card.docs', { id })} className={iconButton}>
+    <section
+      aria-labelledby={`${id}-title`}
+      className={`widget group/widget border-border bg-card hover:border-input rounded-xl border shadow-sm transition-[border-color,box-shadow] duration-150 hover:shadow-md ${className}`}
+    >
+      <header className="border-border flex items-center justify-between gap-3 border-b px-4 py-2 md:px-5">
+        <h2
+          id={`${id}-title`}
+          className="text-foreground flex min-w-0 scroll-mt-48 flex-wrap items-center gap-x-2 gap-y-1 py-1 text-lg font-semibold tracking-tight md:scroll-mt-28"
+        >
+          <span className="min-w-0">{title}</span>
+          <span className="bg-muted text-muted-foreground rounded-sm px-1.5 font-mono text-sm font-medium tracking-normal">
+            {id}
+          </span>
+        </h2>
+        <div className="flex shrink-0 items-center gap-0.5">
+          {doc && (
+            <Link
+              href={docHref(doc.id)}
+              aria-label={t('card.docs', { id: doc.id })}
+              title={t('card.docs', { id: doc.id })}
+              className={headerButton}
+            >
               <Icon name="info" size={16} />
             </Link>
           )}
-          {logToggle && (
-            <button type="button" className={button} aria-pressed={log} onClick={() => setLog((v) => !v)}>
-              {log ? t('card.scaleLog') : t('card.scaleLinear')}
-            </button>
-          )}
-          {kind === 'chart' && data && (
-            <button type="button" className={button} aria-pressed={showData} onClick={() => setShowData((v) => !v)}>
-              {showData ? t('card.hideData') : t('card.showData')}
-            </button>
-          )}
-          {kind === 'chart' && (
-            <>
-              <button type="button" className={button} onClick={exportSvg}>
-                SVG
-              </button>
-              <button type="button" className={button} onClick={exportPng}>
-                PNG
-              </button>
-            </>
-          )}
-          {data && (
-            <button type="button" className={button} onClick={() => downloadCsv(data, `${base}.csv`)}>
-              CSV
-            </button>
+          {hasActions && (
+            <ActionsMenu label={t('card.actions', { id })}>
+              <>
+                {logToggle && (
+                  <div role="group" aria-label={t('card.scale')}>
+                    <div className={menuHeading}>{t('card.scale')}</div>
+                    <button
+                      type="button"
+                      className={menuItem}
+                      aria-pressed={log}
+                      onClick={() => setLog(true)}
+                    >
+                      {check(log)}
+                      {t('card.scaleLog')}
+                    </button>
+                    <button
+                      type="button"
+                      className={menuItem}
+                      aria-pressed={!log}
+                      onClick={() => setLog(false)}
+                    >
+                      {check(!log)}
+                      {t('card.scaleLinear')}
+                    </button>
+                  </div>
+                )}
+                {canShowData && (
+                  <div role="group" aria-label={t('card.view')}>
+                    <div className={menuHeading}>{t('card.view')}</div>
+                    <button
+                      type="button"
+                      className={menuItem}
+                      aria-pressed={showData}
+                      onClick={() => setShowData((v) => !v)}
+                    >
+                      {check(showData)}
+                      {t('card.dataTable')}
+                    </button>
+                  </div>
+                )}
+                {(kind === 'chart' || data) && (
+                  <div role="group" aria-label={t('card.export')}>
+                    <div className={menuHeading}>{t('card.export')}</div>
+                    {data && (
+                      <button
+                        type="button"
+                        className={menuItem}
+                        data-close
+                        onClick={() => downloadCsv(data, `${base}.csv`)}
+                      >
+                        <Icon name="download" size={16} />
+                        {t('card.exportCsv')}
+                      </button>
+                    )}
+                    {kind === 'chart' && (
+                      <>
+                        <button type="button" className={menuItem} data-close onClick={exportSvg}>
+                          <Icon name="image" size={16} />
+                          {t('card.exportSvg')}
+                        </button>
+                        <button type="button" className={menuItem} data-close onClick={exportPng}>
+                          <Icon name="image" size={16} />
+                          {t('card.exportPng')}
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
+              </>
+            </ActionsMenu>
           )}
         </div>
       </header>
-      <div ref={body}>
-        <ChipTitles.Provider value={chipTitles}>{typeof children === 'function' ? children({ log }) : children}</ChipTitles.Provider>
-      </div>
-      {kind === 'chart' && data && showData && (
-        <div className="mt-3 max-h-72 overflow-auto rounded-md border border-border">
-          <table className="w-full border-collapse text-sm">
-            <thead className="sticky top-0 bg-muted">
-              <tr>
-                {data.columns.map((c) => (
-                  <th key={c} scope="col" className="border-b border-border px-2 py-1 text-left font-semibold text-foreground">
-                    {withChip(c)}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {data.rows.map((row, i) => (
-                <tr key={i} className="odd:bg-background">
-                  {row.map((v, j) => (
-                    <td key={j} className="border-b border-border px-2 py-1 text-muted-foreground tabular-nums">
-                      {v === null || v === undefined ? '' : withChip(String(v))}
-                    </td>
+      <div ref={body} className="widget-body p-4 md:p-5">
+        {subtitle && <p className="text-muted-foreground mb-4 text-sm">{subtitle}</p>}
+        <ChipTitles.Provider value={chipTitles}>
+          {typeof children === 'function' ? children({ log }) : children}
+        </ChipTitles.Provider>
+        {canShowData && showData && (
+          <div className="border-border mt-3 max-h-72 overflow-auto rounded-md border">
+            <table className="w-full border-collapse text-sm">
+              <thead className="bg-muted sticky top-0">
+                <tr>
+                  {data.columns.map((c) => (
+                    <th
+                      key={c}
+                      scope="col"
+                      className="border-border text-foreground border-b px-2 py-1 text-left font-semibold"
+                    >
+                      {withChip(c)}
+                    </th>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+              </thead>
+              <tbody>
+                {data.rows.map((row, i) => (
+                  <tr key={i} className="odd:bg-background">
+                    {row.map((v, j) => (
+                      <td
+                        key={j}
+                        className="border-border text-muted-foreground border-b px-2 py-1 tabular-nums"
+                      >
+                        {v === null || v === undefined ? '' : withChip(String(v))}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

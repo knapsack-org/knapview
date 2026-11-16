@@ -80,6 +80,7 @@ export function Heatmap({ rows, columns, value, log = false, format, columnAxisL
                       onMouseLeave={tip.hide}
                       onClick={onColumnClick ? () => onColumnClick(c.key) : undefined}
                       style={onColumnClick ? { cursor: 'pointer' } : undefined}
+                      data-clickable={onColumnClick ? '' : undefined}
                     />
                   );
                 })}

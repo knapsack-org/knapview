@@ -65,9 +65,37 @@ summary {
     border-color 150ms ease;
 }
 
+/*
+ * Widget hover cue: while the pointer is over a widget, what can be used in its body gets a soft ring
+ * (links, buttons, form controls) and clickable chart marks dim once, so the interactive parts stand out.
+ * Header buttons go from muted to full colour (WidgetCard). Pointer devices only; off with reduced motion.
+ */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .widget-body :is(a, button, select, input, summary) {
+    transition:
+      box-shadow 200ms ease,
+      background-color 150ms ease,
+      color 150ms ease,
+      border-color 150ms ease;
+  }
+  .widget:hover .widget-body :is(a, button, select, input, summary) {
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-highlight) 18%, transparent);
+  }
+  .widget:hover .widget-body [data-clickable] {
+    animation: widget-hint 700ms ease-in-out 1;
+  }
+}
+
+@keyframes widget-hint {
+  50% {
+    opacity: 0.45;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+    animation: none !important;
   }
 }
 
