@@ -52,7 +52,9 @@ describe('pages show their widgets for the active run (FR-05)', () => {
     const html = render(<BenchmarkView />, [python]);
     expect(widgetIds(html)).toEqual(range(10, 16));
     expect(html).toContain('44 / 100'); // QUBO optimal count
-    expect(html).toContain('The summary figures match');
+    expect(html).toContain('Summary consistent');
+    expect(html).toMatch(/>100<\/span> instances/); // run facts in the header line
+    expect(html.match(/>Heuristic</g)).toHaveLength(2); // one scoreboard row per algorithm: QUBO, QUBO CHZ
   });
 
   it('Algorithms: W-20 to W-26', () => {
@@ -64,6 +66,14 @@ describe('pages show their widgets for the active run (FR-05)', () => {
     expect(widgetIds(html)).toEqual(range(30, 35));
     expect(html).toContain('branch and bound');
     expect(html).toContain('The node limit was never reached');
+  });
+
+  it('Algorithm detail: W-30 leads with the optimal count, the type as a badge', () => {
+    const html = render(<AlgorithmView />, [python], 'en', 'id=qubo');
+    expect(html).toContain('Optimal solutions found');
+    expect(html).toContain('/ 100 instances');
+    expect(html).toContain('>Heuristic</span>');
+    expect(html).toContain('max 4.80');
   });
 
   it('Algorithm detail: an exact method states that every gap is zero', () => {
@@ -82,12 +92,14 @@ describe('pages show their widgets for the active run (FR-05)', () => {
     const html = render(<InstanceView />, [python], 'en', 'id=96');
     expect(widgetIds(html)).toEqual(range(50, 56));
     expect(html).toContain('Instance 96');
+    expect(html).toContain('of 2,609 total weight');
+    expect(html).toMatch(/<nav aria-label="Other instances"[^>]*><a href="\/instance\?id=95"/); // previous / next beside the facts
   });
 
   it('QUBO focus: W-60 to W-68', () => {
     const html = render(<QuboView />, [python]);
     expect(widgetIds(html)).toEqual(range(60, 68));
-    expect(html).toContain('give the same gap on every instance');
+    expect(html).toContain('Same gap on all 100 instances');
   });
 
   it('Compare: W-70 to W-75 when both runs are loaded (FR-06)', () => {

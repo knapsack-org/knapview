@@ -2,7 +2,7 @@
 
 import { Histogram } from '@/charts/Histogram';
 import { ScatterChart } from '@/charts/ScatterChart';
-import { AlgoChip, EmptyState, FamilyChip, Grid, KpiTile, Notice, PageTitle, Select, Tiles } from '@/components/bits';
+import { AlgoChip, Badge, Bar, EmptyState, FamilyChip, Grid, Notice, PageTitle, Select } from '@/components/bits';
 import { DataTable, tableData, type Column } from '@/components/DataTable';
 import { WidgetCard } from '@/components/WidgetCard';
 import { detailBool, detailNum, show } from '@/data/normalize';
@@ -19,27 +19,47 @@ interface P {
   algo: string;
 }
 
-/** W-30 — identity and key figures. */
+/** W-30 — identity: the optimal count as headline, the other key figures as a fact list. */
 export function W30Identity({ run, algo }: P) {
   const { t, f } = useLabels();
   const s = run.summary.algorithms[algo];
+  const n = run.instances.length;
+  const fact = (label: string, value: string, extra?: string) => (
+    <div className="flex items-baseline justify-between gap-4 border-b border-border py-3 text-sm last:border-b-0">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="text-right">
+        <span className="text-lg font-semibold text-foreground tabular-nums">{value}</span>
+        {extra && <span className="text-muted-foreground"> · {extra}</span>}
+      </dd>
+    </div>
+  );
   return (
     <WidgetCard
       id="W-30"
       kind="plain"
       title={
         <>
-          <AlgoChip id={algo} /> {algoLabel(run, algo)}
+          <AlgoChip id={algo} /> {algoLabel(run, algo)} <Badge>{s?.exact ? t('w30.exact') : t('w30.heuristic')}</Badge>
         </>
       }
     >
-      <Tiles>
-        <KpiTile color={algoColor(algo)} label={t('w30.kind')} value={s?.exact ? t('w30.exact') : t('w30.heuristic')} />
-        <KpiTile label={t('col.optimal')} value={`${f.int(s?.num_optimal)} / ${f.int(run.instances.length)}`} hint={`${t('col.proven')}: ${f.int(s?.num_proven_optimal)}`} />
-        <KpiTile label={t('col.meanGap')} value={f.pct(s?.mean_gap_percent)} hint={`${t('col.maxGap')}: ${f.pct(s?.max_gap_percent)}`} />
-        <KpiTile label={t('col.medianTime')} value={f.dur(s?.median_wall_time_s)} hint={`${t('col.maxTime')}: ${f.dur(s?.max_wall_time_s)}`} />
-        <KpiTile label={t('col.medianMemory')} value={f.bytes(s?.median_working_memory_bytes)} />
-      </Tiles>
+      <div className="grid items-start gap-6 md:grid-cols-2 md:gap-8">
+        <div className="flex flex-col gap-2.5">
+          <div className="text-sm text-muted-foreground">{t('w30.optimalFound')}</div>
+          <div className="text-4xl font-semibold text-foreground tabular-nums">
+            {f.int(s?.num_optimal)} <span className="text-xl font-medium text-muted-foreground">{t('w30.ofInstances', { n: f.int(n) })}</span>
+          </div>
+          <Bar value={n > 0 ? (s?.num_optimal ?? 0) / n : 0} color={algoColor(algo)} />
+          <div className="text-sm text-muted-foreground">
+            {t('col.proven')}: {f.int(s?.num_proven_optimal)}
+          </div>
+        </div>
+        <dl>
+          {fact(t('col.meanGap'), f.pct(s?.mean_gap_percent), `${t('w30.max')} ${f.pct(s?.max_gap_percent)}`)}
+          {fact(t('col.medianTime'), f.dur(s?.median_wall_time_s), `${t('w30.max')} ${f.dur(s?.max_wall_time_s)}`)}
+          {fact(t('col.medianMemory'), f.bytes(s?.median_working_memory_bytes))}
+        </dl>
+      </div>
     </WidgetCard>
   );
 }

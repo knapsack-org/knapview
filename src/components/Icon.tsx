@@ -66,6 +66,16 @@ const ICONS = {
     </>
   ),
   back: <path d="m12 19-7-7 7-7M19 12H5" />,
+  check: (
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <path d="m9 12 2 2 4-4" />
+    </>
+  ),
+  alert: <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4M12 17h.01" />,
+  equal: <path d="M5 9h14M5 15h14" />,
+  prev: <path d="m15 18-6-6 6-6" />,
+  next: <path d="m9 18 6-6-6-6" />,
   panel: (
     <>
       <rect x="3" y="3" width="18" height="18" rx="2" />

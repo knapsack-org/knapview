@@ -3,13 +3,15 @@
 import { BarChart } from '@/charts/BarChart';
 import { Histogram } from '@/charts/Histogram';
 import { ScatterChart } from '@/charts/ScatterChart';
-import { AlgoChip, DefTable, EmptyState, Grid, KpiTile, Notice, PageTitle, Tiles } from '@/components/bits';
+import { AlgoChip, Bar, DefTable, EmptyState, Grid, Notice, PageTitle } from '@/components/bits';
+import { DataTable, type Column } from '@/components/DataTable';
+import { Icon } from '@/components/Icon';
 import { WidgetCard } from '@/components/WidgetCard';
 import type { Run } from '@/data/schema';
 import { algoColor, algoShape, familyColor, familyShape } from '@/domain/colors';
 import { algoLabel, consistency, families, sumWeights, trivialInstances } from '@/domain/selectors';
 import { countBy } from '@/domain/stats';
-import { instanceHref, useNavigate } from '@/lib/nav';
+import { Link, algorithmHref, instanceHref, useNavigate } from '@/lib/nav';
 import { useRuns } from '@/state/RunsProvider';
 import { algoCategories, algoChipLabel, useLabels } from './common';
 
@@ -17,35 +19,62 @@ interface P {
   run: Run;
 }
 
-/** W-10 — run summary tiles and summary / instances consistency (FR-10). */
+/** W-10 — run facts and consistency in the header, then a scoreboard with one row per algorithm (FR-10). */
 export function W10RunSummary({ run }: P) {
   const { t, f } = useLabels();
   const n = run.instances.length;
   const issues = consistency(run);
+  const s = (a: string) => run.summary.algorithms[a];
+  const ok = issues.length === 0;
+  const fact = (value: string, unit: string) => (
+    <span>
+      <span className="font-semibold text-foreground tabular-nums">{value}</span> {unit}
+    </span>
+  );
+  const columns: Column<string>[] = [
+    {
+      key: 'id',
+      header: t('col.algorithm'),
+      value: (a) => a,
+      cell: (a) => (
+        <Link href={algorithmHref(a)} className="rounded-sm underline-offset-2 hover:underline">
+          <AlgoChip id={a} />
+        </Link>
+      ),
+    },
+    { key: 'type', header: t('w10.type'), value: (a) => (s(a)?.exact ? t('w30.exact') : t('w30.heuristic')) },
+    {
+      key: 'opt',
+      header: t('col.optimal'),
+      value: (a) => s(a)?.num_optimal ?? null,
+      cell: (a) => (
+        <div className="flex min-w-40 items-center gap-3">
+          <div className="flex-1">
+            <Bar value={n > 0 ? (s(a)?.num_optimal ?? 0) / n : 0} color={algoColor(a)} />
+          </div>
+          <span className="tabular-nums whitespace-nowrap">
+            {f.int(s(a)?.num_optimal)} / {f.int(n)}
+          </span>
+        </div>
+      ),
+    },
+    { key: 'meanGap', header: t('col.meanGap'), align: 'right', value: (a) => s(a)?.mean_gap_percent ?? null, cell: (a) => f.pct(s(a)?.mean_gap_percent) },
+    { key: 'medTime', header: t('col.medianTime'), align: 'right', value: (a) => s(a)?.median_wall_time_s ?? null, cell: (a) => f.dur(s(a)?.median_wall_time_s) },
+  ];
   return (
     <WidgetCard id="W-10" kind="plain" title={t('w10.title')}>
-      <Tiles>
-        <KpiTile label={t('w10.instances')} value={f.int(n)} />
-        <KpiTile label={t('w10.totalTime')} value={f.dur(run.summary.total_time_seconds)} />
-        <KpiTile label={t('w10.algorithms')} value={f.int(run.algorithms.length)} />
-        {run.algorithms.map((a) => (
-          <KpiTile
-            key={a}
-            color={algoColor(a)}
-            label={
-              <>
-                <AlgoChip id={a} /> {t('w10.optimal')}
-              </>
-            }
-            value={`${f.int(run.summary.algorithms[a]?.num_optimal)} / ${f.int(n)}`}
-            hint={`${t('w10.meanGap')} ${f.pct(run.summary.algorithms[a]?.mean_gap_percent)}`}
-          />
-        ))}
-      </Tiles>
-      <div className="mt-3">
-        {issues.length === 0 ? (
-          <Notice tone="good">{t('w10.consistent')}</Notice>
-        ) : (
+      <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+        {fact(f.int(n), t('w10.unitInstances'))}
+        {fact(f.dur(run.summary.total_time_seconds), t('w10.unitTime'))}
+        {fact(f.int(run.algorithms.length), t('w10.unitAlgorithms'))}
+        <span className={`inline-flex items-center gap-1.5 font-medium ${ok ? 'text-success' : 'text-warning'}`}>
+          <Icon name={ok ? 'check' : 'alert'} size={16} />
+          {ok ? t('w10.ok') : t('w10.issues', { n: issues.length })}
+        </span>
+      </div>
+      <DataTable columns={columns} rows={run.algorithms} rowKey={(a) => a} sortLabel={t('common.sortBy')} empty={t('common.noData')} />
+      {!ok && (
+        <div className="mt-3">
           <Notice tone="warning">
             {t('w10.inconsistent', { n: issues.length })}{' '}
             {issues
@@ -53,8 +82,8 @@ export function W10RunSummary({ run }: P) {
               .map((i) => `${i.algo ? `${i.algo}.` : ''}${i.field}: ${f.num(i.summary, 6)} ≠ ${f.num(i.computed, 6)}`)
               .join(' · ')}
           </Notice>
-        )}
-      </div>
+        </div>
+      )}
     </WidgetCard>
   );
 }

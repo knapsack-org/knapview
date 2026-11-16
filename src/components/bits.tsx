@@ -53,22 +53,18 @@ export function ChipText({ template, algos }: { template: string; algos: Record<
   );
 }
 
-/** A headline number with its label; the optional colour bar ties it to a chart entity. */
-export function KpiTile({ label, value, hint, color }: { label: ReactNode; value: ReactNode; hint?: string; color?: string }) {
+/** Proportion bar (0–1). Decorative: the figure it shows is always written next to it. */
+export function Bar({ value, color = 'var(--color-foreground)' }: { value: number; color?: string }) {
   return (
-    <div className="flex gap-3 rounded-lg border border-border bg-background p-4">
-      {color && <span aria-hidden="true" className="w-1 shrink-0 rounded-full" style={{ background: color }} />}
-      <div className="min-w-0">
-        <div className="text-sm text-muted-foreground">{label}</div>
-        <div className="text-2xl font-semibold text-foreground tabular-nums">{value}</div>
-        {hint && <div className="text-sm text-muted-foreground">{hint}</div>}
-      </div>
+    <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-muted">
+      <div className="h-full rounded-full" style={{ width: `${Math.max(0, Math.min(1, value)) * 100}%`, background: color }} />
     </div>
   );
 }
 
-export function Tiles({ children }: { children: ReactNode }) {
-  return <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3">{children}</div>;
+/** Neutral pill for a category word next to a title (e.g. Exact / Heuristic). */
+export function Badge({ children }: { children: ReactNode }) {
+  return <span className="inline-flex h-6 items-center rounded-full border border-border px-2.5 align-middle text-sm font-medium text-muted-foreground">{children}</span>;
 }
 
 const isGroup = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === 'object' && !Array.isArray(v);

@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { BarChart } from '@/charts/BarChart';
 import { BoxPlot } from '@/charts/BoxPlot';
 import { ScatterChart } from '@/charts/ScatterChart';
-import { AlgoChip, ChipText, EmptyState, Grid, KpiTile, Notice, PageTitle, Select, Tiles } from '@/components/bits';
+import { AlgoChip, ChipText, EmptyState, Grid, Notice, PageTitle, Select } from '@/components/bits';
+import { Icon } from '@/components/Icon';
 import { DataTable, tableData, type Column } from '@/components/DataTable';
 import { WidgetCard } from '@/components/WidgetCard';
 import { detailBool, detailNum } from '@/data/normalize';
@@ -32,33 +33,54 @@ export function W60HeadToHead({ run, a, b }: Pair) {
   const { t, f } = useLabels();
   const h = headToHead(run, a, b);
   const s = (id: string) => run.summary.algorithms[id];
+  const wins: Record<string, number> = { [a]: h.aWins, [b]: h.bWins };
+  const allSame = h.n > 0 && h.ties === h.n;
+  const verdict = allSame
+    ? t('w60.allSame', { n: f.int(h.n) })
+    : h.aWins === h.bWins
+      ? t('w60.even', { w: f.int(h.aWins), n: f.int(h.n) })
+      : t('w60.ahead', { w: f.int(Math.max(h.aWins, h.bWins)), n: f.int(h.n) });
+  const row = (label: string, value: string) => (
+    <>
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="text-right font-semibold text-foreground tabular-nums">{value}</dd>
+    </>
+  );
+  const side = (id: string) => (
+    <div className="flex min-w-0 flex-1 flex-col gap-2.5 rounded-lg border border-border p-4">
+      <div>
+        <AlgoChip id={id} />
+      </div>
+      <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 text-sm">
+        {row(t('w60.smallerOn'), t('w60.instances', { n: f.int(wins[id]) }))}
+        {row(t('col.meanGap'), f.pct(s(id)?.mean_gap_percent))}
+        {row(t('col.optimal'), `${f.int(s(id)?.num_optimal)} / ${f.int(run.instances.length)}`)}
+        {row(t('col.medianTime'), f.dur(s(id)?.median_wall_time_s))}
+      </dl>
+    </div>
+  );
   return (
     <WidgetCard id="W-60" kind="plain" title={<ChipText template={t('w60.title')} algos={{ a, b }} />}>
-      <Tiles>
-        <KpiTile color={algoColor(a)} label={<ChipText template={t('w60.better')} algos={{ name: a }} />} value={f.int(h.aWins)} />
-        <KpiTile label={t('w60.ties')} value={f.int(h.ties)} hint={t('w60.of', { n: h.n })} />
-        <KpiTile color={algoColor(b)} label={<ChipText template={t('w60.better')} algos={{ name: b }} />} value={f.int(h.bWins)} />
-        {[a, b].map((id) => (
-          <KpiTile
-            key={id}
-            color={algoColor(id)}
-            label={
-              <>
-                <AlgoChip id={id} /> {t('col.meanGap')}
-              </>
-            }
-            value={f.pct(s(id)?.mean_gap_percent)}
-            hint={`${t('col.optimal')}: ${f.int(s(id)?.num_optimal)} / ${f.int(run.instances.length)}`}
-          />
-        ))}
-      </Tiles>
-      {h.n > 0 && h.ties === h.n && (
-        <div className="mt-3">
-          <Notice>
-            <ChipText template={t('w60.identical')} algos={{ a, b }} />
-          </Notice>
+      {h.n > 0 && (
+        <div className="mb-4">
+          <p className="flex items-center gap-3 text-xl font-semibold text-foreground">
+            {allSame && (
+              <span className="text-info">
+                <Icon name="equal" size={22} />
+              </span>
+            )}
+            <span>
+              <ChipText template={verdict} algos={{ name: h.aWins > h.bWins ? a : b }} />
+            </span>
+          </p>
+          {!allSame && <p className="mt-1 text-sm text-muted-foreground">{t('w60.ties', { n: f.int(h.ties) })}</p>}
         </div>
       )}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-stretch">
+        {side(a)}
+        <div className="self-center text-sm font-semibold text-muted-foreground">{t('w60.vs')}</div>
+        {side(b)}
+      </div>
     </WidgetCard>
   );
 }

@@ -3,12 +3,13 @@
 import { useState } from 'react';
 import { BarChart } from '@/charts/BarChart';
 import { ScatterChart } from '@/charts/ScatterChart';
-import { AlgoChip, DefTable, FamilyChip, EmptyState, Grid, KpiTile, Notice, PageTitle, Select, Tiles } from '@/components/bits';
+import { AlgoChip, DefTable, FamilyChip, EmptyState, Grid, Notice, PageTitle, Select } from '@/components/bits';
+import { Icon } from '@/components/Icon';
 import { DataTable, tableData, type Column } from '@/components/DataTable';
 import { WidgetCard } from '@/components/WidgetCard';
 import { show } from '@/data/normalize';
 import type { Instance, Run } from '@/data/schema';
-import { algoColor, algoInk, algoShort, familyColor } from '@/domain/colors';
+import { algoColor, algoInk, algoShort } from '@/domain/colors';
 import { algoLabel, instanceById, isQuboLike, sumWeights, timeRatio, wallTime } from '@/domain/selectors';
 import { Link, instanceHref, useNavigate, useQueryParam } from '@/lib/nav';
 import { useRuns } from '@/state/RunsProvider';
@@ -23,30 +24,56 @@ const OPTIMUM = '__optimum__';
 
 /** W-50 — header with previous / next navigation. */
 export function W50Header({ run, inst }: P) {
-  const { t, f } = useLabels();
+  const { t, f, family } = useLabels();
   const index = run.instances.findIndex((i) => i.id === inst.id);
   const prev = run.instances[index - 1];
   const next = run.instances[index + 1];
-  const link = 'rounded-md border border-border bg-background px-2 py-1 text-sm text-foreground hover:border-input';
+  const link = 'inline-flex min-h-9 items-center gap-1 rounded-md border border-border bg-background px-3 text-sm text-foreground hover:border-input';
+  const fact = 'flex flex-col gap-0.5 sm:border-l sm:border-border sm:px-6';
+  const label = 'text-sm text-muted-foreground';
+  const big = 'text-xl font-semibold text-foreground tabular-nums';
+  const aside = 'text-sm font-normal text-muted-foreground';
   return (
     <WidgetCard id="W-50" kind="plain" title={`${t('col.instance')} ${inst.id}`}>
-      <Tiles>
-        <KpiTile color={familyColor(inst.family)} label={t('col.family')} value={<FamilyChip id={inst.family} />} />
-        <KpiTile label={t('axis.items')} value={f.int(inst.n)} />
-        <KpiTile label={t('axis.capacity')} value={f.int(inst.capacity)} hint={`${t('axis.sumWeights')}: ${f.int(sumWeights(inst))}`} />
-        <KpiTile label={t('col.optimum')} value={f.int(inst.optimum)} hint={`${inst.optimal_items.length} ${t('w50.itemsChosen')}`} />
-      </Tiles>
-      <div className="mt-3 flex gap-2">
-        {prev ? (
-          <Link href={instanceHref(prev.id)} className={link}>
-            ← {t('w50.previous')} ({prev.id})
-          </Link>
-        ) : null}
-        {next ? (
-          <Link href={instanceHref(next.id)} className={link}>
-            {t('w50.next')} ({next.id}) →
-          </Link>
-        ) : null}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <dl className="grid grid-cols-2 gap-4 sm:flex sm:flex-wrap sm:items-center sm:gap-x-0">
+          <div className="flex flex-col gap-0.5 sm:pr-6">
+            <dt className={label}>{t('col.family')}</dt>
+            <dd className="text-sm text-foreground">
+              <FamilyChip id={inst.family} /> {family(inst.family)}
+            </dd>
+          </div>
+          <div className={fact}>
+            <dt className={label}>{t('axis.items')}</dt>
+            <dd className={big}>{f.int(inst.n)}</dd>
+          </div>
+          <div className={fact}>
+            <dt className={label}>{t('axis.capacity')}</dt>
+            <dd className={big}>
+              {f.int(inst.capacity)} <span className={aside}>{t('w50.ofSum', { n: f.int(sumWeights(inst)) })}</span>
+            </dd>
+          </div>
+          <div className={fact}>
+            <dt className={label}>{t('col.optimum')}</dt>
+            <dd className={big}>
+              {f.int(inst.optimum)} <span className={aside}>{t('w50.items', { n: f.int(inst.optimal_items.length) })}</span>
+            </dd>
+          </div>
+        </dl>
+        <nav aria-label={t('w50.nav')} className="flex gap-2">
+          {prev ? (
+            <Link href={instanceHref(prev.id)} className={link} aria-label={`${t('w50.previous')} (${prev.id})`}>
+              <Icon name="prev" size={16} />
+              {prev.id}
+            </Link>
+          ) : null}
+          {next ? (
+            <Link href={instanceHref(next.id)} className={link} aria-label={`${t('w50.next')} (${next.id})`}>
+              {next.id}
+              <Icon name="next" size={16} />
+            </Link>
+          ) : null}
+        </nav>
       </div>
     </WidgetCard>
   );
