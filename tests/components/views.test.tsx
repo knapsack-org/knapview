@@ -1,0 +1,236 @@
+import { createElement, type ReactNode } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it, vi } from 'vitest';
+import type { LoadedRun } from '@/data/load';
+import type { Locale } from '@/domain/format';
+import { LanguageProvider } from '@/i18n/useT';
+import { RunsProvider } from '@/state/RunsProvider';
+import { AlgorithmView } from '@/views/AlgorithmView';
+import { AlgorithmsView } from '@/views/AlgorithmsView';
+import { BenchmarkView } from '@/views/BenchmarkView';
+import { CompareView } from '@/views/CompareView';
+import { filterInstances, InstancesView } from '@/views/InstancesView';
+import { InstanceView } from '@/views/InstanceView';
+import { LoadView } from '@/views/LoadView';
+import { QuboView } from '@/views/QuboView';
+import { SettingsView } from '@/views/SettingsView';
+import { DocsView } from '@/views/DocsView';
+import { WIDGET_DOCS } from '@/docs/widgets';
+import { PALETTE_BOOT_SCRIPT } from '@/state/palette-boot';
+import { ChipText } from '@/components/bits';
+import { Shell } from '@/components/Shell';
+import { loadFixture } from '../helpers';
+
+// The views only need links and the current query string from Next.js.
+const query = vi.hoisted(() => ({ current: '' }));
+vi.mock('next/link', () => ({
+  default: (props: { href: string; className?: string; children?: ReactNode }) => createElement('a', { href: props.href, className: props.className }, props.children),
+}));
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/',
+  useRouter: () => ({ push: () => undefined }),
+  useSearchParams: () => new URLSearchParams(query.current),
+}));
+
+const matlab = loadFixture('matlab');
+const python = loadFixture('python');
+
+function render(view: ReactNode, runs: LoadedRun[], locale: Locale = 'en', search = ''): string {
+  query.current = search;
+  return renderToStaticMarkup(
+    <LanguageProvider initial={locale}>
+      <RunsProvider initial={runs}>{view}</RunsProvider>
+    </LanguageProvider>,
+  );
+}
+
+const widgetIds = (html: string): string[] => [...new Set(html.match(/id="(W-\d\d)-title"/g)?.map((m) => m.slice(4, 8)) ?? [])].sort();
+const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => `W-${from + i}`);
+
+describe('pages show their widgets for the active run (FR-05)', () => {
+  it('Benchmark: W-10 to W-16', () => {
+    const html = render(<BenchmarkView />, [python]);
+    expect(widgetIds(html)).toEqual(range(10, 16));
+    expect(html).toContain('44 / 100'); // QUBO optimal count
+    expect(html).toContain('The summary figures match');
+  });
+
+  it('Algorithms: W-20 to W-26', () => {
+    expect(widgetIds(render(<AlgorithmsView />, [python]))).toEqual(range(20, 26));
+  });
+
+  it('Algorithm detail: W-30 to W-35, for the algorithm named in the query string', () => {
+    const html = render(<AlgorithmView />, [python], 'en', 'id=bnb');
+    expect(widgetIds(html)).toEqual(range(30, 35));
+    expect(html).toContain('branch and bound');
+    expect(html).toContain('The node limit was never reached');
+  });
+
+  it('Algorithm detail: an exact method states that every gap is zero', () => {
+    expect(render(<AlgorithmView />, [python], 'en', 'id=dp')).toContain('100 % optimal');
+  });
+
+  it('Algorithm detail: an unknown id falls back to the first algorithm with a warning', () => {
+    expect(render(<AlgorithmView />, [python], 'en', 'id=nope')).toContain('is not in this run');
+  });
+
+  it('Instances: W-40 to W-42', () => {
+    expect(widgetIds(render(<InstancesView />, [python]))).toEqual(range(40, 42));
+  });
+
+  it('Instance detail: W-50 to W-56, for the instance named in the query string', () => {
+    const html = render(<InstanceView />, [python], 'en', 'id=96');
+    expect(widgetIds(html)).toEqual(range(50, 56));
+    expect(html).toContain('Instance 96');
+  });
+
+  it('QUBO focus: W-60 to W-68', () => {
+    const html = render(<QuboView />, [python]);
+    expect(widgetIds(html)).toEqual(range(60, 68));
+    expect(html).toContain('give the same gap on every instance');
+  });
+
+  it('Compare: W-70 to W-75 when both runs are loaded (FR-06)', () => {
+    const html = render(<CompareView />, [matlab, python]);
+    expect(widgetIds(html)).toEqual(range(70, 75));
+    expect(html).toContain('Differences (30)');
+    expect(html).toContain('Both runs find the same value');
+  });
+
+  it('Load: one run card per project slot', () => {
+    const html = render(<LoadView />, [matlab]);
+    expect(html).toContain('W-01');
+    expect(html).toContain('MATLAB — knapsack-benchmark-matlab');
+    expect(html).toContain('No run loaded for this project.');
+  });
+});
+
+describe('empty states and active run (FR-04)', () => {
+  it('analysis pages ask for a run when none is loaded', () => {
+    for (const view of [<BenchmarkView key="b" />, <AlgorithmsView key="a" />, <InstancesView key="i" />, <QuboView key="q" />]) {
+      expect(render(view, [])).toContain('No run is loaded');
+    }
+  });
+
+  it('Compare needs both runs', () => {
+    expect(render(<CompareView />, [python])).toContain('needs both a MATLAB run and a Python run');
+  });
+
+  it('pages follow the active run (the first one given)', () => {
+    expect(render(<BenchmarkView />, [matlab, python])).toContain('GNU Octave');
+    expect(render(<BenchmarkView />, [python, matlab])).toContain('Windows-11');
+  });
+});
+
+describe('language (FR-07)', () => {
+  it('renders the pages in French', () => {
+    const html = render(<BenchmarkView />, [python], 'fr');
+    expect(html).toContain('Synthèse du run');
+    expect(render(<InstancesView />, [python], 'fr')).toContain('title="Fortement corrélées"'); // family chip tooltip
+    expect(html).not.toContain('Run summary');
+  });
+});
+
+describe('instance filters (W-40)', () => {
+  const { run } = python;
+  const all = { family: 'all', nMin: 0, nMax: 1000, onlyNonOptimal: false, search: '' };
+
+  it('filters by family, size, optimality and id', () => {
+    expect(filterInstances(run, all)).toHaveLength(100);
+    expect(filterInstances(run, { ...all, family: 'uncorrelated' })).toHaveLength(34);
+    expect(filterInstances(run, { ...all, onlyNonOptimal: true })).toHaveLength(56);
+    expect(filterInstances(run, { ...all, search: '96' }).map((i) => i.id)).toEqual([96]);
+    expect(filterInstances(run, { ...all, nMin: 48 }).every((i) => i.n >= 48)).toBe(true);
+  });
+});
+
+describe('shell and settings', () => {
+  it('names the current page in the top bar and lists Settings in the menu', () => {
+    const html = render(<Shell>content</Shell>, [python]); // usePathname is mocked to '/'
+    expect(html).toMatch(/<h1[^>]*>Load benchmark runs<\/h1>/);
+    expect(html).toContain('href="/settings"');
+    expect(html).toContain('knapsack-benchmark-python');
+  });
+
+  it('offers both languages, the current one checked', () => {
+    const html = render(<SettingsView />, [], 'fr');
+    expect(html).toContain('English');
+    expect(html).toMatch(/checked="" value="fr"/);
+    expect(html).toContain('Langue');
+  });
+});
+
+describe('themes', () => {
+  it('offers five palettes, the default one checked while prerendering', () => {
+    const html = render(<SettingsView />, []);
+    expect(html.match(/name="theme"/g)).toHaveLength(5);
+    expect(html).toMatch(/checked="" value="zinc-minimal"/);
+    expect(html).toContain('High Contrast Ink');
+  });
+
+  it('boot script applies a saved palette and ignores unknown values', () => {
+    const run = (saved: string | null) => {
+      const html = { dataset: {} as Record<string, string> };
+      new Function('localStorage', 'document', PALETTE_BOOT_SCRIPT)({ getItem: () => saved }, { documentElement: html });
+      return html.dataset.palette;
+    };
+    expect(run('ocean-blue')).toBe('ocean-blue');
+    expect(run('evil" onload="x')).toBeUndefined();
+    expect(run(null)).toBeUndefined();
+  });
+});
+
+describe('algorithm chips', () => {
+  it('shows algorithms as chips with short names in tiles, charts and tables', () => {
+    const html = render(<BenchmarkView />, [python]);
+    expect(html).toMatch(/<span title="branch and bound \(Dantzig bound, depth-first\)"[^>]*>BnB<\/span>/); // W-10 tile chip, full name on hover
+    expect(html).toContain('>QUBO CHZ</text>'); // chart chip
+    expect(html).toContain('<title>QUBO CHZ + tabu search (slack-optimal)</title>'); // chart chip hover text
+    expect(html).toContain('<title>Strongly correlated</title>'); // family chip in a chart
+    expect(html).not.toMatch(/>bnb</); // the raw id is never shown as text
+  });
+
+  it('puts chips inside sentences, lists included', () => {
+    const html = render(<ChipText template="Only in A: {a}." algos={{ a: ['dp', 'ilp'] }} />, [python]);
+    expect(html).toMatch(/Only in A: <span[^>]*>DP<\/span> <span[^>]*>ILP<\/span>\./);
+  });
+});
+
+describe('widget documentation', () => {
+  const docLinks = (html: string) => [...html.matchAll(/href="\/docs#(W-\d\d)"/g)].map((m) => m[1]);
+
+  it('documented widgets, and only they, link to their entry', () => {
+    expect(docLinks(render(<BenchmarkView />, [python]))).toEqual(['W-13', 'W-15']);
+    expect(docLinks(render(<AlgorithmsView />, [python]))).toEqual([]);
+  });
+
+  it('each entry has goal, parameters, representation and a link back to its widget', () => {
+    const html = render(<DocsView />, []);
+    for (const id of ['W-13', 'W-15']) {
+      expect(html).toContain(`id="${id}"`);
+      expect(html).toContain(`href="/benchmark#${id}-title"`);
+    }
+    for (const label of ['Main goal', 'Chart parameters', 'Why this representation']) expect(html.split(label).length - 1).toBe(2);
+    expect(html).toContain('<code');
+  });
+
+  it('every entry is written in both languages', () => {
+    for (const d of WIDGET_DOCS) {
+      for (const text of Object.values(d.text)) {
+        expect(text.goal.length).toBeGreaterThan(0);
+        expect(text.parameters.length).toBeGreaterThan(0);
+        expect(text.representation.length).toBeGreaterThan(0);
+      }
+      expect(d.text.en.parameters.length).toBe(d.text.fr.parameters.length);
+    }
+    expect(render(<DocsView />, [], 'fr')).toContain('Pourquoi cette représentation');
+  });
+});
+
+describe('family chips', () => {
+  it('shows instance families as UC / WC / SC chips with the full name as tooltip', () => {
+    const html = render(<InstancesView />, [python]);
+    expect(html).toMatch(/<span title="Strongly correlated"[^>]*>SC<\/span>/);
+    expect(render(<BenchmarkView />, [python])).toContain('>WC</text>'); // W-14 axis chip
+  });
+});

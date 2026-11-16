@@ -1,0 +1,301 @@
+'use client';
+
+import { Histogram } from '@/charts/Histogram';
+import { ScatterChart } from '@/charts/ScatterChart';
+import { AlgoChip, EmptyState, FamilyChip, Grid, KpiTile, Notice, PageTitle, Select, Tiles } from '@/components/bits';
+import { DataTable, tableData, type Column } from '@/components/DataTable';
+import { WidgetCard } from '@/components/WidgetCard';
+import { detailBool, detailNum, show } from '@/data/normalize';
+import type { FamilySummary, Run } from '@/data/schema';
+import { algoColor, algoShort, familyColor, familyShape } from '@/domain/colors';
+import { algoLabel, isQuboLike, rows, wallTime, type Row } from '@/domain/selectors';
+import { countBy, finite, max, mean, min } from '@/domain/stats';
+import { Link, ROUTES, algorithmHref, instanceHref, useNavigate, useQueryParam } from '@/lib/nav';
+import { useRuns } from '@/state/RunsProvider';
+import { useLabels } from './common';
+
+interface P {
+  run: Run;
+  algo: string;
+}
+
+/** W-30 — identity and key figures. */
+export function W30Identity({ run, algo }: P) {
+  const { t, f } = useLabels();
+  const s = run.summary.algorithms[algo];
+  return (
+    <WidgetCard
+      id="W-30"
+      kind="plain"
+      title={
+        <>
+          <AlgoChip id={algo} /> {algoLabel(run, algo)}
+        </>
+      }
+    >
+      <Tiles>
+        <KpiTile color={algoColor(algo)} label={t('w30.kind')} value={s?.exact ? t('w30.exact') : t('w30.heuristic')} />
+        <KpiTile label={t('col.optimal')} value={`${f.int(s?.num_optimal)} / ${f.int(run.instances.length)}`} hint={`${t('col.proven')}: ${f.int(s?.num_proven_optimal)}`} />
+        <KpiTile label={t('col.meanGap')} value={f.pct(s?.mean_gap_percent)} hint={`${t('col.maxGap')}: ${f.pct(s?.max_gap_percent)}`} />
+        <KpiTile label={t('col.medianTime')} value={f.dur(s?.median_wall_time_s)} hint={`${t('col.maxTime')}: ${f.dur(s?.max_wall_time_s)}`} />
+        <KpiTile label={t('col.medianMemory')} value={f.bytes(s?.median_working_memory_bytes)} />
+      </Tiles>
+    </WidgetCard>
+  );
+}
+
+/** W-31 — histogram of the gaps (replaced by a statement when every gap is zero). */
+export function W31GapHistogram({ run, algo }: P) {
+  const { t, f, noData } = useLabels();
+  const rs = rows(run, algo);
+  const gaps = finite(rs.map((r) => r.res.gap_percent));
+  const allZero = gaps.length > 0 && gaps.every((g) => g === 0);
+  return (
+    <WidgetCard
+      id="W-31"
+      kind={allZero ? 'plain' : 'chart'}
+      title={t('w31.title')}
+      data={{ columns: [t('col.instance'), t('axis.gap')], rows: rs.map((r) => [r.inst.id, r.res.gap_percent]) }}
+    >
+      {allZero ? (
+        <Notice tone="good">{t('w31.allOptimal', { n: gaps.length })}</Notice>
+      ) : (
+        <Histogram
+          values={gaps}
+          color={algoColor(algo)}
+          xLabel={t('axis.gap')}
+          yLabel={t('axis.instances')}
+          format={(v) => f.num(v, 2)}
+          ariaLabel={t('w31.title')}
+          noData={noData}
+        />
+      )}
+    </WidgetCard>
+  );
+}
+
+/** W-32 — time against size, by family. */
+export function W32TimeVsSize({ run, algo }: P) {
+  const { t, f, family, noData, familyLegend } = useLabels();
+  const go = useNavigate();
+  const rs = rows(run, algo);
+  return (
+    <WidgetCard
+      id="W-32"
+      title={t('w32.title')}
+      logToggle
+      data={{
+        columns: [t('col.instance'), t('col.family'), t('axis.items'), `${t('axis.time')} (s)`],
+        rows: rs.map((r) => [r.inst.id, r.inst.family, r.inst.n, wallTime(r.res)]),
+      }}
+    >
+      {({ log }) => (
+        <ScatterChart
+          points={rs.map((r) => ({
+            key: String(r.inst.id),
+            x: r.inst.n,
+            y: wallTime(r.res),
+            color: familyColor(r.inst.family),
+            shape: familyShape(r.inst.family),
+            tip: [`${t('col.instance')} ${r.inst.id}`, family(r.inst.family), `${t('axis.items')}: ${r.inst.n}`, `${t('axis.time')}: ${f.dur(wallTime(r.res))}`],
+            onClick: () => go(instanceHref(r.inst.id)),
+          }))}
+          xLabel={t('axis.items')}
+          yLabel={t('axis.time')}
+          yLog={log}
+          xFormat={(v) => f.int(v)}
+          yFormat={f.dur}
+          legend={familyLegend(run)}
+          ariaLabel={t('w32.title')}
+          noData={noData}
+        />
+      )}
+    </WidgetCard>
+  );
+}
+
+/** W-33 — per-family figures from the run summary. */
+export function W33FamilyTable({ run, algo }: P) {
+  const { t, f } = useLabels();
+  const data = run.summary.algorithms[algo]?.by_family ?? [];
+  const columns: Column<FamilySummary>[] = [
+    { key: 'family', header: t('col.family'), value: (r) => r.family, cell: (r) => <FamilyChip id={r.family} /> },
+    { key: 'count', header: t('axis.instances'), align: 'right', value: (r) => r.count, cell: (r) => f.int(r.count) },
+    { key: 'opt', header: t('col.optimal'), align: 'right', value: (r) => r.num_optimal, cell: (r) => f.int(r.num_optimal) },
+    { key: 'gap', header: t('col.meanGap'), align: 'right', value: (r) => r.mean_gap_percent, cell: (r) => f.pct(r.mean_gap_percent) },
+    { key: 'time', header: t('col.meanTime'), align: 'right', value: (r) => r.mean_wall_time_s, cell: (r) => f.dur(r.mean_wall_time_s) },
+    { key: 'maxTime', header: t('col.maxTime'), align: 'right', value: (r) => r.max_wall_time_s, cell: (r) => f.dur(r.max_wall_time_s) },
+    { key: 'mem', header: t('col.meanMemory'), align: 'right', value: (r) => r.mean_working_memory_bytes, cell: (r) => f.bytes(r.mean_working_memory_bytes) },
+  ];
+  return (
+    <WidgetCard id="W-33" kind="table" title={t('w33.title')} data={tableData(columns, data)}>
+      <DataTable columns={columns} rows={data} rowKey={(r) => r.family} sortLabel={t('common.sortBy')} empty={t('common.noData')} />
+    </WidgetCard>
+  );
+}
+
+interface DetailStat {
+  key: string;
+  count: number;
+  min: number | null;
+  mean: number | null;
+  max: number | null;
+}
+
+/** Numeric `details` keys of an algorithm, whatever they are (N-2, open question 3). */
+function detailStats(rs: Row[]): DetailStat[] {
+  const keys = new Set<string>();
+  for (const r of rs) for (const [k, v] of Object.entries(r.res.details)) if (typeof v === 'number') keys.add(k);
+  return [...keys].sort().map((key) => {
+    const values = rs.map((r) => detailNum(r.res.details, key));
+    return { key, count: finite(values).length, min: min(values), mean: mean(values), max: max(values) };
+  });
+}
+
+/** W-34 — what is specific to the algorithm, driven by the keys found in `details`. */
+export function W34Specifics({ run, algo }: P) {
+  const { t, f, family, noData, familyLegend } = useLabels();
+  const go = useNavigate();
+  const rs = rows(run, algo);
+  const has = (key: string) => rs.some((r) => key in r.res.details);
+  const stats = detailStats(rs);
+  const timeKey = (k: string) => k.endsWith('_time_s');
+  const columns: Column<DetailStat>[] = [
+    { key: 'key', header: t('col.field'), value: (r) => r.key, cell: (r) => <span className="font-mono">{r.key}</span> },
+    { key: 'count', header: t('axis.instances'), align: 'right', value: (r) => r.count },
+    { key: 'min', header: t('stat.min'), align: 'right', value: (r) => r.min, cell: (r) => (timeKey(r.key) ? f.dur(r.min) : f.num(r.min, 3)) },
+    { key: 'mean', header: t('stat.mean'), align: 'right', value: (r) => r.mean, cell: (r) => (timeKey(r.key) ? f.dur(r.mean) : f.num(r.mean, 3)) },
+    { key: 'max', header: t('stat.max'), align: 'right', value: (r) => r.max, cell: (r) => (timeKey(r.key) ? f.dur(r.max) : f.num(r.max, 3)) },
+  ];
+
+  const scatter = (xOf: (r: Row) => number, yKey: string, xLabel: string, yLabel: string, yLog: boolean) => (
+    <ScatterChart
+      points={rs.map((r) => ({
+        key: String(r.inst.id),
+        x: xOf(r),
+        y: detailNum(r.res.details, yKey),
+        color: familyColor(r.inst.family),
+        shape: familyShape(r.inst.family),
+        tip: [`${t('col.instance')} ${r.inst.id}`, family(r.inst.family), `${xLabel}: ${f.int(xOf(r))}`, `${yLabel}: ${f.int(detailNum(r.res.details, yKey))}`],
+        onClick: () => go(instanceHref(r.inst.id)),
+      }))}
+      xLabel={xLabel}
+      yLabel={yLabel}
+      yLog={yLog}
+      xFormat={(v) => f.int(v)}
+      yFormat={(v) => f.int(v)}
+      legend={familyLegend(run)}
+      height={280}
+      ariaLabel={`${t('w34.title')} — ${yLabel}`}
+      noData={noData}
+    />
+  );
+
+  const limitReached = rs.filter((r) => detailBool(r.res.details, 'node_limit_reached') === true).length;
+  const statuses = [...countBy(rs, (r) => show(r.res.details.status))].sort((a, b) => b[1] - a[1]);
+  const solvers = [...new Set(rs.map((r) => show(r.res.details.solver)).filter(Boolean))];
+  const hasChart = has('table_cells') || has('nodes');
+
+  return (
+    <WidgetCard id="W-34" kind={hasChart ? 'chart' : 'table'} title={t('w34.title')} logToggle={has('nodes')} data={tableData(columns, stats)}>
+      {({ log }) => (
+        <div className="space-y-3">
+          {has('table_cells') && scatter((r) => r.inst.n * r.inst.capacity, 'table_cells', t('w34.nTimesCapacity'), t('w34.tableCells'), false)}
+          {has('nodes') && (
+            <>
+              {scatter((r) => r.inst.n, 'nodes', t('axis.items'), t('w34.nodes'), log)}
+              <Notice tone={limitReached > 0 ? 'warning' : 'good'}>
+                {limitReached > 0 ? t('w34.limitReached', { n: limitReached }) : t('w34.limitNotReached')}
+              </Notice>
+            </>
+          )}
+          {(has('solver') || has('status')) && (
+            <Notice>
+              {t('w34.solver')}: {solvers.join(', ') || f.na} · {t('w34.status')}:{' '}
+              {statuses.map(([code, count]) => `${code || f.na} × ${count}`).join(', ')}
+            </Notice>
+          )}
+          {isQuboLike(run, algo) && (
+            <Notice>
+              {t('w34.quboHint')}{' '}
+              <Link href={ROUTES.qubo} className="underline">
+                {t('nav.qubo')}
+              </Link>
+            </Notice>
+          )}
+          <DataTable columns={columns} rows={stats} rowKey={(r) => r.key} sortLabel={t('common.sortBy')} empty={t('w34.noDetails')} />
+        </div>
+      )}
+    </WidgetCard>
+  );
+}
+
+/** W-35 — hardest instances: largest gap first, then longest time. */
+export function W35Hardest({ run, algo }: P) {
+  const { t, f } = useLabels();
+  const hardest = [...rows(run, algo)]
+    .sort((a, b) => (b.res.gap_percent ?? 0) - (a.res.gap_percent ?? 0) || (wallTime(b.res) ?? 0) - (wallTime(a.res) ?? 0))
+    .slice(0, 10);
+  const columns: Column<Row>[] = [
+    {
+      key: 'id',
+      header: t('col.instance'),
+      align: 'right',
+      value: (r) => r.inst.id,
+      cell: (r) => (
+        <Link href={instanceHref(r.inst.id)} className="underline decoration-muted-foreground underline-offset-2">
+          {r.inst.id}
+        </Link>
+      ),
+    },
+    { key: 'family', header: t('col.family'), value: (r) => r.inst.family, cell: (r) => <FamilyChip id={r.inst.family} /> },
+    { key: 'n', header: t('axis.items'), align: 'right', value: (r) => r.inst.n },
+    { key: 'opt', header: t('col.optimum'), align: 'right', value: (r) => r.inst.optimum, cell: (r) => f.int(r.inst.optimum) },
+    { key: 'value', header: t('col.value'), align: 'right', value: (r) => r.res.value, cell: (r) => f.int(r.res.value) },
+    { key: 'gap', header: t('axis.gap'), align: 'right', value: (r) => r.res.gap_percent, cell: (r) => f.pct(r.res.gap_percent) },
+    { key: 'time', header: t('axis.time'), align: 'right', value: (r) => wallTime(r.res), cell: (r) => f.dur(wallTime(r.res)) },
+  ];
+  return (
+    <WidgetCard id="W-35" kind="table" title={t('w35.title')} data={tableData(columns, hardest)}>
+      <DataTable columns={columns} rows={hardest} rowKey={(r) => String(r.inst.id)} sortLabel={t('common.sortBy')} empty={t('common.noData')} />
+    </WidgetCard>
+  );
+}
+
+export function AlgorithmView() {
+  const { t } = useLabels();
+  const { active } = useRuns();
+  const go = useNavigate();
+  const wanted = useQueryParam('id');
+  if (!active) return <EmptyState />;
+  const { run } = active;
+  const algo = wanted && run.algorithms.includes(wanted) ? wanted : run.algorithms[0];
+  return (
+    <div className="space-y-6">
+      <PageTitle intro={t('page.algorithm.intro')}>
+        <div className="flex flex-wrap items-center gap-2">
+          <Select
+            label={t('col.algorithm')}
+            value={algo}
+            options={run.algorithms.map((a) => ({ value: a, label: `${algoShort(a)} — ${algoLabel(run, a)}` }))}
+            onChange={(a) => go(algorithmHref(a))}
+          />
+          <AlgoChip id={algo} />
+        </div>
+      </PageTitle>
+      {wanted && wanted !== algo && <Notice tone="warning">{t('page.algorithm.unknown', { id: wanted })}</Notice>}
+      <W30Identity run={run} algo={algo} />
+      <Grid>
+        <W31GapHistogram run={run} algo={algo} />
+        <W32TimeVsSize run={run} algo={algo} />
+      </Grid>
+      <Grid>
+        <W34Specifics run={run} algo={algo} />
+        <div className="space-y-6">
+          <W33FamilyTable run={run} algo={algo} />
+          <W35Hardest run={run} algo={algo} />
+        </div>
+      </Grid>
+    </div>
+  );
+}

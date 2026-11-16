@@ -1,0 +1,156 @@
+import { z } from 'zod';
+
+/** The only `schema_version` of the benchmark JSON output this viewer reads. */
+export const SUPPORTED_SCHEMA_VERSION = 2;
+
+/** N-3: MATLAB/Octave `jsonencode` collapses one-element arrays to a scalar and may write empty values. */
+export const toArray = (v: unknown): unknown => (v === undefined || v === null ? [] : Array.isArray(v) ? v : [v]);
+
+/** N-4: any numeric field may be null (or absent) → number | null. */
+const num = z.preprocess((v) => (v === undefined ? null : v), z.number().nullable());
+const bool = z.preprocess((v) => (v === 1 ? true : v === 0 ? false : v), z.boolean());
+const numArray = z.preprocess(toArray, z.array(z.number()));
+const strArray = z.preprocess(toArray, z.array(z.string()));
+const str = z.preprocess((v) => (v === undefined ? null : v), z.string().nullable());
+const anyRecord = z.preprocess((v) => (v === undefined || v === null ? {} : v), z.record(z.string(), z.unknown()));
+
+export const CostSchema = z
+  .object({
+    repeats: num,
+    wall_time_s: num,
+    wall_time_min_s: num,
+    cpu_time_s: num,
+    working_memory_bytes: num,
+    traced_peak_memory_bytes: num, // N-6: Python only
+    process_memory_before_bytes: num,
+    process_memory_after_bytes: num,
+    process_memory_delta_bytes: num,
+    operations: num,
+    operations_unit: str,
+  })
+  .passthrough();
+
+export const ResultSchema = z
+  .object({
+    algorithm: z.string(),
+    exact: bool,
+    proven_optimal: bool,
+    value: num,
+    items: numArray,
+    weight: num,
+    feasible: bool,
+    is_optimal: bool,
+    gap_percent: num,
+    cost: CostSchema,
+    details: anyRecord,
+    // N-5: cost_ratio_vs_dp is deliberately not read (its cpu ratio is meaningless).
+  })
+  .passthrough();
+
+export const InstanceSchema = z
+  .object({
+    id: z.number(),
+    family: z.string(),
+    n: z.number(),
+    capacity: z.number(),
+    weights: numArray,
+    values: numArray,
+    optimum: z.number(),
+    optimal_items: numArray,
+    results: z.record(z.string(), ResultSchema),
+  })
+  .passthrough();
+
+export const FamilySummarySchema = z
+  .object({
+    family: z.string(),
+    count: num,
+    num_optimal: num,
+    mean_gap_percent: num,
+    mean_wall_time_s: num,
+    max_wall_time_s: num,
+    mean_working_memory_bytes: num,
+  })
+  .passthrough();
+
+export const AlgoSummarySchema = z
+  .object({
+    algorithm: z.string(),
+    exact: bool,
+    num_optimal: num,
+    num_proven_optimal: num,
+    num_feasible: num,
+    mean_gap_percent: num,
+    max_gap_percent: num,
+    total_wall_time_s: num,
+    mean_wall_time_s: num,
+    median_wall_time_s: num,
+    max_wall_time_s: num,
+    mean_cpu_time_s: num,
+    mean_working_memory_bytes: num,
+    median_working_memory_bytes: num,
+    max_working_memory_bytes: num,
+    mean_operations: num,
+    max_operations: num,
+    operations_unit: str,
+    median_time_ratio_vs_dp: num,
+    median_memory_ratio_vs_dp: num,
+    by_family: z.preprocess(toArray, z.array(FamilySummarySchema)),
+  })
+  .passthrough();
+
+/** One entry of the top-level `algorithms` list. */
+export const AlgorithmInfoSchema = z
+  .object({
+    id: z.string(),
+    label: str,
+    exact: bool,
+    config: anyRecord,
+  })
+  .passthrough();
+
+/** Inputs of the instance generator (top-level `instance_config`). */
+export const InstanceConfigSchema = z
+  .object({
+    seed: z.number(),
+    count: z.number(),
+    min_items: z.number(),
+    max_items: z.number(),
+    max_coefficient: z.number(),
+    capacity_ratio: z.number(),
+  })
+  .passthrough();
+
+export const RunSchema = z
+  .object({
+    project: z.string(),
+    schema_version: z.literal(SUPPORTED_SCHEMA_VERSION),
+    algorithms: z.preprocess(toArray, z.array(AlgorithmInfoSchema)),
+    instance_config: InstanceConfigSchema,
+    reference_algorithm: z.string(),
+    description: str,
+    created: z.string(),
+    environment: anyRecord,
+    parameters: anyRecord,
+    summary: z
+      .object({
+        num_instances: z.number(),
+        total_time_seconds: num,
+        algorithms: z.record(z.string(), AlgoSummarySchema),
+        ranking_by_median_time: strArray,
+      })
+      .passthrough(),
+    instances: z.preprocess(toArray, z.array(InstanceSchema)),
+  })
+  .passthrough()
+  // The views work on algorithm ids; the full entries (label, exact, config) stay in `algorithm_info`.
+  .transform((run) => ({ ...run, algorithm_info: run.algorithms, algorithms: run.algorithms.map((a) => a.id) }));
+
+export type AlgorithmInfo = z.infer<typeof AlgorithmInfoSchema>;
+export type InstanceConfig = z.infer<typeof InstanceConfigSchema>;
+export type Cost = z.infer<typeof CostSchema>;
+export type AlgoResult = z.infer<typeof ResultSchema>;
+export type Instance = z.infer<typeof InstanceSchema>;
+export type FamilySummary = z.infer<typeof FamilySummarySchema>;
+export type AlgoSummary = z.infer<typeof AlgoSummarySchema>;
+export type Run = z.infer<typeof RunSchema>;

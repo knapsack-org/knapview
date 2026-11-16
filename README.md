@@ -1,0 +1,112 @@
+# Knapview
+
+Static web application that loads the JSON output of
+[`knapsack-benchmark-matlab`](../knapsack-benchmark-matlab) and
+[`knapsack-benchmark-python`](../knapsack-benchmark-python) and shows it as charts and tables.
+
+It answers the two evaluation questions of the study from a run file: **how good** are the solutions
+(gap to the optimum) and **how long** do they take, for the exact methods (`dp`, `bnb`, `ilp`) and the
+QUBO variants (`qubo`, `qubo_chz`).
+
+Everything runs in the browser: there is no server, and the files you load are never uploaded.
+
+Specification: `C:\Vaults\knapsack\docs\shared\benchmark-viewer\specification.en.md` (also in French).
+
+## Quick start
+
+Requires Node.js 20 or later.
+
+```
+npm install
+npm run dev        # http://localhost:3000
+```
+
+Then, on the **Load** page, drop (or choose) one run file from each project:
+
+```
+..\knapsack-benchmark-matlab\output\run-dd-mm-yy-hh-mm.json
+..\knapsack-benchmark-python\output\run-dd-mm-yy-hh-mm.json
+```
+
+The `project` field of each file decides which slot it fills (MATLAB or Python). The switch in the top bar
+chooses the **active run**; every page shows the active run only, except **Compare**, which needs both.
+The loaded files are remembered in the browser (IndexedDB) until you remove them.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server with hot reload |
+| `npm run build` | Static export to `out/` (plain HTML, CSS and JS) |
+| `npm run preview` | Serves `out/` locally with `npx serve` |
+| `npm test` | Unit and component tests (Vitest) |
+| `npm run typecheck` | TypeScript check |
+| `npm run lint` | ESLint |
+| `npm run format` | Prettier |
+
+`out/` can be opened from any static file server. It must be served over HTTP (not opened as
+`file://`), because the pages load their scripts by absolute path.
+
+## Pages
+
+| Page | Route | Widgets | Content |
+|---|---|---|---|
+| Load | `/` | W-01, W-02 | Drop zone, one run card per project, validation errors with their JSON path |
+| Benchmark | `/benchmark` | W-10 … W-16 | Run summary, quality vs time, ranking, instance families and sizes, hardness check, environment and parameters |
+| Algorithms | `/algorithms` | W-20 … W-26 | Summary table, outcome, gap and time distributions, scaling, per family, memory and operations |
+| Algorithm detail | `/algorithm?id=bnb` | W-30 … W-35 | Key figures, gap histogram, time vs size, method specifics, per family, hardest instances |
+| Instances | `/instances` | W-40 … W-42 | Filters, instance × algorithm matrix, instance table |
+| Instance detail | `/instance?id=96` | W-50 … W-56 | Items, selection matrix, capacity used, results, time, QUBO trace |
+| QUBO focus | `/qubo` | W-60 … W-68 | `qubo` vs `qubo_chz` head-to-head, model size, time breakdown, feasibility, comparison with exact methods |
+| Compare | `/compare` | W-70 … W-75 | MATLAB vs Python: comparability, result parity, differences, speed |
+| Settings | `/settings` | — | Theme (5 GB Design System palettes) and interface language, saved in the browser |
+
+Every chart has a tooltip, a **Show data** table, and **SVG / PNG / CSV** export. Charts with a time
+axis have a **Log scale / Linear scale** toggle. The interface is available in English and French (choose on the **Settings** page). Navigation is a
+collapsible side menu that becomes a drawer on phones.
+
+## Structure
+
+```
+app/                 routes (thin pages) + layout + globals.css (Tailwind theme tokens)
+src/
+  data/              schema.ts (zod), load.ts (parse + validate), normalize.ts, persist.ts (IndexedDB)
+  domain/            selectors.ts, stats.ts, parity.ts, format.ts, colors.ts
+  charts/            generic React + D3 charts: bar, box plot, histogram, scatter, line, heatmap
+  components/        WidgetCard (export, data table), DataTable, Shell (side menu + top bar), small UI pieces
+  views/             one file per page; each exports its widgets (W-xx) and the page view
+  i18n/              en.ts, fr.ts, useT.tsx
+  export/            svg.ts, png.ts, csv.ts
+  state/             RunsProvider.tsx (loaded runs, active run)
+  lib/               nav.tsx (the only file that imports from Next.js besides app/)
+tests/
+  fixtures/          the two reference runs of 2026-11-14
+  unit/              schema, loading, selectors, parity, statistics, formatting
+  components/        every chart type and every page, rendered to static markup
+```
+
+Layer rule: `views → charts + components + domain → data`. Chart components know nothing about
+knapsack; views know nothing about file parsing. D3 computes (scales, ticks, shapes, statistics) and
+React renders every SVG element.
+
+## Data rules worth knowing
+
+- The list of algorithms and families is read from the file, never hard-coded. An algorithm id the
+  viewer does not know gets a neutral colour and the generic widgets.
+- `schema_version` must be `2`: `algorithms` lists objects `{id, label, exact, config}` and
+  `instance_config` gives the generator settings. Any other version (or a missing field) is
+  rejected; re-run the benchmark to get a current file. Saved files that no longer load are
+  forgotten on start-up.
+- Array fields accept a scalar (MATLAB/Octave `jsonencode` collapses one-element arrays).
+- Any numeric field may be `null`; it is shown as "n/a" and left out of the charts.
+- `cost_ratio_vs_dp` in the run files is ignored (its CPU ratio is meaningless when CPU time is 0);
+  time ratios are recomputed from `cost.wall_time_s`.
+- Unknown keys of `details` are displayed as they are (Instance detail and Algorithm detail), so a
+  modified `qubo_chz` that reports new fields needs no change in the viewer.
+
+## Adding a widget
+
+1. Put the calculation in `src/domain/` (with a unit test).
+2. Write the widget in the page's file in `src/views/`, wrapped in `<WidgetCard id="W-xx" …>`, using
+   a chart from `src/charts/`. Pass `data` so the widget gets its table view and CSV export.
+3. Add the texts to `src/i18n/en.ts` and `src/i18n/fr.ts` (the compiler checks that both have every key).

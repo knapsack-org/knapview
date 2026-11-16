@@ -1,0 +1,4 @@
+.next
+out
+tests/fixtures
+package-lock.json

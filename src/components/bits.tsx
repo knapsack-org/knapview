@@ -1,0 +1,197 @@
+'use client';
+
+import { Fragment, type ReactNode } from 'react';
+import { show } from '@/data/normalize';
+import { algoInk, algoShort, CHIP_BG, familyInk, familyShort } from '@/domain/colors';
+import { algoLabel } from '@/domain/selectors';
+import { useT } from '@/i18n/useT';
+import { Link, ROUTES } from '@/lib/nav';
+import { useRuns } from '@/state/RunsProvider';
+
+/** Short name in its entity's colour on the shared chip background (algorithms, instance families). */
+function Chip({ text, color, title }: { text: string; color: string; title: string }) {
+  return (
+    <span
+      title={title}
+      className="inline-flex h-6 items-center rounded-sm px-1.5 align-middle text-sm leading-none font-medium whitespace-nowrap"
+      style={{ color, background: CHIP_BG }}
+    >
+      {text}
+    </span>
+  );
+}
+
+/** Every mention of an algorithm; the tooltip gives its full name from the active run (else the id). */
+export function AlgoChip({ id }: { id: string }) {
+  const { active } = useRuns();
+  return <Chip text={algoShort(id)} color={algoInk(id)} title={active ? algoLabel(active.run, id) : id} />;
+}
+
+/** Every mention of an instance family; the tooltip gives the full (translated) name. */
+export function FamilyChip({ id }: { id: string }) {
+  const { family } = useT();
+  return <Chip text={familyShort(id)} color={familyInk(id)} title={family(id)} />;
+}
+
+/** A translated sentence whose {placeholders} name algorithms (one id or a list), each shown as an AlgoChip. */
+export function ChipText({ template, algos }: { template: string; algos: Record<string, string | string[]> }) {
+  const chips = (ids: string[]) =>
+    ids.length === 0
+      ? '–'
+      : ids.map((id, k) => (
+          <Fragment key={id}>
+            {k > 0 && ' '}
+            <AlgoChip id={id} />
+          </Fragment>
+        ));
+  return (
+    <>
+      {template.split(/\{(\w+)\}/).map((part, i) => (
+        <Fragment key={i}>{i % 2 === 0 ? part : part in algos ? chips([algos[part]].flat()) : `{${part}}`}</Fragment>
+      ))}
+    </>
+  );
+}
+
+/** A headline number with its label; the optional colour bar ties it to a chart entity. */
+export function KpiTile({ label, value, hint, color }: { label: ReactNode; value: ReactNode; hint?: string; color?: string }) {
+  return (
+    <div className="flex gap-3 rounded-lg border border-border bg-background p-4">
+      {color && <span aria-hidden="true" className="w-1 shrink-0 rounded-full" style={{ background: color }} />}
+      <div className="min-w-0">
+        <div className="text-sm text-muted-foreground">{label}</div>
+        <div className="text-2xl font-semibold text-foreground tabular-nums">{value}</div>
+        {hint && <div className="text-sm text-muted-foreground">{hint}</div>}
+      </div>
+    </div>
+  );
+}
+
+export function Tiles({ children }: { children: ReactNode }) {
+  return <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3">{children}</div>;
+}
+
+const isGroup = (v: unknown): v is Record<string, unknown> => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+/** Key / value listing of any JSON object; nested objects become collapsed groups. Unknown keys are shown as they are. */
+/** Key/value tree; group keys listed in `chipKeys` are algorithm ids and shown as AlgoChips. */
+export function DefTable({ value, format, chipKeys = [] }: { value: Record<string, unknown>; format?: (key: string, v: unknown) => string; chipKeys?: readonly string[] }) {
+  const entries = Object.entries(value);
+  const scalars = entries.filter(([, v]) => !isGroup(v));
+  const groups = entries.filter((e): e is [string, Record<string, unknown>] => isGroup(e[1]));
+  return (
+    <div className="text-sm">
+      {scalars.length > 0 && (
+        <dl className="grid grid-cols-[minmax(8rem,max-content)_1fr] gap-x-4 gap-y-1">
+          {scalars.map(([k, v]) => (
+            <div key={k} className="contents">
+              <dt className="font-mono text-muted-foreground">{k}</dt>
+              <dd className="break-words text-foreground tabular-nums">{format ? format(k, v) : show(v)}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {groups.map(([k, v]) => (
+        <details key={k} className="mt-2 rounded-md border border-border bg-background px-2 py-1">
+          <summary className="cursor-pointer font-mono text-muted-foreground">{chipKeys.includes(k) ? <AlgoChip id={k} /> : k}</summary>
+          <div className="mt-1 pl-3">
+            <DefTable value={v} format={format} />
+          </div>
+        </details>
+      ))}
+    </div>
+  );
+}
+
+/** Intro and page-level controls; the page title itself is the h1 of the top bar (Shell). */
+export function PageTitle({ intro, children }: { intro?: string; children?: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      {intro && <p className="max-w-3xl text-lg text-muted-foreground">{intro}</p>}
+      {children && <div className="max-w-full min-w-0">{children}</div>}
+    </div>
+  );
+}
+
+/** Shown by every analysis page when no run is loaded (or the needed runs are missing). */
+export function EmptyState({ message }: { message?: string }) {
+  const { t } = useT();
+  const { ready } = useRuns();
+  if (!ready) return <p className="py-16 text-center text-sm text-muted-foreground">{t('common.loading')}</p>;
+  return (
+    <div className="mx-auto max-w-xl rounded-xl border border-dashed border-input bg-card px-6 py-12 text-center">
+      <p className="text-sm text-foreground">{message ?? t('empty.noRun')}</p>
+      <Link href={ROUTES.load} className="mt-4 inline-block rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90">
+        {t('empty.goLoad')}
+      </Link>
+    </div>
+  );
+}
+
+export function Notice({ tone = 'info', children }: { tone?: 'info' | 'warning' | 'good' | 'critical'; children: ReactNode }) {
+  const tones = {
+    info: 'border-border bg-background text-muted-foreground',
+    warning: 'border-warning bg-background text-foreground',
+    good: 'border-success bg-background text-foreground',
+    critical: 'border-destructive bg-background text-foreground',
+  };
+  // Lucide shapes (circle-alert, triangle-alert, circle-check, circle-x), inlined to avoid a dependency.
+  const icons = {
+    info: { color: 'text-info', d: 'M12 16v-4M12 8h.01', circle: true },
+    warning: { color: 'text-warning', d: 'm21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4M12 17h.01', circle: false },
+    good: { color: 'text-success', d: 'm9 12 2 2 4-4', circle: true },
+    critical: { color: 'text-destructive', d: 'm15 9-6 6M9 9l6 6', circle: true },
+  }[tone];
+  return (
+    <p className={`flex items-start gap-3 rounded-lg border px-4 py-3 text-sm ${tones[tone]}`}>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className={`mt-px size-[18px] shrink-0 ${icons.color}`}>
+        {icons.circle && <circle cx="12" cy="12" r="10" />}
+        <path d={icons.d} />
+      </svg>
+      <span>{children}</span>
+    </p>
+  );
+}
+
+export function Select({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  options: { value: string; label: string }[];
+  onChange: (value: string) => void;
+}) {
+  return (
+    <label className="flex max-w-full min-w-0 flex-wrap items-center gap-2 text-sm text-muted-foreground">
+      {label}
+      <select
+        className="max-w-full min-w-0 rounded-md border border-input bg-background px-2 py-1 text-sm text-foreground"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      >
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+/** Coloured swatch + name of an algorithm or family, with the text in ink (never in the series colour). */
+export function Swatch({ color, children }: { color: string; children: ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: color }} />
+      {children}
+    </span>
+  );
+}
+
+export function Grid({ children, cols = 2 }: { children: ReactNode; cols?: 1 | 2 }) {
+  return <div className={`grid grid-cols-1 gap-6 ${cols === 2 ? 'xl:grid-cols-2' : ''}`}>{children}</div>;
+}

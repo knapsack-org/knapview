@@ -1,0 +1,193 @@
+@import 'tailwindcss';
+
+/*
+ * GB Design System tokens, palette zinc-minimal, font set geist (light mode only for now).
+ * Chart colours are also declared in src/domain/colors.ts (charts use literal values so exported
+ * SVG files are self-contained) — keep the two in sync.
+ */
+@theme {
+  --color-background: #ffffff;
+  --color-foreground: #18181b;
+  --color-card: #ffffff;
+  --color-card-foreground: #18181b;
+  --color-primary: #18181b;
+  --color-primary-foreground: #fafafa;
+  --color-secondary: #efefef;
+  --color-secondary-foreground: #18181b;
+  --color-muted: #f3f3f4;
+  --color-muted-foreground: #52525b;
+  --color-accent: #e3e3e4;
+  --color-accent-foreground: #18181b;
+  --color-highlight: #245edf;
+  --color-destructive: #b42318;
+  --color-success: #0b6e7f;
+  --color-warning: #8a5200;
+  --color-info: #1d5fbf;
+  --color-border: #d4d4d8;
+  --color-input: #949499;
+  --color-ring: #18181b;
+  --color-sidebar: #f8f8f8;
+  --color-sidebar-foreground: #18181b;
+  --color-sidebar-accent: #e3e3e4;
+  --color-sidebar-border: #d4d4d8;
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.875rem;
+
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+a,
+button,
+summary {
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+/* In the page, chart text uses the app font; exported SVG files keep the font stack of their attributes. */
+svg[data-chart] text {
+  font-family: var(--font-sans);
+}
+
+/*
+ * Themes (Settings page): five GB palettes, light mode, copied from the design system's themes.css.
+ * Set on <html data-palette>, or on any element to preview a palette inside it (theme swatches).
+ * Keep the ids in sync with PALETTES in src/state/palette-boot.ts.
+ */
+[data-palette='zinc-minimal'] {
+  --color-background: #ffffff;
+  --color-foreground: #18181b;
+  --color-card: #ffffff;
+  --color-card-foreground: #18181b;
+  --color-primary: #18181b;
+  --color-primary-foreground: #fafafa;
+  --color-secondary: #efefef;
+  --color-secondary-foreground: #18181b;
+  --color-muted: #f3f3f4;
+  --color-muted-foreground: #52525b;
+  --color-accent: #e3e3e4;
+  --color-accent-foreground: #18181b;
+  --color-highlight: #245edf;
+  --color-border: #d4d4d8;
+  --color-input: #949499;
+  --color-ring: #18181b;
+  --color-sidebar: #f8f8f8;
+  --color-sidebar-foreground: #18181b;
+  --color-sidebar-accent: #e3e3e4;
+  --color-sidebar-border: #d4d4d8;
+}
+[data-palette='ocean-blue'] {
+  --color-background: #f8fafc;
+  --color-foreground: #0f172a;
+  --color-card: #fdfdfe;
+  --color-card-foreground: #0f172a;
+  --color-primary: #1d4ed8;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #e8eaed;
+  --color-secondary-foreground: #0f172a;
+  --color-muted: #eceff1;
+  --color-muted-foreground: #475569;
+  --color-accent: #dee5f8;
+  --color-accent-foreground: #0f172a;
+  --color-highlight: #aa4f0b;
+  --color-border: #cbd5e1;
+  --color-input: #87909e;
+  --color-ring: #1d4ed8;
+  --color-sidebar: #f1f3f6;
+  --color-sidebar-foreground: #0f172a;
+  --color-sidebar-accent: #dee5f8;
+  --color-sidebar-border: #cbd5e1;
+}
+[data-palette='graphite-dev'] {
+  --color-background: #f6f8fa;
+  --color-foreground: #1f2328;
+  --color-card: #fcfdfd;
+  --color-card-foreground: #1f2328;
+  --color-primary: #0969da;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #e7e9eb;
+  --color-secondary-foreground: #1f2328;
+  --color-muted: #ebedf0;
+  --color-muted-foreground: #59636e;
+  --color-accent: #dae7f6;
+  --color-accent-foreground: #1f2328;
+  --color-highlight: #8c5f04;
+  --color-border: #d0d7de;
+  --color-input: #889098;
+  --color-ring: #0969da;
+  --color-sidebar: #f0f2f4;
+  --color-sidebar-foreground: #1f2328;
+  --color-sidebar-accent: #dae7f6;
+  --color-sidebar-border: #d0d7de;
+}
+[data-palette='nordic-frost'] {
+  --color-background: #f4f7fa;
+  --color-foreground: #1e2a38;
+  --color-card: #fbfcfd;
+  --color-card-foreground: #1e2a38;
+  --color-primary: #2f5f8f;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #e5e9ec;
+  --color-secondary-foreground: #1e2a38;
+  --color-muted: #e9edf0;
+  --color-muted-foreground: #4f6070;
+  --color-accent: #dce5ed;
+  --color-accent-foreground: #1e2a38;
+  --color-highlight: #a04a2a;
+  --color-border: #d2dce6;
+  --color-input: #84909c;
+  --color-ring: #2f5f8f;
+  --color-sidebar: #eef1f4;
+  --color-sidebar-foreground: #1e2a38;
+  --color-sidebar-accent: #dce5ed;
+  --color-sidebar-border: #d2dce6;
+}
+[data-palette='high-contrast-ink'] {
+  --color-background: #ffffff;
+  --color-foreground: #000000;
+  --color-card: #ffffff;
+  --color-card-foreground: #000000;
+  --color-primary: #000000;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #ededed;
+  --color-secondary-foreground: #000000;
+  --color-muted: #f2f2f2;
+  --color-muted-foreground: #404040;
+  --color-accent: #e0e0e0;
+  --color-accent-foreground: #000000;
+  --color-highlight: #0033cc;
+  --color-border: #6b6b6b;
+  --color-input: #949494;
+  --color-ring: #000000;
+  --color-sidebar: #f7f7f7;
+  --color-sidebar-foreground: #000000;
+  --color-sidebar-accent: #e0e0e0;
+  --color-sidebar-border: #6b6b6b;
+}

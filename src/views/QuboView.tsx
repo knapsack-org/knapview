@@ -1,0 +1,441 @@
+'use client';
+
+import { useState } from 'react';
+import { BarChart } from '@/charts/BarChart';
+import { BoxPlot } from '@/charts/BoxPlot';
+import { ScatterChart } from '@/charts/ScatterChart';
+import { AlgoChip, ChipText, EmptyState, Grid, KpiTile, Notice, PageTitle, Select, Tiles } from '@/components/bits';
+import { DataTable, tableData, type Column } from '@/components/DataTable';
+import { WidgetCard } from '@/components/WidgetCard';
+import { detailBool, detailNum } from '@/data/normalize';
+import type { Run } from '@/data/schema';
+import { PARTS, STATUS, algoColor, algoShort, familyColor, familyShape } from '@/domain/colors';
+import { algoLabel, exactAlgos, familyStats, headToHead, quboAlgos, rows, timeRatio, wallTime } from '@/domain/selectors';
+import { finite, median } from '@/domain/stats';
+import { instanceHref, useNavigate } from '@/lib/nav';
+import { useRuns } from '@/state/RunsProvider';
+import { algoCategories, algoChipLabel, algoLegendItem, algoSeries, useLabels } from './common';
+
+interface Pair {
+  run: Run;
+  a: string;
+  b: string;
+}
+
+interface Many {
+  run: Run;
+  ids: string[];
+}
+
+/** W-60 — head-to-head on the gap. */
+export function W60HeadToHead({ run, a, b }: Pair) {
+  const { t, f } = useLabels();
+  const h = headToHead(run, a, b);
+  const s = (id: string) => run.summary.algorithms[id];
+  return (
+    <WidgetCard id="W-60" kind="plain" title={<ChipText template={t('w60.title')} algos={{ a, b }} />}>
+      <Tiles>
+        <KpiTile color={algoColor(a)} label={<ChipText template={t('w60.better')} algos={{ name: a }} />} value={f.int(h.aWins)} />
+        <KpiTile label={t('w60.ties')} value={f.int(h.ties)} hint={t('w60.of', { n: h.n })} />
+        <KpiTile color={algoColor(b)} label={<ChipText template={t('w60.better')} algos={{ name: b }} />} value={f.int(h.bWins)} />
+        {[a, b].map((id) => (
+          <KpiTile
+            key={id}
+            color={algoColor(id)}
+            label={
+              <>
+                <AlgoChip id={id} /> {t('col.meanGap')}
+              </>
+            }
+            value={f.pct(s(id)?.mean_gap_percent)}
+            hint={`${t('col.optimal')}: ${f.int(s(id)?.num_optimal)} / ${f.int(run.instances.length)}`}
+          />
+        ))}
+      </Tiles>
+      {h.n > 0 && h.ties === h.n && (
+        <div className="mt-3">
+          <Notice>
+            <ChipText template={t('w60.identical')} algos={{ a, b }} />
+          </Notice>
+        </div>
+      )}
+    </WidgetCard>
+  );
+}
+
+/** W-61 — gap of one variant against the other, instance by instance. */
+export function W61GapVsGap({ run, a, b }: Pair) {
+  const { t, f, family, noData, familyLegend } = useLabels();
+  const go = useNavigate();
+  return (
+    <WidgetCard
+      id="W-61"
+      title={t('w61.title')}
+      subtitle={<ChipText template={t('w61.subtitle')} algos={{ a, b }} />}
+      data={{
+        columns: [t('col.instance'), t('col.family'), `${t('col.gapOf')} ${a}`, `${t('col.gapOf')} ${b}`],
+        rows: run.instances.map((i) => [i.id, i.family, i.results[a]?.gap_percent ?? null, i.results[b]?.gap_percent ?? null]),
+      }}
+    >
+      <ScatterChart
+        points={run.instances.map((i) => ({
+          key: String(i.id),
+          x: i.results[a]?.gap_percent ?? null,
+          y: i.results[b]?.gap_percent ?? null,
+          color: familyColor(i.family),
+          shape: familyShape(i.family),
+          tip: [`${t('col.instance')} ${i.id}`, family(i.family), `${algoShort(a)}: ${f.pct(i.results[a]?.gap_percent)}`, `${algoShort(b)}: ${f.pct(i.results[b]?.gap_percent)}`],
+          onClick: () => go(instanceHref(i.id)),
+        }))}
+        xLabel={`${t('col.gapOf')} ${algoShort(a)} (%)`}
+        yLabel={`${t('col.gapOf')} ${algoShort(b)} (%)`}
+        xFormat={(v) => f.num(v, 1)}
+        yFormat={(v) => f.num(v, 1)}
+        diagonal
+        zero
+        legend={familyLegend(run)}
+        ariaLabel={t('w61.title')}
+        noData={noData}
+      />
+    </WidgetCard>
+  );
+}
+
+/** W-62 — mean gap per family. */
+export function W62GapByFamily({ run, ids }: Many) {
+  const { t, f, noData, familyCategories } = useLabels();
+  const stats = Object.fromEntries(ids.map((id) => [id, familyStats(run, id)]));
+  const get = (fam: string, id: string) => stats[id]?.find((s) => s.family === fam)?.meanGap ?? null;
+  const cats = familyCategories(run);
+  return (
+    <WidgetCard
+      id="W-62"
+      title={t('w62.title')}
+      data={{ columns: [t('col.family'), ...ids], rows: cats.map((c) => [c.key, ...ids.map((id) => get(c.key, id))]) }}
+    >
+      <BarChart
+        categories={cats}
+        series={algoSeries(ids)}
+        value={get}
+        showValues
+        axisLabel={t('axis.meanGap')}
+        format={(v) => f.num(v, 2)}
+        ariaLabel={t('w62.title')}
+        noData={noData}
+      />
+    </WidgetCard>
+  );
+}
+
+/** W-63 — size of the QUBO model: binary variables and slack bits against the number of items. */
+export function W63ModelSize({ run, ids }: Many) {
+  const { t, f, noData } = useLabels();
+  const points = ids.flatMap((id) =>
+    rows(run, id).flatMap((r) =>
+      (['variables', 'slack_bits'] as const).map((key) => ({
+        key: `${id}|${key}|${r.inst.id}`,
+        x: r.inst.n,
+        y: detailNum(r.res.details, key),
+        color: algoColor(id),
+        hollow: key === 'slack_bits',
+        tip: [`${t('col.instance')} ${r.inst.id} · ${algoShort(id)}`, `${t('axis.items')}: ${r.inst.n}`, `${t(key === 'variables' ? 'w63.variables' : 'w63.slackBits')}: ${f.int(detailNum(r.res.details, key))}`],
+      })),
+    ),
+  );
+  return (
+    <WidgetCard
+      id="W-63"
+      title={t('w63.title')}
+      subtitle={t('w63.subtitle')}
+      data={{
+        columns: [t('col.instance'), t('axis.items'), ...ids.flatMap((id) => [`${id} ${t('w63.variables')}`, `${id} ${t('w63.slackBits')}`])],
+        rows: run.instances.map((i) => [
+          i.id,
+          i.n,
+          ...ids.flatMap((id) => [detailNum(i.results[id]?.details ?? {}, 'variables'), detailNum(i.results[id]?.details ?? {}, 'slack_bits')]),
+        ]),
+      }}
+    >
+      <ScatterChart
+        points={points}
+        xLabel={t('axis.items')}
+        yLabel={t('w63.bits')}
+        xFormat={(v) => f.int(v)}
+        yFormat={(v) => f.int(v)}
+        zero
+        legend={ids.flatMap((id) => [
+          algoLegendItem(id, `{chip} · ${t('w63.variables')}`, { shape: 'circle' }),
+          algoLegendItem(id, `{chip} · ${t('w63.slackBits')}`, { shape: 'circle', hollow: true }),
+        ])}
+        ariaLabel={t('w63.title')}
+        noData={noData}
+      />
+    </WidgetCard>
+  );
+}
+
+/** W-64 — where the time goes: build, solve, decode (medians). */
+export function W64TimeBreakdown({ run, ids }: Many) {
+  const { t, f, noData } = useLabels();
+  const phases = [
+    { key: 'build_time_s', label: t('w64.build'), color: PARTS[0] },
+    { key: 'solve_time_s', label: t('w64.solve'), color: PARTS[1] },
+    { key: 'decode_time_s', label: t('w64.decode'), color: PARTS[2] },
+  ];
+  const med = (id: string, key: string) => median(rows(run, id).map((r) => detailNum(r.res.details, key)));
+  return (
+    <WidgetCard
+      id="W-64"
+      title={t('w64.title')}
+      data={{ columns: [t('col.algorithm'), ...phases.map((p) => `${p.label} (s)`)], rows: ids.map((id) => [id, ...phases.map((p) => med(id, p.key))]) }}
+    >
+      <BarChart
+        categories={algoCategories(run, ids)}
+        series={phases}
+        value={med}
+        mode="stacked"
+        horizontal
+        axisLabel={t('axis.medianTime')}
+        format={f.dur}
+        ariaLabel={t('w64.title')}
+        noData={noData}
+      />
+    </WidgetCard>
+  );
+}
+
+/** W-65 — search effort: tabu iterations and move evaluations. */
+export function W65SearchEffort({ run, ids }: Many) {
+  const { t, f, noData, statLabels } = useLabels();
+  const group = (of: (id: string) => (number | null)[]) => ids.map((id) => ({ key: id, ...algoChipLabel(id), color: algoColor(id), values: finite(of(id)) }));
+  return (
+    <WidgetCard
+      id="W-65"
+      title={t('w65.title')}
+      logToggle
+      data={{
+        columns: [t('col.instance'), ...ids.flatMap((id) => [`${id} ${t('w65.iterations')}`, `${id} ${t('col.operations')}`])],
+        rows: run.instances.map((i) => [i.id, ...ids.flatMap((id) => [detailNum(i.results[id]?.details ?? {}, 'iterations'), i.results[id]?.cost.operations ?? null])]),
+      }}
+    >
+      {({ log }) => (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <BoxPlot
+            groups={group((id) => rows(run, id).map((r) => detailNum(r.res.details, 'iterations')))}
+            log={log}
+            axisLabel={t('w65.iterations')}
+            format={(v) => f.int(v)}
+            height={260}
+            ariaLabel={t('w65.iterations')}
+            noData={noData}
+            statLabels={statLabels}
+          />
+          <BoxPlot
+            groups={group((id) => rows(run, id).map((r) => r.res.cost.operations))}
+            log={log}
+            axisLabel={t('col.operations')}
+            format={(v) => f.int(v)}
+            height={260}
+            ariaLabel={t('col.operations')}
+            noData={noData}
+            statLabels={statLabels}
+          />
+        </div>
+      )}
+    </WidgetCard>
+  );
+}
+
+function feasibility(run: Run, id: string) {
+  const out = { direct: 0, repaired: 0, infeasible: 0 };
+  for (const r of rows(run, id)) {
+    if (!r.res.feasible) out.infeasible += 1;
+    else if (detailBool(r.res.details, 'feasible_before_repair') === false || detailBool(r.res.details, 'repaired') === true) out.repaired += 1;
+    else out.direct += 1;
+  }
+  return out;
+}
+
+/** W-66 — feasibility of the raw QUBO solution. */
+export function W66Feasibility({ run, ids }: Many) {
+  const { t, f, noData } = useLabels();
+  const series = [
+    { key: 'direct', label: t('w66.direct'), color: STATUS.good },
+    { key: 'repaired', label: t('w66.repaired'), color: STATUS.warning },
+    { key: 'infeasible', label: t('status.infeasible'), color: STATUS.critical },
+  ];
+  const data = Object.fromEntries(ids.map((id) => [id, feasibility(run, id)]));
+  return (
+    <WidgetCard
+      id="W-66"
+      title={t('w66.title')}
+      data={{ columns: [t('col.algorithm'), ...series.map((s) => s.label)], rows: ids.map((id) => [id, data[id].direct, data[id].repaired, data[id].infeasible]) }}
+    >
+      <BarChart
+        categories={algoCategories(run, ids)}
+        series={series}
+        value={(id, k) => data[id]?.[k as keyof (typeof data)[string]] ?? 0}
+        mode="stacked"
+        horizontal
+        axisLabel={t('axis.instances')}
+        format={(v) => f.int(v)}
+        ariaLabel={t('w66.title')}
+        noData={noData}
+      />
+    </WidgetCard>
+  );
+}
+
+/** W-67 — memory of the QUBO model against the working memory of the reference algorithm. */
+export function W67Memory({ run, ids }: Many) {
+  const { t, f, noData } = useLabels();
+  const ref = run.reference_algorithm;
+  const refMem = (id: number) => run.instances.find((i) => i.id === id)?.results[ref]?.cost.working_memory_bytes ?? null;
+  return (
+    <WidgetCard
+      id="W-67"
+      title={<ChipText template={t('w67.title')} algos={{ ref }} />}
+      subtitle={t('w67.subtitle')}
+      logToggle
+      data={{
+        columns: [t('col.instance'), `${ref} (B)`, ...ids.map((id) => `${id} (B)`)],
+        rows: run.instances.map((i) => [i.id, refMem(i.id), ...ids.map((id) => detailNum(i.results[id]?.details ?? {}, 'model_memory_bytes'))]),
+      }}
+    >
+      {({ log }) => (
+        <ScatterChart
+          points={ids.flatMap((id) =>
+            rows(run, id).map((r) => ({
+              key: `${id}|${r.inst.id}`,
+              x: refMem(r.inst.id),
+              y: detailNum(r.res.details, 'model_memory_bytes'),
+              color: algoColor(id),
+              tip: [
+                `${t('col.instance')} ${r.inst.id} · ${algoShort(id)}`,
+                `${ref}: ${f.bytes(refMem(r.inst.id))}`,
+                `${t('w67.model')}: ${f.bytes(detailNum(r.res.details, 'model_memory_bytes'))}`,
+              ],
+            })),
+          )}
+          xLabel={t('w67.refMemory', { ref: algoShort(ref) })}
+          yLabel={t('w67.model')}
+          xLog={log}
+          yLog={log}
+          xFormat={f.bytes}
+          yFormat={f.bytes}
+          diagonal
+          legend={ids.length > 1 ? ids.map((id) => algoLegendItem(id, '', { shape: 'circle' })) : undefined}
+          ariaLabel={t('w67.title', { ref: algoShort(ref) })}
+          noData={noData}
+        />
+      )}
+    </WidgetCard>
+  );
+}
+
+interface VsExact {
+  variant: string;
+  exact: string;
+  meanGap: number | null;
+  optimal: number | null;
+  variantTime: number | null;
+  exactTime: number | null;
+  ratio: number | null;
+}
+
+/** W-68 — each QUBO variant against each exact method. */
+export function W68VsExact({ run, ids }: Many) {
+  const { t, f } = useLabels();
+  const data: VsExact[] = ids.flatMap((variant) =>
+    exactAlgos(run).map((exact) => ({
+      variant,
+      exact,
+      meanGap: run.summary.algorithms[variant]?.mean_gap_percent ?? null,
+      optimal: run.summary.algorithms[variant]?.num_optimal ?? null,
+      variantTime: median(rows(run, variant).map((r) => wallTime(r.res))),
+      exactTime: median(rows(run, exact).map((r) => wallTime(r.res))),
+      ratio: median(run.instances.map((i) => timeRatio(i, variant, exact))),
+    })),
+  );
+  const columns: Column<VsExact>[] = [
+    { key: 'variant', header: t('w68.variant'), value: (r) => r.variant, cell: (r) => <AlgoChip id={r.variant} /> },
+    { key: 'exact', header: t('w68.exact'), value: (r) => r.exact, cell: (r) => <AlgoChip id={r.exact} /> },
+    { key: 'gap', header: t('col.meanGap'), align: 'right', value: (r) => r.meanGap, cell: (r) => f.pct(r.meanGap) },
+    { key: 'opt', header: t('col.optimal'), align: 'right', value: (r) => r.optimal, cell: (r) => f.int(r.optimal) },
+    { key: 'vt', header: t('w68.variantTime'), align: 'right', value: (r) => r.variantTime, cell: (r) => f.dur(r.variantTime) },
+    { key: 'et', header: t('w68.exactTime'), align: 'right', value: (r) => r.exactTime, cell: (r) => f.dur(r.exactTime) },
+    { key: 'ratio', header: t('w68.ratio'), align: 'right', value: (r) => r.ratio, cell: (r) => f.ratio(r.ratio) },
+  ];
+  return (
+    <WidgetCard id="W-68" kind="table" title={t('w68.title')} subtitle={t('w68.subtitle')} data={tableData(columns, data)}>
+      <DataTable columns={columns} rows={data} rowKey={(r) => `${r.variant}|${r.exact}`} sortLabel={t('common.sortBy')} empty={t('common.noData')} />
+    </WidgetCard>
+  );
+}
+
+function Loaded({ run }: { run: Run }) {
+  const { t } = useLabels();
+  const variants = quboAlgos(run);
+  const [a, setA] = useState(variants[0] ?? '');
+  const [b, setB] = useState(variants[1] ?? '');
+
+  if (variants.length === 0) {
+    return (
+      <div className="space-y-6">
+        <PageTitle intro={t('page.qubo.intro')} />
+        <Notice tone="warning">{t('page.qubo.none')}</Notice>
+      </div>
+    );
+  }
+  const pair = b && b !== a;
+  const ids = pair ? [a, b] : [a];
+  const options = variants.map((v) => ({ value: v, label: `${algoShort(v)} — ${algoLabel(run, v)}` }));
+  return (
+    <div className="space-y-6">
+      <PageTitle intro={t('page.qubo.intro')}>
+        <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <Select label={t('page.qubo.variantA')} value={a} options={options} onChange={setA} />
+            <AlgoChip id={a} />
+          </div>
+          {variants.length > 1 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <Select label={t('page.qubo.variantB')} value={b} options={options} onChange={setB} />
+              <AlgoChip id={b} />
+            </div>
+          )}
+        </div>
+      </PageTitle>
+      {pair ? (
+        <>
+          <W60HeadToHead run={run} a={a} b={b} />
+          <Grid>
+            <W61GapVsGap run={run} a={a} b={b} />
+            <W62GapByFamily run={run} ids={ids} />
+          </Grid>
+        </>
+      ) : (
+        <>
+          <Notice>{t('page.qubo.single')}</Notice>
+          <W62GapByFamily run={run} ids={ids} />
+        </>
+      )}
+      <Grid>
+        <W63ModelSize run={run} ids={ids} />
+        <W67Memory run={run} ids={ids} />
+      </Grid>
+      <Grid>
+        <W64TimeBreakdown run={run} ids={ids} />
+        <W66Feasibility run={run} ids={ids} />
+      </Grid>
+      <W65SearchEffort run={run} ids={ids} />
+      <W68VsExact run={run} ids={ids} />
+    </div>
+  );
+}
+
+export function QuboView() {
+  const { active } = useRuns();
+  if (!active) return <EmptyState />;
+  return <Loaded key={`${active.slot}-${active.run.created}`} run={active.run} />;
+}
