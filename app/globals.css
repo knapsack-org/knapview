@@ -219,3 +219,123 @@ svg[data-chart] text {
   --color-sidebar-accent: #e0e0e0;
   --color-sidebar-border: #6b6b6b;
 }
+
+/*
+ * Dark variant of the palette, scoped to an element: the side menu and the widget headers carry
+ * the class "dark" (values copied from the dark blocks of the design system's themes.css).
+ * ".dark" alone is the default palette (Zinc Minimal); a palette selector is more specific and wins.
+ */
+.dark,
+[data-palette='zinc-minimal'] .dark {
+  --color-background: #09090b;
+  --color-foreground: #fafafa;
+  --color-card: #151517;
+  --color-card-foreground: #fafafa;
+  --color-primary: #fafafa;
+  --color-primary-foreground: #18181b;
+  --color-secondary: #28282a;
+  --color-secondary-foreground: #fafafa;
+  --color-muted: #212123;
+  --color-muted-foreground: #a6a6af;
+  --color-accent: #39393b;
+  --color-accent-foreground: #fafafa;
+  --color-highlight: #60a5fa;
+  --color-border: #3f3f46;
+  --color-input: #64646a;
+  --color-ring: #fafafa;
+  --color-sidebar: #151517;
+  --color-sidebar-foreground: #fafafa;
+  --color-sidebar-accent: #39393b;
+  --color-sidebar-border: #3f3f46;
+}
+[data-palette='ocean-blue'] .dark {
+  --color-background: #0b1220;
+  --color-foreground: #e2e8f0;
+  --color-card: #171e2b;
+  --color-card-foreground: #e2e8f0;
+  --color-primary: #60a5fa;
+  --color-primary-foreground: #0b1220;
+  --color-secondary: #272e3b;
+  --color-secondary-foreground: #e2e8f0;
+  --color-muted: #202735;
+  --color-muted-foreground: #94a3b8;
+  --color-accent: #1c2f4c;
+  --color-accent-foreground: #e2e8f0;
+  --color-highlight: #fbbf24;
+  --color-border: #1e293b;
+  --color-input: #5d697b;
+  --color-ring: #60a5fa;
+  --color-sidebar: #171e2b;
+  --color-sidebar-foreground: #e2e8f0;
+  --color-sidebar-accent: #1c2f4c;
+  --color-sidebar-border: #1e293b;
+}
+[data-palette='graphite-dev'] .dark {
+  --color-background: #0d1117;
+  --color-foreground: #e6edf3;
+  --color-card: #191d23;
+  --color-card-foreground: #e6edf3;
+  --color-primary: #58a6ff;
+  --color-primary-foreground: #0d1117;
+  --color-secondary: #292e34;
+  --color-secondary-foreground: #e6edf3;
+  --color-muted: #23272d;
+  --color-muted-foreground: #8d96a0;
+  --color-accent: #1c2f45;
+  --color-accent-foreground: #e6edf3;
+  --color-highlight: #e3b341;
+  --color-border: #30363d;
+  --color-input: #616971;
+  --color-ring: #58a6ff;
+  --color-sidebar: #191d23;
+  --color-sidebar-foreground: #e6edf3;
+  --color-sidebar-accent: #1c2f45;
+  --color-sidebar-border: #30363d;
+}
+[data-palette='nordic-frost'] .dark {
+  --color-background: #232933;
+  --color-foreground: #eceff4;
+  --color-card: #2e343d;
+  --color-card-foreground: #eceff4;
+  --color-primary: #88c0d0;
+  --color-primary-foreground: #232933;
+  --color-secondary: #3d434c;
+  --color-secondary-foreground: #eceff4;
+  --color-muted: #373d46;
+  --color-muted-foreground: #b9c3d3;
+  --color-accent: #374752;
+  --color-accent-foreground: #eceff4;
+  --color-highlight: #eba487;
+  --color-border: #4c566a;
+  --color-input: #777f8d;
+  --color-ring: #88c0d0;
+  --color-sidebar: #2e343d;
+  --color-sidebar-foreground: #eceff4;
+  --color-sidebar-accent: #374752;
+  --color-sidebar-border: #4c566a;
+}
+[data-palette='high-contrast-ink'] .dark {
+  --color-background: #000000;
+  --color-foreground: #ffffff;
+  --color-card: #0d0d0d;
+  --color-card-foreground: #ffffff;
+  --color-primary: #ffffff;
+  --color-primary-foreground: #000000;
+  --color-secondary: #212121;
+  --color-secondary-foreground: #ffffff;
+  --color-muted: #1a1a1a;
+  --color-muted-foreground: #c7c7c7;
+  --color-accent: #333333;
+  --color-accent-foreground: #ffffff;
+  --color-highlight: #7aa7ff;
+  --color-border: #8a8a8a;
+  --color-input: #606060;
+  --color-ring: #ffffff;
+  --color-sidebar: #0d0d0d;
+  --color-sidebar-foreground: #ffffff;
+  --color-sidebar-accent: #333333;
+  --color-sidebar-border: #8a8a8a;
+}
+.dark {
+  color-scheme: dark;
+}

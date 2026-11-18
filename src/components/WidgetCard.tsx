@@ -184,7 +184,8 @@ export function WidgetCard({
       aria-labelledby={`${id}-title`}
       className={`widget group/widget border-border bg-card hover:border-input rounded-xl border shadow-sm transition-[border-color,box-shadow] duration-150 hover:shadow-md ${className}`}
     >
-      <header className="border-border flex items-center justify-between gap-3 border-b px-4 py-2 md:px-5">
+      {/* Dark variant of the palette (globals.css); the radius is the card's minus its 1 px border. */}
+      <header className="dark border-border bg-card flex items-center justify-between gap-3 rounded-t-[calc(var(--radius-xl)-1px)] border-b px-4 py-2 md:px-5">
         <h2
           id={`${id}-title`}
           className="text-foreground flex min-w-0 scroll-mt-48 flex-wrap items-center gap-x-2 gap-y-1 py-1 text-lg font-semibold tracking-tight md:scroll-mt-28"

@@ -78,7 +78,7 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen">
       <aside
         aria-label={t('menu.label')}
-        className={`fixed inset-y-0 left-0 z-40 flex w-72 flex-col gap-2 overflow-y-auto border-r border-sidebar-border bg-sidebar p-3 transition-[transform,width] duration-150 md:sticky md:top-0 md:h-screen md:translate-x-0 ${
+        className={`dark fixed inset-y-0 left-0 z-40 flex w-72 flex-col gap-2 overflow-y-auto border-r border-sidebar-border bg-sidebar p-3 transition-[transform,width] duration-150 md:sticky md:top-0 md:h-screen md:translate-x-0 ${
           open ? 'translate-x-0 shadow-lg' : '-translate-x-full'
         } ${collapsed ? 'md:w-16' : 'md:w-62'}`}
       >

@@ -52,7 +52,8 @@ export function SettingsView() {
                 {/* The swatches take their colours from the palette itself, scoped to this element. */}
                 <span aria-hidden="true" data-palette={p} className="flex gap-1">
                   <span className="h-5 w-7 rounded-sm border border-border bg-background" />
-                  <span className="h-5 w-7 rounded-sm border border-border bg-sidebar" />
+                  {/* The side menu and widget headers use the dark variant. */}
+                  <span className="dark h-5 w-7 rounded-sm border border-border bg-sidebar" />
                   <span className="h-5 w-7 rounded-sm bg-primary" />
                   <span className="h-5 w-7 rounded-sm bg-highlight" />
                 </span>
