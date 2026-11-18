@@ -25,6 +25,7 @@ const OPTIMUM = '__optimum__';
 /** W-50 — header with previous / next navigation. */
 export function W50Header({ run, inst }: P) {
   const { t, f, family } = useLabels();
+  const go = useNavigate();
   const index = run.instances.findIndex((i) => i.id === inst.id);
   const prev = run.instances[index - 1];
   const next = run.instances[index + 1];
@@ -60,7 +61,13 @@ export function W50Header({ run, inst }: P) {
             </dd>
           </div>
         </dl>
-        <nav aria-label={t('w50.nav')} className="flex gap-2">
+        <nav aria-label={t('w50.nav')} className="flex flex-wrap items-center gap-2">
+          <Select
+            label={t('col.instance')}
+            value={String(inst.id)}
+            options={run.instances.map((i) => ({ value: String(i.id), label: `${i.id} · n = ${i.n}` }))}
+            onChange={(id) => go(instanceHref(Number(id)))}
+          />
           {prev ? (
             <Link href={instanceHref(prev.id)} className={link} aria-label={`${t('w50.previous')} (${prev.id})`}>
               <Icon name="prev" size={16} />
@@ -321,7 +328,6 @@ export function W56Details({ run, inst }: P) {
 export function InstanceView() {
   const { t } = useLabels();
   const { active } = useRuns();
-  const go = useNavigate();
   const wanted = useQueryParam('id');
   if (!active) return <EmptyState />;
   const { run } = active;
@@ -329,14 +335,7 @@ export function InstanceView() {
   const inst = found ?? run.instances[0];
   return (
     <div className="space-y-6">
-      <PageTitle intro={t('page.instance.intro')}>
-        <Select
-          label={t('col.instance')}
-          value={String(inst.id)}
-          options={run.instances.map((i) => ({ value: String(i.id), label: `${i.id} · n = ${i.n}` }))}
-          onChange={(id) => go(instanceHref(Number(id)))}
-        />
-      </PageTitle>
+      <PageTitle intro={t('page.instance.intro')} />
       {wanted !== null && !found && <Notice tone="warning">{t('page.instance.unknown', { id: wanted })}</Notice>}
       {/* The key resets the per-instance choices (selected solution) when the instance changes. */}
       <div key={inst.id} className="space-y-6">

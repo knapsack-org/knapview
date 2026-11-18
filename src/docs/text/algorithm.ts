@@ -22,7 +22,7 @@ export const ALGORITHM: DocTexts = {
         },
         {
           name: 'Choice of algorithm',
-          value: 'The selector at the top of the page, or `?id=<algorithm>` in the address.',
+          value: 'The selector in this card, or `?id=<algorithm>` in the address.',
         },
       ],
       representation: [
@@ -51,7 +51,7 @@ export const ALGORITHM: DocTexts = {
         },
         {
           name: 'Choix de l’algorithme',
-          value: 'Le sélecteur en haut de la page, ou `?id=<algorithme>` dans l’adresse.',
+          value: 'Le sélecteur de cette carte, ou `?id=<algorithme>` dans l’adresse.',
         },
       ],
       representation: [

@@ -22,6 +22,7 @@ interface P {
 /** W-30 — identity: the optimal count as headline, the other key figures as a fact list. */
 export function W30Identity({ run, algo }: P) {
   const { t, f } = useLabels();
+  const go = useNavigate();
   const s = run.summary.algorithms[algo];
   const n = run.instances.length;
   const fact = (label: string, value: string, extra?: string) => (
@@ -43,6 +44,14 @@ export function W30Identity({ run, algo }: P) {
         </>
       }
     >
+      <div className="mb-4">
+        <Select
+          label={t('col.algorithm')}
+          value={algo}
+          options={run.algorithms.map((a) => ({ value: a, label: `${algoShort(a)} — ${algoLabel(run, a)}` }))}
+          onChange={(a) => go(algorithmHref(a))}
+        />
+      </div>
       <div className="grid items-start gap-6 md:grid-cols-2 md:gap-8">
         <div className="flex flex-col gap-2.5">
           <div className="text-sm text-muted-foreground">{t('w30.optimalFound')}</div>
@@ -285,24 +294,13 @@ export function W35Hardest({ run, algo }: P) {
 export function AlgorithmView() {
   const { t } = useLabels();
   const { active } = useRuns();
-  const go = useNavigate();
   const wanted = useQueryParam('id');
   if (!active) return <EmptyState />;
   const { run } = active;
   const algo = wanted && run.algorithms.includes(wanted) ? wanted : run.algorithms[0];
   return (
     <div className="space-y-6">
-      <PageTitle intro={t('page.algorithm.intro')}>
-        <div className="flex flex-wrap items-center gap-2">
-          <Select
-            label={t('col.algorithm')}
-            value={algo}
-            options={run.algorithms.map((a) => ({ value: a, label: `${algoShort(a)} — ${algoLabel(run, a)}` }))}
-            onChange={(a) => go(algorithmHref(a))}
-          />
-          <AlgoChip id={algo} />
-        </div>
-      </PageTitle>
+      <PageTitle intro={t('page.algorithm.intro')} />
       {wanted && wanted !== algo && <Notice tone="warning">{t('page.algorithm.unknown', { id: wanted })}</Notice>}
       <W30Identity run={run} algo={algo} />
       <Grid>

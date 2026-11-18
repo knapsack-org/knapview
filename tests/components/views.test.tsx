@@ -77,6 +77,7 @@ describe('pages show their widgets for the active run (FR-05)', () => {
     expect(html).toContain('/ 100 instances');
     expect(html).toContain('>Heuristic</span>');
     expect(html).toContain('max 4.80');
+    expect(html).toMatch(/id="W-30-title"[\s\S]*?<select/); // the algorithm selector sits in W-30
   });
 
   it('Algorithm detail: an exact method states that every gap is zero', () => {
@@ -96,7 +97,7 @@ describe('pages show their widgets for the active run (FR-05)', () => {
     expect(widgetIds(html)).toEqual(range(50, 56));
     expect(html).toContain('Instance 96');
     expect(html).toContain('of 2,609 total weight');
-    expect(html).toMatch(/<nav aria-label="Other instances"[^>]*><a href="\/instance\?id=95"/); // previous / next beside the facts
+    expect(html).toMatch(/<nav aria-label="Other instances"[^>]*>.*?<select[\s\S]*?<a href="\/instance\?id=95"/); // selector, previous / next beside the facts
   });
 
   it('QUBO focus: W-60 to W-68', () => {

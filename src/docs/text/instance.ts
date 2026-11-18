@@ -8,7 +8,7 @@ export const INSTANCE: DocTexts = {
         {
           name: 'Title',
           value:
-            'Instance id. Choose another with the selector at the top of the page or `?id=<id>` in the address.',
+            'Instance id. Choose another with the selector beside previous / next, or `?id=<id>` in the address.',
         },
         {
           name: 'Facts',
@@ -30,7 +30,7 @@ export const INSTANCE: DocTexts = {
         {
           name: 'Titre',
           value:
-            'Identifiant de l’instance. En choisir une autre avec le sélecteur en haut de la page ou `?id=<id>` dans l’adresse.',
+            'Identifiant de l’instance. En choisir une autre avec le sélecteur à côté de précédent / suivant, ou `?id=<id>` dans l’adresse.',
         },
         {
           name: 'Informations',
