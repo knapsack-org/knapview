@@ -190,7 +190,8 @@ export function ChartFrame({
 
   const tip: Tip = {
     show: (event, lines) => {
-      const box = ref.current?.getBoundingClientRect();
+      // The chart's own <svg> sits at the wrapper's top-left; reading it from the event keeps refs out of render.
+      const box = event.currentTarget.closest('svg[data-chart]')?.getBoundingClientRect();
       if (!box) return;
       setTipState({ x: event.clientX - box.left, y: event.clientY - box.top, lines });
     },

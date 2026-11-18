@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { makeFormat, type Format, type Locale } from '@/domain/format';
 import { en, type Key } from './en';
 import { fr } from './fr';
@@ -42,18 +42,22 @@ export function makeI18n(locale: Locale, setLocale: (l: Locale) => void = () => 
   };
 }
 
-export function LanguageProvider({ children, initial = 'en' }: { children: ReactNode; initial?: Locale }) {
-  const [locale, setLocaleState] = useState<Locale>(initial);
+function readSaved(): Locale | null {
+  try {
+    const saved = localStorage.getItem(LOCALE_KEY);
+    return saved === 'en' || saved === 'fr' ? saved : null;
+  } catch {
+    return null;
+  }
+}
 
-  // Read the saved language after hydration so server and client markup match.
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(LOCALE_KEY);
-      if (saved === 'en' || saved === 'fr') setLocaleState(saved);
-    } catch {
-      /* ignore */
-    }
-  }, []);
+const noSubscribe = () => () => {};
+
+export function LanguageProvider({ children, initial = 'en' }: { children: ReactNode; initial?: Locale }) {
+  // Saved language: null while prerendering and hydrating, so server and client markup match.
+  const saved = useSyncExternalStore(noSubscribe, readSaved, () => null);
+  const [chosen, setLocaleState] = useState<Locale | null>(null);
+  const locale = chosen ?? saved ?? initial;
 
   useEffect(() => {
     document.documentElement.lang = locale;
