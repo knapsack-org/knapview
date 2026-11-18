@@ -218,8 +218,6 @@ export const en = {
   'w24.title': 'Mean gap and mean time per family',
   'w25.title': 'Scaling: median time against instance size',
   'w26.title': 'Memory and operations',
-  'w26.subtitle': 'Secondary metrics. Operation counts use a different unit per algorithm and are not comparable with each other.',
-  'w26.open': 'Show memory and operations',
 
   'w30.exact': 'Exact',
   'w30.heuristic': 'Heuristic',

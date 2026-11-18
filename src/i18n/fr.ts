@@ -221,8 +221,6 @@ export const fr: Record<Key, string> = {
   'w24.title': 'Écart moyen et temps moyen par famille',
   'w25.title': 'Passage à l’échelle : temps médian selon la taille des instances',
   'w26.title': 'Mémoire et opérations',
-  'w26.subtitle': "Métriques secondaires. Les nombres d'opérations ont une unité différente par algorithme et ne sont pas comparables entre eux.",
-  'w26.open': 'Afficher la mémoire et les opérations',
 
   'w30.exact': 'Exact',
   'w30.heuristic': 'Heuristique',

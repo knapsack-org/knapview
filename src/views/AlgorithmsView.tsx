@@ -228,61 +228,86 @@ export function W25Scaling({ run }: P) {
   );
 }
 
-/** W-26 — secondary metrics: working memory and operations (collapsed by default). */
+/** W-26 — secondary metrics: working memory (chart) and operations (table). */
 export function W26MemoryOperations({ run }: P) {
   const { t, f, noData } = useLabels();
   const s = (a: string) => run.summary.algorithms[a];
+  const columns: Column<string>[] = [
+    {
+      key: 'id',
+      header: t('col.algorithm'),
+      value: (a) => a,
+      cell: (a) => (
+        <Link href={algorithmHref(a)} className="rounded-sm underline-offset-2 hover:underline">
+          <AlgoChip id={a} />
+        </Link>
+      ),
+    },
+    {
+      key: 'mean',
+      header: t('col.meanOperations'),
+      align: 'right',
+      value: (a) => s(a)?.mean_operations ?? null,
+      cell: (a) => f.num(s(a)?.mean_operations, 0),
+    },
+    {
+      key: 'max',
+      header: t('col.maxOperations'),
+      align: 'right',
+      value: (a) => s(a)?.max_operations ?? null,
+      cell: (a) => f.int(s(a)?.max_operations),
+    },
+    {
+      key: 'unit',
+      header: t('col.unit'),
+      value: (a) => s(a)?.operations_unit ?? null,
+      cell: (a) => <span className="text-muted-foreground">{s(a)?.operations_unit ?? f.na}</span>,
+    },
+  ];
   return (
     <WidgetCard
       id="W-26"
       title={t('w26.title')}
-      subtitle={t('w26.subtitle')}
       logToggle
       data={{
-        columns: [t('col.algorithm'), t('col.medianMemory'), t('col.meanOperations'), t('col.maxOperations'), t('col.unit')],
-        rows: run.algorithms.map((a) => [a, s(a)?.median_working_memory_bytes ?? null, s(a)?.mean_operations ?? null, s(a)?.max_operations ?? null, s(a)?.operations_unit ?? null]),
+        columns: [
+          t('col.algorithm'),
+          t('col.medianMemory'),
+          t('col.meanOperations'),
+          t('col.maxOperations'),
+          t('col.unit'),
+        ],
+        rows: run.algorithms.map((a) => [
+          a,
+          s(a)?.median_working_memory_bytes ?? null,
+          s(a)?.mean_operations ?? null,
+          s(a)?.max_operations ?? null,
+          s(a)?.operations_unit ?? null,
+        ]),
       }}
     >
       {({ log }) => (
-        <details>
-          <summary className="cursor-pointer text-sm text-muted-foreground">{t('w26.open')}</summary>
-          <div className="mt-3 grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <BarChart
-              categories={algoCategories(run)}
-              series={[{ key: 'm', label: t('col.medianMemory'), color: algoColor('') }]}
-              value={(a) => s(a)?.median_working_memory_bytes ?? null}
-              horizontal
-              log={log}
-              showValues
-              axisLabel={t('col.medianMemory')}
-              format={f.bytes}
-              ariaLabel={t('col.medianMemory')}
-              noData={noData}
-            />
-            <table className="self-start text-sm">
-              <thead>
-                <tr className="text-left text-foreground">
-                  <th className="pr-4 pb-1">{t('col.algorithm')}</th>
-                  <th className="pr-4 pb-1 text-right">{t('col.meanOperations')}</th>
-                  <th className="pr-4 pb-1 text-right">{t('col.maxOperations')}</th>
-                  <th className="pb-1">{t('col.unit')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {run.algorithms.map((a) => (
-                  <tr key={a} className="text-muted-foreground">
-                    <td className="pr-4 py-0.5">
-                      <AlgoChip id={a} />
-                    </td>
-                    <td className="pr-4 py-0.5 text-right tabular-nums">{f.num(s(a)?.mean_operations, 0)}</td>
-                    <td className="pr-4 py-0.5 text-right tabular-nums">{f.int(s(a)?.max_operations)}</td>
-                    <td className="py-0.5">{s(a)?.operations_unit ?? f.na}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </details>
+        <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_auto]">
+          <BarChart
+            categories={algoCategories(run)}
+            series={[{ key: 'm', label: t('col.medianMemory'), color: algoColor('') }]}
+            value={(a) => s(a)?.median_working_memory_bytes ?? null}
+            horizontal
+            log={log}
+            showValues
+            axisLabel={t('col.medianMemory')}
+            format={f.bytes}
+            ariaLabel={t('col.medianMemory')}
+            noData={noData}
+          />
+          <DataTable
+            columns={columns}
+            rows={run.algorithms}
+            rowKey={(a) => a}
+            sortLabel={t('common.sortBy')}
+            empty={t('common.noData')}
+          />
+        </div>
       )}
     </WidgetCard>
   );

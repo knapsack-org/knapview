@@ -357,15 +357,15 @@ export const ALGORITHMS: DocTexts = {
   },
   'W-26': {
     en: {
-      goal: 'How much memory does each algorithm use, and how much work does it count? These are secondary measures, kept out of the way until needed.',
+      goal: 'How much memory does each algorithm use, and how much work does it count? These are secondary measures, shown below the quality and time widgets.',
       parameters: [
-        { name: 'Layout', value: 'Collapsed section; open it with “Show memory and operations”.' },
+        { name: 'Layout', value: 'Chart and table side by side, stacked on narrow screens.' },
         {
           name: 'Chart',
           value:
             'Horizontal bars of `median_working_memory_bytes` per algorithm, log scale by default, linear from the Scale menu.',
         },
-        { name: 'Table', value: 'Mean and max operations with `operations_unit`, per algorithm.' },
+        { name: 'Table', value: 'Mean and max operations with `operations_unit`, per algorithm; sortable, algorithm chips link to the algorithm page.' },
         {
           name: 'Data and exports',
           value:
@@ -375,22 +375,22 @@ export const ALGORITHMS: DocTexts = {
       representation: [
         'Memory has one unit for every algorithm, so it gets a bar chart; operations do not (DP counts table cells, BnB and ILP nodes, QUBO move evaluations), so they get a table and no common axis.',
         'Log scale for memory: in the Python reference run the medians go from 928 B (ILP) to 175 kB (DP, whose table grows with n × capacity).',
-        'Collapsed by default because the study questions are quality and time; these figures explain the cost, they do not rank the methods.',
+        'Last on the page because the study questions are quality and time; these figures explain the cost, they do not rank the methods.',
       ],
     },
     fr: {
-      goal: 'Combien de mémoire chaque algorithme utilise-t-il, et combien de travail compte-t-il ? Ce sont des mesures secondaires, repliées tant qu’on n’en a pas besoin.',
+      goal: 'Combien de mémoire chaque algorithme utilise-t-il, et combien de travail compte-t-il ? Ce sont des mesures secondaires, affichées sous les widgets de qualité et de temps.',
       parameters: [
         {
           name: 'Disposition',
-          value: 'Section repliée ; l’ouvrir avec « Afficher la mémoire et les opérations ».',
+          value: 'Graphique et tableau côte à côte, empilés sur écran étroit.',
         },
         {
           name: 'Graphique',
           value:
             'Barres horizontales de `median_working_memory_bytes` par algorithme, échelle log par défaut, linéaire depuis le menu Échelle.',
         },
-        { name: 'Tableau', value: 'Opérations moyennes et max avec `operations_unit`, par algorithme.' },
+        { name: 'Tableau', value: 'Opérations moyennes et max avec `operations_unit`, par algorithme ; triable, les puces d’algorithme mènent à sa page.' },
         {
           name: 'Données et exports',
           value:
@@ -400,7 +400,7 @@ export const ALGORITHMS: DocTexts = {
       representation: [
         'La mémoire a la même unité pour tous les algorithmes : elle a un diagramme en barres ; pas les opérations (DP compte des cellules de table, BnB et ILP des nœuds, QUBO des évaluations de mouvement) : elles ont un tableau et pas d’axe commun.',
         'Échelle log pour la mémoire : dans le run Python de référence, les médianes vont de 928 o (ILP) à 175 ko (DP, dont la table croît avec n × capacité).',
-        'Repliée par défaut car les questions de l’étude sont la qualité et le temps ; ces chiffres expliquent le coût, ils ne classent pas les méthodes.',
+        'En dernier sur la page car les questions de l’étude sont la qualité et le temps ; ces chiffres expliquent le coût, ils ne classent pas les méthodes.',
       ],
     },
   },
