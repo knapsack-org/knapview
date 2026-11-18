@@ -19,7 +19,7 @@ export const ALGORITHMS: DocTexts = {
           name: 'Missing values',
           value: '“n/a” when the file has `null`, for example mean operations of ILP with GLPK.',
         },
-        { name: 'Exports', value: 'Actions menu → Export: CSV of the table.' },
+        { name: 'Exports', value: 'Actions menu → Export: CSV, Excel or LaTeX table.' },
       ],
       representation: [
         'A table, because the point is exact values and many measures: the charts of this page show the shapes, this table gives the numbers behind them.',
@@ -46,7 +46,7 @@ export const ALGORITHMS: DocTexts = {
           value:
             '« n/d » quand le fichier contient `null`, par exemple les opérations moyennes de l’ILP avec GLPK.',
         },
-        { name: 'Exports', value: 'Menu d’actions → Export : CSV du tableau.' },
+        { name: 'Exports', value: 'Menu d’actions → Export : CSV, Excel ou tableau LaTeX.' },
       ],
       representation: [
         'Un tableau, car il s’agit de valeurs exactes et de nombreuses mesures : les graphiques de la page montrent les formes, ce tableau donne les nombres qui les sous-tendent.',
@@ -69,7 +69,8 @@ export const ALGORITHMS: DocTexts = {
         { name: 'Colour', value: 'Status colours: green optimal, amber feasible, red infeasible.' },
         {
           name: 'Data and exports',
-          value: 'Actions menu → Data table: algorithm and the three counts. Export: CSV, SVG, PNG.',
+          value:
+            'Actions menu → Data table: algorithm and the three counts. Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots).',
         },
       ],
       representation: [
@@ -95,7 +96,7 @@ export const ALGORITHMS: DocTexts = {
         {
           name: 'Données et exports',
           value:
-            'Menu d’actions → Tableau des données : algorithme et les trois effectifs. Export : CSV, SVG, PNG.',
+            'Menu d’actions → Tableau des données : algorithme et les trois effectifs. Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots).',
         },
       ],
       representation: [
@@ -127,7 +128,8 @@ export const ALGORITHMS: DocTexts = {
         },
         {
           name: 'Data and exports',
-          value: 'Actions menu → Data table: instance and the gap of each algorithm. Export: CSV, SVG, PNG.',
+          value:
+            'Actions menu → Data table: instance and the gap of each algorithm. Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots).',
         },
       ],
       representation: [
@@ -158,7 +160,7 @@ export const ALGORITHMS: DocTexts = {
         {
           name: 'Données et exports',
           value:
-            'Menu d’actions → Tableau des données : instance et écart de chaque algorithme. Export : CSV, SVG, PNG.',
+            'Menu d’actions → Tableau des données : instance et écart de chaque algorithme. Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots).',
         },
       ],
       representation: [
@@ -184,7 +186,7 @@ export const ALGORITHMS: DocTexts = {
         {
           name: 'Data and exports',
           value:
-            'Actions menu → Data table: instance and the time of each algorithm (s). Export: CSV, SVG, PNG.',
+            'Actions menu → Data table: instance and the time of each algorithm (s). Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots).',
         },
       ],
       representation: [
@@ -209,7 +211,7 @@ export const ALGORITHMS: DocTexts = {
         {
           name: 'Données et exports',
           value:
-            'Menu d’actions → Tableau des données : instance et temps de chaque algorithme (s). Export : CSV, SVG, PNG.',
+            'Menu d’actions → Tableau des données : instance et temps de chaque algorithme (s). Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots).',
         },
       ],
       representation: [
@@ -245,7 +247,7 @@ export const ALGORITHMS: DocTexts = {
         {
           name: 'Data and exports',
           value:
-            'Actions menu → Data table: family, algorithm, mean gap, mean time (s). Export: CSV, SVG (one file per chart), PNG.',
+            'Actions menu → Data table: family, algorithm, mean gap, mean time (s). Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots); one image or LaTeX chart file per chart.',
         },
       ],
       representation: [
@@ -281,7 +283,7 @@ export const ALGORITHMS: DocTexts = {
         {
           name: 'Données et exports',
           value:
-            'Menu d’actions → Tableau des données : famille, algorithme, écart moyen, temps moyen (s). Export : CSV, SVG (un fichier par graphique), PNG.',
+            'Menu d’actions → Tableau des données : famille, algorithme, écart moyen, temps moyen (s). Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots) ; un fichier image ou graphique LaTeX par graphique.',
         },
       ],
       representation: [
@@ -314,7 +316,7 @@ export const ALGORITHMS: DocTexts = {
         {
           name: 'Data and exports',
           value:
-            'Actions menu → Data table: class and the median time of each algorithm (s). Export: CSV, SVG, PNG.',
+            'Actions menu → Data table: class and the median time of each algorithm (s). Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots).',
         },
       ],
       representation: [
@@ -345,7 +347,7 @@ export const ALGORITHMS: DocTexts = {
         {
           name: 'Données et exports',
           value:
-            'Menu d’actions → Tableau des données : classe et temps médian de chaque algorithme (s). Export : CSV, SVG, PNG.',
+            'Menu d’actions → Tableau des données : classe et temps médian de chaque algorithme (s). Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots).',
         },
       ],
       representation: [
@@ -365,11 +367,15 @@ export const ALGORITHMS: DocTexts = {
           value:
             'Horizontal bars of `median_working_memory_bytes` per algorithm, log scale by default, linear from the Scale menu.',
         },
-        { name: 'Table', value: 'Mean and max operations with `operations_unit`, per algorithm; sortable, algorithm chips link to the algorithm page.' },
+        {
+          name: 'Table',
+          value:
+            'Mean and max operations with `operations_unit`, per algorithm; sortable, algorithm chips link to the algorithm page.',
+        },
         {
           name: 'Data and exports',
           value:
-            'Actions menu → Data table: algorithm, median memory, mean and max operations, unit. Export: CSV, SVG, PNG.',
+            'Actions menu → Data table: algorithm, median memory, mean and max operations, unit. Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots).',
         },
       ],
       representation: [
@@ -390,11 +396,15 @@ export const ALGORITHMS: DocTexts = {
           value:
             'Barres horizontales de `median_working_memory_bytes` par algorithme, échelle log par défaut, linéaire depuis le menu Échelle.',
         },
-        { name: 'Tableau', value: 'Opérations moyennes et max avec `operations_unit`, par algorithme ; triable, les puces d’algorithme mènent à sa page.' },
+        {
+          name: 'Tableau',
+          value:
+            'Opérations moyennes et max avec `operations_unit`, par algorithme ; triable, les puces d’algorithme mènent à sa page.',
+        },
         {
           name: 'Données et exports',
           value:
-            'Menu d’actions → Tableau des données : algorithme, mémoire médiane, opérations moyennes et max, unité. Export : CSV, SVG, PNG.',
+            'Menu d’actions → Tableau des données : algorithme, mémoire médiane, opérations moyennes et max, unité. Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots).',
         },
       ],
       representation: [

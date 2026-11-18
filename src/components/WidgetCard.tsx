@@ -1,10 +1,12 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { downloadCsv, exportBaseName, type TableData } from '@/export/csv';
 import { downloadPng } from '@/export/png';
 import { downloadSvg } from '@/export/svg';
-import { ChipTitles } from '@/charts/frame';
+import { downloadPgfplots, downloadTexTable, type PlotSpec } from '@/export/tex';
+import { downloadXlsx } from '@/export/xlsx';
+import { ChipTitles, PlotSink, type PlotSinkValue } from '@/charts/frame';
 import { AlgoChip, FamilyChip } from '@/components/bits';
 import { algoShort, familyShort } from '@/domain/colors';
 import { algoLabel } from '@/domain/selectors';
@@ -102,6 +104,12 @@ export function WidgetCard({
   const body = useRef<HTMLDivElement>(null);
   const [log, setLog] = useState(true);
   const [showData, setShowData] = useState(false);
+  // Plot descriptions of the charts in the body, keyed by the `data-plot-key` of their <svg> (LaTeX chart export).
+  const plots = useRef(new Map<string, { spec: PlotSpec; title: string }>());
+  const sink = useMemo<PlotSinkValue>(
+    () => ({ put: (key, plot) => plots.current.set(key, plot), drop: (key) => plots.current.delete(key) }),
+    [],
+  );
 
   // A card rendered after the page loaded (runs restored from IndexedDB) misses the browser's own #anchor scroll.
   useEffect(() => {
@@ -146,6 +154,23 @@ export function WidgetCard({
 
   // W-02-matlab / W-02-python share the W-02 entry.
   const doc = widgetDoc(id.slice(0, 4));
+  /** Plain-text title and origin written at the top of the LaTeX files. */
+  const plainTitle = doc ? t(doc.title) : id;
+  const source = [id, exportProject ?? active?.run.project, exportProject ? '' : active?.run.created]
+    .filter(Boolean)
+    .join(', ');
+  const exportTexChart = () => {
+    const list = charts().flatMap((svg) => plots.current.get(svg.dataset.plotKey ?? '') ?? []);
+    list.forEach((p, i) =>
+      downloadPgfplots(
+        p.spec,
+        p.title,
+        source,
+        `fig:${id.toLowerCase()}${list.length > 1 ? `-${i + 1}` : ''}`,
+        `${base}${list.length > 1 ? `-${i + 1}` : ''}-chart.tex`,
+      ),
+    );
+  };
   const canShowData = kind === 'chart' && !!data;
   const hasActions = logToggle || canShowData || kind === 'chart' || !!data;
   const check = (on: boolean) => (
@@ -234,6 +259,28 @@ export function WidgetCard({
                         {t('card.exportCsv')}
                       </button>
                     )}
+                    {data && (
+                      <button
+                        type="button"
+                        className={menuItem}
+                        data-close
+                        onClick={() => downloadXlsx(data, id, `${base}.xlsx`)}
+                      >
+                        <Icon name="download" size={16} />
+                        {t('card.exportXlsx')}
+                      </button>
+                    )}
+                    {data && (
+                      <button
+                        type="button"
+                        className={menuItem}
+                        data-close
+                        onClick={() => downloadTexTable(data, plainTitle, source, `${base}-table.tex`)}
+                      >
+                        <Icon name="download" size={16} />
+                        {t('card.exportTexTable')}
+                      </button>
+                    )}
                     {kind === 'chart' && (
                       <>
                         <button type="button" className={menuItem} data-close onClick={exportSvg}>
@@ -243,6 +290,10 @@ export function WidgetCard({
                         <button type="button" className={menuItem} data-close onClick={exportPng}>
                           <Icon name="image" size={16} />
                           {t('card.exportPng')}
+                        </button>
+                        <button type="button" className={menuItem} data-close onClick={exportTexChart}>
+                          <Icon name="image" size={16} />
+                          {t('card.exportTexChart')}
                         </button>
                       </>
                     )}
@@ -256,7 +307,9 @@ export function WidgetCard({
       <div ref={body} className="widget-body p-4 md:p-5">
         {subtitle && <p className="text-muted-foreground mb-4 text-sm">{subtitle}</p>}
         <ChipTitles.Provider value={chipTitles}>
-          {typeof children === 'function' ? children({ log }) : children}
+          <PlotSink.Provider value={sink}>
+            {typeof children === 'function' ? children({ log }) : children}
+          </PlotSink.Provider>
         </ChipTitles.Provider>
         {canShowData && showData && (
           <div className="border-border mt-3 max-h-72 overflow-auto rounded-md border">

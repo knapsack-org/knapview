@@ -68,7 +68,8 @@ export const INSTANCE: DocTexts = {
         },
         {
           name: 'Data and exports',
-          value: 'Actions menu → Data table: item, weight, value, taken. Export: CSV, SVG, PNG.',
+          value:
+            'Actions menu → Data table: item, weight, value, taken. Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots).',
         },
       ],
       representation: [
@@ -95,7 +96,8 @@ export const INSTANCE: DocTexts = {
         },
         {
           name: 'Données et exports',
-          value: 'Menu d’actions → Tableau des données : objet, poids, valeur, pris. Export : CSV, SVG, PNG.',
+          value:
+            'Menu d’actions → Tableau des données : objet, poids, valeur, pris. Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots).',
         },
       ],
       representation: [
@@ -120,7 +122,7 @@ export const INSTANCE: DocTexts = {
           value:
             'Click a header: sort by ratio to see whether a solution takes the best items first, or by a solution to group its items.',
         },
-        { name: 'Exports', value: 'Actions menu → Export: CSV of the table.' },
+        { name: 'Exports', value: 'Actions menu → Export: CSV, Excel or LaTeX table.' },
       ],
       representation: [
         'A table, because the question is exact membership item by item; W-51 gives the picture, this gives the list.',
@@ -142,7 +144,7 @@ export const INSTANCE: DocTexts = {
           value:
             'Cliquer sur un en-tête : trier par rapport pour voir si une solution prend d’abord les meilleurs objets, ou par une solution pour regrouper ses objets.',
         },
-        { name: 'Exports', value: 'Menu d’actions → Export : CSV du tableau.' },
+        { name: 'Exports', value: 'Menu d’actions → Export : CSV, Excel ou tableau LaTeX.' },
       ],
       representation: [
         'Un tableau, car la question est l’appartenance exacte objet par objet ; W-51 donne l’image, celui-ci la liste.',
@@ -164,7 +166,7 @@ export const INSTANCE: DocTexts = {
         {
           name: 'Data and exports',
           value:
-            'Actions menu → Data table: algorithm, weight, capacity, capacity used. Export: CSV, SVG, PNG.',
+            'Actions menu → Data table: algorithm, weight, capacity, capacity used. Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots).',
         },
       ],
       representation: [
@@ -185,7 +187,7 @@ export const INSTANCE: DocTexts = {
         {
           name: 'Données et exports',
           value:
-            'Menu d’actions → Tableau des données : algorithme, poids, capacité, capacité utilisée. Export : CSV, SVG, PNG.',
+            'Menu d’actions → Tableau des données : algorithme, poids, capacité, capacité utilisée. Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots).',
         },
       ],
       representation: [
@@ -210,7 +212,7 @@ export const INSTANCE: DocTexts = {
           value: 'Recomputed from `cost.wall_time_s`; the `cost_ratio_vs_dp` field of the file is not used.',
         },
         { name: 'Sorting', value: 'Click a column header; click again to reverse.' },
-        { name: 'Exports', value: 'Actions menu → Export: CSV of the table.' },
+        { name: 'Exports', value: 'Actions menu → Export: CSV, Excel or LaTeX table.' },
       ],
       representation: [
         'A table, because each row mixes measures of different kinds (yes/no, values, times, bytes).',
@@ -233,7 +235,7 @@ export const INSTANCE: DocTexts = {
             'Recalculé depuis `cost.wall_time_s` ; le champ `cost_ratio_vs_dp` du fichier n’est pas utilisé.',
         },
         { name: 'Tri', value: 'Cliquer sur un en-tête de colonne ; cliquer à nouveau pour inverser.' },
-        { name: 'Exports', value: 'Menu d’actions → Export : CSV du tableau.' },
+        { name: 'Exports', value: 'Menu d’actions → Export : CSV, Excel ou tableau LaTeX.' },
       ],
       representation: [
         'Un tableau, car chaque ligne mêle des mesures de natures différentes (oui/non, valeurs, temps, octets).',
@@ -255,7 +257,8 @@ export const INSTANCE: DocTexts = {
         },
         {
           name: 'Data and exports',
-          value: 'Actions menu → Data table: algorithm, time (s). Export: CSV, SVG, PNG.',
+          value:
+            'Actions menu → Data table: algorithm, time (s). Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots).',
         },
       ],
       representation: [
@@ -279,7 +282,8 @@ export const INSTANCE: DocTexts = {
         },
         {
           name: 'Données et exports',
-          value: 'Menu d’actions → Tableau des données : algorithme, temps (s). Export : CSV, SVG, PNG.',
+          value:
+            'Menu d’actions → Tableau des données : algorithme, temps (s). Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots).',
         },
       ],
       representation: [
@@ -304,7 +308,10 @@ export const INSTANCE: DocTexts = {
             'Collapsed under “Details of the other algorithms”: `table_cells` (DP), `nodes` (BnB), `solver` and `status` (ILP).',
         },
         { name: 'Unknown fields', value: 'Every key of `details` is shown, known or not.' },
-        { name: 'Exports', value: 'Actions menu → Export: CSV (algorithm, field, value).' },
+        {
+          name: 'Exports',
+          value: 'Actions menu → Export: CSV, Excel or LaTeX table (algorithm, field, value).',
+        },
       ],
       representation: [
         'Definition tables, because these are heterogeneous fields of one run, read one by one.',
@@ -326,7 +333,10 @@ export const INSTANCE: DocTexts = {
             'Repliés sous « Détails des autres algorithmes » : `table_cells` (DP), `nodes` (BnB), `solver` et `status` (ILP).',
         },
         { name: 'Champs inconnus', value: 'Chaque clé de `details` est affichée, connue ou non.' },
-        { name: 'Exports', value: 'Menu d’actions → Export : CSV (algorithme, champ, valeur).' },
+        {
+          name: 'Exports',
+          value: 'Menu d’actions → Export : CSV, Excel ou tableau LaTeX (algorithme, champ, valeur).',
+        },
       ],
       representation: [
         'Des tableaux de définitions, car ce sont des champs hétérogènes d’une exécution, à lire un par un.',

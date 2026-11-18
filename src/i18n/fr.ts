@@ -56,6 +56,9 @@ export const fr: Record<Key, string> = {
   'card.exportCsv': 'Données (CSV)',
   'card.exportSvg': 'Image (SVG)',
   'card.exportPng': 'Image (PNG)',
+  'card.exportXlsx': 'Classeur (Excel)',
+  'card.exportTexTable': 'Tableau (LaTeX)',
+  'card.exportTexChart': 'Graphique (LaTeX, pgfplots)',
 
   'family.uncorrelated': 'Non corrélées',
   'family.weakly_correlated': 'Faiblement corrélées',

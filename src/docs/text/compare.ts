@@ -23,7 +23,7 @@ export const COMPARE: DocTexts = {
           value:
             'The parameter table, collapsed unless something differs: parameter, MATLAB value, Python value, same.',
         },
-        { name: 'Exports', value: 'Actions menu → Export: CSV of the parameter table.' },
+        { name: 'Exports', value: 'Actions menu → Export: CSV, Excel or LaTeX table of the parameters.' },
       ],
       representation: [
         'A checklist with green or red notices, because the answer is yes or no and a “no” must be impossible to miss.',
@@ -52,7 +52,7 @@ export const COMPARE: DocTexts = {
           value:
             'Le tableau des paramètres, replié sauf si quelque chose diffère : paramètre, valeur MATLAB, valeur Python, identique.',
         },
-        { name: 'Exports', value: 'Menu d’actions → Export : CSV du tableau des paramètres.' },
+        { name: 'Exports', value: 'Menu d’actions → Export : CSV, Excel ou tableau LaTeX des paramètres.' },
       ],
       representation: [
         'Une liste de contrôle avec des avis verts ou rouges, car la réponse est oui ou non et un « non » ne doit pas pouvoir passer inaperçu.',
@@ -71,7 +71,7 @@ export const COMPARE: DocTexts = {
             'Compared (instances present in both), identical (same `value` and same item set), same value with other items, different value.',
         },
         { name: 'Notice', value: 'Green when no value differs anywhere, red with the count otherwise.' },
-        { name: 'Exports', value: 'Actions menu → Export: CSV of the table.' },
+        { name: 'Exports', value: 'Actions menu → Export: CSV, Excel or LaTeX table.' },
       ],
       representation: [
         'A table of counts, because there are three exclusive outcomes per algorithm and the numbers are what is checked.',
@@ -89,7 +89,7 @@ export const COMPARE: DocTexts = {
             'Comparées (instances présentes dans les deux), identiques (même `value` et même ensemble d’objets), même valeur avec d’autres objets, valeur différente.',
         },
         { name: 'Avis', value: 'Vert quand aucune valeur ne diffère, rouge avec le nombre sinon.' },
-        { name: 'Exports', value: 'Menu d’actions → Export : CSV du tableau.' },
+        { name: 'Exports', value: 'Menu d’actions → Export : CSV, Excel ou tableau LaTeX.' },
       ],
       representation: [
         'Un tableau d’effectifs, car il y a trois issues exclusives par algorithme et ce sont les nombres qu’on contrôle.',
@@ -113,7 +113,7 @@ export const COMPARE: DocTexts = {
           name: 'Sorting',
           value: 'Click a column header (item sets are not sortable). The table scrolls inside the card.',
         },
-        { name: 'Exports', value: 'Actions menu → Export: CSV of the table.' },
+        { name: 'Exports', value: 'Actions menu → Export: CSV, Excel or LaTeX table.' },
       ],
       representation: [
         'A list, because each difference is examined individually: comparing the item sets side by side shows that both reach the same value.',
@@ -138,7 +138,7 @@ export const COMPARE: DocTexts = {
           value:
             'Cliquer sur un en-tête de colonne (les ensembles d’objets ne se trient pas). Le tableau défile dans la carte.',
         },
-        { name: 'Exports', value: 'Menu d’actions → Export : CSV du tableau.' },
+        { name: 'Exports', value: 'Menu d’actions → Export : CSV, Excel ou tableau LaTeX.' },
       ],
       representation: [
         'Une liste, car chaque différence s’examine individuellement : comparer les ensembles d’objets côte à côte montre que les deux atteignent la même valeur.',
@@ -164,7 +164,8 @@ export const COMPARE: DocTexts = {
         { name: 'Reading', value: 'Above 1 the MATLAB run is slower; below 1 it is faster.' },
         {
           name: 'Data and exports',
-          value: 'Actions menu → Data table: algorithm, both medians (s), ratio. Export: CSV, SVG, PNG.',
+          value:
+            'Actions menu → Data table: algorithm, both medians (s), ratio. Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots).',
         },
       ],
       representation: [
@@ -196,7 +197,7 @@ export const COMPARE: DocTexts = {
         {
           name: 'Données et exports',
           value:
-            'Menu d’actions → Tableau des données : algorithme, les deux médianes (s), rapport. Export : CSV, SVG, PNG.',
+            'Menu d’actions → Tableau des données : algorithme, les deux médianes (s), rapport. Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots).',
         },
       ],
       representation: [
@@ -226,7 +227,8 @@ export const COMPARE: DocTexts = {
         },
         {
           name: 'Data and exports',
-          value: 'Actions menu → Data table: instance, algorithm, both times (s). Export: CSV, SVG, PNG.',
+          value:
+            'Actions menu → Data table: instance, algorithm, both times (s). Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots).',
         },
       ],
       representation: [
@@ -259,7 +261,7 @@ export const COMPARE: DocTexts = {
         {
           name: 'Données et exports',
           value:
-            'Menu d’actions → Tableau des données : instance, algorithme, les deux temps (s). Export : CSV, SVG, PNG.',
+            'Menu d’actions → Tableau des données : instance, algorithme, les deux temps (s). Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots).',
         },
       ],
       representation: [
@@ -283,7 +285,7 @@ export const COMPARE: DocTexts = {
           value: 'Field, MATLAB value, Python value; a field missing in one run leaves its cell empty.',
         },
         { name: 'Sorting', value: 'Click a column header; click again to reverse.' },
-        { name: 'Exports', value: 'Actions menu → Export: CSV of the table.' },
+        { name: 'Exports', value: 'Actions menu → Export: CSV, Excel or LaTeX table.' },
       ],
       representation: [
         'Two columns side by side, because the question is “what differs” and the eye compares a row across.',
@@ -303,7 +305,7 @@ export const COMPARE: DocTexts = {
           value: 'Champ, valeur MATLAB, valeur Python ; un champ absent d’un run laisse sa cellule vide.',
         },
         { name: 'Tri', value: 'Cliquer sur un en-tête de colonne ; cliquer à nouveau pour inverser.' },
-        { name: 'Exports', value: 'Menu d’actions → Export : CSV du tableau.' },
+        { name: 'Exports', value: 'Menu d’actions → Export : CSV, Excel ou tableau LaTeX.' },
       ],
       representation: [
         'Deux colonnes côte à côte, car la question est « qu’est-ce qui diffère » et l’œil compare une ligne d’un bout à l’autre.',

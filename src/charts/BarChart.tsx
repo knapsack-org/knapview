@@ -2,6 +2,7 @@
 
 import { scaleBand } from 'd3-scale';
 import { AXIS, INK } from '@/domain/colors';
+import type { PlotSpec } from '@/export/tex';
 import {
   AxisBottom,
   AxisLeft,
@@ -73,16 +74,41 @@ export function BarChart({
   const chartHeight = horizontal ? categories.length * rowHeight + 54 : (height ?? 280);
   const longest = Math.max(0, ...categories.map((c) => c.label.length));
   const margin = horizontal
-    ? { left: Math.min(240, 16 + longest * TEXT.fontSize * 0.6 + (categories.some((c) => c.chip) ? 16 : 0)), bottom: 44, right: showValues ? 72 : 18 }
+    ? {
+        left: Math.min(240, 16 + longest * TEXT.fontSize * 0.6 + (categories.some((c) => c.chip) ? 16 : 0)),
+        bottom: 44,
+        right: showValues ? 72 : 18,
+      }
     : { left: 64, bottom: 44 };
-  const legend = series.length > 1 ? series.map((s) => (s.chip ? { label: '', color: s.color, chip: { text: s.label, color: s.chip } } : { label: s.label, color: s.color })) : undefined;
+  const legend =
+    series.length > 1
+      ? series.map((s) =>
+          s.chip
+            ? { label: '', color: s.color, chip: { text: s.label, color: s.chip } }
+            : { label: s.label, color: s.color },
+        )
+      : undefined;
 
   const cells = categories.flatMap((c) => series.map((s) => ({ c, s, v: value(c.key, s.key) })));
   const usable = cells.filter((x) => x.v !== null && Number.isFinite(x.v) && (!log || (x.v as number) > 0));
   const totals = categories.map((c) => series.reduce((sum, s) => sum + (value(c.key, s.key) ?? 0), 0));
+  const plot: PlotSpec = {
+    kind: 'bar',
+    horizontal,
+    stacked,
+    baseline,
+    showValues,
+    categories: categories.map((c) => ({ label: c.label, color: c.color })),
+    series: series.map((s) => ({
+      label: s.label,
+      color: s.color,
+      values: categories.map((c) => value(c.key, s.key)),
+    })),
+    value: { label: axisLabel, log, format },
+  };
 
   return (
-    <ChartFrame height={chartHeight} margin={margin} legend={legend} ariaLabel={ariaLabel}>
+    <ChartFrame height={chartHeight} margin={margin} legend={legend} ariaLabel={ariaLabel} plot={plot}>
       {({ w, h, tip }) => {
         if (usable.length === 0) return <NoData w={w} h={h} text={noData} />;
         const values = usable.map((x) => x.v as number);
@@ -124,7 +150,8 @@ export function BarChart({
             if (stacked) acc += v;
             const p0 = num(Math.min(from, to));
             const p1 = num(Math.max(from, to));
-            const cross = start + (stacked ? (band.bandwidth() - thickness) / 2 : i * slot + (slot - thickness) / 2);
+            const cross =
+              start + (stacked ? (band.bandwidth() - thickness) / 2 : i * slot + (slot - thickness) / 2);
             const rising = to >= from;
             let d: string;
             let labelX: number;
@@ -136,11 +163,20 @@ export function BarChart({
               labelY = cross + thickness / 2 + 4;
             } else {
               const len = Math.max(1, p0 - p1 - (stacked ? GAP : 0));
-              d = barPath(cross, p1 + (stacked ? GAP : 0), thickness, len, stacked ? 'none' : rising ? 'top' : 'bottom');
+              d = barPath(
+                cross,
+                p1 + (stacked ? GAP : 0),
+                thickness,
+                len,
+                stacked ? 'none' : rising ? 'top' : 'bottom',
+              );
               labelX = cross + thickness / 2;
               labelY = p1 - 5;
             }
-            const lines = [c.label, series.length > 1 ? `${s.label}: ${format(v)}` : `${axisLabel}: ${format(v)}`];
+            const lines = [
+              c.label,
+              series.length > 1 ? `${s.label}: ${format(v)}` : `${axisLabel}: ${format(v)}`,
+            ];
             return (
               <g key={`${c.key}|${s.key}`}>
                 <path
@@ -151,7 +187,13 @@ export function BarChart({
                   onMouseLeave={tip.hide}
                 />
                 {showValues && !stacked && (
-                  <text x={labelX} y={labelY} textAnchor={horizontal ? 'start' : 'middle'} {...TEXT} fill={INK}>
+                  <text
+                    x={labelX}
+                    y={labelY}
+                    textAnchor={horizontal ? 'start' : 'middle'}
+                    {...TEXT}
+                    fill={INK}
+                  >
                     {format(v)}
                   </text>
                 )}
@@ -169,7 +211,15 @@ export function BarChart({
               </>
             ) : (
               <>
-                <AxisLeft scale={num} ticks={ticks} h={h} w={w} label={axisLabel} format={format} offset={50} />
+                <AxisLeft
+                  scale={num}
+                  ticks={ticks}
+                  h={h}
+                  w={w}
+                  label={axisLabel}
+                  format={format}
+                  offset={50}
+                />
                 <BandAxisBottom scale={band} labels={labelOf} chips={chipOf} h={h} w={w} />
               </>
             )}

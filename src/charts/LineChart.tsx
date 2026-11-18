@@ -2,6 +2,7 @@
 
 import { line } from 'd3-shape';
 import type { Shape } from '@/domain/colors';
+import type { PlotSpec } from '@/export/tex';
 import { AxisBottom, AxisLeft, ChartFrame, Mark, NoData, axisTicks, extent, numScale } from './frame';
 
 export interface LinePoint {
@@ -34,22 +35,54 @@ export interface LineChartProps {
   noData: string;
 }
 
-export function LineChart({ series, xLabel, yLabel, yLog = false, xTicks, xFormat, yFormat, height = 320, ariaLabel, noData }: LineChartProps) {
-  const ok = (p: LinePoint): p is LinePoint & { y: number } => p.y !== null && Number.isFinite(p.y) && (!yLog || p.y > 0);
+export function LineChart({
+  series,
+  xLabel,
+  yLabel,
+  yLog = false,
+  xTicks,
+  xFormat,
+  yFormat,
+  height = 320,
+  ariaLabel,
+  noData,
+}: LineChartProps) {
+  const ok = (p: LinePoint): p is LinePoint & { y: number } =>
+    p.y !== null && Number.isFinite(p.y) && (!yLog || p.y > 0);
   const all = series.flatMap((s) => s.points.filter(ok));
   const legend =
     series.length > 1
-      ? series.map((s) => ({ label: s.chip ? '' : s.label, color: s.color, shape: s.shape ?? 'circle', chip: s.chip ? { text: s.label, color: s.chip } : undefined }))
+      ? series.map((s) => ({
+          label: s.chip ? '' : s.label,
+          color: s.color,
+          shape: s.shape ?? 'circle',
+          chip: s.chip ? { text: s.label, color: s.chip } : undefined,
+        }))
       : undefined;
   const tickLabel = new Map((xTicks ?? []).map((t) => [t.value, t.label]));
+  const plot: PlotSpec = {
+    kind: 'line',
+    series: series.map((s) => ({
+      label: s.label,
+      color: s.color,
+      shape: s.shape,
+      points: s.points.map((p) => ({ x: p.x, y: p.y })),
+    })),
+    xTicks,
+    x: { label: xLabel, format: xFormat },
+    y: { label: yLabel, log: yLog, format: yFormat },
+  };
 
   return (
-    <ChartFrame height={height} legend={legend} ariaLabel={ariaLabel}>
+    <ChartFrame height={height} legend={legend} ariaLabel={ariaLabel} plot={plot}>
       {({ w, h, tip }) => {
         if (all.length === 0) return <NoData w={w} h={h} text={noData} />;
         const xs = series.flatMap((s) => s.points.map((p) => p.x));
         const x = numScale(extent(xs), [0, w], false);
-        const [lo, hi] = extent(all.map((p) => p.y), yLog);
+        const [lo, hi] = extent(
+          all.map((p) => p.y),
+          yLog,
+        );
         const y = numScale([yLog ? lo : Math.min(0, lo), hi], [h, 0], yLog);
         const path = line<LinePoint>()
           .defined(ok)
@@ -57,7 +90,15 @@ export function LineChart({ series, xLabel, yLabel, yLog = false, xTicks, xForma
           .y((p) => y(p.y ?? 0));
         return (
           <g>
-            <AxisLeft scale={y} ticks={axisTicks(y, yLog)} h={h} w={w} label={yLabel} format={yFormat} offset={48} />
+            <AxisLeft
+              scale={y}
+              ticks={axisTicks(y, yLog)}
+              h={h}
+              w={w}
+              label={yLabel}
+              format={yFormat}
+              offset={48}
+            />
             <AxisBottom
               scale={x}
               ticks={xTicks ? xTicks.map((t) => t.value) : axisTicks(x, false, 8)}
@@ -67,7 +108,15 @@ export function LineChart({ series, xLabel, yLabel, yLog = false, xTicks, xForma
               format={(v) => tickLabel.get(v) ?? xFormat(v)}
             />
             {series.map((s) => (
-              <path key={s.key} d={path(s.points) ?? ''} fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+              <path
+                key={s.key}
+                d={path(s.points) ?? ''}
+                fill="none"
+                stroke={s.color}
+                strokeWidth={2}
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
             ))}
             {series.map((s) =>
               s.points.filter(ok).map((p) => (

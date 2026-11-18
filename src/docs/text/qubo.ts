@@ -72,7 +72,8 @@ export const QUBO: DocTexts = {
         },
         {
           name: 'Data and exports',
-          value: 'Actions menu → Data table: instance, family, both gaps. Export: CSV, SVG, PNG.',
+          value:
+            'Actions menu → Data table: instance, family, both gaps. Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots).',
         },
       ],
       representation: [
@@ -105,7 +106,7 @@ export const QUBO: DocTexts = {
         {
           name: 'Données et exports',
           value:
-            'Menu d’actions → Tableau des données : instance, famille, les deux écarts. Export : CSV, SVG, PNG.',
+            'Menu d’actions → Tableau des données : instance, famille, les deux écarts. Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots).',
         },
       ],
       representation: [
@@ -129,7 +130,8 @@ export const QUBO: DocTexts = {
         { name: 'Colour', value: 'Variant colours, with a legend.' },
         {
           name: 'Data and exports',
-          value: 'Actions menu → Data table: family and the mean gap of each variant. Export: CSV, SVG, PNG.',
+          value:
+            'Actions menu → Data table: family and the mean gap of each variant. Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots).',
         },
       ],
       representation: [
@@ -155,7 +157,7 @@ export const QUBO: DocTexts = {
         {
           name: 'Données et exports',
           value:
-            'Menu d’actions → Tableau des données : famille et écart moyen de chaque variante. Export : CSV, SVG, PNG.',
+            'Menu d’actions → Tableau des données : famille et écart moyen de chaque variante. Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots).',
         },
       ],
       representation: [
@@ -180,7 +182,7 @@ export const QUBO: DocTexts = {
         {
           name: 'Data and exports',
           value:
-            'Actions menu → Data table: instance, n, and variables and slack bits of each variant. Export: CSV, SVG, PNG.',
+            'Actions menu → Data table: instance, n, and variables and slack bits of each variant. Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots).',
         },
       ],
       representation: [
@@ -203,7 +205,7 @@ export const QUBO: DocTexts = {
         {
           name: 'Données et exports',
           value:
-            'Menu d’actions → Tableau des données : instance, n, et variables et bits d’écart de chaque variante. Export : CSV, SVG, PNG.',
+            'Menu d’actions → Tableau des données : instance, n, et variables et bits d’écart de chaque variante. Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots).',
         },
       ],
       representation: [
@@ -227,7 +229,8 @@ export const QUBO: DocTexts = {
         { name: 'Colour', value: 'One fixed colour per phase, with a legend.' },
         {
           name: 'Data and exports',
-          value: 'Actions menu → Data table: variant and the three medians (s). Export: CSV, SVG, PNG.',
+          value:
+            'Actions menu → Data table: variant and the three medians (s). Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots).',
         },
       ],
       representation: [
@@ -251,7 +254,7 @@ export const QUBO: DocTexts = {
         {
           name: 'Données et exports',
           value:
-            'Menu d’actions → Tableau des données : variante et les trois médianes (s). Export : CSV, SVG, PNG.',
+            'Menu d’actions → Tableau des données : variante et les trois médianes (s). Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots).',
         },
       ],
       representation: [
@@ -273,7 +276,7 @@ export const QUBO: DocTexts = {
         {
           name: 'Data and exports',
           value:
-            'Actions menu → Data table: instance, and iterations and operations of each variant. Export: CSV, SVG (one file per chart), PNG.',
+            'Actions menu → Data table: instance, and iterations and operations of each variant. Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots); one image or LaTeX chart file per chart.',
         },
       ],
       representation: [
@@ -295,7 +298,7 @@ export const QUBO: DocTexts = {
         {
           name: 'Données et exports',
           value:
-            'Menu d’actions → Tableau des données : instance, et itérations et opérations de chaque variante. Export : CSV, SVG (un fichier par graphique), PNG.',
+            'Menu d’actions → Tableau des données : instance, et itérations et opérations de chaque variante. Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots) ; un fichier image ou graphique LaTeX par graphique.',
         },
       ],
       representation: [
@@ -319,7 +322,8 @@ export const QUBO: DocTexts = {
         { name: 'Colour', value: 'One fixed colour per outcome, with a legend.' },
         {
           name: 'Data and exports',
-          value: 'Actions menu → Data table: variant and the three counts. Export: CSV, SVG, PNG.',
+          value:
+            'Actions menu → Data table: variant and the three counts. Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots).',
         },
       ],
       representation: [
@@ -342,7 +346,7 @@ export const QUBO: DocTexts = {
         {
           name: 'Données et exports',
           value:
-            'Menu d’actions → Tableau des données : variante et les trois effectifs. Export : CSV, SVG, PNG.',
+            'Menu d’actions → Tableau des données : variante et les trois effectifs. Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots).',
         },
       ],
       representation: [
@@ -370,7 +374,7 @@ export const QUBO: DocTexts = {
         {
           name: 'Data and exports',
           value:
-            'Actions menu → Data table: instance, reference memory and model memory of each variant (bytes). Export: CSV, SVG, PNG.',
+            'Actions menu → Data table: instance, reference memory and model memory of each variant (bytes). Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots).',
         },
       ],
       representation: [
@@ -400,7 +404,7 @@ export const QUBO: DocTexts = {
         {
           name: 'Données et exports',
           value:
-            'Menu d’actions → Tableau des données : instance, mémoire de référence et mémoire du modèle de chaque variante (octets). Export : CSV, SVG, PNG.',
+            'Menu d’actions → Tableau des données : instance, mémoire de référence et mémoire du modèle de chaque variante (octets). Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots).',
         },
       ],
       representation: [
@@ -430,7 +434,7 @@ export const QUBO: DocTexts = {
             'Median over the instances of (variant time ÷ exact time) on the same instance; not the ratio of the two medians.',
         },
         { name: 'Sorting', value: 'Click a column header; click again to reverse.' },
-        { name: 'Exports', value: 'Actions menu → Export: CSV of the table.' },
+        { name: 'Exports', value: 'Actions menu → Export: CSV, Excel or LaTeX table.' },
       ],
       representation: [
         'A table, because the answer is a few exact numbers per pair.',
@@ -457,7 +461,7 @@ export const QUBO: DocTexts = {
             'Médiane sur les instances de (temps de la variante ÷ temps exact) sur la même instance ; pas le rapport des deux médianes.',
         },
         { name: 'Tri', value: 'Cliquer sur un en-tête de colonne ; cliquer à nouveau pour inverser.' },
-        { name: 'Exports', value: 'Menu d’actions → Export : CSV du tableau.' },
+        { name: 'Exports', value: 'Menu d’actions → Export : CSV, Excel ou tableau LaTeX.' },
       ],
       representation: [
         'Un tableau, car la réponse est quelques nombres exacts par paire.',

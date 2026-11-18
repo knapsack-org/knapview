@@ -126,7 +126,8 @@ export const BENCHMARK: DocTexts = {
         },
         {
           name: 'Data and exports',
-          value: 'Actions menu → Data table: algorithm, median time (s), mean gap. Export: CSV, SVG, PNG.',
+          value:
+            'Actions menu → Data table: algorithm, median time (s), mean gap. Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots).',
         },
       ],
       representation: [
@@ -154,7 +155,7 @@ export const BENCHMARK: DocTexts = {
         {
           name: 'Données et exports',
           value:
-            'Menu d’actions → Tableau des données : algorithme, temps médian (s), écart moyen. Export : CSV, SVG, PNG.',
+            'Menu d’actions → Tableau des données : algorithme, temps médian (s), écart moyen. Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots).',
         },
       ],
       representation: [
@@ -196,7 +197,8 @@ export const BENCHMARK: DocTexts = {
         },
         {
           name: 'Data and exports',
-          value: 'Actions menu → Data table: rank, algorithm, median time (s). Export: CSV, SVG, PNG.',
+          value:
+            'Actions menu → Data table: rank, algorithm, median time (s). Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots).',
         },
       ],
       representation: [
@@ -238,7 +240,7 @@ export const BENCHMARK: DocTexts = {
         {
           name: 'Données et exports',
           value:
-            'Menu d’actions → Tableau des données : rang, algorithme, temps médian (s). Export : CSV, SVG, PNG.',
+            'Menu d’actions → Tableau des données : rang, algorithme, temps médian (s). Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots).',
         },
       ],
       representation: [
@@ -268,7 +270,8 @@ export const BENCHMARK: DocTexts = {
         { name: 'Colour', value: 'A single colour: the family is already named by the axis.' },
         {
           name: 'Data and exports',
-          value: 'Actions menu → Data table: family, instances. Export: CSV, SVG, PNG.',
+          value:
+            'Actions menu → Data table: family, instances. Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots).',
         },
       ],
       representation: [
@@ -294,7 +297,8 @@ export const BENCHMARK: DocTexts = {
         { name: 'Couleur', value: 'Une seule couleur : la famille est déjà nommée par l’axe.' },
         {
           name: 'Données et exports',
-          value: 'Menu d’actions → Tableau des données : famille, instances. Export : CSV, SVG, PNG.',
+          value:
+            'Menu d’actions → Tableau des données : famille, instances. Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots).',
         },
       ],
       representation: [
@@ -321,7 +325,8 @@ export const BENCHMARK: DocTexts = {
         { name: 'Colour', value: 'A single colour: there is no category to encode.' },
         {
           name: 'Data and exports',
-          value: 'Actions menu → Data table: instance id and n. Export: CSV, SVG, PNG.',
+          value:
+            'Actions menu → Data table: instance id and n. Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots).',
         },
       ],
       representation: [
@@ -354,7 +359,7 @@ export const BENCHMARK: DocTexts = {
         {
           name: 'Données et exports',
           value:
-            'Menu d’actions → Tableau des données : identifiant et n de chaque instance. Export : CSV, SVG, PNG.',
+            'Menu d’actions → Tableau des données : identifiant et n de chaque instance. Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots).',
         },
       ],
       representation: [
@@ -385,7 +390,7 @@ export const BENCHMARK: DocTexts = {
         {
           name: 'Data and exports',
           value:
-            'Actions menu → Data table: instance, family, sum of weights, capacity. Export: CSV, SVG, PNG.',
+            'Actions menu → Data table: instance, family, sum of weights, capacity. Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots).',
         },
       ],
       representation: [
@@ -416,7 +421,7 @@ export const BENCHMARK: DocTexts = {
         {
           name: 'Données et exports',
           value:
-            'Menu d’actions → Tableau des données : instance, famille, somme des poids, capacité. Export : CSV, SVG, PNG.',
+            'Menu d’actions → Tableau des données : instance, famille, somme des poids, capacité. Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots).',
         },
       ],
       representation: [

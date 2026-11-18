@@ -1,6 +1,7 @@
 'use client';
 
 import { histogram } from '@/domain/stats';
+import type { PlotSpec } from '@/export/tex';
 import { AxisBottom, AxisLeft, ChartFrame, NoData, axisTicks, barPath, numScale } from './frame';
 
 export interface HistogramProps {
@@ -15,10 +16,27 @@ export interface HistogramProps {
   noData: string;
 }
 
-export function Histogram({ values, thresholds = 12, color, xLabel, yLabel, format, height = 260, ariaLabel, noData }: HistogramProps) {
+export function Histogram({
+  values,
+  thresholds = 12,
+  color,
+  xLabel,
+  yLabel,
+  format,
+  height = 260,
+  ariaLabel,
+  noData,
+}: HistogramProps) {
   const bins = histogram(values, thresholds);
+  const plot: PlotSpec = {
+    kind: 'histogram',
+    bins,
+    color,
+    x: { label: xLabel, format },
+    y: { label: yLabel, format: String },
+  };
   return (
-    <ChartFrame height={height} ariaLabel={ariaLabel}>
+    <ChartFrame height={height} ariaLabel={ariaLabel} plot={plot}>
       {({ w, h, tip }) => {
         if (bins.length === 0) return <NoData w={w} h={h} text={noData} />;
         const x = numScale([bins[0].x0, bins[bins.length - 1].x1], [0, w], false);
@@ -26,7 +44,15 @@ export function Histogram({ values, thresholds = 12, color, xLabel, yLabel, form
         const yTicks = axisTicks(y, false).filter((t) => Number.isInteger(t));
         return (
           <g>
-            <AxisLeft scale={y} ticks={yTicks} h={h} w={w} label={yLabel} format={(v) => String(v)} offset={40} />
+            <AxisLeft
+              scale={y}
+              ticks={yTicks}
+              h={h}
+              w={w}
+              label={yLabel}
+              format={(v) => String(v)}
+              offset={40}
+            />
             <AxisBottom scale={x} ticks={axisTicks(x, false, 8)} h={h} w={w} label={xLabel} format={format} />
             {bins.map((b) => {
               if (b.count === 0) return null;

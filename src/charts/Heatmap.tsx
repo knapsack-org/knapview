@@ -2,6 +2,7 @@
 
 import { scaleLinear, scaleLog } from 'd3-scale';
 import { EMPTY_CELL, INK, SEQUENTIAL, SURFACE } from '@/domain/colors';
+import type { PlotSpec } from '@/export/tex';
 import { ChartFrame, NoData, SvgChip, TEXT } from './frame';
 
 export interface HeatmapProps {
@@ -23,7 +24,19 @@ export interface HeatmapProps {
 const ROW_HEIGHT = 24;
 
 /** Matrix of magnitudes on a one-hue light → dark ramp; missing values use a neutral fill. */
-export function Heatmap({ rows, columns, value, log = false, format, columnAxisLabel, legendLabel, tipLines, onColumnClick, ariaLabel, noData }: HeatmapProps) {
+export function Heatmap({
+  rows,
+  columns,
+  value,
+  log = false,
+  format,
+  columnAxisLabel,
+  legendLabel,
+  tipLines,
+  onColumnClick,
+  ariaLabel,
+  noData,
+}: HeatmapProps) {
   const longest = Math.max(0, ...rows.map((r) => r.label.length));
   const values: number[] = [];
   for (const r of rows) {
@@ -33,9 +46,28 @@ export function Heatmap({ rows, columns, value, log = false, format, columnAxisL
     }
   }
   const height = rows.length * ROW_HEIGHT + 86;
+  const plot: PlotSpec = {
+    kind: 'heatmap',
+    rows: rows.map((r) => r.label),
+    columns: columns.map((c) => c.label),
+    values: rows.map((r) => columns.map((c) => value(r.key, c.key))),
+    log,
+    format,
+    columnLabel: columnAxisLabel,
+    legendLabel,
+  };
 
   return (
-    <ChartFrame height={height} margin={{ left: 16 + longest * TEXT.fontSize * 0.6 + (rows.some((r) => r.chip) ? 16 : 0), bottom: 76, top: 6 }} ariaLabel={ariaLabel}>
+    <ChartFrame
+      height={height}
+      margin={{
+        left: 16 + longest * TEXT.fontSize * 0.6 + (rows.some((r) => r.chip) ? 16 : 0),
+        bottom: 76,
+        top: 6,
+      }}
+      ariaLabel={ariaLabel}
+      plot={plot}
+    >
       {({ w, h, tip }) => {
         if (values.length === 0 || columns.length === 0) return <NoData w={w} h={h} text={noData} />;
         const lo = Math.min(...values);
@@ -101,7 +133,16 @@ export function Heatmap({ rows, columns, value, log = false, format, columnAxisL
                 {Array.from({ length: 24 }, (_, i) => {
                   const t = i / 23;
                   const v = log && lo > 0 && hi > lo ? lo * (hi / lo) ** t : lo + (hi - lo) * t;
-                  return <rect key={i} x={(i * legendW) / 24} y={0} width={legendW / 24 + 0.5} height={8} fill={color(v)} />;
+                  return (
+                    <rect
+                      key={i}
+                      x={(i * legendW) / 24}
+                      y={0}
+                      width={legendW / 24 + 0.5}
+                      height={8}
+                      fill={color(v)}
+                    />
+                  );
                 })}
                 <text x={0} y={22} {...TEXT}>
                   {format(lo)}

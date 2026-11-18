@@ -10,8 +10,26 @@ import {
   symbolTriangle,
   type SymbolType,
 } from 'd3-shape';
-import { createContext, useContext, useEffect, useRef, useState, type MouseEvent, type ReactNode, type RefObject } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { AXIS, CHIP_BG, GRID, INK, INK_2, SURFACE, type Shape } from '@/domain/colors';
+import type { PlotSpec } from '@/export/tex';
+
+/** Where a chart hands its plot description (for the LaTeX chart export); the widget card provides it. */
+export interface PlotSinkValue {
+  put: (key: string, plot: { spec: PlotSpec; title: string }) => void;
+  drop: (key: string) => void;
+}
+export const PlotSink = createContext<PlotSinkValue | null>(null);
 
 /* D3 computes (scales, ticks, shapes); React renders every SVG element. */
 
@@ -47,7 +65,19 @@ export const chipWidth = (s: string): number => s.length * 14 * 0.62 + 2 * CHIP_
 export const ChipTitles = createContext<ReadonlyMap<string, string>>(new Map());
 
 /** (x, y): anchor point on the chip's vertical centre. */
-export function SvgChip({ x, y, text, color, anchor = 'start' }: { x: number; y: number; text: string; color: string; anchor?: 'start' | 'middle' | 'end' }) {
+export function SvgChip({
+  x,
+  y,
+  text,
+  color,
+  anchor = 'start',
+}: {
+  x: number;
+  y: number;
+  text: string;
+  color: string;
+  anchor?: 'start' | 'middle' | 'end';
+}) {
   const w = chipWidth(text);
   const left = anchor === 'start' ? x : anchor === 'middle' ? x - w / 2 : x - w;
   const title = useContext(ChipTitles).get(text);
@@ -64,8 +94,16 @@ export function SvgChip({ x, y, text, color, anchor = 'start' }: { x: number; y:
 
 const legendParts = (item: LegendItem): [string, string] => {
   if (!item.chip) return [item.label, ''];
-  const [before, after] = item.label.includes('{chip}') ? item.label.split('{chip}') : ['', item.label ? ` ${item.label}` : ''];
+  const [before, after] = item.label.includes('{chip}')
+    ? item.label.split('{chip}')
+    : ['', item.label ? ` ${item.label}` : ''];
   return [before, after];
+};
+
+/** Legend item as plain text, the chip written as its text. */
+export const legendText = (item: LegendItem): string => {
+  const [before, after] = legendParts(item);
+  return `${before}${item.chip?.text ?? ''}${after}`;
 };
 
 export interface Tip {
@@ -103,7 +141,11 @@ const SYMBOLS: Record<Shape, SymbolType> = {
 };
 
 export function markPath(shape: Shape, r: number): string {
-  return symbol().type(SYMBOLS[shape]).size(Math.PI * r * r)() ?? '';
+  return (
+    symbol()
+      .type(SYMBOLS[shape])
+      .size(Math.PI * r * r)() ?? ''
+  );
 }
 
 /** A data marker: filled with its colour and ringed with the surface colour so overlaps stay readable. */
@@ -171,16 +213,26 @@ export function ChartFrame({
   margin,
   legend,
   ariaLabel,
+  plot,
   children,
 }: {
   height: number;
   margin?: Partial<Margin>;
   legend?: LegendItem[];
   ariaLabel: string;
+  /** The chart in data terms, offered to the card for the LaTeX (pgfplots) export. */
+  plot?: PlotSpec;
   children: (ctx: FrameContext) => ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const width = useWidth(ref);
+  const sink = useContext(PlotSink);
+  const plotKey = useId();
+  useEffect(() => {
+    if (!sink || !plot) return;
+    sink.put(plotKey, { spec: plot, title: ariaLabel });
+    return () => sink.drop(plotKey);
+  }, [sink, plot, plotKey, ariaLabel]);
   const [tipState, setTipState] = useState<TipState | null>(null);
   const m = { ...DEFAULT_MARGIN, ...margin };
   const lg = layoutLegend(legend ?? [], width - m.left - m.right);
@@ -202,6 +254,7 @@ export function ChartFrame({
     <div ref={ref} className="relative w-full">
       <svg
         data-chart=""
+        data-plot-key={plot ? plotKey : undefined}
         role="img"
         aria-label={ariaLabel}
         viewBox={`0 0 ${width} ${total}`}
@@ -216,7 +269,14 @@ export function ChartFrame({
               const chipX = 18 + textWidth(before);
               return (
                 <g key={`${item.chip?.text ?? ''}${item.label}`} transform={`translate(${x},${y + 10})`}>
-                  <Mark x={6} y={0} r={5} color={item.color} shape={item.shape ?? 'square'} hollow={item.hollow} />
+                  <Mark
+                    x={6}
+                    y={0}
+                    r={5}
+                    color={item.color}
+                    shape={item.shape ?? 'square'}
+                    hollow={item.hollow}
+                  />
                   {before && (
                     <text x={18} y={5} {...TEXT} fill={INK}>
                       {before}
@@ -224,7 +284,13 @@ export function ChartFrame({
                   )}
                   {item.chip && <SvgChip x={chipX} y={0} text={item.chip.text} color={item.chip.color} />}
                   {after && (
-                    <text x={chipX + (item.chip ? chipWidth(item.chip.text) : 0)} y={5} {...TEXT} fill={INK} style={{ whiteSpace: 'pre' }}>
+                    <text
+                      x={chipX + (item.chip ? chipWidth(item.chip.text) : 0)}
+                      y={5}
+                      {...TEXT}
+                      fill={INK}
+                      style={{ whiteSpace: 'pre' }}
+                    >
                       {after}
                     </text>
                   )}
@@ -238,7 +304,7 @@ export function ChartFrame({
       {tipState && (
         <div
           role="tooltip"
-          className="pointer-events-none absolute z-20 max-w-xs rounded-md border border-border bg-background px-2 py-1 text-sm leading-5 text-foreground shadow-md"
+          className="border-border bg-background text-foreground pointer-events-none absolute z-20 max-w-xs rounded-md border px-2 py-1 text-sm leading-5 shadow-md"
           style={{
             left: Math.min(Math.max(tipState.x + 12, 0), Math.max(0, width - 200)),
             top: tipState.y + 12,
@@ -278,7 +344,8 @@ export function axisTicks(scale: NumScale, log: boolean, count = 5): number[] {
   if (!log) return scale.ticks(count);
   const [a, b] = scale.domain();
   const out: number[] = [];
-  for (let p = Math.ceil(Math.log10(a) - 1e-9); p <= Math.floor(Math.log10(b) + 1e-9); p += 1) out.push(10 ** p);
+  for (let p = Math.ceil(Math.log10(a) - 1e-9); p <= Math.floor(Math.log10(b) + 1e-9); p += 1)
+    out.push(10 ** p);
   return out.length >= 2 ? out : scale.ticks(count);
 }
 
@@ -308,7 +375,10 @@ export function AxisBottom({
 }) {
   return (
     <g transform={`translate(0,${h})`}>
-      {grid && ticks.map((t) => <line key={`g${t}`} x1={scale(t)} x2={scale(t)} y1={0} y2={-h} stroke={GRID} strokeWidth={1} />)}
+      {grid &&
+        ticks.map((t) => (
+          <line key={`g${t}`} x1={scale(t)} x2={scale(t)} y1={0} y2={-h} stroke={GRID} strokeWidth={1} />
+        ))}
       <line x1={0} x2={w} stroke={AXIS} strokeWidth={1} />
       {ticks.map((t) => (
         <text key={t} x={scale(t)} y={16} textAnchor="middle" {...TEXT}>
@@ -345,7 +415,10 @@ export function AxisLeft({
 }) {
   return (
     <g>
-      {grid && ticks.map((t) => <line key={`g${t}`} x1={0} x2={w} y1={scale(t)} y2={scale(t)} stroke={GRID} strokeWidth={1} />)}
+      {grid &&
+        ticks.map((t) => (
+          <line key={`g${t}`} x1={0} x2={w} y1={scale(t)} y2={scale(t)} stroke={GRID} strokeWidth={1} />
+        ))}
       <line y1={0} y2={h} stroke={AXIS} strokeWidth={1} />
       {ticks.map((t) => (
         <text key={t} x={-6} y={scale(t) + 4} textAnchor="end" {...TEXT}>
@@ -353,7 +426,12 @@ export function AxisLeft({
         </text>
       ))}
       {label && (
-        <text transform={`translate(${-offset},${h / 2}) rotate(-90)`} textAnchor="middle" {...TEXT} fill={INK}>
+        <text
+          transform={`translate(${-offset},${h / 2}) rotate(-90)`}
+          textAnchor="middle"
+          {...TEXT}
+          fill={INK}
+        >
           {label}
         </text>
       )}
@@ -430,7 +508,13 @@ export function BandAxisLeft({
 }
 
 /** Rectangle whose data end is rounded and whose baseline end is square. */
-export function barPath(x: number, y: number, w: number, h: number, end: 'top' | 'bottom' | 'left' | 'right' | 'none'): string {
+export function barPath(
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  end: 'top' | 'bottom' | 'left' | 'right' | 'none',
+): string {
   const r = Math.max(0, Math.min(4, w / 2, h / 2));
   if (end === 'none' || r === 0) return `M${x},${y}h${w}v${h}h${-w}Z`;
   switch (end) {

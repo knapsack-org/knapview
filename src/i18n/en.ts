@@ -54,6 +54,9 @@ export const en = {
   'card.exportCsv': 'Data (CSV)',
   'card.exportSvg': 'Image (SVG)',
   'card.exportPng': 'Image (PNG)',
+  'card.exportXlsx': 'Spreadsheet (Excel)',
+  'card.exportTexTable': 'Table (LaTeX)',
+  'card.exportTexChart': 'Chart (LaTeX, pgfplots)',
 
   'family.uncorrelated': 'Uncorrelated',
   'family.weakly_correlated': 'Weakly correlated',

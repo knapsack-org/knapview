@@ -2,6 +2,7 @@
 
 import { scaleBand } from 'd3-scale';
 import { INK, INK_2 } from '@/domain/colors';
+import type { PlotSpec } from '@/export/tex';
 import { boxStats } from '@/domain/stats';
 import { AxisLeft, BandAxisBottom, ChartFrame, NoData, axisTicks, extent, numScale } from './frame';
 
@@ -29,12 +30,29 @@ export interface BoxPlotProps {
 /** Deterministic horizontal jitter in [-0.5, 0.5] so the strip does not move between renders. */
 const jitter = (i: number): number => ((i * 9301 + 49297) % 233280) / 233280 - 0.5;
 
-export function BoxPlot({ groups, log = false, axisLabel, format, height = 300, ariaLabel, noData, statLabels }: BoxPlotProps) {
-  const clean = groups.map((g) => ({ ...g, values: g.values.filter((v) => Number.isFinite(v) && (!log || v > 0)) }));
+export function BoxPlot({
+  groups,
+  log = false,
+  axisLabel,
+  format,
+  height = 300,
+  ariaLabel,
+  noData,
+  statLabels,
+}: BoxPlotProps) {
+  const clean = groups.map((g) => ({
+    ...g,
+    values: g.values.filter((v) => Number.isFinite(v) && (!log || v > 0)),
+  }));
   const all = clean.flatMap((g) => g.values);
+  const plot: PlotSpec = {
+    kind: 'box',
+    groups: clean.map((g) => ({ label: g.label, color: g.color, values: g.values })),
+    value: { label: axisLabel, log, format },
+  };
 
   return (
-    <ChartFrame height={height} margin={{ left: 64, bottom: 30 }} ariaLabel={ariaLabel}>
+    <ChartFrame height={height} margin={{ left: 64, bottom: 30 }} ariaLabel={ariaLabel} plot={plot}>
       {({ w, h, tip }) => {
         if (all.length === 0) return <NoData w={w} h={h} text={noData} />;
         const [lo, hi] = extent(all, log);
@@ -48,7 +66,13 @@ export function BoxPlot({ groups, log = false, axisLabel, format, height = 300, 
         return (
           <g>
             <AxisLeft scale={y} ticks={ticks} h={h} w={w} label={axisLabel} format={format} offset={50} />
-            <BandAxisBottom scale={x} labels={(k) => clean.find((g) => g.key === k)?.label ?? k} chips={(k) => clean.find((g) => g.key === k)?.chip} h={h} w={w} />
+            <BandAxisBottom
+              scale={x}
+              labels={(k) => clean.find((g) => g.key === k)?.label ?? k}
+              chips={(k) => clean.find((g) => g.key === k)?.chip}
+              h={h}
+              w={w}
+            />
             {clean.map((g) => {
               const s = boxStats(g.values);
               if (!s) return null;
@@ -65,12 +89,33 @@ export function BoxPlot({ groups, log = false, axisLabel, format, height = 300, 
               return (
                 <g key={g.key}>
                   {g.values.map((v, i) => (
-                    <circle key={i} cx={cx + jitter(i) * boxWidth * 0.8} cy={y(v)} r={2} fill={g.color} opacity={0.45} />
+                    <circle
+                      key={i}
+                      cx={cx + jitter(i) * boxWidth * 0.8}
+                      cy={y(v)}
+                      r={2}
+                      fill={g.color}
+                      opacity={0.45}
+                    />
                   ))}
                   <line x1={cx} x2={cx} y1={y(s.high)} y2={y(s.q3)} stroke={INK_2} strokeWidth={1} />
                   <line x1={cx} x2={cx} y1={y(s.q1)} y2={y(s.low)} stroke={INK_2} strokeWidth={1} />
-                  <line x1={cx - boxWidth / 4} x2={cx + boxWidth / 4} y1={y(s.high)} y2={y(s.high)} stroke={INK_2} strokeWidth={1} />
-                  <line x1={cx - boxWidth / 4} x2={cx + boxWidth / 4} y1={y(s.low)} y2={y(s.low)} stroke={INK_2} strokeWidth={1} />
+                  <line
+                    x1={cx - boxWidth / 4}
+                    x2={cx + boxWidth / 4}
+                    y1={y(s.high)}
+                    y2={y(s.high)}
+                    stroke={INK_2}
+                    strokeWidth={1}
+                  />
+                  <line
+                    x1={cx - boxWidth / 4}
+                    x2={cx + boxWidth / 4}
+                    y1={y(s.low)}
+                    y2={y(s.low)}
+                    stroke={INK_2}
+                    strokeWidth={1}
+                  />
                   <rect
                     x={cx - boxWidth / 2}
                     y={y(s.q3)}
@@ -82,7 +127,14 @@ export function BoxPlot({ groups, log = false, axisLabel, format, height = 300, 
                     strokeWidth={1.5}
                     rx={2}
                   />
-                  <line x1={cx - boxWidth / 2} x2={cx + boxWidth / 2} y1={y(s.median)} y2={y(s.median)} stroke={INK} strokeWidth={2} />
+                  <line
+                    x1={cx - boxWidth / 2}
+                    x2={cx + boxWidth / 2}
+                    y1={y(s.median)}
+                    y2={y(s.median)}
+                    stroke={INK}
+                    strokeWidth={2}
+                  />
                   <rect
                     x={x(g.key) ?? 0}
                     y={0}

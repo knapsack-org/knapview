@@ -79,7 +79,7 @@ export const ALGORITHM: DocTexts = {
         {
           name: 'Data and exports',
           value:
-            'Actions menu → Data table: instance, gap. Export: CSV, SVG, PNG (CSV only for the statement).',
+            'Actions menu → Data table: instance, gap. Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots) (data formats only for the statement).',
         },
       ],
       representation: [
@@ -110,7 +110,7 @@ export const ALGORITHM: DocTexts = {
         {
           name: 'Données et exports',
           value:
-            'Menu d’actions → Tableau des données : instance, écart. Export : CSV, SVG, PNG (CSV seulement pour la mention).',
+            'Menu d’actions → Tableau des données : instance, écart. Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots) (formats de données seulement pour la mention).',
         },
       ],
       representation: [
@@ -134,7 +134,8 @@ export const ALGORITHM: DocTexts = {
         },
         {
           name: 'Data and exports',
-          value: 'Actions menu → Data table: instance, family, n, time (s). Export: CSV, SVG, PNG.',
+          value:
+            'Actions menu → Data table: instance, family, n, time (s). Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots).',
         },
       ],
       representation: [
@@ -160,7 +161,7 @@ export const ALGORITHM: DocTexts = {
         {
           name: 'Données et exports',
           value:
-            'Menu d’actions → Tableau des données : instance, famille, n, temps (s). Export : CSV, SVG, PNG.',
+            'Menu d’actions → Tableau des données : instance, famille, n, temps (s). Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots).',
         },
       ],
       representation: [
@@ -177,7 +178,7 @@ export const ALGORITHM: DocTexts = {
         { name: 'Rows', value: 'One per family, from `summary.algorithms.<id>.by_family`.' },
         { name: 'Columns', value: 'Instances, optimal, mean gap, mean time, max time, mean working memory.' },
         { name: 'Sorting', value: 'Click a column header; click again to reverse.' },
-        { name: 'Exports', value: 'Actions menu → Export: CSV of the table.' },
+        { name: 'Exports', value: 'Actions menu → Export: CSV, Excel or LaTeX table.' },
       ],
       representation: [
         'A small table because there are three rows and six measures; W-24 already draws the mean gap and mean time per family for all algorithms.',
@@ -194,7 +195,7 @@ export const ALGORITHM: DocTexts = {
           value: 'Instances, optimal, écart moyen, temps moyen, temps max, mémoire de travail moyenne.',
         },
         { name: 'Tri', value: 'Cliquer sur un en-tête de colonne ; cliquer à nouveau pour inverser.' },
-        { name: 'Exports', value: 'Menu d’actions → Export : CSV du tableau.' },
+        { name: 'Exports', value: 'Menu d’actions → Export : CSV, Excel ou tableau LaTeX.' },
       ],
       representation: [
         'Un petit tableau car il y a trois lignes et six mesures ; W-24 dessine déjà l’écart moyen et le temps moyen par famille pour tous les algorithmes.',
@@ -229,7 +230,8 @@ export const ALGORITHM: DocTexts = {
         },
         {
           name: 'Data and exports',
-          value: 'Actions menu → Data table (the field table). Export: CSV, SVG, PNG when a chart is shown.',
+          value:
+            'Actions menu → Data table (the field table). Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots) when a chart is shown.',
         },
       ],
       representation: [
@@ -264,7 +266,7 @@ export const ALGORITHM: DocTexts = {
         {
           name: 'Données et exports',
           value:
-            'Menu d’actions → Tableau des données (le tableau des champs). Export : CSV, SVG, PNG quand un graphique est affiché.',
+            'Menu d’actions → Tableau des données (le tableau des champs). Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots) quand un graphique est affiché.',
         },
       ],
       representation: [
@@ -288,7 +290,7 @@ export const ALGORITHM: DocTexts = {
           value: 'Instance (link to Instance detail), family, n, optimum, value found, gap, time.',
         },
         { name: 'Sorting', value: 'Click a column header to re-sort the ten rows.' },
-        { name: 'Exports', value: 'Actions menu → Export: CSV of the table.' },
+        { name: 'Exports', value: 'Actions menu → Export: CSV, Excel or LaTeX table.' },
       ],
       representation: [
         'A ranked list, because the next step is to open the instance; a chart would add nothing to ten rows.',
@@ -310,7 +312,7 @@ export const ALGORITHM: DocTexts = {
             'Instance (lien vers le Détail d’une instance), famille, n, optimum, valeur trouvée, écart, temps.',
         },
         { name: 'Tri', value: 'Cliquer sur un en-tête de colonne pour retrier les dix lignes.' },
-        { name: 'Exports', value: 'Menu d’actions → Export : CSV du tableau.' },
+        { name: 'Exports', value: 'Menu d’actions → Export : CSV, Excel ou tableau LaTeX.' },
       ],
       representation: [
         'Une liste classée, car l’étape suivante est d’ouvrir l’instance ; un graphique n’apporterait rien à dix lignes.',

@@ -7,7 +7,8 @@ export const INSTANCES: DocTexts = {
       parameters: [
         {
           name: 'Family',
-          value: 'All, or one family (chip and name). Each choice shows how many instances it would leave with the other filters kept.',
+          value:
+            'All, or one family (chip and name). Each choice shows how many instances it would leave with the other filters kept.',
         },
         {
           name: 'Items (n)',
@@ -87,7 +88,7 @@ export const INSTANCES: DocTexts = {
           name: 'Sorting',
           value: 'Click a column header; click again to reverse. The table scrolls inside the card.',
         },
-        { name: 'Exports', value: 'Actions menu → Export: CSV of the filtered table.' },
+        { name: 'Exports', value: 'Actions menu → Export: CSV, Excel or LaTeX table of the filtered rows.' },
       ],
       representation: [
         'A table, because a single instance and an exact number are what one looks for here; the matrix above gives the overview.',
@@ -113,7 +114,10 @@ export const INSTANCES: DocTexts = {
           value:
             'Cliquer sur un en-tête de colonne ; cliquer à nouveau pour inverser. Le tableau défile dans la carte.',
         },
-        { name: 'Exports', value: 'Menu d’actions → Export : CSV du tableau filtré.' },
+        {
+          name: 'Exports',
+          value: 'Menu d’actions → Export : CSV, Excel ou tableau LaTeX des lignes filtrées.',
+        },
       ],
       representation: [
         'Un tableau, car on cherche ici une instance et un nombre exact ; la matrice au-dessus donne la vue d’ensemble.',
@@ -147,7 +151,7 @@ export const INSTANCES: DocTexts = {
         {
           name: 'Data and exports',
           value:
-            'Actions menu → Data table: instance and the value of each algorithm. Export: CSV, SVG, PNG.',
+            'Actions menu → Data table: instance and the value of each algorithm. Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots).',
         },
       ],
       representation: [
@@ -181,7 +185,7 @@ export const INSTANCES: DocTexts = {
         {
           name: 'Données et exports',
           value:
-            'Menu d’actions → Tableau des données : instance et valeur de chaque algorithme. Export : CSV, SVG, PNG.',
+            'Menu d’actions → Tableau des données : instance et valeur de chaque algorithme. Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots).',
         },
       ],
       representation: [
