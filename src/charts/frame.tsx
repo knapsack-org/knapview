@@ -7,7 +7,9 @@ import {
   symbolCross,
   symbolDiamond,
   symbolSquare,
+  symbolStar,
   symbolTriangle,
+  symbolWye,
   type SymbolType,
 } from 'd3-shape';
 import {
@@ -132,12 +134,54 @@ export function useWidth(ref: RefObject<HTMLElement | null>, fallback = 720): nu
   return width;
 }
 
+/** Regular polygon (pentagon, hexagon): a filled marker comparable in size to a circle. */
+const polygonSymbol =
+  (sides: number, rotation = -Math.PI / 2): SymbolType => ({
+    draw(context, size) {
+      const r = Math.sqrt(size / Math.PI);
+      for (let i = 0; i < sides; i += 1) {
+        const a = rotation + (i * 2 * Math.PI) / sides;
+        const x = r * Math.cos(a);
+        const y = r * Math.sin(a);
+        if (i === 0) context.moveTo(x, y);
+        else context.lineTo(x, y);
+      }
+      context.closePath();
+    },
+  });
+
+/** A plus sign: two perpendicular bars of equal thickness. */
+const symbolPlus: SymbolType = {
+  draw(context, size) {
+    const r = Math.sqrt(size / Math.PI);
+    const t = r / 2;
+    context.moveTo(-t, -r);
+    context.lineTo(t, -r);
+    context.lineTo(t, -t);
+    context.lineTo(r, -t);
+    context.lineTo(r, t);
+    context.lineTo(t, t);
+    context.lineTo(t, r);
+    context.lineTo(-t, r);
+    context.lineTo(-t, t);
+    context.lineTo(-r, t);
+    context.lineTo(-r, -t);
+    context.lineTo(-t, -t);
+    context.closePath();
+  },
+};
+
 const SYMBOLS: Record<Shape, SymbolType> = {
   circle: symbolCircle,
   square: symbolSquare,
   triangle: symbolTriangle,
   diamond: symbolDiamond,
   cross: symbolCross,
+  star: symbolStar,
+  wye: symbolWye,
+  plus: symbolPlus,
+  pentagon: polygonSymbol(5),
+  hexagon: polygonSymbol(6),
 };
 
 export function markPath(shape: Shape, r: number): string {
@@ -439,6 +483,10 @@ export function AxisLeft({
   );
 }
 
+/** Room below the axis line taken by band labels drawn vertically: the longest label plus a gap. */
+export const verticalLabelSpace = (labels: { label: string; chip?: string }[]): number =>
+  Math.max(0, ...labels.map((l) => (l.chip ? chipWidth(l.label) : textWidth(l.label)))) + 12;
+
 export function BandAxisBottom({
   scale,
   labels,
@@ -446,6 +494,7 @@ export function BandAxisBottom({
   h,
   w,
   label,
+  vertical = false,
 }: {
   scale: ScaleBand<string>;
   labels: (key: string) => string;
@@ -454,13 +503,29 @@ export function BandAxisBottom({
   h: number;
   w: number;
   label?: string;
+  /** Labels turned a quarter turn, reading bottom to top, hanging below the axis (algorithm names). */
+  vertical?: boolean;
 }) {
+  const keys = scale.domain();
+  const space = vertical ? verticalLabelSpace(keys.map((k) => ({ label: labels(k), chip: chips?.(k) }))) : 0;
   return (
     <g transform={`translate(0,${h})`}>
       <line x1={0} x2={w} stroke={AXIS} strokeWidth={1} />
-      {scale.domain().map((key) => {
+      {keys.map((key) => {
         const x = (scale(key) ?? 0) + scale.bandwidth() / 2;
         const chip = chips?.(key);
+        if (vertical)
+          return (
+            <g key={key} transform={`translate(${x},6) rotate(-90)`}>
+              {chip ? (
+                <SvgChip x={0} y={0} text={labels(key)} color={chip} anchor="end" />
+              ) : (
+                <text x={0} y={0} textAnchor="end" dominantBaseline="central" {...TEXT} fill={INK}>
+                  {labels(key)}
+                </text>
+              )}
+            </g>
+          );
         return chip ? (
           <SvgChip key={key} x={x} y={15} text={labels(key)} color={chip} anchor="middle" />
         ) : (
@@ -470,7 +535,7 @@ export function BandAxisBottom({
         );
       })}
       {label && (
-        <text x={w / 2} y={36} textAnchor="middle" {...TEXT} fill={INK}>
+        <text x={w / 2} y={vertical ? space + 18 : 36} textAnchor="middle" {...TEXT} fill={INK}>
           {label}
         </text>
       )}

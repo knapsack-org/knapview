@@ -6,7 +6,7 @@
  * The 20-colour chart palette assigns one colour to each semantic role — never to rank — so a
  * colour means the same entity everywhere (algorithm chips and charts alike):
  *
- *   0–9   algorithms         dp, bnb, ilp, qubo, qubo_chz + 5 reserved slots
+ *   0–9   algorithms         dp, bnb, ilp, qubo, qubo_chz, fptas, ga, greedy, ising, sa
  *  10–12  instance families  uncorrelated, weakly correlated, strongly correlated
  *  13–15  W-64 time breakdown (build, solve, decode)
  *  16–18  W-66 feasibility    (feasible without repair, repaired, infeasible)
@@ -28,8 +28,29 @@ export const AXIS = '#949499';
 export const NEUTRAL = '#949499';
 export const EMPTY_CELL = '#f3f3f4';
 
-export type Shape = 'circle' | 'square' | 'triangle' | 'diamond' | 'cross';
-const SHAPES: Shape[] = ['circle', 'square', 'triangle', 'diamond', 'cross'];
+export type Shape =
+  | 'circle'
+  | 'square'
+  | 'triangle'
+  | 'diamond'
+  | 'cross'
+  | 'star'
+  | 'wye'
+  | 'plus'
+  | 'pentagon'
+  | 'hexagon';
+const SHAPES: Shape[] = [
+  'circle',
+  'square',
+  'triangle',
+  'diamond',
+  'cross',
+  'star',
+  'wye',
+  'plus',
+  'pentagon',
+  'hexagon',
+];
 
 /** Slots 0–9 of the palette: one fixed colour per algorithm id. */
 const ALGORITHMS = [
@@ -38,11 +59,11 @@ const ALGORITHMS = [
   '#b35900', // ilp       — burnt orange
   '#0072b2', // qubo      — deep cyan
   '#8a3fa0', // qubo_chz  — purple
-  '#a02d84', // reserved  — magenta
-  '#006c6a', // reserved  — teal
-  '#6b6a00', // reserved  — olive
-  '#334e86', // reserved  — navy
-  '#b63a5e', // reserved  — rose
+  '#a02d84', // fptas     — magenta
+  '#006c6a', // ga        — teal
+  '#6b6a00', // greedy    — olive
+  '#334e86', // ising     — navy
+  '#b63a5e', // sa        — rose
 ];
 
 /** Slots 10–12 of the palette: one fixed colour per instance family. */
@@ -64,7 +85,7 @@ export const INSTANCE = '#64748b';
 export const OPTIMUM = '#334155';
 
 /** Colour follows the entity, never its rank: known ids have a fixed slot. */
-const ALGO_SLOT: Record<string, number> = { dp: 0, bnb: 1, ilp: 2, qubo: 3, qubo_chz: 4 };
+const ALGO_SLOT: Record<string, number> = { dp: 0, bnb: 1, ilp: 2, qubo: 3, qubo_chz: 4, fptas: 5, ga: 6, greedy: 7, ising: 8, sa: 9 };
 const FAMILY_SLOT: Record<string, number> = { uncorrelated: 0, weakly_correlated: 1, strongly_correlated: 2 };
 
 /** N-2: an algorithm id the viewer does not know gets a neutral colour. */
@@ -95,7 +116,7 @@ export const STATUS = { good: '#0b6e7f', warning: '#8a5200', critical: '#b42318'
 export const SEQUENTIAL: [string, string] = ['#cde2fb', '#0d366b'];
 
 /** Short names shown in algorithm chips: the `short_label` a loaded run gives, else these, else the id upper-cased. */
-const ALGO_SHORT: Record<string, string> = { dp: 'DP', bnb: 'BnB', ilp: 'ILP', qubo: 'QUBO', qubo_chz: 'QUBO CHZ' };
+const ALGO_SHORT: Record<string, string> = { dp: 'DP', bnb: 'BnB', ilp: 'ILP', qubo: 'QUBO', qubo_chz: 'QUBO CHZ', fptas: 'FPTAS', ga: 'GA', greedy: 'Greedy', ising: 'Ising', sa: 'SA' };
 // shortcut: one map for every loaded run (an id has one short name); keyed per run if two runs ever disagree.
 const RUN_SHORT = new Map<string, string>();
 export function registerShortLabels(entries: { id: string; short_label: string | null }[]): void {

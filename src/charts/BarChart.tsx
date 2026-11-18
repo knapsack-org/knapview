@@ -15,6 +15,7 @@ import {
   barPath,
   extent,
   numScale,
+  verticalLabelSpace,
 } from './frame';
 
 export interface BarCategory {
@@ -24,6 +25,8 @@ export interface BarCategory {
   color?: string;
   /** Draw the label as a chip with this text colour (an algorithm). */
   chip?: string;
+  /** Turn the label vertical on a bottom axis (algorithm names). */
+  vertical?: boolean;
 }
 
 export interface BarSeries {
@@ -71,7 +74,10 @@ export function BarChart({
   const stacked = mode === 'stacked';
   const perBand = stacked ? 1 : series.length;
   const rowHeight = Math.max(30, perBand * 18 + 12);
-  const chartHeight = horizontal ? categories.length * rowHeight + 54 : (height ?? 280);
+  // Vertical category labels: the chart grows by their room so the plotting area keeps its height.
+  const vertical = !horizontal && categories.some((c) => c.vertical);
+  const bottom = vertical ? verticalLabelSpace(categories) + 8 : 44;
+  const chartHeight = horizontal ? categories.length * rowHeight + 54 : (height ?? 280) + bottom - 44;
   const longest = Math.max(0, ...categories.map((c) => c.label.length));
   const margin = horizontal
     ? {
@@ -79,7 +85,7 @@ export function BarChart({
         bottom: 44,
         right: showValues ? 72 : 18,
       }
-    : { left: 64, bottom: 44 };
+    : { left: 64, bottom };
   const legend =
     series.length > 1
       ? series.map((s) =>
@@ -220,7 +226,7 @@ export function BarChart({
                   format={format}
                   offset={50}
                 />
-                <BandAxisBottom scale={band} labels={labelOf} chips={chipOf} h={h} w={w} />
+                <BandAxisBottom scale={band} labels={labelOf} chips={chipOf} h={h} w={w} vertical={vertical} />
               </>
             )}
             {bars}

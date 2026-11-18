@@ -174,7 +174,12 @@ const MARK: Record<Shape, string> = {
   square: 'square*',
   triangle: 'triangle*',
   diamond: 'diamond*',
-  cross: '+',
+  cross: 'x',
+  star: 'star*',
+  wye: '|',
+  plus: '+',
+  pentagon: 'pentagon*',
+  hexagon: 'asterisk',
 };
 
 const num = (v: number): string => String(v);

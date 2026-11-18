@@ -12,7 +12,7 @@ import { algoLabel, familyStats, outcome, rows, sizeBins, timeBySize, wallTime }
 import { finite } from '@/domain/stats';
 import { Link, algorithmHref } from '@/lib/nav';
 import { useRuns } from '@/state/RunsProvider';
-import { algoCategories, algoChipLabel, algoSeries, useLabels } from './common';
+import { algoCategories, algoChipLabel, algoGroupLabel, algoSeries, useLabels } from './common';
 
 interface P {
   run: Run;
@@ -104,7 +104,7 @@ export function W22GapDistribution({ run }: P) {
       }}
     >
       <BoxPlot
-        groups={run.algorithms.map((a) => ({ key: a, ...algoChipLabel(a), color: algoColor(a), values: finite(rows(run, a).map((r) => r.res.gap_percent)) }))}
+        groups={run.algorithms.map((a) => ({ key: a, ...algoGroupLabel(a), color: algoColor(a), values: finite(rows(run, a).map((r) => r.res.gap_percent)) }))}
         axisLabel={t('axis.gap')}
         format={(v) => f.num(v, 2)}
         ariaLabel={t('w22.title')}
@@ -130,7 +130,7 @@ export function W23TimeDistribution({ run }: P) {
     >
       {({ log }) => (
         <BoxPlot
-          groups={run.algorithms.map((a) => ({ key: a, ...algoChipLabel(a), color: algoColor(a), values: finite(rows(run, a).map((r) => wallTime(r.res))) }))}
+          groups={run.algorithms.map((a) => ({ key: a, ...algoGroupLabel(a), color: algoColor(a), values: finite(rows(run, a).map((r) => wallTime(r.res))) }))}
           log={log}
           axisLabel={t('axis.time')}
           format={f.dur}

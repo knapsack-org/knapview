@@ -4,7 +4,7 @@ import { scaleBand } from 'd3-scale';
 import { INK, INK_2 } from '@/domain/colors';
 import type { PlotSpec } from '@/export/tex';
 import { boxStats } from '@/domain/stats';
-import { AxisLeft, BandAxisBottom, ChartFrame, NoData, axisTicks, extent, numScale } from './frame';
+import { AxisLeft, BandAxisBottom, ChartFrame, NoData, axisTicks, extent, numScale, verticalLabelSpace } from './frame';
 
 export interface BoxGroup {
   key: string;
@@ -12,6 +12,8 @@ export interface BoxGroup {
   color: string;
   /** Draw the label as a chip with this text colour (an algorithm). */
   chip?: string;
+  /** Turn the label vertical on the bottom axis (algorithm names). */
+  vertical?: boolean;
   values: number[];
 }
 
@@ -51,8 +53,12 @@ export function BoxPlot({
     value: { label: axisLabel, log, format },
   };
 
+  // Vertical group labels: the chart grows by their room so the plotting area keeps its height.
+  const vertical = groups.some((g) => g.vertical);
+  const bottom = vertical ? verticalLabelSpace(groups) + 4 : 30;
+
   return (
-    <ChartFrame height={height} margin={{ left: 64, bottom: 30 }} ariaLabel={ariaLabel} plot={plot}>
+    <ChartFrame height={height + bottom - 30} margin={{ left: 64, bottom }} ariaLabel={ariaLabel} plot={plot}>
       {({ w, h, tip }) => {
         if (all.length === 0) return <NoData w={w} h={h} text={noData} />;
         const [lo, hi] = extent(all, log);
@@ -72,6 +78,7 @@ export function BoxPlot({
               chips={(k) => clean.find((g) => g.key === k)?.chip}
               h={h}
               w={w}
+              vertical={vertical}
             />
             {clean.map((g) => {
               const s = boxStats(g.values);

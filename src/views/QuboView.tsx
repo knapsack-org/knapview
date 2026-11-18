@@ -15,7 +15,7 @@ import { algoLabel, exactAlgos, familyStats, headToHead, quboAlgos, rows, timeRa
 import { finite, median } from '@/domain/stats';
 import { instanceHref, useNavigate } from '@/lib/nav';
 import { useRuns } from '@/state/RunsProvider';
-import { algoCategories, algoChipLabel, algoLegendItem, algoSeries, useLabels } from './common';
+import { algoCategories, algoGroupLabel, algoLegendItem, algoSeries, useLabels } from './common';
 
 interface Pair {
   run: Run;
@@ -229,7 +229,7 @@ export function W64TimeBreakdown({ run, ids }: Many) {
 /** W-65 — search effort: tabu iterations and move evaluations. */
 export function W65SearchEffort({ run, ids }: Many) {
   const { t, f, noData, statLabels } = useLabels();
-  const group = (of: (id: string) => (number | null)[]) => ids.map((id) => ({ key: id, ...algoChipLabel(id), color: algoColor(id), values: finite(of(id)) }));
+  const group = (of: (id: string) => (number | null)[]) => ids.map((id) => ({ key: id, ...algoGroupLabel(id), color: algoColor(id), values: finite(of(id)) }));
   return (
     <WidgetCard
       id="W-65"

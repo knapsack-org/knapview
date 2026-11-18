@@ -90,8 +90,8 @@ describe('export helpers', () => {
 
 describe('colours and dictionaries', () => {
   it('gives known algorithms distinct fixed colours and unknown ones a neutral colour (N-2)', () => {
-    const known = ['dp', 'bnb', 'ilp', 'qubo', 'qubo_chz'].map(algoColor);
-    expect(new Set(known).size).toBe(5);
+    const known = ['dp', 'bnb', 'ilp', 'qubo', 'qubo_chz', 'fptas', 'ga', 'greedy', 'ising', 'sa'].map(algoColor);
+    expect(new Set(known).size).toBe(10);
     expect(algoColor('something_new')).toBe(algoColor('another_new'));
     expect(known).not.toContain(algoColor('something_new'));
     expect(familyColor('uncorrelated')).not.toBe(familyColor('strongly_correlated'));
@@ -110,7 +110,7 @@ describe('colours and dictionaries', () => {
       return 0.2126 * r + 0.7152 * g + 0.0722 * b;
     };
     const ratio = (a: string, b: string) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
-    for (const id of ['dp', 'bnb', 'ilp', 'qubo', 'qubo_chz', 'unknown']) expect(ratio(algoInk(id), CHIP_BG)).toBeGreaterThanOrEqual(4.5);
+    for (const id of ['dp', 'bnb', 'ilp', 'qubo', 'qubo_chz', 'fptas', 'ga', 'greedy', 'ising', 'sa', 'unknown']) expect(ratio(algoInk(id), CHIP_BG)).toBeGreaterThanOrEqual(4.5);
     for (const fam of ['uncorrelated', 'weakly_correlated', 'strongly_correlated', 'unknown']) expect(ratio(familyInk(fam), CHIP_BG)).toBeGreaterThanOrEqual(4.5);
   });
 
