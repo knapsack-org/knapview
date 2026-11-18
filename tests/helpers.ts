@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseRun, type LoadedRun } from '@/data/load';
 
-/** Reference runs (schema_version 2) of 2026-11-16 (see docs: benchmark-viewer specification, section 10). */
+/** Reference runs (schema_version 3) of 2026-11-18 (see docs: benchmark-viewer specification, section 10). */
 export const FIXTURES = { matlab: 'run-matlab.json', python: 'run-python.json' } as const;
 
 export function fixtureText(slot: keyof typeof FIXTURES): string {

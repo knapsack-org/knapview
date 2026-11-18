@@ -191,7 +191,7 @@ export const ALGORITHMS: DocTexts = {
       ],
       representation: [
         'Same chart as the gap distribution so the two pages of the question, quality and time, read the same way.',
-        'Log scale: in the Octave reference run branch and bound goes from 0.75 ms to 13.2 s (instance 96) on the same 100 instances; on a linear axis every other box would be flattened at the bottom.',
+        'Log scale: in the Octave reference run branch and bound goes from 1.8 ms to 14.2 s (instance 96) on the same 100 instances; on a linear axis every other box would be flattened at the bottom.',
         'The dots show the long tail directly: branch and bound has a few very slow strongly correlated instances, while DP stays within a factor of about 10 everywhere.',
       ],
     },
@@ -216,7 +216,7 @@ export const ALGORITHMS: DocTexts = {
       ],
       representation: [
         'Même graphique que la distribution des écarts : les deux faces de la question, qualité et temps, se lisent de la même façon.',
-        'Échelle log : dans le run Octave de référence, le branch and bound va de 0,75 ms à 13,2 s (instance 96) sur les mêmes 100 instances ; sur un axe linéaire, toutes les autres boîtes seraient écrasées en bas.',
+        'Échelle log : dans le run Octave de référence, le branch and bound va de 1,8 ms à 14,2 s (instance 96) sur les mêmes 100 instances ; sur un axe linéaire, toutes les autres boîtes seraient écrasées en bas.',
         'Les points montrent directement la longue traîne : le branch and bound a quelques instances fortement corrélées très lentes, alors que DP reste partout dans un facteur 10 environ.',
       ],
     },
@@ -253,7 +253,7 @@ export const ALGORITHMS: DocTexts = {
       representation: [
         'Two measures with different units get one chart each rather than a dual axis, which would invite comparing bar heights that mean nothing together.',
         'Grouping by family puts the bars to compare (the algorithms on one family) next to each other.',
-        'Reading: the QUBO mean gap grows from 0.10 % (UC) to 1.09 % (WC) and 1.91 % (SC). In time, branch and bound is the family-sensitive method: in the Octave run its mean is 5.4 ms on UC and 0.68 s on SC, pulled up by instance 96.',
+        'Reading: the QUBO mean gap grows from 0.10 % (UC) to 1.09 % (WC) and 1.91 % (SC). In time, branch and bound is the family-sensitive method: in the Octave run its mean is 5.9 ms on UC and 0.72 s on SC, pulled up by instance 96.',
         'Means, not medians, so that a single very slow instance shows up here; the medians are in W-23.',
       ],
     },
@@ -289,7 +289,7 @@ export const ALGORITHMS: DocTexts = {
       representation: [
         'Deux mesures d’unités différentes ont chacune leur graphique plutôt qu’un double axe, qui pousserait à comparer des hauteurs de barres sans rapport.',
         'Le groupement par famille place côte à côte les barres à comparer (les algorithmes sur une famille).',
-        'Lecture : l’écart moyen QUBO passe de 0,10 % (UC) à 1,09 % (WC) et 1,91 % (SC). En temps, le branch and bound est la méthode sensible à la famille : dans le run Octave, sa moyenne est de 5,4 ms sur UC et 0,68 s sur SC, tirée par l’instance 96.',
+        'Lecture : l’écart moyen QUBO passe de 0,10 % (UC) à 1,09 % (WC) et 1,91 % (SC). En temps, le branch and bound est la méthode sensible à la famille : dans le run Octave, sa moyenne est de 5,9 ms sur UC et 0,72 s sur SC, tirée par l’instance 96.',
         'Des moyennes, pas des médianes, pour qu’une seule instance très lente apparaisse ici ; les médianes sont dans W-23.',
       ],
     },
@@ -322,7 +322,7 @@ export const ALGORITHMS: DocTexts = {
       representation: [
         'A trend against an ordered variable is a line chart; lines join the classes in order and their slope reads as growth.',
         'Classes rather than one point per instance: 100 instances with three families each would make a noisy cloud (that view is W-32 for one algorithm). The median of each class removes the outliers.',
-        'Log scale: equal slopes mean equal growth rates. In the Python reference run DP goes from 0.12 ms (10–14) to 0.85 ms (45–48), QUBO from 84 ms to 385 ms: both grow about fivefold to sevenfold, but QUBO stays several hundred times slower.',
+        'Log scale: equal slopes mean equal growth rates. In the Python reference run DP goes from 0.12 ms (10–14) to 1.05 ms (45–48), QUBO from 81 ms to 510 ms: both grow about sixfold to ninefold, but QUBO stays several hundred times slower.',
       ],
     },
     fr: {
@@ -353,7 +353,7 @@ export const ALGORITHMS: DocTexts = {
       representation: [
         'Une tendance selon une variable ordonnée : des courbes. Les segments relient les classes dans l’ordre et leur pente se lit comme une croissance.',
         'Des classes plutôt qu’un point par instance : 100 instances de trois familles feraient un nuage bruité (cette vue est W-32 pour un algorithme). La médiane de chaque classe écarte les valeurs atypiques.',
-        'Échelle log : des pentes égales signifient des taux de croissance égaux. Dans le run Python de référence, DP passe de 0,12 ms (10–14) à 0,85 ms (45–48), QUBO de 84 ms à 385 ms : les deux croissent d’un facteur 5 à 7 environ, mais QUBO reste plusieurs centaines de fois plus lent.',
+        'Échelle log : des pentes égales signifient des taux de croissance égaux. Dans le run Python de référence, DP passe de 0,12 ms (10–14) à 1,05 ms (45–48), QUBO de 81 ms à 510 ms : les deux croissent d’un facteur 6 à 9 environ, mais QUBO reste plusieurs centaines de fois plus lent.',
       ],
     },
   },

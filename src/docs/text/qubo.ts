@@ -236,7 +236,7 @@ export const QUBO: DocTexts = {
       representation: [
         'Parts of a total per variant is a stacked bar; the phases keep their order from left to right.',
         'Linear axis on purpose: the point is the share of each phase, and a log axis would distort the segments.',
-        'Reading: the search is almost all of the time. In the Python reference run the medians are 62 µs to build, 230 ms to solve and 46 µs to decode for `qubo`; under Octave 0.65 ms, 723 ms and 0.67 ms. A new formulation pays off in the solve phase, not in the build.',
+        'Reading: the search is almost all of the time. In the Python reference run the medians are 89 µs to build, 297 ms to solve and 57 µs to decode for `qubo`; under Octave 1.7 ms, 859 ms and 0.96 ms. A new formulation pays off in the solve phase, not in the build.',
         'The segments are medians of each phase, so their sum is close to, but not exactly, the median total time.',
       ],
     },
@@ -260,7 +260,7 @@ export const QUBO: DocTexts = {
       representation: [
         'Les parts d’un total par variante : une barre empilée ; les phases gardent leur ordre de gauche à droite.',
         'Axe linéaire à dessein : il s’agit de la part de chaque phase, et un axe log déformerait les segments.',
-        'Lecture : la recherche fait presque tout le temps. Dans le run Python de référence, les médianes sont de 62 µs pour construire, 230 ms pour résoudre et 46 µs pour décoder pour `qubo` ; sous Octave 0,65 ms, 723 ms et 0,67 ms. Une nouvelle formulation se joue dans la phase de résolution, pas dans la construction.',
+        'Lecture : la recherche fait presque tout le temps. Dans le run Python de référence, les médianes sont de 89 µs pour construire, 297 ms pour résoudre et 57 µs pour décoder pour `qubo` ; sous Octave 1,7 ms, 859 ms et 0,96 ms. Une nouvelle formulation se joue dans la phase de résolution, pas dans la construction.',
         'Les segments sont les médianes de chaque phase : leur somme est proche du temps total médian, sans lui être exactement égale.',
       ],
     },
@@ -439,7 +439,7 @@ export const QUBO: DocTexts = {
       representation: [
         'A table, because the answer is a few exact numbers per pair.',
         'The median of per-instance ratios compares the methods on the same instances, so an instance that is hard for both does not tilt the result.',
-        'Reading, Python reference run: `qubo` takes a median 558 times as long as DP, 288 times as long as branch and bound and 13.7 times as long as ILP (the slowest exact method in that run), for a mean gap of 1.02 %. Under Octave the ratios are 237, 96 and 315.',
+        'Reading, Python reference run: `qubo` takes a median 534 times as long as DP, 337 times as long as branch and bound and 16.3 times as long as ILP (the slowest exact method in that run), for a mean gap of 1.02 %. Under Octave the ratios are 220, 110 and 346.',
       ],
     },
     fr: {
@@ -466,7 +466,7 @@ export const QUBO: DocTexts = {
       representation: [
         'Un tableau, car la réponse est quelques nombres exacts par paire.',
         'La médiane des rapports par instance compare les méthodes sur les mêmes instances : une instance difficile pour les deux ne fait pas pencher le résultat.',
-        'Lecture, run Python de référence : `qubo` met en médiane 558 fois plus longtemps que DP, 288 fois plus que le branch and bound et 13,7 fois plus que l’ILP (la méthode exacte la plus lente de ce run), pour un écart moyen de 1,02 %. Sous Octave, les rapports sont de 237, 96 et 315.',
+        'Lecture, run Python de référence : `qubo` met en médiane 534 fois plus longtemps que DP, 337 fois plus que le branch and bound et 16,3 fois plus que l’ILP (la méthode exacte la plus lente de ce run), pour un écart moyen de 1,02 %. Sous Octave, les rapports sont de 220, 110 et 346.',
       ],
     },
   },

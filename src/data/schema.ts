@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /** The only `schema_version` of the benchmark JSON output this viewer reads. */
-export const SUPPORTED_SCHEMA_VERSION = 2;
+export const SUPPORTED_SCHEMA_VERSION = 3;
 
 /** N-3: MATLAB/Octave `jsonencode` collapses one-element arrays to a scalar and may write empty values. */
 export const toArray = (v: unknown): unknown => (v === undefined || v === null ? [] : Array.isArray(v) ? v : [v]);
@@ -43,7 +43,7 @@ export const ResultSchema = z
     gap_percent: num,
     cost: CostSchema,
     details: anyRecord,
-    // N-5: cost_ratio_vs_dp is deliberately not read (its cpu ratio is meaningless).
+    // N-5: cost_ratio_vs_reference is deliberately not read (its cpu ratio is meaningless).
   })
   .passthrough();
 
@@ -93,8 +93,8 @@ export const AlgoSummarySchema = z
     mean_operations: num,
     max_operations: num,
     operations_unit: str,
-    median_time_ratio_vs_dp: num,
-    median_memory_ratio_vs_dp: num,
+    median_time_ratio_vs_reference: num,
+    median_memory_ratio_vs_reference: num,
     by_family: z.preprocess(toArray, z.array(FamilySummarySchema)),
   })
   .passthrough();
@@ -104,7 +104,10 @@ export const AlgorithmInfoSchema = z
   .object({
     id: z.string(),
     label: str,
+    description: str,
+    short_label: str,
     exact: bool,
+    reference: bool,
     config: anyRecord,
   })
   .passthrough();
@@ -126,6 +129,8 @@ export const RunSchema = z
     project: z.string(),
     schema_version: z.literal(SUPPORTED_SCHEMA_VERSION),
     algorithms: z.preprocess(toArray, z.array(AlgorithmInfoSchema)),
+    // Algorithms whose loader said they could not run where the benchmark ran.
+    skipped_algorithms: z.preprocess(toArray, z.array(z.object({ id: z.string(), reason: str }).passthrough())),
     instance_config: InstanceConfigSchema,
     reference_algorithm: z.string(),
     description: str,
@@ -143,7 +148,7 @@ export const RunSchema = z
     instances: z.preprocess(toArray, z.array(InstanceSchema)),
   })
   .passthrough()
-  // The views work on algorithm ids; the full entries (label, exact, config) stay in `algorithm_info`.
+  // The views work on algorithm ids; the full entries (label, description, short_label, …) stay in `algorithm_info`.
   .transform((run) => ({ ...run, algorithm_info: run.algorithms, algorithms: run.algorithms.map((a) => a.id) }));
 
 export type AlgorithmInfo = z.infer<typeof AlgorithmInfoSchema>;

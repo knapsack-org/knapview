@@ -187,7 +187,7 @@ export const fr: Record<Key, string> = {
   'err.json': "le fichier n'est pas un JSON valide",
   'err.notObject': 'le fichier doit contenir un objet JSON',
   'err.project': 'projet inconnu',
-  'err.schemaVersion': 'ce visualiseur ne lit que schema_version 2 : relancez le benchmark pour obtenir un fichier à jour',
+  'err.schemaVersion': 'ce visualiseur ne lit que schema_version 3 : relancez le benchmark pour obtenir un fichier à jour',
   'err.type': 'valeur inattendue',
   'err.missingAlgorithm': "aucune donnée pour un algorithme de la liste",
   'err.empty': 'la liste est vide',

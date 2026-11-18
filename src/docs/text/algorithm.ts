@@ -11,6 +11,10 @@ export const ALGORITHM: DocTexts = {
             'Algorithm chip, its label (`algorithm` in the summary), and an Exact or Heuristic badge from `exact`.',
         },
         {
+          name: 'Description',
+          value: 'The algorithm’s own one- or two-sentence description (`description` of its entry in `algorithms`).',
+        },
+        {
           name: 'Headline',
           value:
             '`num_optimal` out of the number of instances, with a bar in the algorithm’s colour, and `num_proven_optimal` below.',
@@ -27,7 +31,7 @@ export const ALGORITHM: DocTexts = {
       ],
       representation: [
         'One big number and a short fact list, because this card answers one question first (“does it find the optimum?”) and the rest is context.',
-        'Max next to mean and median: for QUBO the mean gap is 1.02 % but the worst instance is 4.80 % off; for branch and bound under Octave the median is 6.6 ms but the max is 13.2 s.',
+        'Max next to mean and median: for QUBO the mean gap is 1.02 % but the worst instance is 4.80 % off; for branch and bound under Octave the median is 7.9 ms but the max is 14.2 s.',
         'Proven next to found: a heuristic can be right without knowing it; the QUBO variants find 44 optima and prove none.',
       ],
     },
@@ -38,6 +42,10 @@ export const ALGORITHM: DocTexts = {
           name: 'Titre',
           value:
             'Puce de l’algorithme, son libellé (`algorithm` du résumé) et un badge Exact ou Heuristique d’après `exact`.',
+        },
+        {
+          name: 'Description',
+          value: 'La description en une ou deux phrases fournie par l’algorithme (`description` de son entrée dans `algorithms`).',
         },
         {
           name: 'Chiffre principal',
@@ -56,7 +64,7 @@ export const ALGORITHM: DocTexts = {
       ],
       representation: [
         'Un grand nombre et une courte liste, car cette carte répond d’abord à une question (« trouve-t-il l’optimum ? ») et le reste est du contexte.',
-        'Le max à côté de la moyenne et de la médiane : pour QUBO, l’écart moyen est de 1,02 % mais la pire instance est à 4,80 % ; pour le branch and bound sous Octave, la médiane est de 6,6 ms mais le max de 13,2 s.',
+        'Le max à côté de la moyenne et de la médiane : pour QUBO, l’écart moyen est de 1,02 % mais la pire instance est à 4,80 % ; pour le branch and bound sous Octave, la médiane est de 7,9 ms mais le max de 14,2 s.',
         'Prouvé à côté de trouvé : une heuristique peut avoir raison sans le savoir ; les variantes QUBO trouvent 44 optimums et n’en prouvent aucun.',
       ],
     },
@@ -140,7 +148,7 @@ export const ALGORITHM: DocTexts = {
       ],
       representation: [
         'Time against size per instance is a scatter plot; W-25 gives the medians per size class for all algorithms, this chart keeps every instance for one.',
-        'Family colours separate effects that the size alone does not explain: for branch and bound, most points sit in a narrow band, while a few strongly correlated instances sit far above (instance 96: 13.2 s under Octave, 1.4 s under Python).',
+        'Family colours separate effects that the size alone does not explain: for branch and bound, most points sit in a narrow band, while a few strongly correlated instances sit far above (instance 96: 14.2 s under Octave, 1.7 s under Python).',
         'Log time axis so that the regular points and the outliers are both readable.',
       ],
     },
@@ -166,7 +174,7 @@ export const ALGORITHM: DocTexts = {
       ],
       representation: [
         'Le temps selon la taille, par instance : un nuage de points ; W-25 donne les médianes par classe de taille pour tous les algorithmes, ce graphique garde chaque instance pour un seul.',
-        'Les couleurs de famille séparent des effets que la taille seule n’explique pas : pour le branch and bound, la plupart des points restent dans une bande étroite, tandis que quelques instances fortement corrélées sont très au-dessus (instance 96 : 13,2 s sous Octave, 1,4 s sous Python).',
+        'Les couleurs de famille séparent des effets que la taille seule n’explique pas : pour le branch and bound, la plupart des points restent dans une bande étroite, tandis que quelques instances fortement corrélées sont très au-dessus (instance 96 : 14,2 s sous Octave, 1,7 s sous Python).',
         'Axe des temps en log pour lire à la fois les points réguliers et les valeurs atypiques.',
       ],
     },

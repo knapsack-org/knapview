@@ -5,6 +5,10 @@ const FAMILY_ORDER = ['uncorrelated', 'weakly_correlated', 'strongly_correlated'
 
 export const algoLabel = (run: Run, id: string): string => run.summary.algorithms[id]?.algorithm ?? id;
 
+/** The algorithm's own short description (top-level `algorithms[].description`), or null. */
+export const algoDescription = (run: Run, id: string): string | null =>
+  run.algorithm_info.find((a) => a.id === id)?.description ?? null;
+
 export const wallTime = (r: AlgoResult | undefined): number | null => r?.cost.wall_time_s ?? null;
 
 /** Families present in the run, known ones first in their usual order (NFR-05: nothing hard-coded beyond the order). */
@@ -128,7 +132,7 @@ export function slowestAlgo(inst: Instance, algos: string[]): string | null {
   return best;
 }
 
-/** N-5: time ratios are recomputed from wall time, never read from `cost_ratio_vs_dp`. */
+/** N-5: time ratios are recomputed from wall time, never read from `cost_ratio_vs_reference`. */
 export function timeRatio(inst: Instance, algo: string, reference: string): number | null {
   const a = wallTime(inst.results[algo]);
   const b = wallTime(inst.results[reference]);

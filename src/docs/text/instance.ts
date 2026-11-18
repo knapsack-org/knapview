@@ -209,14 +209,14 @@ export const INSTANCE: DocTexts = {
         },
         {
           name: 'Time ratio',
-          value: 'Recomputed from `cost.wall_time_s`; the `cost_ratio_vs_dp` field of the file is not used.',
+          value: 'Recomputed from `cost.wall_time_s`; the `cost_ratio_vs_reference` field of the file is not used.',
         },
         { name: 'Sorting', value: 'Click a column header; click again to reverse.' },
         { name: 'Exports', value: 'Actions menu → Export: CSV, Excel or LaTeX table.' },
       ],
       representation: [
         'A table, because each row mixes measures of different kinds (yes/no, values, times, bytes).',
-        'The time ratio to DP puts the times on one scale: on instance 96 under Python, branch and bound takes about 1 500 times as long as DP (1.44 s against 0.96 ms).',
+        'The time ratio to DP puts the times on one scale: on instance 96 under Python, branch and bound takes about 1 400 times as long as DP (1.66 s against 1.18 ms).',
         'The CPU ratios of the file are ignored because CPU time is often recorded as 0, which makes them meaningless.',
       ],
     },
@@ -232,14 +232,14 @@ export const INSTANCE: DocTexts = {
         {
           name: 'Rapport de temps',
           value:
-            'Recalculé depuis `cost.wall_time_s` ; le champ `cost_ratio_vs_dp` du fichier n’est pas utilisé.',
+            'Recalculé depuis `cost.wall_time_s` ; le champ `cost_ratio_vs_reference` du fichier n’est pas utilisé.',
         },
         { name: 'Tri', value: 'Cliquer sur un en-tête de colonne ; cliquer à nouveau pour inverser.' },
         { name: 'Exports', value: 'Menu d’actions → Export : CSV, Excel ou tableau LaTeX.' },
       ],
       representation: [
         'Un tableau, car chaque ligne mêle des mesures de natures différentes (oui/non, valeurs, temps, octets).',
-        'Le rapport de temps à DP met les temps sur une même échelle : sur l’instance 96 sous Python, le branch and bound met environ 1 500 fois plus longtemps que DP (1,44 s contre 0,96 ms).',
+        'Le rapport de temps à DP met les temps sur une même échelle : sur l’instance 96 sous Python, le branch and bound met environ 1 400 fois plus longtemps que DP (1,66 s contre 1,18 ms).',
         'Les rapports CPU du fichier sont ignorés car le temps CPU est souvent enregistré à 0, ce qui les rend sans signification.',
       ],
     },
@@ -263,7 +263,7 @@ export const INSTANCE: DocTexts = {
       ],
       representation: [
         'Same chart as the ranking W-13, for one instance instead of the median.',
-        'Log scale because the times differ by orders of magnitude on one instance: on instance 96 under Octave, DP takes 5.8 ms and branch and bound 13.2 s.',
+        'Log scale because the times differ by orders of magnitude on one instance: on instance 96 under Octave, DP takes 6.5 ms and branch and bound 14.2 s.',
         'Comparing this chart with W-13 shows whether the instance is typical: on instance 96 under Octave branch and bound moves from third place to last.',
       ],
     },
@@ -288,7 +288,7 @@ export const INSTANCE: DocTexts = {
       ],
       representation: [
         'Même graphique que le classement W-13, pour une instance au lieu de la médiane.',
-        'Échelle log car les temps diffèrent de plusieurs ordres de grandeur sur une même instance : sur l’instance 96 sous Octave, DP met 5,8 ms et le branch and bound 13,2 s.',
+        'Échelle log car les temps diffèrent de plusieurs ordres de grandeur sur une même instance : sur l’instance 96 sous Octave, DP met 6,5 ms et le branch and bound 14,2 s.',
         'Comparer ce graphique à W-13 montre si l’instance est typique : sur l’instance 96 sous Octave, le branch and bound passe de la troisième place à la dernière.',
       ],
     },

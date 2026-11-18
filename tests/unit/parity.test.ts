@@ -8,7 +8,7 @@ describe('compareRuns — MATLAB vs Python reference runs', () => {
   const parity = compareRuns(a, b);
 
   it('same algorithms, parameters and instances', () => {
-    expect(parity.algorithms).toEqual(['dp', 'bnb', 'ilp', 'qubo', 'qubo_chz']);
+    expect(parity.algorithms).toEqual(['bnb', 'dp', 'ilp', 'qubo', 'qubo_chz']);
     expect(parity.onlyInA).toEqual([]);
     expect(parity.onlyInB).toEqual([]);
     expect(parity.parametersEqual).toBe(true);

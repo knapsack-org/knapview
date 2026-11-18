@@ -33,7 +33,7 @@ for (const slot of ['matlab', 'python'] as const) {
     });
 
     it('exact methods are optimal on every instance', () => {
-      expect(exactAlgos(run)).toEqual(['dp', 'bnb', 'ilp']);
+      expect(exactAlgos(run)).toEqual(['bnb', 'dp', 'ilp']);
       for (const a of ['dp', 'bnb', 'ilp']) {
         expect(outcome(run, a)).toEqual({ optimal: 100, feasibleNotOptimal: 0, infeasible: 0 });
         expect(run.summary.algorithms[a].num_proven_optimal).toBe(100);

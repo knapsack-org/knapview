@@ -69,7 +69,8 @@ describe('pages show their widgets for the active run (FR-05)', () => {
   it('Algorithm detail: W-30 to W-35, for the algorithm named in the query string', () => {
     const html = render(<AlgorithmView />, [python], 'en', 'id=bnb');
     expect(widgetIds(html)).toEqual(range(30, 35));
-    expect(html).toContain('branch and bound');
+    expect(html).toContain('Branch and Bound');
+    expect(html).toContain('Exact depth-first search over take/skip decisions'); // the run's description
     expect(html).toContain('The node limit was never reached');
   });
 
@@ -235,9 +236,9 @@ describe('themes', () => {
 describe('algorithm chips', () => {
   it('shows algorithms as chips with short names in tiles, charts and tables', () => {
     const html = render(<BenchmarkView />, [python]);
-    expect(html).toMatch(/<span title="branch and bound \(Dantzig bound, depth-first\)"[^>]*>BnB<\/span>/); // W-10 tile chip, full name on hover
+    expect(html).toMatch(/<span title="Branch and Bound \(Dantzig Bound, Depth-First\)"[^>]*>BnB<\/span>/); // W-10 tile chip, full name on hover
     expect(html).toContain('>QUBO CHZ</text>'); // chart chip
-    expect(html).toContain('<title>QUBO CHZ + tabu search (slack-optimal)</title>'); // chart chip hover text
+    expect(html).toContain('<title>QUBO CHZ + Tabu Search (slack-optimal)</title>'); // chart chip hover text
     expect(html).toContain('<title>Strongly correlated</title>'); // family chip in a chart
     expect(html).not.toMatch(/>bnb</); // the raw id is never shown as text
   });

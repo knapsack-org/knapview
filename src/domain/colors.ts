@@ -94,9 +94,14 @@ export const STATUS = { good: '#0b6e7f', warning: '#8a5200', critical: '#b42318'
 /** One-hue sequential ramp (light → dark) for magnitudes. */
 export const SEQUENTIAL: [string, string] = ['#cde2fb', '#0d366b'];
 
-/** Short names shown in algorithm chips; an unknown id is shown upper-cased. */
+/** Short names shown in algorithm chips: the `short_label` a loaded run gives, else these, else the id upper-cased. */
 const ALGO_SHORT: Record<string, string> = { dp: 'DP', bnb: 'BnB', ilp: 'ILP', qubo: 'QUBO', qubo_chz: 'QUBO CHZ' };
-export const algoShort = (id: string): string => ALGO_SHORT[id] ?? id.replace(/_/g, ' ').toUpperCase();
+// shortcut: one map for every loaded run (an id has one short name); keyed per run if two runs ever disagree.
+const RUN_SHORT = new Map<string, string>();
+export function registerShortLabels(entries: { id: string; short_label: string | null }[]): void {
+  for (const e of entries) if (e.short_label) RUN_SHORT.set(e.id, e.short_label);
+}
+export const algoShort = (id: string): string => RUN_SHORT.get(id) ?? ALGO_SHORT[id] ?? id.replace(/_/g, ' ').toUpperCase();
 
 /**
  * Algorithm chip: one light background for every algorithm (no border), the text in the algorithm's colour. Every

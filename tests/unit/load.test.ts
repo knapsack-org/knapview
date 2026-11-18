@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseRun } from '@/data/load';
+import { algoShort } from '@/domain/colors';
 import { fixtureObject, fixtureText, loadFixture } from '../helpers';
 
 const reparse = (obj: unknown) => parseRun(JSON.stringify(obj), 'edited.json');
@@ -8,9 +9,9 @@ describe('parseRun — reference runs', () => {
   it('loads the MATLAB run into the matlab slot', () => {
     const loaded = loadFixture('matlab');
     expect(loaded.slot).toBe('matlab');
-    expect(loaded.run.schema_version).toBe(2);
+    expect(loaded.run.schema_version).toBe(3);
     expect(loaded.run.instances).toHaveLength(100);
-    expect(loaded.run.algorithms).toEqual(['dp', 'bnb', 'ilp', 'qubo', 'qubo_chz']);
+    expect(loaded.run.algorithms).toEqual(['bnb', 'dp', 'ilp', 'qubo', 'qubo_chz']); // alphabetical (schema 3)
   });
 
   it('loads the Python run into the python slot', () => {
@@ -28,6 +29,23 @@ describe('parseRun — reference runs', () => {
     expect(run.instance_config).toMatchObject({ seed: 2026, count: 100, min_items: 10, max_items: 48 });
   });
 
+  it('keeps the schema 3 fields: description, short_label, reference, skipped_algorithms', () => {
+    const { run } = loadFixture('python');
+    const dp = run.algorithm_info.find((a) => a.id === 'dp');
+    expect(dp).toMatchObject({ label: 'Dynamic Programming 0-1', short_label: 'DP', reference: true });
+    expect(dp?.description).toMatch(/^Exact table/);
+    expect(run.skipped_algorithms).toEqual([]);
+  });
+
+  it("names algorithm chips with the run's short_label", () => {
+    const obj = fixtureObject('python') as { algorithms: { id: string; short_label: string }[] };
+    obj.algorithms.find((a) => a.id === 'bnb')!.short_label = 'B&B';
+    expect(reparse(obj).ok).toBe(true);
+    expect(algoShort('bnb')).toBe('B&B');
+    loadFixture('python'); // restore the fixture's short names for the other tests
+    expect(algoShort('bnb')).toBe('BnB');
+  });
+
   it('keeps null numeric fields as null (N-4)', () => {
     // GLPK reports no node count in the Octave run
     expect(loadFixture('matlab').run.summary.algorithms.ilp.mean_operations).toBeNull();
@@ -35,7 +53,7 @@ describe('parseRun — reference runs', () => {
 });
 
 describe('parseRun — schema_version (N-10)', () => {
-  it.each([[undefined], [1], [3], ['2']])('rejects schema_version %j', (version) => {
+  it.each([[undefined], [1], [2], ['3']])('rejects schema_version %j', (version) => {
     const obj = fixtureObject('python');
     if (version === undefined) delete obj.schema_version;
     else obj.schema_version = version;

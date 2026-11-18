@@ -1,3 +1,4 @@
+import { registerShortLabels } from '@/domain/colors';
 import { KNOWN_PROJECTS, slotFromProject, type Slot } from './normalize';
 import { RunSchema, SUPPORTED_SCHEMA_VERSION, type Run } from './schema';
 
@@ -67,6 +68,8 @@ export function parseRun(text: string, fileName: string): LoadResult {
     }
   });
   if (issues.length > 0) return fail(issues);
+
+  registerShortLabels(run.algorithm_info);
 
   return {
     ok: true,

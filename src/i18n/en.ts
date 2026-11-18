@@ -184,7 +184,7 @@ export const en = {
   'err.json': 'the file is not valid JSON',
   'err.notObject': 'the file must contain a JSON object',
   'err.project': 'unknown project',
-  'err.schemaVersion': 'this viewer reads only schema_version 2: re-run the benchmark to get a current file',
+  'err.schemaVersion': 'this viewer reads only schema_version 3: re-run the benchmark to get a current file',
   'err.type': 'unexpected value',
   'err.missingAlgorithm': 'no data for a listed algorithm',
   'err.empty': 'the list is empty',

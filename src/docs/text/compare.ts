@@ -171,7 +171,7 @@ export const COMPARE: DocTexts = {
       representation: [
         'Bars from a baseline at 1 show the direction (slower or faster) and the size of the ratio at once.',
         'Log scale so that “twice as slow” and “twice as fast” are the same length on either side of 1.',
-        'Reading: the Octave run is slower for DP (6.85), BnB (9.45), QUBO (3.14) and QUBO CHZ (3.03), and faster for ILP (0.12), where GLPK beats HiGHS on these instances.',
+        'Reading: the Octave run is slower for DP (7.05), BnB (8.91), QUBO (2.90) and QUBO CHZ (2.70), and faster for ILP (0.14), where GLPK beats HiGHS on these instances.',
       ],
     },
     fr: {
@@ -203,7 +203,7 @@ export const COMPARE: DocTexts = {
       representation: [
         'Des barres depuis une base à 1 montrent à la fois le sens (plus lent ou plus rapide) et l’ampleur du rapport.',
         'Échelle log pour que « deux fois plus lent » et « deux fois plus rapide » aient la même longueur de part et d’autre de 1.',
-        'Lecture : le run Octave est plus lent pour DP (6,85), BnB (9,45), QUBO (3,14) et QUBO CHZ (3,03), et plus rapide pour l’ILP (0,12), où GLPK devance HiGHS sur ces instances.',
+        'Lecture : le run Octave est plus lent pour DP (7,05), BnB (8,91), QUBO (2,90) et QUBO CHZ (2,70), et plus rapide pour l’ILP (0,14), où GLPK devance HiGHS sur ces instances.',
       ],
     },
   },
@@ -233,8 +233,8 @@ export const COMPARE: DocTexts = {
       ],
       representation: [
         'Two times per instance against the diagonal; on log-log axes a constant speed ratio is a line parallel to the diagonal, so a cloud that bends shows a ratio that changes with the instance.',
-        'Log-log because the times span from about 0.1 ms to 13 s across algorithms.',
-        'Reading: DP, BnB and the QUBO variants form bands below the diagonal (Python faster); most ILP points sit above it (Octave with GLPK faster), except on 8 strongly correlated instances such as 96. Branch and bound’s slow strongly correlated instances stay in its band in both runs.',
+        'Log-log because the times span from about 0.1 ms to 14 s across algorithms.',
+        'Reading: DP, BnB and the QUBO variants form bands below the diagonal (Python faster); most ILP points sit above it (Octave with GLPK faster), except on 5 strongly correlated instances such as 96. Branch and bound’s slow strongly correlated instances stay in its band in both runs.',
       ],
     },
     fr: {
@@ -266,8 +266,8 @@ export const COMPARE: DocTexts = {
       ],
       representation: [
         'Deux temps par instance face à la diagonale ; en log-log, un rapport de vitesse constant est une droite parallèle à la diagonale : un nuage qui s’incurve montre un rapport qui change avec l’instance.',
-        'Log-log car les temps vont d’environ 0,1 ms à 13 s selon les algorithmes.',
-        'Lecture : DP, BnB et les variantes QUBO forment des bandes sous la diagonale (Python plus rapide) ; la plupart des points ILP sont au-dessus (Octave avec GLPK plus rapide), sauf sur 8 instances fortement corrélées comme la 96. Les instances fortement corrélées lentes du branch and bound restent dans sa bande dans les deux runs.',
+        'Log-log car les temps vont d’environ 0,1 ms à 14 s selon les algorithmes.',
+        'Lecture : DP, BnB et les variantes QUBO forment des bandes sous la diagonale (Python plus rapide) ; la plupart des points ILP sont au-dessus (Octave avec GLPK plus rapide), sauf sur 5 instances fortement corrélées comme la 96. Les instances fortement corrélées lentes du branch and bound restent dans sa bande dans les deux runs.',
       ],
     },
   },
@@ -289,7 +289,7 @@ export const COMPARE: DocTexts = {
       ],
       representation: [
         'Two columns side by side, because the question is “what differs” and the eye compares a row across.',
-        'Reading: GNU Octave 11.3.0 with GLPK against Python 3.14.5 with SciPy’s `milp` (HiGHS); `numpy` and `scipy` exist only on the Python side. Total time: 185.1 s against 57.3 s.',
+        'Reading: GNU Octave 11.3.0 with GLPK against Python 3.14.5 with SciPy’s `milp` (HiGHS); `numpy` and `scipy` exist only on the Python side. Total time: 214.1 s against 68.0 s.',
       ],
     },
     fr: {
@@ -309,7 +309,7 @@ export const COMPARE: DocTexts = {
       ],
       representation: [
         'Deux colonnes côte à côte, car la question est « qu’est-ce qui diffère » et l’œil compare une ligne d’un bout à l’autre.',
-        'Lecture : GNU Octave 11.3.0 avec GLPK contre Python 3.14.5 avec `milp` de SciPy (HiGHS) ; `numpy` et `scipy` n’existent que côté Python. Temps total : 185,1 s contre 57,3 s.',
+        'Lecture : GNU Octave 11.3.0 avec GLPK contre Python 3.14.5 avec `milp` de SciPy (HiGHS) ; `numpy` et `scipy` n’existent que côté Python. Temps total : 214,1 s contre 68,0 s.',
       ],
     },
   },

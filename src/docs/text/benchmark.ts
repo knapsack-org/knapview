@@ -132,7 +132,7 @@ export const BENCHMARK: DocTexts = {
       ],
       representation: [
         'Two measures per algorithm and a trade-off between them is a scatter plot: each axis keeps its own unit and the position shows both at once.',
-        'Log time axis: in the Python reference run the medians go from 0.42 ms (DP) to 0.24 s (QUBO CHZ), a factor above 500. On a linear axis the three exact methods would sit on top of each other.',
+        'Log time axis: in the Python reference run the medians go from 0.56 ms (DP) to 0.30 s (QUBO CHZ), a factor above 500. On a linear axis the three exact methods would sit on top of each other.',
         'Reading: the exact methods lie on the 0 % line; the two QUBO variants sit at 1.02 % and far to the right. Today they overlap because their results are identical.',
         'Median and mean are summaries: the spread behind each point is in W-22 (gaps) and W-23 (times).',
       ],
@@ -160,7 +160,7 @@ export const BENCHMARK: DocTexts = {
       ],
       representation: [
         'Deux mesures par algorithme et un compromis entre elles : un nuage de points. Chaque axe garde son unité et la position montre les deux à la fois.',
-        'Axe des temps en log : dans le run Python de référence, les médianes vont de 0,42 ms (DP) à 0,24 s (QUBO CHZ), un facteur supérieur à 500. Sur un axe linéaire, les trois méthodes exactes se superposeraient.',
+        'Axe des temps en log : dans le run Python de référence, les médianes vont de 0,56 ms (DP) à 0,30 s (QUBO CHZ), un facteur supérieur à 500. Sur un axe linéaire, les trois méthodes exactes se superposeraient.',
         'Lecture : les méthodes exactes sont sur la ligne 0 % ; les deux variantes QUBO sont à 1,02 % et loin à droite. Elles se superposent aujourd’hui car leurs résultats sont identiques.',
         'Médiane et moyenne résument : la dispersion derrière chaque point est dans W-22 (écarts) et W-23 (temps).',
       ],
@@ -204,8 +204,8 @@ export const BENCHMARK: DocTexts = {
       representation: [
         'One measure compared across a handful of categories is a bar chart: length along a common axis is the most precisely compared visual encoding, and bars sorted by length read as a ranking at once.',
         'Horizontal bars keep the algorithm names readable and turn the top-to-bottom order into the ranking.',
-        'Log scale by default: median times span several orders of magnitude (≈ 0.4 ms for DP to ≈ 0.2 s for QUBO in the Python reference run; up to ≈ 0.7 s in Octave). On a linear axis the fast algorithms would shrink to nothing. Switch to linear to compare absolute differences.',
-        'Median rather than mean: a few very slow instances do not move it. In the Octave reference run, branch and bound takes 13 s on instance 96 while its median is 6.6 ms.',
+        'Log scale by default: median times span several orders of magnitude (≈ 0.6 ms for DP to ≈ 0.3 s for QUBO in the Python reference run; up to ≈ 0.9 s in Octave). On a linear axis the fast algorithms would shrink to nothing. Switch to linear to compare absolute differences.',
+        'Median rather than mean: a few very slow instances do not move it. In the Octave reference run, branch and bound takes 14 s on instance 96 while its median is 7.9 ms.',
         'Wall times depend on the machine and the interpreter: compare the algorithms within one run, not the absolute values between runs.',
       ],
     },
@@ -246,8 +246,8 @@ export const BENCHMARK: DocTexts = {
       representation: [
         'Une seule mesure comparée entre quelques catégories : un diagramme en barres. La longueur le long d’un axe commun est l’encodage visuel que l’œil compare le plus précisément, et des barres triées se lisent immédiatement comme un classement.',
         'Les barres horizontales gardent les noms d’algorithmes lisibles et font de l’ordre de haut en bas le classement.',
-        'Échelle log par défaut : les temps médians couvrent plusieurs ordres de grandeur (≈ 0,4 ms pour DP à ≈ 0,2 s pour QUBO dans le run Python de référence ; jusqu’à ≈ 0,7 s sous Octave). Sur un axe linéaire, les algorithmes rapides deviendraient invisibles. Passer en linéaire pour comparer des écarts absolus.',
-        'Médiane plutôt que moyenne : quelques instances très lentes ne la déplacent pas. Dans le run Octave de référence, le branch and bound prend 13 s sur l’instance 96 alors que sa médiane est de 6,6 ms.',
+        'Échelle log par défaut : les temps médians couvrent plusieurs ordres de grandeur (≈ 0,6 ms pour DP à ≈ 0,3 s pour QUBO dans le run Python de référence ; jusqu’à ≈ 0,9 s sous Octave). Sur un axe linéaire, les algorithmes rapides deviendraient invisibles. Passer en linéaire pour comparer des écarts absolus.',
+        'Médiane plutôt que moyenne : quelques instances très lentes ne la déplacent pas. Dans le run Octave de référence, le branch and bound prend 14 s sur l’instance 96 alors que sa médiane est de 7,9 ms.',
         'Les temps dépendent de la machine et de l’interpréteur : comparer les algorithmes au sein d’un même run, pas les valeurs absolues entre runs.',
       ],
     },

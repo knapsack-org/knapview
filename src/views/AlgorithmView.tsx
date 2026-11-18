@@ -8,7 +8,7 @@ import { WidgetCard } from '@/components/WidgetCard';
 import { detailBool, detailNum, show } from '@/data/normalize';
 import type { FamilySummary, Run } from '@/data/schema';
 import { algoColor, algoShort, familyColor, familyShape } from '@/domain/colors';
-import { algoLabel, isQuboLike, rows, wallTime, type Row } from '@/domain/selectors';
+import { algoDescription, algoLabel, isQuboLike, rows, wallTime, type Row } from '@/domain/selectors';
 import { countBy, finite, max, mean, min } from '@/domain/stats';
 import { Link, ROUTES, algorithmHref, instanceHref, useNavigate, useQueryParam } from '@/lib/nav';
 import { useRuns } from '@/state/RunsProvider';
@@ -44,6 +44,7 @@ export function W30Identity({ run, algo }: P) {
         </>
       }
     >
+      {algoDescription(run, algo) && <p className="mb-4 max-w-prose text-sm text-muted-foreground">{algoDescription(run, algo)}</p>}
       <div className="mb-4">
         <Select
           label={t('col.algorithm')}

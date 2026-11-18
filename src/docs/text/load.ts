@@ -17,7 +17,7 @@ export const LOAD: DocTexts = {
         {
           name: 'Validation',
           value:
-            '`schema_version` must be 2 and every field must have its expected type. A file that fails is not loaded; each problem is listed with its JSON path.',
+            '`schema_version` must be 3 and every field must have its expected type. A file that fails is not loaded; each problem is listed with its JSON path.',
         },
         {
           name: 'Storage',
@@ -47,7 +47,7 @@ export const LOAD: DocTexts = {
         {
           name: 'Validation',
           value:
-            '`schema_version` doit valoir 2 et chaque champ doit avoir le type attendu. Un fichier en échec n’est pas chargé ; chaque problème est listé avec son chemin JSON.',
+            '`schema_version` doit valoir 3 et chaque champ doit avoir le type attendu. Un fichier en échec n’est pas chargé ; chaque problème est listé avec son chemin JSON.',
         },
         {
           name: 'Stockage',
@@ -85,7 +85,7 @@ export const LOAD: DocTexts = {
       ],
       representation: [
         'A short fact list identifies a run at a glance: the interpreter and the creation date are enough to tell two runs apart.',
-        'The reference runs read “GNU Octave 11.3.0”, 185.1 s and “Python 3.14.5”, 57.3 s: total times differ by interpreter, so they are shown here as context, not as a result.',
+        'The reference runs read “GNU Octave 11.3.0”, 214.1 s and “Python 3.14.5”, 68.0 s: total times differ by interpreter, so they are shown here as context, not as a result.',
         'The validation notice confirms the file passed the schema check before any page relies on it.',
       ],
     },
@@ -110,7 +110,7 @@ export const LOAD: DocTexts = {
       ],
       representation: [
         'Une courte liste d’informations identifie un run d’un coup d’œil : l’interpréteur et la date de création suffisent à distinguer deux runs.',
-        'Les runs de référence affichent « GNU Octave 11.3.0 », 185,1 s et « Python 3.14.5 », 57,3 s : les temps totaux dépendent de l’interpréteur, ils sont donc donnés ici comme contexte, pas comme résultat.',
+        'Les runs de référence affichent « GNU Octave 11.3.0 », 214,1 s et « Python 3.14.5 », 68,0 s : les temps totaux dépendent de l’interpréteur, ils sont donc donnés ici comme contexte, pas comme résultat.',
         'L’avis de validation confirme que le fichier a passé le contrôle du schéma avant qu’une page ne s’appuie dessus.',
       ],
     },
