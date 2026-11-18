@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { createElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
@@ -17,7 +19,7 @@ import { SettingsView } from '@/views/SettingsView';
 import { DocsView } from '@/views/DocsView';
 import { WIDGET_DOCS } from '@/docs/widgets';
 import { en } from '@/i18n/en';
-import { PALETTE_BOOT_SCRIPT } from '@/state/palette-boot';
+import { PALETTES, PALETTE_BOOT_SCRIPT } from '@/state/palette-boot';
 import { ChipText } from '@/components/bits';
 import { Shell } from '@/components/Shell';
 import { loadFixture } from '../helpers';
@@ -199,11 +201,20 @@ describe('shell and settings', () => {
 });
 
 describe('themes', () => {
-  it('offers five palettes, the default one checked while prerendering', () => {
+  it('offers the 20 palettes in a dropdown, the default one selected while prerendering', () => {
     const html = render(<SettingsView />, []);
-    expect(html.match(/name="theme"/g)).toHaveLength(5);
-    expect(html).toMatch(/checked="" value="zinc-minimal"/);
-    expect(html).toContain('High Contrast Ink');
+    expect(html.match(/<option /g)).toHaveLength(20);
+    expect(html).toMatch(/<option value="zinc-minimal" selected="">Zinc Minimal<\/option>/);
+    expect(html).toContain('>Espresso Gold</option>');
+    expect(html).toContain('data-palette="zinc-minimal"'); // swatches of the chosen palette
+  });
+
+  it('every palette has light and dark colours in globals.css', () => {
+    const css = readFileSync(fileURLToPath(new URL('../../app/globals.css', import.meta.url)), 'utf8');
+    for (const p of PALETTES) {
+      expect(css).toContain(`[data-palette='${p}'] {`);
+      expect(css).toContain(`[data-palette='${p}'] .dark {`);
+    }
   });
 
   it('boot script applies a saved palette and ignores unknown values', () => {

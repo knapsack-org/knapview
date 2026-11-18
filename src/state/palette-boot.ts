@@ -1,5 +1,27 @@
 /** Theme ids and the pre-paint script; no React here, so the root layout (a server component) can import it. */
-export const PALETTES = ['zinc-minimal', 'ocean-blue', 'graphite-dev', 'nordic-frost', 'high-contrast-ink'] as const;
+/** The 20 GB palettes, in the design system's order (app/globals.css holds their light and dark colours). */
+export const PALETTES = [
+  'zinc-minimal',
+  'ocean-blue',
+  'midnight-indigo',
+  'violet-haze',
+  'teal-lagoon',
+  'emerald-calm',
+  'sunset-orange',
+  'amber-honey',
+  'rose-quartz',
+  'magenta-pop',
+  'navy-banking',
+  'sky-fresh',
+  'mocha-earth',
+  'sage-garden',
+  'lavender-mist',
+  'high-contrast-ink',
+  'cyber-neon',
+  'graphite-dev',
+  'nordic-frost',
+  'espresso-gold',
+] as const;
 export type Palette = (typeof PALETTES)[number];
 export const DEFAULT_PALETTE: Palette = 'zinc-minimal';
 

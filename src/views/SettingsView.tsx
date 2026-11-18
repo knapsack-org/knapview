@@ -1,6 +1,6 @@
 'use client';
 
-import { PageTitle } from '@/components/bits';
+import { PageTitle, Select } from '@/components/bits';
 import type { Locale } from '@/domain/format';
 import type { Key } from '@/i18n/en';
 import { useT } from '@/i18n/useT';
@@ -16,10 +16,27 @@ const LANGUAGES: { value: Locale; name: string; code: string }[] = [
 const THEMES: Record<Palette, { name: string; description: Key }> = {
   'zinc-minimal': { name: 'Zinc Minimal', description: 'theme.zinc-minimal' },
   'ocean-blue': { name: 'Ocean Blue', description: 'theme.ocean-blue' },
+  'midnight-indigo': { name: 'Midnight Indigo', description: 'theme.midnight-indigo' },
+  'violet-haze': { name: 'Violet Haze', description: 'theme.violet-haze' },
+  'teal-lagoon': { name: 'Teal Lagoon', description: 'theme.teal-lagoon' },
+  'emerald-calm': { name: 'Emerald Calm', description: 'theme.emerald-calm' },
+  'sunset-orange': { name: 'Sunset Orange', description: 'theme.sunset-orange' },
+  'amber-honey': { name: 'Amber Honey', description: 'theme.amber-honey' },
+  'rose-quartz': { name: 'Rose Quartz', description: 'theme.rose-quartz' },
+  'magenta-pop': { name: 'Magenta Pop', description: 'theme.magenta-pop' },
+  'navy-banking': { name: 'Navy Banking', description: 'theme.navy-banking' },
+  'sky-fresh': { name: 'Sky Fresh', description: 'theme.sky-fresh' },
+  'mocha-earth': { name: 'Mocha Earth', description: 'theme.mocha-earth' },
+  'sage-garden': { name: 'Sage Garden', description: 'theme.sage-garden' },
+  'lavender-mist': { name: 'Lavender Mist', description: 'theme.lavender-mist' },
+  'high-contrast-ink': { name: 'High Contrast Ink', description: 'theme.high-contrast-ink' },
+  'cyber-neon': { name: 'Cyber Neon', description: 'theme.cyber-neon' },
   'graphite-dev': { name: 'Graphite Dev', description: 'theme.graphite-dev' },
   'nordic-frost': { name: 'Nordic Frost', description: 'theme.nordic-frost' },
-  'high-contrast-ink': { name: 'High Contrast Ink', description: 'theme.high-contrast-ink' },
+  'espresso-gold': { name: 'Espresso Gold', description: 'theme.espresso-gold' },
 };
+
+const isPalette = (v: string): v is Palette => (PALETTES as readonly string[]).includes(v);
 
 const option = (selected: boolean) =>
   `flex cursor-pointer gap-3 rounded-lg border px-4 hover:bg-muted has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring ${selected ? 'border-primary' : 'border-border'}`;
@@ -39,28 +56,28 @@ export function SettingsView() {
           {t('theme.label')}
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">{t('theme.description')}</p>
-        <fieldset className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-3">
-          <legend className="sr-only">{t('theme.label')}</legend>
-          {PALETTES.map((p) => (
-            <label key={p} className={`${option(palette === p)} items-start py-3.5`}>
-              <input type="radio" name="theme" value={p} checked={palette === p} onChange={() => setPalette(p)} className={`${radio} mt-0.5`} />
-              <span className="flex min-w-0 flex-col gap-2 text-sm">
-                <span>
-                  <span className="block font-semibold text-foreground">{THEMES[p].name}</span>
-                  <span className="block text-muted-foreground">{t(THEMES[p].description)}</span>
-                </span>
-                {/* The swatches take their colours from the palette itself, scoped to this element. */}
-                <span aria-hidden="true" data-palette={p} className="flex gap-1">
-                  <span className="h-5 w-7 rounded-sm border border-border bg-background" />
-                  {/* The side menu and widget headers use the dark variant. */}
-                  <span className="dark h-5 w-7 rounded-sm border border-border bg-sidebar" />
-                  <span className="h-5 w-7 rounded-sm bg-primary" />
-                  <span className="h-5 w-7 rounded-sm bg-highlight" />
-                </span>
-              </span>
-            </label>
-          ))}
-        </fieldset>
+        <div className="mt-4">
+          <Select
+            label={t('theme.select')}
+            value={palette}
+            options={PALETTES.map((p) => ({ value: p, label: THEMES[p].name }))}
+            onChange={(v) => isPalette(v) && setPalette(v)}
+          />
+        </div>
+        {/* The chosen palette: its description and swatches, which take their colours from the palette itself. */}
+        <div className="mt-4 flex flex-col gap-2 rounded-lg border border-border px-4 py-3.5 text-sm" aria-live="polite">
+          <span>
+            <span className="block font-semibold text-foreground">{THEMES[palette].name}</span>
+            <span className="block text-muted-foreground">{t(THEMES[palette].description)}</span>
+          </span>
+          <span aria-hidden="true" data-palette={palette} className="flex gap-1">
+            <span className="h-5 w-7 rounded-sm border border-border bg-background" />
+            {/* The side menu and widget headers use the dark variant. */}
+            <span className="dark h-5 w-7 rounded-sm border border-border bg-sidebar" />
+            <span className="h-5 w-7 rounded-sm bg-primary" />
+            <span className="h-5 w-7 rounded-sm bg-highlight" />
+          </span>
+        </div>
       </section>
 
       <section aria-labelledby="settings-language" className={card}>
