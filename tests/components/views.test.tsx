@@ -9,7 +9,7 @@ import { AlgorithmView } from '@/views/AlgorithmView';
 import { AlgorithmsView } from '@/views/AlgorithmsView';
 import { BenchmarkView } from '@/views/BenchmarkView';
 import { CompareView } from '@/views/CompareView';
-import { filterInstances, InstancesView } from '@/views/InstancesView';
+import { filterInstances, InstancesView, type InstanceFilter } from '@/views/InstancesView';
 import { InstanceView } from '@/views/InstanceView';
 import { LoadView } from '@/views/LoadView';
 import { QuboView } from '@/views/QuboView';
@@ -154,14 +154,31 @@ describe('language (FR-07)', () => {
 
 describe('instance filters (W-40)', () => {
   const { run } = python;
-  const all = { family: 'all', nMin: 0, nMax: 1000, onlyNonOptimal: false, search: '' };
+  const all: InstanceFilter = { family: 'all', nMin: 0, nMax: 1000, outcome: 'all', search: '' };
 
-  it('filters by family, size, optimality and id', () => {
+  it('filters by family, size, outcome and id', () => {
     expect(filterInstances(run, all)).toHaveLength(100);
     expect(filterInstances(run, { ...all, family: 'uncorrelated' })).toHaveLength(34);
-    expect(filterInstances(run, { ...all, onlyNonOptimal: true })).toHaveLength(56);
+    expect(filterInstances(run, { ...all, outcome: 'nonOptimal' })).toHaveLength(56);
+    expect(filterInstances(run, { ...all, outcome: 'allOptimal' })).toHaveLength(44);
     expect(filterInstances(run, { ...all, search: '96' }).map((i) => i.id)).toEqual([96]);
     expect(filterInstances(run, { ...all, nMin: 48 }).every((i) => i.n >= 48)).toBe(true);
+  });
+
+  it('leaves one facet out so its choices can show their counts', () => {
+    const f: InstanceFilter = { ...all, family: 'strongly_correlated', nMin: 30, nMax: 48, outcome: 'nonOptimal' };
+    expect(filterInstances(run, f)).toHaveLength(16);
+    const byFamily = filterInstances(run, f, 'family');
+    expect(['uncorrelated', 'weakly_correlated', 'strongly_correlated'].map((fam) => byFamily.filter((i) => i.family === fam).length)).toEqual([3, 16, 16]);
+    expect(filterInstances(run, f, 'outcome')).toHaveLength(16); // every large SC instance has a non-optimal result
+  });
+
+  it('W-40 shows counts per choice, the size histogram and no active filter at first', () => {
+    const html = render(<InstancesView />, [python]);
+    expect(html).toMatch(/aria-pressed="true"[^>]*>.*?>All<.*?>100</);
+    expect(html).toContain('No filter');
+    expect(html).toContain('100 of 100 instances shown');
+    expect(html).toMatch(/<svg role="img" aria-label="Instances per size band, 10 to 48 items/);
   });
 });
 

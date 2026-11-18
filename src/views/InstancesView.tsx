@@ -1,69 +1,200 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Heatmap } from '@/charts/Heatmap';
 import { AlgoChip, EmptyState, FamilyChip, PageTitle, Select } from '@/components/bits';
+import { Icon } from '@/components/Icon';
 import { DataTable, tableData, type Column } from '@/components/DataTable';
 import { WidgetCard } from '@/components/WidgetCard';
 import type { Instance, Run } from '@/data/schema';
-import { algoShort, familyShort } from '@/domain/colors';
+import { algoShort } from '@/domain/colors';
 import { families, instanceById, slowestAlgo, wallTime } from '@/domain/selectors';
 import { Link, instanceHref, useNavigate } from '@/lib/nav';
 import { useRuns } from '@/state/RunsProvider';
 import { algoChipLabel, useLabels } from './common';
 
+export type Outcome = 'all' | 'nonOptimal' | 'allOptimal';
+
 export interface InstanceFilter {
   family: string;
   nMin: number;
   nMax: number;
-  onlyNonOptimal: boolean;
+  outcome: Outcome;
   search: string;
 }
 
-export function filterInstances(run: Run, filter: InstanceFilter): Instance[] {
+type Facet = 'family' | 'n' | 'outcome' | 'search';
+
+const someNonOptimal = (run: Run, i: Instance) => run.algorithms.some((a) => i.results[a]?.is_optimal === false);
+
+/** Instances passing every filter, or every filter but `except` (what that facet's choices count, W-40). */
+export function filterInstances(run: Run, filter: InstanceFilter, except?: Facet): Instance[] {
   const search = filter.search.trim();
-  return run.instances.filter((i) => {
-    if (filter.family !== 'all' && i.family !== filter.family) return false;
-    if (i.n < filter.nMin || i.n > filter.nMax) return false;
-    if (filter.onlyNonOptimal && run.algorithms.every((a) => i.results[a]?.is_optimal !== false)) return false;
-    if (search && !String(i.id).includes(search)) return false;
-    return true;
-  });
+  const pass: Record<Facet, (i: Instance) => boolean> = {
+    family: (i) => filter.family === 'all' || i.family === filter.family,
+    n: (i) => i.n >= filter.nMin && i.n <= filter.nMax,
+    outcome: (i) => filter.outcome === 'all' || someNonOptimal(run, i) === (filter.outcome === 'nonOptimal'),
+    search: (i) => !search || String(i.id).includes(search),
+  };
+  const facets = (Object.keys(pass) as Facet[]).filter((k) => k !== except);
+  return run.instances.filter((i) => facets.every((k) => pass[k](i)));
 }
 
-const input = 'w-20 rounded-md border border-input bg-background px-2 py-1 text-sm text-foreground';
+const input = 'h-9 w-16 rounded-md border border-input bg-background px-2 text-sm text-foreground tabular-nums';
+const facetTitle = 'mb-1 text-sm font-semibold text-foreground';
 
-/** W-40 — filters (one row above the table and the matrix). */
-function W40Filters({ run, filter, onChange, shown }: { run: Run; filter: InstanceFilter; onChange: (f: InstanceFilter) => void; shown: number }) {
-  const { t, family } = useLabels();
+/** One choice of a facet: a toggle button with the number of instances it would leave. */
+function Choice({ pressed, n, onClick, children }: { pressed: boolean; n: number; onClick: () => void; children: ReactNode }) {
   return (
-    <WidgetCard id="W-40" kind="plain" title={t('w40.title')} subtitle={t('w40.shown', { shown, total: run.instances.length })}>
-      <div className="flex flex-wrap items-center gap-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <Select
-            label={t('col.family')}
-            value={filter.family}
-            options={[{ value: 'all', label: t('w40.allFamilies') }, ...families(run).map((fam) => ({ value: fam, label: `${familyShort(fam)} — ${family(fam)}` }))]}
-            onChange={(v) => onChange({ ...filter, family: v })}
-          />
-          {filter.family !== 'all' && <FamilyChip id={filter.family} />}
+    <button
+      type="button"
+      aria-pressed={pressed}
+      onClick={onClick}
+      className={`flex min-h-9 w-full items-center justify-between gap-2 rounded-md border px-2.5 text-left text-sm hover:border-input ${
+        pressed ? 'border-foreground bg-muted font-medium' : 'border-transparent'
+      } ${n === 0 && !pressed ? 'text-muted-foreground' : 'text-foreground'}`}
+    >
+      <span className="min-w-0">{children}</span>
+      <span className="text-[13px] font-normal text-muted-foreground tabular-nums">{n}</span>
+    </button>
+  );
+}
+
+/** Sizes in about 10 bands: every instance (light) and those passing the other filters (dark); the chosen range is boxed. */
+function SizeHistogram({ run, matching, filter, label }: { run: Run; matching: Instance[]; filter: InstanceFilter; label: string }) {
+  const ns = run.instances.map((i) => i.n);
+  const lo = Math.min(...ns);
+  const span = Math.max(...ns) - lo + 1;
+  const width = Math.max(1, Math.ceil(span / 10));
+  const bins = Array.from({ length: Math.ceil(span / width) }, (_, k) => {
+    const from = lo + k * width;
+    const to = from + width - 1;
+    const inBin = (i: Instance) => i.n >= from && i.n <= to;
+    return { total: run.instances.filter(inBin).length, match: matching.filter(inBin).length, inRange: to >= filter.nMin && from <= filter.nMax };
+  });
+  const H = 72;
+  const top = Math.max(1, ...bins.map((b) => b.total));
+  const h = (v: number) => (v / top) * (H - 8);
+  const sel = bins.flatMap((b, k) => (b.inRange ? [k] : []));
+  return (
+    <svg role="img" aria-label={label} viewBox={`0 0 ${bins.length * 28} ${H + 8}`} preserveAspectRatio="none" className="h-20 w-full">
+      {bins.map((b, k) => (
+        <g key={k}>
+          <rect x={k * 28 + 2} y={H - h(b.total)} width={24} height={h(b.total)} rx={2} className={b.inRange ? 'fill-input' : 'fill-muted'} />
+          <rect x={k * 28 + 2} y={H - h(b.match)} width={24} height={h(b.match)} className={b.inRange ? 'fill-muted-foreground' : 'fill-muted-foreground/30'} />
+        </g>
+      ))}
+      {sel.length > 0 && (
+        <rect x={sel[0] * 28 + 0.75} y={2} width={sel.length * 28 - 1.5} height={H + 4} rx={4} fill="none" strokeWidth={1.5} vectorEffect="non-scaling-stroke" className="stroke-foreground" />
+      )}
+    </svg>
+  );
+}
+
+interface Tag {
+  key: string;
+  name: string;
+  node: ReactNode;
+  clear: Partial<InstanceFilter>;
+}
+
+/** W-40 — facets with counts (family, size with histogram, outcome) and id search; active filters as removable tags. */
+function W40Filters({ run, filter, initial, onChange, shown }: { run: Run; filter: InstanceFilter; initial: InstanceFilter; onChange: (f: InstanceFilter) => void; shown: number }) {
+  const { t, family } = useLabels();
+  const set = (patch: Partial<InstanceFilter>) => onChange({ ...filter, ...patch });
+  const byFamily = filterInstances(run, filter, 'family');
+  const byOutcome = filterInstances(run, filter, 'outcome');
+  const nonOpt = byOutcome.filter((i) => someNonOptimal(run, i)).length;
+  const outcomeLabel: Record<Outcome, string> = { all: t('w40.all'), nonOptimal: t('w40.someNonOptimal'), allOptimal: t('w40.allOptimal') };
+  const range = t('w40.range', { from: filter.nMin, to: filter.nMax });
+  const search = filter.search.trim();
+  const tags: Tag[] = [];
+  if (filter.family !== 'all') tags.push({ key: 'family', name: family(filter.family), node: <FamilyChip id={filter.family} />, clear: { family: 'all' } });
+  if (filter.nMin !== initial.nMin || filter.nMax !== initial.nMax) tags.push({ key: 'n', name: range, node: range, clear: { nMin: initial.nMin, nMax: initial.nMax } });
+  if (filter.outcome !== 'all') tags.push({ key: 'outcome', name: outcomeLabel[filter.outcome], node: outcomeLabel[filter.outcome], clear: { outcome: 'all' } });
+  if (search) tags.push({ key: 'search', name: `${t('w40.search')} ${search}`, node: `${t('w40.search')}: ${search}`, clear: { search: '' } });
+  return (
+    <WidgetCard id="W-40" kind="plain" title={t('w40.title')}>
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-[14rem_minmax(0,1fr)_16rem] xl:gap-8">
+        <div role="group" aria-labelledby="w40-family" className="flex flex-col gap-1">
+          <p id="w40-family" className={facetTitle}>
+            {t('col.family')}
+          </p>
+          <Choice pressed={filter.family === 'all'} n={byFamily.length} onClick={() => set({ family: 'all' })}>
+            {t('w40.all')}
+          </Choice>
+          {families(run).map((fam) => (
+            <Choice key={fam} pressed={filter.family === fam} n={byFamily.filter((i) => i.family === fam).length} onClick={() => set({ family: fam })}>
+              <FamilyChip id={fam} /> {family(fam)}
+            </Choice>
+          ))}
         </div>
-        <label className="flex items-center gap-2 text-sm text-muted-foreground">
-          {t('w40.nMin')}
-          <input type="number" className={input} value={filter.nMin} onChange={(e) => onChange({ ...filter, nMin: Number(e.target.value) || 0 })} />
-        </label>
-        <label className="flex items-center gap-2 text-sm text-muted-foreground">
-          {t('w40.nMax')}
-          <input type="number" className={input} value={filter.nMax} onChange={(e) => onChange({ ...filter, nMax: Number(e.target.value) || 0 })} />
-        </label>
-        <label className="flex items-center gap-2 text-sm text-muted-foreground">
-          <input type="checkbox" checked={filter.onlyNonOptimal} onChange={(e) => onChange({ ...filter, onlyNonOptimal: e.target.checked })} />
-          {t('w40.onlyNonOptimal')}
-        </label>
-        <label className="flex items-center gap-2 text-sm text-muted-foreground">
-          {t('w40.search')}
-          <input type="search" className={input} value={filter.search} onChange={(e) => onChange({ ...filter, search: e.target.value })} />
-        </label>
+        <div role="group" aria-labelledby="w40-n" className="flex min-w-0 flex-col gap-2">
+          <p id="w40-n" className={facetTitle}>
+            {t('axis.items')}
+          </p>
+          <SizeHistogram run={run} matching={filterInstances(run, filter, 'n')} filter={filter} label={t('w40.histogram', { min: initial.nMin, max: initial.nMax })} />
+          <div className="flex justify-between text-xs text-muted-foreground tabular-nums" aria-hidden="true">
+            <span>{initial.nMin}</span>
+            <span>{initial.nMax}</span>
+          </div>
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <input type="number" aria-label={t('w40.nMin')} className={input} value={filter.nMin} onChange={(e) => set({ nMin: Number(e.target.value) || 0 })} />
+            <span aria-hidden="true">–</span>
+            <input type="number" aria-label={t('w40.nMax')} className={input} value={filter.nMax} onChange={(e) => set({ nMax: Number(e.target.value) || 0 })} />
+          </div>
+        </div>
+        <div className="flex flex-col gap-4">
+          <div role="group" aria-labelledby="w40-outcome" className="flex flex-col gap-1">
+            <p id="w40-outcome" className={facetTitle}>
+              {t('w40.outcome')}
+            </p>
+            <Choice pressed={filter.outcome === 'all'} n={byOutcome.length} onClick={() => set({ outcome: 'all' })}>
+              {outcomeLabel.all}
+            </Choice>
+            <Choice pressed={filter.outcome === 'nonOptimal'} n={nonOpt} onClick={() => set({ outcome: 'nonOptimal' })}>
+              {outcomeLabel.nonOptimal}
+            </Choice>
+            <Choice pressed={filter.outcome === 'allOptimal'} n={byOutcome.length - nonOpt} onClick={() => set({ outcome: 'allOptimal' })}>
+              {outcomeLabel.allOptimal}
+            </Choice>
+          </div>
+          <label className="relative flex items-center">
+            <span className="pointer-events-none absolute left-2.5 text-muted-foreground">
+              <Icon name="search" size={16} />
+            </span>
+            <input
+              type="search"
+              aria-label={t('w40.search')}
+              placeholder={t('w40.search')}
+              className="h-9 w-full rounded-md border border-input bg-background pr-2 pl-8 text-sm text-foreground"
+              value={filter.search}
+              onChange={(e) => set({ search: e.target.value })}
+            />
+          </label>
+        </div>
+      </div>
+      <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-border pt-3">
+        <span className="mr-1 text-sm text-muted-foreground">{tags.length > 0 ? t('w40.active') : t('w40.noFilter')}</span>
+        {tags.map((tag) => (
+          <span key={tag.key} className="inline-flex h-7 items-center gap-1 rounded-full border border-input bg-background pr-0.5 pl-2.5 text-[13px] text-foreground">
+            {tag.node}
+            <button
+              type="button"
+              aria-label={t('w40.remove', { name: tag.name })}
+              onClick={() => set(tag.clear)}
+              className="inline-flex size-6 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              <Icon name="close" size={14} />
+            </button>
+          </span>
+        ))}
+        {tags.length > 1 && (
+          <button type="button" onClick={() => onChange(initial)} className="ml-1 h-7 rounded-md px-2 text-sm text-foreground hover:bg-muted">
+            {t('w40.clearAll')}
+          </button>
+        )}
+        <span className="ml-auto text-sm text-muted-foreground tabular-nums">{t('w40.shown', { shown, total: run.instances.length })}</span>
       </div>
     </WidgetCard>
   );
@@ -179,12 +310,13 @@ function Loaded({ run }: { run: Run }) {
     const ns = run.instances.map((i) => i.n);
     return { min: Math.min(...ns), max: Math.max(...ns) };
   }, [run]);
-  const [filter, setFilter] = useState<InstanceFilter>({ family: 'all', nMin: bounds.min, nMax: bounds.max, onlyNonOptimal: false, search: '' });
+  const initial: InstanceFilter = { family: 'all', nMin: bounds.min, nMax: bounds.max, outcome: 'all', search: '' };
+  const [filter, setFilter] = useState<InstanceFilter>(initial);
   const instances = useMemo(() => filterInstances(run, filter), [run, filter]);
   return (
     <div className="space-y-6">
       <PageTitle intro={t('page.instances.intro')} />
-      <W40Filters run={run} filter={filter} onChange={setFilter} shown={instances.length} />
+      <W40Filters run={run} filter={filter} initial={initial} onChange={setFilter} shown={instances.length} />
       <W42Matrix run={run} instances={instances} />
       <W41Table run={run} instances={instances} />
     </div>
