@@ -254,9 +254,9 @@ describe('widget documentation', () => {
     expect(html).toContain('<code');
   });
 
-  it('every written entry exists in both languages', () => {
+  it('every entry is written, in both languages', () => {
     for (const d of WIDGET_DOCS) {
-      if (!d.text) continue;
+      if (!d.text) throw new Error(`${d.id} has no text in src/docs/text/`);
       for (const text of Object.values(d.text)) {
         expect(text.goal.length).toBeGreaterThan(0);
         expect(text.parameters.length).toBeGreaterThan(0);
