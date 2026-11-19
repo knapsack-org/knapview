@@ -19,6 +19,11 @@ export const BENCHMARK: DocTexts = {
           value:
             'Type (exact or heuristic, from `exact`), optimal solutions as a bar and “k / n” (`num_optimal`), mean gap (`mean_gap_percent`), median time (`median_wall_time_s`).',
         },
+        {
+          name: 'Show',
+          value:
+            'A checkbox per algorithm: unchecked algorithms leave the Overview, Algorithms, Algorithm detail, Instances, Instance detail, Compare Algorithms and Compare Environments pages (both runs). W-10 itself keeps every row and counts the hidden ones in its header. The choice is remembered in this browser; the last shown algorithm cannot be unchecked.',
+        },
         { name: 'Sorting', value: 'Click a column header; click again to reverse.' },
         {
           name: 'Colour',
@@ -49,6 +54,11 @@ export const BENCHMARK: DocTexts = {
           name: 'Colonnes',
           value:
             'Type (exact ou heuristique, d’après `exact`), solutions optimales en barre et « k / n » (`num_optimal`), écart moyen (`mean_gap_percent`), temps médian (`median_wall_time_s`).',
+        },
+        {
+          name: 'Afficher',
+          value:
+            'Une case par algorithme : les algorithmes décochés quittent les pages Vue d’ensemble, Algorithmes, Détail d’un algorithme, Instances, Détail d’une instance, Comparer les algorithmes et Comparer les environnements (les deux runs). W-10 garde toutes ses lignes et compte les masqués dans son en-tête. Le choix est mémorisé dans ce navigateur ; le dernier algorithme affiché ne peut pas être décoché.',
         },
         { name: 'Tri', value: 'Cliquer sur un en-tête de colonne ; cliquer à nouveau pour inverser.' },
         {

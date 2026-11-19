@@ -226,7 +226,7 @@ export function W75Environment({ a, b }: P) {
 
 export function CompareView() {
   const { t } = useLabels();
-  const { runs } = useRuns();
+  const { shown: runs } = useRuns();
   const a = runs.matlab?.run;
   const b = runs.python?.run;
   const parity = useMemo(() => (a && b ? compareRuns(a, b) : null), [a, b]);

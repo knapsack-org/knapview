@@ -19,9 +19,15 @@ interface P {
   run: Run;
 }
 
-/** W-10 — run facts and consistency in the header, then a scoreboard with one row per algorithm (FR-10). */
+/**
+ * W-10 — run facts and consistency in the header, then a scoreboard with one row per algorithm (FR-10).
+ * `run` holds every algorithm; the checkboxes choose the ones the analysis pages show.
+ */
 export function W10RunSummary({ run }: P) {
   const { t, f } = useLabels();
+  const { active, setShown } = useRuns();
+  const shown = (a: string) => active?.run.algorithms.includes(a) ?? true;
+  const last = (active?.run.algorithms.length ?? 0) <= 1;
   const n = run.instances.length;
   const issues = consistency(run);
   const s = (a: string) => run.summary.algorithms[a];
@@ -32,6 +38,23 @@ export function W10RunSummary({ run }: P) {
     </span>
   );
   const columns: Column<string>[] = [
+    {
+      key: 'shown',
+      header: t('w10.show'),
+      value: shown,
+      sortable: false,
+      cell: (a) => (
+        <input
+          type="checkbox"
+          className="size-4 cursor-pointer align-middle accent-primary disabled:cursor-not-allowed"
+          checked={shown(a)}
+          disabled={shown(a) && last}
+          title={shown(a) && last ? t('w10.showLast') : undefined}
+          aria-label={t('w10.showAlgo', { id: algoLabel(run, a) })}
+          onChange={(e) => setShown(a, e.target.checked)}
+        />
+      ),
+    },
     {
       key: 'id',
       header: t('col.algorithm'),
@@ -67,6 +90,9 @@ export function W10RunSummary({ run }: P) {
         {fact(f.int(n), t('w10.unitInstances'))}
         {fact(f.dur(run.summary.total_time_seconds), t('w10.unitTime'))}
         {fact(f.int(run.algorithms.length), t('w10.unitAlgorithms'))}
+        {active && active.run.algorithms.length < run.algorithms.length && (
+          <span>{t('w10.hiddenCount', { n: run.algorithms.length - active.run.algorithms.length })}</span>
+        )}
         <span className={`inline-flex items-center gap-1.5 font-medium ${ok ? 'text-success' : 'text-warning'}`}>
           <Icon name={ok ? 'check' : 'alert'} size={16} />
           {ok ? t('w10.ok') : t('w10.issues', { n: issues.length })}
@@ -276,13 +302,13 @@ export function W16Hardness({ run }: P) {
 
 export function BenchmarkView() {
   const { t } = useLabels();
-  const { active } = useRuns();
-  if (!active) return <EmptyState />;
+  const { active, activeFull } = useRuns();
+  if (!active || !activeFull) return <EmptyState />;
   const { run } = active;
   return (
     <div className="space-y-6">
       <PageTitle intro={t('page.benchmark.intro', { families: families(run).length })} />
-      <W10RunSummary run={run} />
+      <W10RunSummary run={activeFull.run} />
       <Grid>
         <W12QualityVsTime run={run} />
         <W13Ranking run={run} />

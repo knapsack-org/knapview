@@ -294,7 +294,7 @@ export function W35Hardest({ run, algo }: P) {
 
 export function AlgorithmView() {
   const { t } = useLabels();
-  const { active } = useRuns();
+  const { active, activeFull } = useRuns();
   const wanted = useQueryParam('id');
   if (!active) return <EmptyState />;
   const { run } = active;
@@ -302,7 +302,11 @@ export function AlgorithmView() {
   return (
     <div className="space-y-6">
       <PageTitle intro={t('page.algorithm.intro')} />
-      {wanted && wanted !== algo && <Notice tone="warning">{t('page.algorithm.unknown', { id: wanted })}</Notice>}
+      {wanted && wanted !== algo && (
+        <Notice tone="warning">
+          {t(activeFull?.run.algorithms.includes(wanted) ? 'page.algorithm.hidden' : 'page.algorithm.unknown', { id: wanted })}
+        </Notice>
+      )}
       <W30Identity run={run} algo={algo} />
       <Grid>
         <W31GapHistogram run={run} algo={algo} />

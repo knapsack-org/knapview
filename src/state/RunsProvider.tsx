@@ -4,15 +4,25 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { parseRun, type LoadedRun, type LoadResult } from '@/data/load';
 import { SLOTS, type Slot } from '@/data/normalize';
 import { loadSaved, removeSaved, saveRun } from '@/data/persist';
+import type { Run } from '@/data/schema';
 
 type Runs = Partial<Record<Slot, LoadedRun>>;
 
 interface RunsContextValue {
   /** False until the runs remembered in the browser have been restored. */
   ready: boolean;
+  /** The loaded runs, with every algorithm. */
   runs: Runs;
+  /** The loaded runs restricted to the algorithms selected in W-10. */
+  shown: Runs;
   activeSlot: Slot | null;
+  /** The active run restricted to the selected algorithms: what the analysis pages show. */
   active: LoadedRun | null;
+  /** The active run with every algorithm (W-10 lists them all). */
+  activeFull: LoadedRun | null;
+  /** Algorithm ids left out of the analysis pages, the same for both runs. */
+  hidden: ReadonlySet<string>;
+  setShown: (algo: string, shown: boolean) => void;
   setActive: (slot: Slot) => void;
   /** Validate a file's text and, when valid, store it in its project's slot (FR-01 to FR-03). */
   loadText: (text: string, fileName: string) => LoadResult;
@@ -32,6 +42,31 @@ const readActive = (): Slot | null => {
   }
 };
 
+const HIDDEN_KEY = 'kbv.hidden';
+
+const readHidden = (): Set<string> => {
+  try {
+    const v: unknown = JSON.parse(localStorage.getItem(HIDDEN_KEY) ?? '[]');
+    return new Set(Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+  } catch {
+    return new Set();
+  }
+};
+
+const writeHidden = (hidden: Set<string>) => {
+  try {
+    localStorage.setItem(HIDDEN_KEY, JSON.stringify([...hidden]));
+  } catch {
+    /* ignore */
+  }
+};
+
+/** The run without the hidden algorithms; all of them when that would leave none. */
+export function showOnly(run: Run, hidden: ReadonlySet<string>): Run {
+  const algorithms = run.algorithms.filter((a) => !hidden.has(a));
+  return algorithms.length === run.algorithms.length || algorithms.length === 0 ? run : { ...run, algorithms };
+}
+
 const writeActive = (slot: Slot | null) => {
   try {
     if (slot) localStorage.setItem(ACTIVE_KEY, slot);
@@ -45,6 +80,7 @@ export function RunsProvider({ children, initial }: { children: ReactNode; initi
   const [runs, setRuns] = useState<Runs>(() => Object.fromEntries((initial ?? []).map((r) => [r.slot, r])));
   const [activeSlot, setActiveSlot] = useState<Slot | null>(initial?.[0]?.slot ?? null);
   const [ready, setReady] = useState(initial !== undefined);
+  const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
 
   // FR-09: restore the files remembered in IndexedDB (client only, after hydration).
   useEffect(() => {
@@ -65,6 +101,7 @@ export function RunsProvider({ children, initial }: { children: ReactNode; initi
         if (wanted && restored[wanted]) return wanted;
         return SLOTS.find((s) => restored[s]) ?? null;
       });
+      setHidden(readHidden());
       setReady(true);
     });
     return () => {
@@ -106,17 +143,36 @@ export function RunsProvider({ children, initial }: { children: ReactNode; initi
     void removeSaved(slot);
   }, []);
 
+  const setShown = useCallback((algo: string, shown: boolean) => {
+    setHidden((current) => {
+      const next = new Set(current);
+      if (shown) next.delete(algo);
+      else next.add(algo);
+      writeHidden(next);
+      return next;
+    });
+  }, []);
+
+  const shown = useMemo<Runs>(
+    () => Object.fromEntries(Object.entries(runs).map(([slot, r]) => [slot, { ...r, run: showOnly(r.run, hidden) }])),
+    [runs, hidden],
+  );
+
   const value = useMemo<RunsContextValue>(
     () => ({
       ready,
       runs,
+      shown,
       activeSlot,
-      active: activeSlot ? (runs[activeSlot] ?? null) : null,
+      active: activeSlot ? (shown[activeSlot] ?? null) : null,
+      activeFull: activeSlot ? (runs[activeSlot] ?? null) : null,
+      hidden,
+      setShown,
       setActive,
       loadText,
       remove,
     }),
-    [ready, runs, activeSlot, setActive, loadText, remove],
+    [ready, runs, shown, activeSlot, hidden, setShown, setActive, loadText, remove],
   );
 
   return <RunsContext.Provider value={value}>{children}</RunsContext.Provider>;

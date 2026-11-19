@@ -79,7 +79,7 @@ export const LOAD: DocTexts = {
         {
           name: 'Actions',
           value:
-            '“Make active” switches every analysis page to this run; on the active run it becomes “Open the benchmark page”. “Remove” empties the slot.',
+            '“Make active” switches every analysis page to this run; on the active run it becomes “Open the Overview page”. “Remove” empties the slot.',
         },
         { name: 'Empty slot', value: 'The card says that no run is loaded for this project.' },
       ],
@@ -104,7 +104,7 @@ export const LOAD: DocTexts = {
         {
           name: 'Actions',
           value:
-            '« Rendre actif » bascule toutes les pages d’analyse sur ce run ; sur le run actif, le bouton devient « Ouvrir la page Benchmark ». « Retirer » vide l’emplacement.',
+            '« Rendre actif » bascule toutes les pages d’analyse sur ce run ; sur le run actif, le bouton devient « Ouvrir la page Vue d’ensemble ». « Retirer » vide l’emplacement.',
         },
         { name: 'Emplacement vide', value: 'La carte indique qu’aucun run n’est chargé pour ce projet.' },
       ],

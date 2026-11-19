@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { LoadedRun } from '@/data/load';
 import type { Locale } from '@/domain/format';
 import { LanguageProvider } from '@/i18n/useT';
-import { RunsProvider } from '@/state/RunsProvider';
+import { RunsProvider, showOnly } from '@/state/RunsProvider';
 import { AlgorithmView } from '@/views/AlgorithmView';
 import { AlgorithmsView } from '@/views/AlgorithmsView';
 import { BenchmarkView } from '@/views/BenchmarkView';
@@ -53,13 +53,21 @@ const widgetIds = (html: string): string[] =>
 const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => `W-${from + i}`);
 
 describe('pages show their widgets for the active run (FR-05)', () => {
-  it('Benchmark: W-10 to W-16', () => {
+  it('Overview: W-10 to W-16', () => {
     const html = render(<BenchmarkView />, [python]);
     expect(widgetIds(html)).toEqual(range(10, 16));
     expect(html).toContain('44 / 100'); // QUBO optimal count
     expect(html).toContain('Summary consistent');
     expect(html).toMatch(/>100<\/span> instances/); // run facts in the header line
     expect(html.match(/>Heuristic</g)).toHaveLength(2); // one scoreboard row per algorithm: QUBO, QUBO CHZ
+  });
+
+  it('Overview: W-10 has one checked checkbox per algorithm to choose the shown ones', () => {
+    const html = render(<BenchmarkView />, [python]);
+    const boxes = html.match(/<input type="checkbox"[^>]*>/g) ?? [];
+    expect(boxes).toHaveLength(python.run.algorithms.length);
+    expect(boxes.every((b) => b.includes('checked=""') && !b.includes('disabled=""'))).toBe(true);
+    expect(html).toContain('aria-label="Show Branch and Bound');
   });
 
   it('Algorithms: W-20 to W-26', () => {
@@ -324,5 +332,17 @@ describe('family chips', () => {
     const html = render(<InstancesView />, [python]);
     expect(html).toMatch(/<span data-chip="" title="Strongly correlated"[^>]*>SC<\/span>/);
     expect(render(<BenchmarkView />, [python])).toContain('>WC</text>'); // W-14 axis chip
+  });
+});
+
+describe('showOnly keeps the algorithms selected in W-10', () => {
+  const run = python.run;
+  it('drops the hidden algorithms and keeps the order', () => {
+    const [first, ...rest] = run.algorithms;
+    expect(showOnly(run, new Set([first])).algorithms).toEqual(rest);
+    expect(showOnly(run, new Set()).algorithms).toBe(run.algorithms);
+  });
+  it('shows every algorithm rather than none', () => {
+    expect(showOnly(run, new Set(run.algorithms))).toBe(run);
   });
 });
