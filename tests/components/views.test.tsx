@@ -236,7 +236,7 @@ describe('themes', () => {
 describe('algorithm chips', () => {
   it('shows algorithms as chips with short names in tiles, charts and tables', () => {
     const html = render(<BenchmarkView />, [python]);
-    expect(html).toMatch(/<span title="Branch and Bound \(Dantzig Bound, Depth-First\)"[^>]*>BnB<\/span>/); // W-10 tile chip, full name on hover
+    expect(html).toMatch(/<span data-chip="" title="Branch and Bound \(Dantzig Bound, Depth-First\)"[^>]*>BnB<\/span>/); // W-10 tile chip, full name on hover
     expect(html).toContain('>QUBO CHZ</text>'); // chart chip
     expect(html).toContain('<title>QUBO CHZ + Tabu Search (slack-optimal)</title>'); // chart chip hover text
     expect(html).toContain('<title>Strongly correlated</title>'); // family chip in a chart
@@ -322,7 +322,7 @@ describe('widget card', () => {
 describe('family chips', () => {
   it('shows instance families as UC / WC / SC chips with the full name as tooltip', () => {
     const html = render(<InstancesView />, [python]);
-    expect(html).toMatch(/<span title="Strongly correlated"[^>]*>SC<\/span>/);
+    expect(html).toMatch(/<span data-chip="" title="Strongly correlated"[^>]*>SC<\/span>/);
     expect(render(<BenchmarkView />, [python])).toContain('>WC</text>'); // W-14 axis chip
   });
 });

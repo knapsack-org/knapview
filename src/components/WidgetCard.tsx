@@ -40,6 +40,18 @@ const menuItem =
   'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-foreground hover:bg-accent';
 const menuHeading = 'px-2 pt-1.5 pb-1 text-xs font-medium tracking-wide text-muted-foreground uppercase';
 
+/** The grid item holding the card: the card itself or the wrapper it shares with other cards in a grid cell. */
+function gridItem(el: HTMLElement): HTMLElement | null {
+  for (let node: HTMLElement | null = el; node?.parentElement; node = node.parentElement)
+    if (getComputedStyle(node.parentElement).display === 'grid') return node;
+  return null;
+}
+
+/** Make a grid item span its whole row, or give it back its own column. */
+function spanRow(item: HTMLElement, on: boolean): void {
+  item.style.gridColumn = on ? '1 / -1' : '';
+}
+
 /** Disclosure holding the widget's actions; closes on Escape (focus back on its button), a click outside, or a click on an item marked `data-close`. */
 function ActionsMenu({ label, children }: { label: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -111,6 +123,28 @@ export function WidgetCard({
     [],
   );
 
+  // Widen to the full row: a chart or table card in a two-column Grid; globals.css shows the button only there.
+  const section = useRef<HTMLElement>(null);
+  const [wide, setWide] = useState(false);
+  const toggleWide = () => {
+    const item = section.current && gridItem(section.current);
+    if (!item) return;
+    const span = (on: boolean) => spanRow(item, on);
+    // A click during an animation replaces it (a cancelled animation does not run its end step).
+    item.getAnimations().forEach((a) => a.cancel());
+    const from = item.getBoundingClientRect().width;
+    span(!wide);
+    const to = item.getBoundingClientRect().width;
+    // Shrinking keeps the full span while it animates, so the card never overlaps the widget that moves back beside it.
+    if (wide) span(true);
+    setWide(!wide);
+    const done = () => span(!wide);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
+    item
+      .animate([{ width: `${from}px` }, { width: `${to}px` }], { duration: 320, easing: 'cubic-bezier(0.2, 0, 0, 1)' })
+      .finished.then(done, () => {});
+  };
+
   // A card rendered after the page loaded (runs restored from IndexedDB) misses the browser's own #anchor scroll.
   useEffect(() => {
     if (window.location.hash === `#${id}-title`) document.getElementById(`${id}-title`)?.scrollIntoView();
@@ -181,6 +215,7 @@ export function WidgetCard({
 
   return (
     <section
+      ref={section}
       aria-labelledby={`${id}-title`}
       className={`widget group/widget border-border bg-card hover:border-input rounded-xl border shadow-sm transition-[border-color,box-shadow] duration-150 hover:shadow-md ${className}`}
     >
@@ -205,6 +240,18 @@ export function WidgetCard({
             >
               <Icon name="info" size={16} />
             </Link>
+          )}
+          {(kind === 'chart' || kind === 'table') && (
+            <button
+              type="button"
+              className={`widen-button ${headerButton}`}
+              aria-pressed={wide}
+              aria-label={t(wide ? 'card.minimize' : 'card.maximize', { id })}
+              title={t(wide ? 'card.minimize' : 'card.maximize', { id })}
+              onClick={toggleWide}
+            >
+              <Icon name={wide ? 'minimize' : 'maximize'} size={16} />
+            </button>
           )}
           {hasActions && (
             <ActionsMenu label={t('card.actions', { id })}>

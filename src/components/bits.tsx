@@ -12,6 +12,7 @@ import { useRuns } from '@/state/RunsProvider';
 function Chip({ text, color, title }: { text: string; color: string; title: string }) {
   return (
     <span
+      data-chip=""
       title={title}
       className="inline-flex h-6 items-center rounded-sm px-1.5 align-middle text-sm leading-none font-medium whitespace-nowrap"
       style={{ color, background: CHIP_BG }}
@@ -189,5 +190,10 @@ export function Swatch({ color, children }: { color: string; children: ReactNode
 }
 
 export function Grid({ children, cols = 2 }: { children: ReactNode; cols?: 1 | 2 }) {
-  return <div className={`grid grid-cols-1 gap-6 ${cols === 2 ? 'xl:grid-cols-2' : ''}`}>{children}</div>;
+  // data-row-grid: its cards can widen to the full row (WidgetCard, globals.css).
+  return (
+    <div data-row-grid={cols === 2 ? '' : undefined} className={`grid grid-cols-1 gap-6 ${cols === 2 ? 'xl:grid-cols-2' : ''}`}>
+      {children}
+    </div>
+  );
 }

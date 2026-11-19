@@ -66,29 +66,55 @@ summary {
 }
 
 /*
- * Widget hover cue: while the pointer is over a widget, what can be used in its body gets a soft ring
- * (links, buttons, form controls) and clickable chart marks dim once, so the interactive parts stand out.
- * Header buttons go from muted to full colour (WidgetCard). Pointer devices only; off with reduced motion.
+ * Widget hover cue, after the "section cue" of the Portfolio app (portfolio-org/frontend, globals.css):
+ * while the pointer is in a widget, the resting controls of its body fade up a sign that they can be used.
+ * Colour and shadow only, no movement; the control under the pointer keeps its own hover style.
+ *   filled buttons        soft halo          (Portfolio: .btn-primary / .icon-btn-filled)
+ *   outlined controls     firmer outline     (Portfolio: .btn-secondary / .icon-btn-outline)
+ *   text links            accent underline   (Knapview addition: its links are the table's way in)
+ *   clickable chart points accent outline (not the W-42 heatmap cells: an outline there breaks the matrix)
+ * Algorithm and family chips are names, not controls: no cue, also on a link that is only a chip.
+ * Timing: the Portfolio's slow token (500 ms) with ease-out-expo. Pointer devices only. Header buttons
+ * go from muted to full colour (WidgetCard).
  */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .widget-body :is(a, button, select, input, summary) {
+@media (hover: hover) {
+  .widget-body :is(a, button, select, input),
+  .widget-body [data-clickable] path {
     transition:
-      box-shadow 200ms ease,
+      box-shadow 500ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 500ms cubic-bezier(0.16, 1, 0.3, 1),
+      text-decoration-color 500ms cubic-bezier(0.16, 1, 0.3, 1),
+      stroke 500ms cubic-bezier(0.16, 1, 0.3, 1),
       background-color 150ms ease,
-      color 150ms ease,
-      border-color 150ms ease;
+      color 150ms ease;
   }
-  .widget:hover .widget-body :is(a, button, select, input, summary) {
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-highlight) 18%, transparent);
+  .widget:hover .widget-body .bg-primary:is(a, button):not(:hover):not(:disabled) {
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-highlight) 14%, transparent);
   }
-  .widget:hover .widget-body [data-clickable] {
-    animation: widget-hint 700ms ease-in-out 1;
+  /* Borderless controls are not affected. */
+  .widget:hover
+    .widget-body
+    :is(a, button, select, input):not(:hover):not(:disabled):not(:has(> [data-chip]:only-child)) {
+    border-color: color-mix(in oklab, var(--color-foreground) 45%, transparent);
+  }
+  .widget:hover .widget-body a:not(:hover):not(:has(> [data-chip]:only-child)) {
+    text-decoration-color: var(--color-highlight);
+  }
+  .widget:hover .widget-body [data-clickable] path {
+    stroke: color-mix(in oklab, var(--color-highlight) 60%, transparent);
   }
 }
 
-@keyframes widget-hint {
-  50% {
-    opacity: 0.45;
+/*
+ * Widen / restore button of a widget card: only for cards in a two-column Grid (data-row-grid), from the
+ * xl breakpoint where that grid has two columns. Unlayered, so it wins over the button's display utility.
+ */
+.widen-button {
+  display: none;
+}
+@media (width >= 80rem) {
+  [data-row-grid] .widen-button {
+    display: inline-flex;
   }
 }
 

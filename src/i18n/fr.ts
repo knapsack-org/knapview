@@ -75,6 +75,8 @@ export const fr: Record<Key, string> = {
   'card.exportXlsx': 'Classeur (Excel)',
   'card.exportTexTable': 'Tableau (LaTeX)',
   'card.exportTexChart': 'Graphique (LaTeX, pgfplots)',
+  'card.maximize': 'Élargir {id} à toute la ligne',
+  'card.minimize': 'Ramener {id} à sa largeur par défaut',
 
   'family.uncorrelated': 'Non corrélées',
   'family.weakly_correlated': 'Faiblement corrélées',

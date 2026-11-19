@@ -73,6 +73,8 @@ export const en = {
   'card.exportXlsx': 'Spreadsheet (Excel)',
   'card.exportTexTable': 'Table (LaTeX)',
   'card.exportTexChart': 'Chart (LaTeX, pgfplots)',
+  'card.maximize': 'Widen {id} to the full row',
+  'card.minimize': 'Return {id} to its default width',
 
   'family.uncorrelated': 'Uncorrelated',
   'family.weakly_correlated': 'Weakly correlated',
