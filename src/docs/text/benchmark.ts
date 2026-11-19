@@ -88,7 +88,6 @@ export const BENCHMARK: DocTexts = {
           value:
             '`parameters`: seed, instance generator settings, and one block per algorithm (every block has `repeats`). Algorithm blocks are titled with the algorithm chip; nested groups such as `tabu` are indented.',
         },
-        { name: 'Description', value: '`description` of the file, when present, below the tables.' },
       ],
       representation: [
         'A definition table (name → value) is the plain form for configuration: there is nothing to compare, only values to look up.',
@@ -109,7 +108,6 @@ export const BENCHMARK: DocTexts = {
           value:
             '`parameters` : graine, réglages du générateur d’instances et un bloc par algorithme (chaque bloc a `repeats`). Les blocs d’algorithme ont pour titre la puce de l’algorithme ; les groupes imbriqués comme `tabu` sont indentés.',
         },
-        { name: 'Description', value: '`description` du fichier, si présente, sous les tableaux.' },
       ],
       representation: [
         'Un tableau de définitions (nom → valeur) est la forme simple pour une configuration : rien à comparer, seulement des valeurs à consulter.',

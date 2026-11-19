@@ -130,7 +130,6 @@ export function W11Environment({ run }: P) {
       <DefTable value={run.environment} />
       <h3 className="mt-4 mb-1 text-sm font-semibold text-foreground">{t('w11.parameters')}</h3>
       <DefTable value={run.parameters} chipKeys={algorithmBlocks(run.parameters)} />
-      {run.description && <p className="mt-4 text-sm text-muted-foreground">{run.description}</p>}
     </WidgetCard>
   );
 }
