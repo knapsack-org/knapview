@@ -320,7 +320,7 @@ export function AlgorithmsView() {
   const { run } = active;
   return (
     <div className="space-y-6">
-      <PageTitle intro={t('page.algorithms.intro')} />
+      <PageTitle intro={t('page.algorithms.intro')} hint={t('page.algorithms.hint')} selection />
       <W20SummaryTable run={run} />
       <Grid>
         <W21Outcome run={run} />

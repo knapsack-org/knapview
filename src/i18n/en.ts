@@ -138,9 +138,13 @@ export const en = {
   'col.timeVsRef': 'Time vs {ref}',
 
   'page.settings.title': 'Settings',
-  'page.settings.intro': 'Settings are saved in this browser and apply to every page.',
+  'page.settings.intro': 'Choose the language and the colour theme.',
+  'page.settings.hint':
+    'Saved in this browser; they apply to every page.',
   'page.docs.title': 'Widget documentation',
-  'page.docs.intro': 'What each documented widget is for, how its chart is built and why this kind of chart was chosen. The arrow of an entry leads back to its widget.',
+  'page.docs.intro': 'What each widget shows, and why it is drawn that way.',
+  'page.docs.hint':
+    "Entries follow the pages. Each gives the widget's goal, the data behind it and the reasons for its chart type; the arrow of an entry leads back to its widget.",
   'docs.contents': 'Widgets',
   'docs.todo': 'Not written yet.',
   'w02.name': 'Run card',
@@ -157,30 +161,47 @@ export const en = {
   'docs.value': 'Value',
   'docs.representation': 'Why this representation',
   'docs.back': 'Back to {id} on the {page} page',
+  'page.selection': '{shown} of {total} algorithms shown.',
+  'page.selectionChange': 'Change in W-10',
   'page.load.title': 'Load benchmark runs',
-  'page.load.intro':
-    'Load the JSON file written by knapsack-benchmark-matlab and by knapsack-benchmark-python. Each project has one slot; the pages show the active run only.',
+  'page.load.intro': 'Start here: load the result files of the two benchmark projects.',
+  'page.load.hint':
+    'Drop or pick the JSON file written by knapsack-benchmark-matlab or knapsack-benchmark-python. Each project has one slot; the analysis pages show the active run, which the switch at the top right changes. Files stay in this browser.',
   'page.benchmark.title': 'Overview',
-  'page.benchmark.intro': 'What was run, on which instances ({families} families), and the headline result: solution quality against execution time.',
+  'page.benchmark.intro': 'What was run, and which algorithm gives the best solutions for its time?',
+  'page.benchmark.hint':
+    'W-10 sums up the run and sets which algorithms the other pages show; W-12 plots quality against time and W-13 ranks by speed; the last widgets describe the {instances} instances ({families} families) and the test environment.',
   'page.algorithms.title': 'Algorithms',
-  'page.algorithms.intro': 'All algorithms of the active run side by side: solution quality first, then execution time.',
+  'page.algorithms.intro': 'How do the algorithms compare on quality and on time?',
+  'page.algorithms.hint':
+    'Quality first (W-20 to W-22: optimal counts, outcomes, spread of the gap), then time (W-23), the per-family view (W-24), scaling with instance size (W-25) and memory (W-26). Click an algorithm chip to open its detail.',
   'page.algorithm.title': 'Algorithm detail',
-  'page.algorithm.intro': 'One algorithm of the active run: quality, time against instance size, and what is specific to the method.',
+  'page.algorithm.intro': 'How does one algorithm behave across the instances?',
+  'page.algorithm.hint':
+    'Pick the algorithm in W-30. Its gaps (W-31), its time against instance size (W-32) and its results per family (W-33) come first; W-34 shows what is specific to the method and W-35 the instances it found hardest.',
   'page.algorithm.hidden': 'Algorithm "{id}" is hidden (see W-10 on the Overview page); showing the first shown one.',
   'page.algorithm.unknown': 'Algorithm "{id}" is not in this run; showing the first one.',
   'page.instances.title': 'Instances',
-  'page.instances.intro': 'Every generated instance and the result of each algorithm on it. Click an instance to open its detail.',
+  'page.instances.intro': 'On which instances do the algorithms succeed or struggle?',
+  'page.instances.hint':
+    'Narrow the set with the filters (W-40); the table (W-41) and the instance × algorithm matrix (W-42) follow. Click an instance to open its detail.',
   'page.instance.title': 'Instance detail',
-  'page.instance.intro': 'One instance: its items, and what each algorithm selected and what it cost.',
+  'page.instance.intro': 'What did each algorithm do on one instance?',
+  'page.instance.hint':
+    'The instance and its items (W-50, W-51; previous and next in W-50), the items each algorithm took (W-52) and how full the knapsack is (W-53), then the results and times (W-54, W-55) and the algorithm details (W-56).',
   'page.instance.unknown': 'Instance "{id}" is not in this run; showing the first one.',
   'page.qubo.title': 'Compare Algorithms',
-  'page.qubo.intro': 'The QUBO formulations of the active run compared with each other and with the exact methods.',
+  'page.qubo.intro': 'How do the QUBO formulations compare with each other and with the exact methods?',
+  'page.qubo.hint':
+    'Choose variants A and B: W-60 to W-62 set them against each other, W-63 to W-67 look at the model and its search (size, time, effort, feasibility, memory), and W-68 measures them against the exact methods.',
   'page.qubo.none': 'No QUBO-type algorithm is shown: the run has none, or they are hidden in W-10.',
   'page.qubo.single': 'Only one QUBO variant is selected: the head-to-head widgets need two different variants.',
   'page.qubo.variantA': 'Variant A',
   'page.qubo.variantB': 'Variant B',
   'page.compare.title': 'Compare Environments',
-  'page.compare.intro': 'Checks that the two projects solved the same problems and found the same solutions, then compares their speed.',
+  'page.compare.intro': 'Do the MATLAB and Python benchmarks agree, and which one is faster?',
+  'page.compare.hint':
+    'First check that the two runs are comparable (W-70) and found the same results (W-71, differences in W-72); then compare their speed (W-73, W-74) and their environments (W-75).',
   'page.compare.needBoth': 'This page needs both a MATLAB run and a Python run.',
 
   'err.title': '{file} could not be loaded',

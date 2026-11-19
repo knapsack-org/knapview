@@ -301,7 +301,7 @@ export function AlgorithmView() {
   const algo = wanted && run.algorithms.includes(wanted) ? wanted : run.algorithms[0];
   return (
     <div className="space-y-6">
-      <PageTitle intro={t('page.algorithm.intro')} />
+      <PageTitle intro={t('page.algorithm.intro')} hint={t('page.algorithm.hint')} selection />
       {wanted && wanted !== algo && (
         <Notice tone="warning">
           {t(activeFull?.run.algorithms.includes(wanted) ? 'page.algorithm.hidden' : 'page.algorithm.unknown', { id: wanted })}

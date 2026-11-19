@@ -141,7 +141,7 @@ export function DocsView() {
   const pages = [...new Set(WIDGET_DOCS.map((d) => d.pageName))];
   return (
     <div className="space-y-6">
-      <PageTitle intro={t('page.docs.intro')} />
+      <PageTitle intro={t('page.docs.intro')} hint={t('page.docs.hint')} />
       <nav aria-labelledby="docs-contents" className="max-w-4xl space-y-3">
         <h2 id="docs-contents" className="text-foreground text-sm font-semibold">
           {t('docs.contents')}

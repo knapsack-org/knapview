@@ -315,7 +315,7 @@ function Loaded({ run }: { run: Run }) {
   const instances = useMemo(() => filterInstances(run, filter), [run, filter]);
   return (
     <div className="space-y-6">
-      <PageTitle intro={t('page.instances.intro')} />
+      <PageTitle intro={t('page.instances.intro')} hint={t('page.instances.hint')} selection />
       <W40Filters run={run} filter={filter} initial={initial} onChange={setFilter} shown={instances.length} />
       <W42Matrix run={run} instances={instances} />
       <W41Table run={run} instances={instances} />

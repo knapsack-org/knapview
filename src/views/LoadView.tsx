@@ -157,7 +157,7 @@ export function LoadView() {
   const [failures, setFailures] = useState<Failure[]>([]);
   return (
     <div className="space-y-6">
-      <PageTitle intro={t('page.load.intro')} />
+      <PageTitle intro={t('page.load.intro')} hint={t('page.load.hint')} />
       <W01DropZone onFailures={setFailures} />
       {failures.map((failure) => (
         <div key={failure.fileName} role="alert" className="rounded-lg border border-destructive bg-card p-4">

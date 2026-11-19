@@ -70,6 +70,13 @@ describe('pages show their widgets for the active run (FR-05)', () => {
     expect(html).toContain('aria-label="Show Branch and Bound');
   });
 
+  it('page intro: a lead question and a hint whose widget ids link to the widgets', () => {
+    const html = render(<AlgorithmsView />, [python]);
+    expect(html).toContain('How do the algorithms compare on quality and on time?');
+    expect(html).toMatch(/<a href="#W-20-title"[^>]*>W-20<\/a>/);
+    expect(html).not.toContain('algorithms shown.'); // nothing hidden: no selection note
+  });
+
   it('Algorithms: W-20 to W-26', () => {
     expect(widgetIds(render(<AlgorithmsView />, [python]))).toEqual(range(20, 26));
   });

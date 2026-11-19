@@ -101,10 +101,59 @@ export function DefTable({ value, format, chipKeys = [] }: { value: Record<strin
 }
 
 /** Intro and page-level controls; the page title itself is the h1 of the top bar (Shell). */
-export function PageTitle({ intro, children }: { intro?: string; children?: ReactNode }) {
+/** Widget ids in a hint ("W-20") become links to that widget, in the monospace of its header's id pill. */
+function WidgetRefs({ text }: { text: string }) {
+  return text.split(/(W-\d\d)/).map((part, i) =>
+    i % 2 ? (
+      <a
+        key={i}
+        href={`#${part}-title`}
+        className="text-foreground font-mono text-[0.9em] font-medium whitespace-nowrap underline decoration-dotted underline-offset-[3px] hover:decoration-solid"
+      >
+        {part}
+      </a>
+    ) : (
+      <Fragment key={i}>{part}</Fragment>
+    ),
+  );
+}
+
+/** "4 of 5 algorithms shown", on the analysis pages while W-10 hides some. */
+function SelectionNote() {
+  const { t } = useT();
+  const { active, activeFull } = useRuns();
+  const shown = active?.run.algorithms.length ?? 0;
+  const total = activeFull?.run.algorithms.length ?? 0;
+  if (shown === total) return null;
   return (
-    <div className="flex flex-wrap items-end justify-between gap-3">
-      {intro && <p className="max-w-3xl text-lg text-muted-foreground">{intro}</p>}
+    <p className="text-foreground mt-3 flex flex-wrap items-center gap-x-2 text-sm">
+      <span className="bg-warning size-1.5 rounded-full" aria-hidden="true" />
+      {t('page.selection', { shown, total })}
+      <Link href={`${ROUTES.benchmark}#W-10-title`} className="text-muted-foreground hover:text-foreground underline underline-offset-2">
+        {t('page.selectionChange')}
+      </Link>
+    </p>
+  );
+}
+
+/**
+ * Page introduction: a lead sentence (the question the page answers), a hint on how to read it whose widget
+ * ids link to the widgets, and on the analysis pages (`selection`) a note while W-10 hides algorithms.
+ */
+export function PageTitle({ intro, hint, selection, children }: { intro?: string; hint?: string; selection?: boolean; children?: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+      {intro && (
+        <div className="max-w-3xl min-w-0">
+          <p className="text-foreground text-xl font-medium tracking-tight text-pretty">{intro}</p>
+          {hint && (
+            <p className="text-muted-foreground mt-2 text-sm/6 text-pretty">
+              <WidgetRefs text={hint} />
+            </p>
+          )}
+          {selection && <SelectionNote />}
+        </div>
+      )}
       {children && <div className="max-w-full min-w-0">{children}</div>}
     </div>
   );

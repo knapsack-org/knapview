@@ -49,7 +49,7 @@ export function SettingsView() {
   const palette = usePalette();
   return (
     <div className="space-y-6">
-      <PageTitle intro={t('page.settings.intro')} />
+      <PageTitle intro={t('page.settings.intro')} hint={t('page.settings.hint')} />
 
       <section aria-labelledby="settings-theme" className={card}>
         <h2 id="settings-theme" className="text-xl font-semibold tracking-tight text-foreground">

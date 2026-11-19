@@ -306,7 +306,7 @@ export function BenchmarkView() {
   const { run } = active;
   return (
     <div className="space-y-6">
-      <PageTitle intro={t('page.benchmark.intro', { families: families(run).length })} />
+      <PageTitle intro={t('page.benchmark.intro')} hint={t('page.benchmark.hint', { instances: run.instances.length, families: families(run).length })} selection />
       <W10RunSummary run={activeFull.run} />
       <Grid>
         <W12QualityVsTime run={run} />

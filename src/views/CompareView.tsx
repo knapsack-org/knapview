@@ -234,7 +234,7 @@ export function CompareView() {
   const props = { a, b, parity };
   return (
     <div className="space-y-6">
-      <PageTitle intro={t('page.compare.intro')} />
+      <PageTitle intro={t('page.compare.intro')} hint={t('page.compare.hint')} selection />
       <Grid>
         <W70Comparability {...props} />
         <W71Parity {...props} />

@@ -140,9 +140,13 @@ export const fr: Record<Key, string> = {
   'col.timeVsRef': 'Temps / {ref}',
 
   'page.settings.title': 'Paramètres',
-  'page.settings.intro': 'Les paramètres sont enregistrés dans ce navigateur et valent pour toutes les pages.',
+  'page.settings.intro': 'Choisissez la langue et le thème de couleurs.',
+  'page.settings.hint':
+    'Enregistrés dans ce navigateur, ils valent pour toutes les pages.',
   'page.docs.title': 'Documentation des widgets',
-  'page.docs.intro': 'À quoi sert chaque widget documenté, comment son graphique est construit et pourquoi ce type de graphique a été choisi. La flèche d’une entrée ramène à son widget.',
+  'page.docs.intro': 'Ce que montre chaque widget, et pourquoi il est dessiné ainsi.',
+  'page.docs.hint':
+    "Les entrées suivent les pages. Chacune donne le but du widget, les données derrière lui et les raisons de son type de graphique ; la flèche d'une entrée ramène à son widget.",
   'docs.contents': 'Widgets',
   'docs.todo': 'Pas encore rédigé.',
   'w02.name': 'Carte de run',
@@ -159,31 +163,47 @@ export const fr: Record<Key, string> = {
   'docs.value': 'Valeur',
   'docs.representation': 'Pourquoi cette représentation',
   'docs.back': 'Retour à {id} sur la page {page}',
+  'page.selection': '{shown} algorithmes affichés sur {total}.',
+  'page.selectionChange': 'Modifier dans W-10',
   'page.load.title': 'Charger des runs de benchmark',
-  'page.load.intro':
-    'Chargez le fichier JSON écrit par knapsack-benchmark-matlab et par knapsack-benchmark-python. Chaque projet a un emplacement ; les pages montrent uniquement le run actif.',
+  'page.load.intro': 'Point de départ : chargez les fichiers de résultats des deux projets de benchmark.',
+  'page.load.hint':
+    "Déposez ou choisissez le fichier JSON écrit par knapsack-benchmark-matlab ou knapsack-benchmark-python. Chaque projet a un emplacement ; les pages d'analyse montrent le run actif, que le sélecteur en haut à droite change. Les fichiers restent dans ce navigateur.",
   'page.benchmark.title': "Vue d'ensemble",
-  'page.benchmark.intro':
-    "Ce qui a été exécuté, sur quelles instances ({families} familles), et le résultat principal : qualité des solutions et temps d'exécution.",
+  'page.benchmark.intro': "Qu'est-ce qui a été exécuté, et quel algorithme donne les meilleures solutions pour son temps ?",
+  'page.benchmark.hint':
+    "W-10 résume le run et choisit les algorithmes affichés par les autres pages ; W-12 place la qualité face au temps et W-13 classe par vitesse ; les derniers widgets décrivent les {instances} instances ({families} familles) et l'environnement de test.",
   'page.algorithms.title': 'Algorithmes',
-  'page.algorithms.intro': "Tous les algorithmes du run actif côte à côte : d'abord la qualité des solutions, puis le temps d'exécution.",
+  'page.algorithms.intro': 'Comment les algorithmes se comparent-ils en qualité et en temps ?',
+  'page.algorithms.hint':
+    "La qualité d'abord (W-20 à W-22 : optimaux, issues, dispersion de l'écart), puis le temps (W-23), la vue par famille (W-24), le passage à l'échelle selon la taille (W-25) et la mémoire (W-26). Cliquez sur la puce d'un algorithme pour ouvrir son détail.",
   'page.algorithm.title': "Détail d'un algorithme",
-  'page.algorithm.intro': 'Un algorithme du run actif : qualité, temps selon la taille des instances, et ce qui est propre à la méthode.',
+  'page.algorithm.intro': "Comment un algorithme se comporte-t-il d'une instance à l'autre ?",
+  'page.algorithm.hint':
+    "Choisissez l'algorithme dans W-30. Ses écarts (W-31), son temps selon la taille (W-32) et ses résultats par famille (W-33) viennent d'abord ; W-34 montre ce qui est propre à la méthode et W-35 les instances qui lui ont été les plus difficiles.",
   'page.algorithm.hidden': "L'algorithme « {id} » est masqué (voir W-10 sur la page Vue d'ensemble) ; le premier affiché est montré.",
   'page.algorithm.unknown': "L'algorithme « {id} » n'est pas dans ce run ; le premier est affiché.",
   'page.instances.title': 'Instances',
-  'page.instances.intro': 'Toutes les instances générées et le résultat de chaque algorithme. Cliquez sur une instance pour ouvrir son détail.',
+  'page.instances.intro': 'Sur quelles instances les algorithmes réussissent-ils ou peinent-ils ?',
+  'page.instances.hint':
+    "Restreignez l'ensemble avec les filtres (W-40) ; le tableau (W-41) et la matrice instance × algorithme (W-42) suivent. Cliquez sur une instance pour ouvrir son détail.",
   'page.instance.title': "Détail d'une instance",
-  'page.instance.intro': "Une instance : ses objets, ce que chaque algorithme a sélectionné et ce que cela a coûté.",
+  'page.instance.intro': "Qu'a fait chaque algorithme sur une instance ?",
+  'page.instance.hint':
+    "L'instance et ses objets (W-50, W-51 ; précédente et suivante dans W-50), les objets pris par chaque algorithme (W-52) et le remplissage du sac (W-53), puis les résultats et les temps (W-54, W-55) et les détails des algorithmes (W-56).",
   'page.instance.unknown': "L'instance « {id} » n'est pas dans ce run ; la première est affichée.",
   'page.qubo.title': 'Comparer les algorithmes',
-  'page.qubo.intro': 'Les formulations QUBO du run actif comparées entre elles et aux méthodes exactes.',
+  'page.qubo.intro': 'Comment les formulations QUBO se comparent-elles entre elles et aux méthodes exactes ?',
+  'page.qubo.hint':
+    'Choisissez les variantes A et B : W-60 à W-62 les opposent, W-63 à W-67 examinent le modèle et sa recherche (taille, temps, effort, réalisabilité, mémoire), et W-68 les mesure aux méthodes exactes.',
   'page.qubo.none': "Aucun algorithme de type QUBO n'est affiché : le run n'en contient pas, ou ils sont masqués dans W-10.",
   'page.qubo.single': "Une seule variante QUBO est sélectionnée : les widgets de face-à-face demandent deux variantes différentes.",
   'page.qubo.variantA': 'Variante A',
   'page.qubo.variantB': 'Variante B',
   'page.compare.title': 'Comparer les environnements',
-  'page.compare.intro': 'Vérifie que les deux projets ont résolu les mêmes problèmes et trouvé les mêmes solutions, puis compare leur vitesse.',
+  'page.compare.intro': 'Les benchmarks MATLAB et Python concordent-ils, et lequel est le plus rapide ?',
+  'page.compare.hint':
+    "Vérifiez d'abord que les deux runs sont comparables (W-70) et ont trouvé les mêmes résultats (W-71, différences dans W-72) ; comparez ensuite leur vitesse (W-73, W-74) et leurs environnements (W-75).",
   'page.compare.needBoth': 'Cette page demande un run MATLAB et un run Python.',
 
   'err.title': "{file} n'a pas pu être chargé",
