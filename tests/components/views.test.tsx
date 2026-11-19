@@ -103,7 +103,7 @@ describe('pages show their widgets for the active run (FR-05)', () => {
     expect(html).toMatch(/<nav aria-label="Other instances"[^>]*>.*?<select[\s\S]*?<a href="\/instance\?id=95"/); // selector, previous / next beside the facts
   });
 
-  it('QUBO focus: W-60 to W-68', () => {
+  it('Compare Algorithms: W-60 to W-68', () => {
     const html = render(<QuboView />, [python]);
     expect(widgetIds(html)).toEqual(range(60, 68));
     expect(html).toContain('Same gap on all 100 instances');

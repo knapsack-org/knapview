@@ -229,7 +229,7 @@ export const ALGORITHM: DocTexts = {
         { name: 'ILP', value: 'Solver name (`solver`) and the count of each status code (`status`).' },
         {
           name: 'QUBO-type',
-          value: 'A link to the QUBO focus page, which analyses the model and its search.',
+          value: 'A link to the Compare Algorithms page, which analyses the model and its search.',
         },
         {
           name: 'Table',
@@ -264,7 +264,7 @@ export const ALGORITHM: DocTexts = {
         { name: 'ILP', value: 'Nom du solveur (`solver`) et nombre de chaque code de statut (`status`).' },
         {
           name: 'Type QUBO',
-          value: 'Un lien vers la page Focus QUBO, qui analyse le modèle et sa recherche.',
+          value: 'Un lien vers la page Comparer les algorithmes, qui analyse le modèle et sa recherche.',
         },
         {
           name: 'Tableau',

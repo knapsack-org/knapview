@@ -80,7 +80,7 @@ export function Shell({ children }: { children: ReactNode }) {
         aria-label={t('menu.label')}
         className={`dark fixed inset-y-0 left-0 z-40 flex w-72 flex-col gap-2 overflow-y-auto border-r border-sidebar-border bg-sidebar p-3 transition-[transform,width] duration-150 md:sticky md:top-0 md:h-screen md:translate-x-0 ${
           open ? 'translate-x-0 shadow-lg' : '-translate-x-full'
-        } ${collapsed ? 'md:w-16' : 'md:w-62'}`}
+        } ${collapsed ? 'md:w-16' : 'md:w-68'}`}
       >
         <div className={`flex min-h-11 items-center justify-between gap-2 pl-2 ${collapsed ? 'md:justify-center md:pl-0' : ''}`}>
           <Link href={ROUTES.load} onClick={() => setOpen(false)} className={`text-xl font-semibold tracking-tight whitespace-nowrap text-sidebar-foreground ${collapsed ? 'md:hidden' : ''}`}>
