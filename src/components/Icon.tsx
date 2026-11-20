@@ -65,6 +65,13 @@ const ICONS = {
       <path d="M12 16v-4M12 8h.01" />
     </>
   ),
+  run: <path d="M6 3l14 9-14 9V3z" />,
+  user: (
+    <>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21a8 8 0 0 1 16 0" />
+    </>
+  ),
   back: <path d="m12 19-7-7 7-7M19 12H5" />,
   check: (
     <>

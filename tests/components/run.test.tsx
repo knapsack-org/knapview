@@ -1,0 +1,245 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import type { User } from 'oidc-client-ts';
+import { createElement, type ReactNode } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { RUN_STATUSES, type AlgorithmCatalog, type PublicRun, type RunStatus } from '@/api/types';
+import { AuthContext, AuthProvider, type AuthValue } from '@/auth/AuthProvider';
+import { Shell } from '@/components/Shell';
+import { LanguageProvider } from '@/i18n/useT';
+import { RunsProvider } from '@/state/RunsProvider';
+import { LoadView } from '@/views/LoadView';
+import { buildRequest, initialForm, RunView, W80Form, W81Progress } from '@/views/RunView';
+
+vi.mock('next/link', () => ({
+  default: (props: { href: string; className?: string; children?: ReactNode }) =>
+    createElement('a', { href: props.href, className: props.className }, props.children),
+}));
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/run',
+  useRouter: () => ({ push: () => undefined }),
+  useSearchParams: () => new URLSearchParams(''),
+}));
+
+const readCatalog = (name: string) =>
+  JSON.parse(
+    readFileSync(fileURLToPath(new URL(`../fixtures/${name}`, import.meta.url)), 'utf8'),
+  ) as AlgorithmCatalog;
+/** Hand-written: every validation rule. */
+const catalog = readCatalog('catalog.json');
+/** knapsack-server lane/b `test/fixtures/catalog/catalog.{matlab,python}.json`: the real `GET /algorithms` shape (C1, D9). */
+const serverCatalog = readCatalog('catalog-server.json');
+
+const signedIn: AuthValue = {
+  enabled: true,
+  ready: true,
+  user: { profile: { sub: 'local-user' }, expired: false, access_token: 't' } as unknown as User,
+  token: () => 't',
+  signIn: () => undefined,
+  signOut: () => undefined,
+};
+
+function render(view: ReactNode, auth?: AuthValue): string {
+  const inner = (
+    <LanguageProvider initial="en">
+      <RunsProvider initial={[]}>{view}</RunsProvider>
+    </LanguageProvider>
+  );
+  return renderToStaticMarkup(
+    auth ? <AuthContext.Provider value={auth}>{inner}</AuthContext.Provider> : inner,
+  );
+}
+
+afterEach(() => vi.unstubAllEnvs());
+
+describe('server UI hidden without NEXT_PUBLIC_API_BASE (plan P9)', () => {
+  it('no Run benchmark entry, no sign-in button, an empty Run page, no Server runs', () => {
+    vi.stubEnv('NEXT_PUBLIC_API_BASE', '');
+    const shell = render(
+      <AuthProvider>
+        <Shell>x</Shell>
+      </AuthProvider>,
+    );
+    expect(shell).not.toContain('href="/run"');
+    expect(shell).not.toContain('Sign in');
+    expect(
+      render(
+        <AuthProvider>
+          <RunView />
+        </AuthProvider>,
+      ),
+    ).toBe('');
+    expect(
+      render(
+        <AuthProvider>
+          <LoadView />
+        </AuthProvider>,
+      ),
+    ).not.toContain('W-03');
+  });
+
+  it('with an API base: the Run benchmark entry appears', () => {
+    vi.stubEnv('NEXT_PUBLIC_API_BASE', 'http://localhost:8095/api/v1');
+    const shell = render(
+      <AuthProvider>
+        <Shell>x</Shell>
+      </AuthProvider>,
+    );
+    expect(shell).toContain('href="/run"');
+  });
+
+  it('signed out: the Run page asks to sign in; signed in: W-80 and Server runs (W-03)', () => {
+    expect(render(<RunView />, { ...signedIn, user: null })).toContain('Sign in to start benchmark runs');
+    expect(render(<Shell>x</Shell>, signedIn)).toContain('Sign out');
+    expect(render(<LoadView />, signedIn)).toContain('id="W-03-title"');
+    expect(render(<LoadView />, { ...signedIn, user: null })).not.toContain('W-03');
+  });
+});
+
+describe('W-80 with the server catalog', () => {
+  it('builds a valid default request; nested and text settings keep their defaults', () => {
+    const { request, errors } = buildRequest(initialForm(serverCatalog), serverCatalog);
+    expect(errors).toEqual([]);
+    expect(request?.algorithms?.[0]).toBe('dp');
+    expect(request?.algorithm_config).toEqual({});
+    expect(initialForm(serverCatalog).config.qubo).toEqual({ repeats: '1' }); // penalty "auto" and tabu.* not editable
+    expect(initialForm(serverCatalog).config.greedy.repeats).toBe('20'); // a default above maxRepeats stays valid
+  });
+
+  it('applies the repeats bound of the schema', () => {
+    const form = initialForm(serverCatalog);
+    form.config.ilp = { repeats: '6' };
+    expect(buildRequest(form, serverCatalog).errors).toEqual([
+      { path: 'algorithm_config.ilp.repeats', key: 'w80.err.range', params: { min: 1, max: 5 } },
+    ]);
+  });
+});
+
+describe('W-80 run form', () => {
+  it('lists the union of the catalog algorithms, reference first and locked, with their settings', () => {
+    const html = render(
+      <W80Form catalog={catalog} onSubmit={() => undefined} busy={false} submitError={null} />,
+    );
+    const labels = [...html.matchAll(/aria-label="([^"]+)"/g)].map((m) => m[1]);
+    expect(labels).toEqual(['Dynamic Programming 0-1', 'Branch and Bound', 'QUBO with Simulated Annealing']);
+    expect(html).toMatch(
+      /<input type="checkbox"[^>]*disabled=""[^>]*aria-label="Dynamic Programming 0-1" checked=""/,
+    );
+    expect(html).toContain('>steps_factor<');
+    expect(html).not.toContain('>schedule<'); // nested groups keep their defaults
+  });
+
+  it('defaults give a valid request; unchanged settings are not sent', () => {
+    const { request, errors } = buildRequest(initialForm(catalog), catalog);
+    expect(errors).toEqual([]);
+    expect(request).toEqual({
+      environments: ['matlab', 'python'],
+      seed: 2026,
+      instances: { count: 100, min_items: 10, max_items: 48, max_coefficient: 100, capacity_ratio: 0.5 },
+      algorithms: ['dp', 'bnb', 'qubo'],
+      algorithm_config: {},
+    });
+  });
+
+  it('sends edited settings, typed from the schema', () => {
+    const form = initialForm(catalog);
+    form.config.qubo = { ...form.config.qubo, repeats: '3', penalty_scale: '2.5', greedy_repair: false };
+    form.algorithms = ['qubo'];
+    const { request } = buildRequest(form, catalog);
+    expect(request?.algorithms).toEqual(['dp', 'qubo']);
+    expect(request?.algorithm_config).toEqual({
+      qubo: { repeats: 3, penalty_scale: 2.5, greedy_repair: false },
+    });
+  });
+
+  it('reports every invalid field with its rule', () => {
+    const form = initialForm(catalog);
+    form.environments = [];
+    form.seed = '1.5';
+    form.instances = { ...form.instances, count: '101', min_items: '50', capacity_ratio: '1' };
+    form.config.qubo = { ...form.config.qubo, repeats: '6', steps_factor: '0', penalty_scale: '0' };
+    const { request, errors } = buildRequest(form, catalog);
+    expect(request).toBeNull();
+    expect(Object.fromEntries(errors.map((e) => [e.path, e.key]))).toEqual({
+      environments: 'w80.err.environments',
+      seed: 'w80.err.integer',
+      'instances.count': 'w80.err.range',
+      'instances.min_items': 'w80.err.minMax',
+      'instances.capacity_ratio': 'w80.err.between',
+      'algorithm_config.qubo.repeats': 'w80.err.range',
+      'algorithm_config.qubo.steps_factor': 'w80.err.range',
+      'algorithm_config.qubo.penalty_scale': 'w80.err.between',
+    });
+  });
+
+  it('needs one algorithm besides the reference', () => {
+    const form = initialForm(catalog);
+    form.algorithms = [];
+    expect(buildRequest(form, catalog).errors).toEqual([{ path: 'algorithms', key: 'w80.err.algorithms' }]);
+  });
+});
+
+describe('W-81 progress', () => {
+  const run = (status: RunStatus): PublicRun => ({
+    runId: '01JD0000000000000000000000',
+    version: 7,
+    status,
+    request: {
+      environments: ['matlab', 'python'],
+      seed: 2026,
+      instances: { count: 12, min_items: 10, max_items: 48, max_coefficient: 100, capacity_ratio: 0.5 },
+      algorithms: ['dp', 'qubo'],
+      algorithm_config: {},
+    },
+    createdAt: '2026-11-20T10:00:00.000Z',
+    phases: {
+      queued: { start: '2026-11-20T10:00:00.000Z', end: '2026-11-20T10:00:01.000Z' },
+      instances: { start: '2026-11-20T10:00:01.000Z', end: '2026-11-20T10:00:03.000Z' },
+      execution: {
+        start: '2026-11-20T10:00:03.000Z',
+        end: status === 'running' ? null : '2026-11-20T10:01:03.000Z',
+      },
+    },
+    envs: {
+      python: {
+        state: 'running',
+        vm: { instanceId: 'i-1', type: 'c7g.xlarge', market: 'spot' },
+        processes: 4,
+        instancesDone: 6,
+        instancesTotal: 12,
+        currentAlgorithm: 'qubo',
+        startedAt: null,
+        etaSeconds: 30,
+      },
+    },
+    ...(status === 'failed' ? { error: { code: 'Spot.Interrupted', message: 'capacity lost' } } : {}),
+  });
+  const show = (status: RunStatus) =>
+    render(<W81Progress run={run(status)} onCancel={() => undefined} cancelling={false} />);
+
+  it.each(RUN_STATUSES)('renders status %s', (status) => {
+    const html = show(status);
+    expect(html).toContain(`data-status="${status}"`);
+    expect(html.includes('Cancel the run')).toBe(!['succeeded', 'failed', 'cancelled'].includes(status));
+  });
+
+  it('shows phases, counters, current algorithm chip, ETA and machine per environment', () => {
+    const html = show('running');
+    expect(html).toContain('data-phase-state="active"'); // execution
+    expect(html.match(/data-phase-state="done"/g)).toHaveLength(2);
+    expect(html.match(/data-phase-state="pending"/g)).toHaveLength(2);
+    expect(html).toContain('6 / 12');
+    expect(html).toContain('0 / 12'); // matlab: no progress yet, total from the request
+    expect(html).toMatch(/<span data-chip=""[^>]*>QUBO<\/span>/);
+    expect(html).toContain('30 s');
+    expect(html).toContain('c7g.xlarge · spot');
+    expect(html).toContain('Waiting'); // matlab has no progress yet
+  });
+
+  it('shows the error of a failed run and no ETA once finished', () => {
+    const html = show('failed');
+    expect(html).toContain('capacity lost (Spot.Interrupted)');
+    expect(html).not.toContain('30 s');
+  });
+});

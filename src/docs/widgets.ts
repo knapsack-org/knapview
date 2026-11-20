@@ -9,6 +9,7 @@ import { INSTANCE } from './text/instance';
 import { INSTANCES } from './text/instances';
 import { LOAD } from './text/load';
 import { QUBO } from './text/qubo';
+import { RUN } from './text/run';
 
 /** One documentation entry, in one language. `code` spans are written between backticks. */
 export interface WidgetDocText {
@@ -46,6 +47,7 @@ const TEXTS: DocTexts = {
   ...INSTANCE,
   ...QUBO,
   ...COMPARE,
+  ...RUN,
 };
 
 const entry = (id: string, page: Page, title: Key): WidgetDoc => ({
@@ -68,6 +70,7 @@ const titled = (page: Page, ...nums: number[]): WidgetDoc[] =>
 export const WIDGET_DOCS: WidgetDoc[] = [
   entry('W-01', 'load', 'w01.title'),
   entry('W-02', 'load', 'w02.name'),
+  entry('W-03', 'load', 'w03.title'),
   ...titled('benchmark', 10, 11, 12, 13, 14, 15, 16),
   ...titled('algorithms', 20, 21, 22, 23, 24, 25, 26),
   entry('W-30', 'algorithm', 'w30.name'),
@@ -83,6 +86,7 @@ export const WIDGET_DOCS: WidgetDoc[] = [
   entry('W-72', 'compare', 'w72.name'),
   entry('W-73', 'compare', 'w73.name'),
   ...titled('compare', 74, 75),
+  ...titled('run', 80, 81, 82),
 ];
 
 export const widgetDoc = (id: string): WidgetDoc | undefined => WIDGET_DOCS.find((d) => d.id === id);

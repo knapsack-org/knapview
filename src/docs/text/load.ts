@@ -17,7 +17,7 @@ export const LOAD: DocTexts = {
         {
           name: 'Validation',
           value:
-            '`schema_version` must be 3 and every field must have its expected type. A file that fails is not loaded; each problem is listed with its JSON path.',
+            '`schema_version` must be 4 and every field must have its expected type. A file that fails is not loaded; each problem is listed with its JSON path.',
         },
         {
           name: 'Storage',
@@ -47,7 +47,7 @@ export const LOAD: DocTexts = {
         {
           name: 'Validation',
           value:
-            '`schema_version` doit valoir 3 et chaque champ doit avoir le type attendu. Un fichier en échec n’est pas chargé ; chaque problème est listé avec son chemin JSON.',
+            '`schema_version` doit valoir 4 et chaque champ doit avoir le type attendu. Un fichier en échec n’est pas chargé ; chaque problème est listé avec son chemin JSON.',
         },
         {
           name: 'Stockage',
@@ -112,6 +112,65 @@ export const LOAD: DocTexts = {
         'Une courte liste d’informations identifie un run d’un coup d’œil : l’interpréteur et la date de création suffisent à distinguer deux runs.',
         'Les runs de référence affichent « GNU Octave 11.3.0 », 214,1 s et « Python 3.14.5 », 68,0 s : les temps totaux dépendent de l’interpréteur, ils sont donc donnés ici comme contexte, pas comme résultat.',
         'L’avis de validation confirme que le fichier a passé le contrôle du schéma avant qu’une page ne s’appuie dessus.',
+      ],
+    },
+  },
+  'W-03': {
+    en: {
+      goal: 'Which runs has the server done, and which can I open? The table lists the server runs, newest first; it is shown only when signed in.',
+      parameters: [
+        {
+          name: 'Columns',
+          value:
+            'Created, status, environments, number of instances, algorithms as chips, execution time and total time (sum of the phase durations).',
+        },
+        {
+          name: 'Sorting',
+          value: 'Every column but algorithms and actions sorts on click; created, newest first, at start.',
+        },
+        {
+          name: 'Paging',
+          value:
+            'The 50 newest runs first; “Load older runs” adds the next 50 (`nextCursor` of `GET /runs`) while there are more.',
+        },
+        {
+          name: 'Actions',
+          value:
+            '“Progress” opens the run on the Run benchmark page; a succeeded run can also be opened in Knapview or downloaded (as in W-82).',
+        },
+      ],
+      representation: [
+        'The shared sortable table keeps the habits of the Instances page; dates and durations are formatted in the interface language.',
+        'Opening a run fills the same slots as W-01, so every analysis page works on server runs without a change.',
+      ],
+    },
+    fr: {
+      goal: 'Quels runs le serveur a-t-il faits, et lesquels puis-je ouvrir ? Le tableau liste les runs serveur, du plus récent au plus ancien ; il n’est affiché qu’une fois connecté.',
+      parameters: [
+        {
+          name: 'Colonnes',
+          value:
+            'Créé, statut, environnements, nombre d’instances, algorithmes en puces, temps d’exécution et temps total (somme des durées des phases).',
+        },
+        {
+          name: 'Tri',
+          value:
+            'Chaque colonne sauf algorithmes et actions se trie d’un clic ; au départ, par date de création, du plus récent au plus ancien.',
+        },
+        {
+          name: 'Pagination',
+          value:
+            'Les 50 runs les plus récents d’abord ; « Charger les runs plus anciens » ajoute les 50 suivants (`nextCursor` de `GET /runs`) tant qu’il en reste.',
+        },
+        {
+          name: 'Actions',
+          value:
+            '« Progression » ouvre le run sur la page Lancer le benchmark ; un run réussi peut aussi être ouvert dans Knapview ou téléchargé (comme dans W-82).',
+        },
+      ],
+      representation: [
+        'Le tableau triable partagé reprend les habitudes de la page Instances ; dates et durées sont formatées dans la langue de l’interface.',
+        'Ouvrir un run remplit les mêmes emplacements que W-01 : toutes les pages d’analyse fonctionnent sur les runs serveur sans modification.',
       ],
     },
   },
