@@ -22,9 +22,12 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(''),
 }));
 
-const catalog = JSON.parse(
-  readFileSync(fileURLToPath(new URL('../fixtures/catalog.json', import.meta.url)), 'utf8'),
-) as AlgorithmCatalog;
+const readCatalog = (name: string) =>
+  JSON.parse(readFileSync(fileURLToPath(new URL(`../fixtures/${name}`, import.meta.url)), 'utf8')) as AlgorithmCatalog;
+/** Hand-written: every validation rule. */
+const catalog = readCatalog('catalog.json');
+/** knapsack-server lane/b `test/fixtures/catalog/catalog.{matlab,python}.json`: the real `GET /algorithms` shape (C1, D9). */
+const serverCatalog = readCatalog('catalog-server.json');
 
 const signedIn: AuthValue = {
   enabled: true,
@@ -89,6 +92,22 @@ describe('server UI hidden without NEXT_PUBLIC_API_BASE (plan P9)', () => {
     expect(render(<Shell>x</Shell>, signedIn)).toContain('Sign out');
     expect(render(<LoadView />, signedIn)).toContain('id="W-03-title"');
     expect(render(<LoadView />, { ...signedIn, user: null })).not.toContain('W-03');
+  });
+});
+
+describe('W-80 with the server catalog', () => {
+  it('builds a valid default request; nested and text settings keep their defaults', () => {
+    const { request, errors } = buildRequest(initialForm(serverCatalog), serverCatalog);
+    expect(errors).toEqual([]);
+    expect(request?.algorithms?.[0]).toBe('dp');
+    expect(request?.algorithm_config).toEqual({});
+    expect(initialForm(serverCatalog).config.qubo).toEqual({ repeats: '1' }); // penalty "auto" and tabu.* not editable
+  });
+
+  it('applies the repeats bound of the schema', () => {
+    const form = initialForm(serverCatalog);
+    form.config.ilp = { repeats: '6' };
+    expect(buildRequest(form, serverCatalog).errors).toEqual([{ path: 'algorithm_config.ilp.repeats', key: 'w80.err.range', params: { min: 1, max: 5 } }]);
   });
 });
 

@@ -129,7 +129,8 @@ export const ServerInfoSchema = z
   .object({
     run_id: z.string(),
     request: anyRecord,
-    code: z.object({ benchmark_sha: z.string(), server_version: z.string(), image_digest: str }).passthrough(),
+    // benchmark_sha may be null (decisions D9).
+    code: z.object({ benchmark_sha: str, server_version: z.string(), image_digest: str }).passthrough(),
     vm: z.object({ type: z.string(), market: z.string(), vcpus: z.number(), region: z.string() }).passthrough().nullable(),
     processes: z.number(),
     phases_s: z.record(z.string(), num),

@@ -177,6 +177,11 @@ describe('schema 4: server block and instance set (plan §4)', () => {
     }
   });
 
+  it('accepts a null benchmark_sha (decisions D9)', () => {
+    const nullSha = { ...server, code: { ...server.code, benchmark_sha: null } };
+    expect(reparse({ ...fixtureObject('matlab'), server: nullSha }).ok).toBe(true);
+  });
+
   it('asks for the instance set when instance_set.file is set and the instances are bare', () => {
     const result = reparse(split().obj);
     expect(result.ok).toBe(false);

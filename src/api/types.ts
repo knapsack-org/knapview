@@ -183,16 +183,21 @@ export interface JsonSchema {
   enum?: unknown[];
 }
 
-/**
- * `GET /api/v1/algorithms` (plan P6). NOT YET IN CONTRACTS (see report, contract request C1): assumed to be the
- * `--describe` output of each environment, keyed by environment.
- */
-export type AlgorithmCatalog = Partial<
-  Record<
-    Environment,
-    {
-      algorithms: AlgorithmEntry[];
-      algorithm_schemas: Record<string, { entry?: JsonSchema; config?: JsonSchema; details?: JsonSchema }>;
-    }
-  >
->;
+/** Content of `kp_algo_<id>_output.schema.json`; the full settings schema is its top-level `config`. */
+export interface AlgorithmSchemas {
+  $schema?: string;
+  entry: JsonSchema;
+  config: JsonSchema;
+  details: JsonSchema;
+}
+
+/** `--describe` output of one benchmark CLI (contracts `DescribeOutput`, decisions D9). */
+export interface DescribeOutput {
+  project: string;
+  environment: Record<string, unknown>;
+  algorithms: AlgorithmEntry[];
+  algorithm_schemas: Record<string, AlgorithmSchemas>;
+}
+
+/** `GET /api/v1/algorithms` (contracts `algorithmCatalogSchema`, plan P6): one describe output per environment. */
+export type AlgorithmCatalog = Partial<Record<Environment, DescribeOutput>>;
