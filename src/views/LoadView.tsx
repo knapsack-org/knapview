@@ -145,15 +145,40 @@ function W02RunCard({ slot, loaded }: { slot: Slot; loaded: LoadedRun | undefine
   );
 }
 
-/** W-03 — runs of the knapsack-server (signed-in users only, plan P9). */
+/** Rows per request of W-03 (the API allows 1–100). */
+const W03_PAGE = 50;
+
+/** W-03 — runs of the knapsack-server (signed-in users only, plan P9); "Load more" follows `nextCursor`. */
 function W03ServerRuns() {
   const { t, f } = useLabels();
   const api = useApi();
   const result = useRunResult();
   const [rows, setRows] = useState<RunListEntry[] | null>(null);
+  const [cursor, setCursor] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** One page of the list (newest first), appended to the rows already shown. */
+  const page = (after?: string) => {
+    setLoading(true);
+    return api
+      .listRuns(W03_PAGE, after)
+      .then(
+        (list) => {
+          setRows((current) => [...(after ? (current ?? []) : []), ...list.items]);
+          setCursor(list.nextCursor);
+        },
+        (e: unknown) => setError(apiMessage(e)),
+      )
+      .finally(() => setLoading(false));
+  };
   useEffect(() => {
-    api.listRuns().then((list) => setRows(list.items), (e: unknown) => setError(apiMessage(e)));
+    api.listRuns(W03_PAGE).then(
+      (list) => {
+        setRows(list.items);
+        setCursor(list.nextCursor);
+      },
+      (e: unknown) => setError(apiMessage(e)),
+    );
   }, [api]);
   const total = (r: RunListEntry) => Object.values(r.phasesSeconds).reduce((a, b) => a + b, 0);
   const columns: Column<RunListEntry>[] = [
@@ -208,6 +233,16 @@ function W03ServerRuns() {
           <DataTable columns={columns} rows={rows} rowKey={(r) => r.runId} initialSort={{ key: 'created', dir: -1 }} sortLabel={t('common.sortBy')} empty={t('w03.empty')} maxHeight={480} />
         ) : (
           !error && <p className="text-sm text-muted-foreground">{t('common.loading')}</p>
+        )}
+        {cursor && (
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => void page(cursor)}
+            className="inline-flex h-9 items-center rounded-md border border-border bg-background px-3.5 text-sm font-medium text-foreground hover:bg-accent"
+          >
+            {loading ? t('common.loading') : t('w03.more')}
+          </button>
         )}
       </div>
     </WidgetCard>

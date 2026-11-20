@@ -129,6 +129,10 @@ export const LOAD: DocTexts = {
           value: 'Every column but algorithms and actions sorts on click; created, newest first, at start.',
         },
         {
+          name: 'Paging',
+          value: 'The 50 newest runs first; “Load older runs” adds the next 50 (`nextCursor` of `GET /runs`) while there are more.',
+        },
+        {
           name: 'Actions',
           value:
             '“Progress” opens the run on the Run benchmark page; a succeeded run can also be opened in Knapview or downloaded (as in W-82).',
@@ -151,6 +155,10 @@ export const LOAD: DocTexts = {
           name: 'Tri',
           value:
             'Chaque colonne sauf algorithmes et actions se trie d’un clic ; au départ, par date de création, du plus récent au plus ancien.',
+        },
+        {
+          name: 'Pagination',
+          value: 'Les 50 runs les plus récents d’abord ; « Charger les runs plus anciens » ajoute les 50 suivants (`nextCursor` de `GET /runs`) tant qu’il en reste.',
         },
         {
           name: 'Actions',

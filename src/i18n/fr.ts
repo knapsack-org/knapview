@@ -432,6 +432,7 @@ export const fr: Record<Key, string> = {
   'w03.actions': 'Actions',
   'w03.details': 'Progression',
   'w03.empty': 'Aucun run n’a encore été lancé sur le serveur.',
+  'w03.more': 'Charger les runs plus anciens',
   'w80.title': 'Nouveau run',
   'w80.subtitle': 'Les réglages laissés tels quels gardent les valeurs par défaut des projets de benchmark. L’algorithme de référence tourne toujours.',
   'w80.environments': 'Environnements',

@@ -430,6 +430,7 @@ export const en = {
   'w03.actions': 'Actions',
   'w03.details': 'Progress',
   'w03.empty': 'No run has been started on the server yet.',
+  'w03.more': 'Load older runs',
   'w80.title': 'New run',
   'w80.subtitle': 'Settings left as they are keep the defaults of the benchmark projects. The reference algorithm always runs.',
   'w80.environments': 'Environments',

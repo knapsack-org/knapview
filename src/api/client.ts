@@ -72,7 +72,7 @@ export function makeApi(token: () => string | null, base = apiBase(), fetchImpl:
   return {
     algorithms: () => request('/algorithms'),
     createRun: (body) => request('/runs', { method: 'POST', body: JSON.stringify(body) }),
-    listRuns: (limit = 100, cursor) =>
+    listRuns: (limit = 20, cursor) =>
       request(`/runs?limit=${limit}${cursor ? `&cursor=${id(cursor)}` : ''}`),
     getRun: (runId) => request(`/runs/${id(runId)}`),
     cancelRun: (runId) => request(`/runs/${id(runId)}/cancel`, { method: 'POST' }),
