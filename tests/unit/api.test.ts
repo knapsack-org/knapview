@@ -1,0 +1,102 @@
+import { describe, expect, it } from 'vitest';
+import { ApiError, makeApi } from '@/api/client';
+import { createSseParser, readSse, SseHttpError, type SseEvent } from '@/api/sse';
+
+const collect = (chunks: string[]): SseEvent[] => {
+  const events: SseEvent[] = [];
+  const parse = createSseParser((e) => events.push(e));
+  chunks.forEach(parse);
+  return events;
+};
+
+describe('SSE parser', () => {
+  it('reads event, id and data, ignores heartbeat comments', () => {
+    expect(collect([': heartbeat\n\nid: 3\nevent: run\ndata: {"a":1}\n\n'])).toEqual([{ event: 'run', id: '3', data: '{"a":1}' }]);
+  });
+
+  it('joins data lines and keeps the last id for later events', () => {
+    expect(collect(['id: 7\ndata: a\ndata: b\n\ndata: c\n\n'])).toEqual([
+      { event: 'message', id: '7', data: 'a\nb' },
+      { event: 'message', id: '7', data: 'c' },
+    ]);
+  });
+
+  it('handles events split across chunks and CRLF split between chunks', () => {
+    expect(collect(['event: en', 'd\r', '\ndata: {}\r\n', '\r\n'])).toEqual([{ event: 'end', data: '{}' }]);
+  });
+
+  it('drops an event without data', () => {
+    expect(collect(['event: run\n\n'])).toEqual([]);
+  });
+});
+
+/** A fetch whose successive calls answer with the given SSE bodies (or HTTP statuses). */
+function fakeFetch(answers: (string | number)[]) {
+  const calls: { url: string; headers: Record<string, string> }[] = [];
+  const impl = (async (url: string, init?: RequestInit) => {
+    calls.push({ url, headers: (init?.headers ?? {}) as Record<string, string> });
+    const answer = answers.shift() ?? 500;
+    if (typeof answer === 'number') return new Response('{"title":"x","status":' + answer + ',"type":"about:blank"}', { status: answer });
+    return new Response(answer, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+  }) as unknown as typeof fetch;
+  return { impl, calls };
+}
+
+describe('readSse', () => {
+  it('reconnects with Last-Event-ID after the stream drops, stops at the end event', async () => {
+    const { impl, calls } = fakeFetch(['id: 1\nevent: run\ndata: 1\n\n', 503, 'id: 2\nevent: run\ndata: 2\n\nevent: end\ndata: {}\n\n']);
+    const seen: string[] = [];
+    await readSse('http://x/events', { headers: () => ({ Authorization: 'Bearer t' }), onEvent: (e) => seen.push(e.event), endEvent: 'end', retryMs: 0, fetchImpl: impl });
+    expect(seen).toEqual(['run', 'run', 'end']);
+    expect(calls).toHaveLength(3);
+    expect(calls[0].headers['Last-Event-ID']).toBeUndefined();
+    expect(calls[2].headers['Last-Event-ID']).toBe('1');
+    expect(calls[2].headers.Authorization).toBe('Bearer t');
+  });
+
+  it('reconnects when no byte arrives within the heartbeat timeout', async () => {
+    let n = 0;
+    const impl = (async (_url: string, init?: RequestInit) => {
+      n += 1;
+      if (n === 1) {
+        // a stream that never sends anything until aborted
+        const body = new ReadableStream<Uint8Array>({
+          start(controller) {
+            init?.signal?.addEventListener('abort', () => controller.error(new Error('aborted')));
+          },
+        });
+        return new Response(body, { status: 200 });
+      }
+      return new Response('event: end\ndata: {}\n\n', { status: 200 });
+    }) as unknown as typeof fetch;
+    await readSse('http://x/events', { headers: () => ({}), onEvent: () => undefined, endEvent: 'end', retryMs: 0, heartbeatTimeoutMs: 20, fetchImpl: impl });
+    expect(n).toBe(2);
+  });
+
+  it('gives up on a 4xx', async () => {
+    const { impl } = fakeFetch([401]);
+    await expect(readSse('http://x/events', { headers: () => ({}), onEvent: () => undefined, retryMs: 0, fetchImpl: impl })).rejects.toBeInstanceOf(SseHttpError);
+  });
+});
+
+describe('API client', () => {
+  it('sends the bearer token and turns problem+json into ApiError', async () => {
+    const calls: [string, RequestInit | undefined][] = [];
+    const impl = (async (url: string, init?: RequestInit) => {
+      calls.push([url, init]);
+      return new Response(JSON.stringify({ type: 'urn:knapsack:problem:queue-full', title: 'Queue full', status: 409, detail: '5 runs are queued' }), { status: 409 });
+    }) as unknown as typeof fetch;
+    const api = makeApi(() => 'tok', 'http://localhost:8095/api/v1/', impl);
+    const error = await api.createRun({ seed: 1 }).catch((e: unknown) => e);
+    expect(calls[0][0]).toBe('http://localhost:8095/api/v1/runs');
+    expect((calls[0][1]?.headers as Record<string, string>).Authorization).toBe('Bearer tok');
+    expect(error).toBeInstanceOf(ApiError);
+    expect((error as ApiError).problem?.type).toBe('urn:knapsack:problem:queue-full');
+    expect((error as ApiError).message).toBe('5 runs are queued');
+  });
+
+  it('accepts an empty 202 (cancel)', async () => {
+    const impl = (async () => new Response(null, { status: 202 })) as unknown as typeof fetch;
+    await expect(makeApi(() => null, 'http://h/api/v1', impl).cancelRun('R')).resolves.toBeUndefined();
+  });
+});
