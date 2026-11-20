@@ -27,7 +27,8 @@ export const en = {
   'lang.label': 'Language',
   'lang.description': 'Language of the interface. Run files and exported data are not changed.',
   'theme.label': 'Theme',
-  'theme.description': 'Colours of the interface. Algorithm colours in the charts stay the same in every theme.',
+  'theme.description':
+    'Colours of the interface. Algorithm colours in the charts stay the same in every theme.',
   'theme.zinc-minimal': 'Neutral greys that let the charts lead. The default.',
   'theme.ocean-blue': 'Calm blue made for dashboards, with an amber second colour.',
   'theme.graphite-dev': 'Cool grey surfaces and a link blue, like developer tools.',
@@ -139,8 +140,7 @@ export const en = {
 
   'page.settings.title': 'Settings',
   'page.settings.intro': 'Choose the language and the colour theme.',
-  'page.settings.hint':
-    'Saved in this browser; they apply to every page.',
+  'page.settings.hint': 'Saved in this browser; they apply to every page.',
   'page.docs.title': 'Widget documentation',
   'page.docs.intro': 'What each widget shows, and why it is drawn that way.',
   'page.docs.hint':
@@ -179,7 +179,8 @@ export const en = {
   'page.algorithm.intro': 'How does one algorithm behave across the instances?',
   'page.algorithm.hint':
     'Pick the algorithm in W-30. Its gaps (W-31), its time against instance size (W-32) and its results per family (W-33) come first; W-34 shows what is specific to the method and W-35 the instances it found hardest.',
-  'page.algorithm.hidden': 'Algorithm "{id}" is hidden (see W-10 on the Overview page); showing the first shown one.',
+  'page.algorithm.hidden':
+    'Algorithm "{id}" is hidden (see W-10 on the Overview page); showing the first shown one.',
   'page.algorithm.unknown': 'Algorithm "{id}" is not in this run; showing the first one.',
   'page.instances.title': 'Instances',
   'page.instances.intro': 'On which instances do the algorithms succeed or struggle?',
@@ -195,7 +196,8 @@ export const en = {
   'page.qubo.hint':
     'Choose variants A and B: W-60 to W-62 set them against each other, W-63 to W-67 look at the model and its search (size, time, effort, feasibility, memory), and W-68 measures them against the exact methods.',
   'page.qubo.none': 'No QUBO-type algorithm is shown: the run has none, or they are hidden in W-10.',
-  'page.qubo.single': 'Only one QUBO variant is selected: the head-to-head widgets need two different variants.',
+  'page.qubo.single':
+    'Only one QUBO variant is selected: the head-to-head widgets need two different variants.',
   'page.qubo.variantA': 'Variant A',
   'page.qubo.variantB': 'Variant B',
   'page.compare.title': 'Compare Environments',
@@ -214,7 +216,8 @@ export const en = {
   'err.empty': 'the list is empty',
 
   'w01.title': 'Load run files',
-  'w01.subtitle': 'The "project" field of each file decides which slot it fills. Loading a project again replaces its run.',
+  'w01.subtitle':
+    'The "project" field of each file decides which slot it fills. Loading a project again replaces its run.',
   'w01.drop': 'Drop one or two run files here',
   'w01.choose': 'Choose files…',
   'w01.privacy': 'Files are read in your browser only; nothing is uploaded.',
@@ -255,7 +258,8 @@ export const en = {
   'w14.title': 'Instances per family',
   'w15.title': 'Instance sizes',
   'w16.title': 'Hardness check: total weight vs capacity',
-  'w16.noneTrivial': 'Every instance is below the diagonal: the items never all fit, so no instance is trivial.',
+  'w16.noneTrivial':
+    'Every instance is below the diagonal: the items never all fit, so no instance is trivial.',
   'w16.trivial': '{n} trivial instances: all their items fit in the knapsack.',
 
   'w20.title': 'Summary per algorithm',
@@ -301,7 +305,8 @@ export const en = {
   'w40.clearAll': 'Clear all',
   'w40.remove': 'Remove {name}',
   'w40.range': 'Items {from}–{to}',
-  'w40.histogram': 'Instances per size band, {min} to {max} items; dark: those that pass the other filters; the chosen range is boxed.',
+  'w40.histogram':
+    'Instances per size band, {min} to {max} items; dark: those that pass the other filters; the chosen range is boxed.',
   'w41.title': 'Instances',
   'w41.empty': 'No instance matches the filters.',
   'w42.title': 'Instance × algorithm matrix',
@@ -338,7 +343,8 @@ export const en = {
   'w61.subtitle': 'Below the diagonal {b} is better; above it {a} is better.',
   'w62.title': 'Mean gap per family',
   'w63.title': 'Size of the QUBO model',
-  'w63.subtitle': 'Number of binary variables and of slack bits: the size of the search space of each formulation.',
+  'w63.subtitle':
+    'Number of binary variables and of slack bits: the size of the search space of each formulation.',
   'w63.variables': 'variables',
   'w63.slackBits': 'slack bits',
   'w63.bits': 'Binary variables',
@@ -352,7 +358,8 @@ export const en = {
   'w66.direct': 'Feasible without repair',
   'w66.repaired': 'Feasible after repair',
   'w67.title': 'Memory: QUBO model vs {ref}',
-  'w67.subtitle': 'Below the diagonal the QUBO model is smaller than the working memory of the reference algorithm.',
+  'w67.subtitle':
+    'Below the diagonal the QUBO model is smaller than the working memory of the reference algorithm.',
   'w67.model': 'QUBO model memory',
   'w67.refMemory': 'Working memory of {ref}',
   'w68.title': 'QUBO vs exact methods',

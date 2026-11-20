@@ -34,15 +34,15 @@ The loaded files are remembered in the browser (IndexedDB) until you remove them
 
 ## Commands
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | Development server with hot reload |
-| `npm run build` | Static export to `out/` (plain HTML, CSS and JS) |
-| `npm run preview` | Serves `out/` locally with `npx serve` |
-| `npm test` | Unit and component tests (Vitest) |
-| `npm run typecheck` | TypeScript check |
-| `npm run lint` | ESLint |
-| `npm run format` | Prettier |
+| Command             | What it does                                     |
+| ------------------- | ------------------------------------------------ |
+| `npm run dev`       | Development server with hot reload               |
+| `npm run build`     | Static export to `out/` (plain HTML, CSS and JS) |
+| `npm run preview`   | Serves `out/` locally with `npx serve`           |
+| `npm test`          | Unit and component tests (Vitest)                |
+| `npm run typecheck` | TypeScript check                                 |
+| `npm run lint`      | ESLint                                           |
+| `npm run format`    | Prettier                                         |
 
 `out/` can be opened from any static file server. It must be served over HTTP (not opened as
 `file://`), because the pages load their scripts by absolute path.
@@ -62,17 +62,17 @@ created by the Terraform stack `knapview` of
 
 ## Pages
 
-| Page | Route | Widgets | Content |
-|---|---|---|---|
-| Load | `/` | W-01, W-02 | Drop zone, one run card per project, validation errors with their JSON path |
-| Benchmark | `/benchmark` | W-10 … W-16 | Run summary, quality vs time, ranking, instance families and sizes, hardness check, environment and parameters |
-| Algorithms | `/algorithms` | W-20 … W-26 | Summary table, outcome, gap and time distributions, scaling, per family, memory and operations |
-| Algorithm detail | `/algorithm?id=bnb` | W-30 … W-35 | Key figures, gap histogram, time vs size, method specifics, per family, hardest instances |
-| Instances | `/instances` | W-40 … W-42 | Filters, instance × algorithm matrix, instance table |
-| Instance detail | `/instance?id=96` | W-50 … W-56 | Items, selection matrix, capacity used, results, time, QUBO trace |
-| QUBO focus | `/qubo` | W-60 … W-68 | `qubo` vs `qubo_chz` head-to-head, model size, time breakdown, feasibility, comparison with exact methods |
-| Compare | `/compare` | W-70 … W-75 | MATLAB vs Python: comparability, result parity, differences, speed |
-| Settings | `/settings` | — | Theme (5 GB Design System palettes) and interface language, saved in the browser |
+| Page             | Route               | Widgets     | Content                                                                                                        |
+| ---------------- | ------------------- | ----------- | -------------------------------------------------------------------------------------------------------------- |
+| Load             | `/`                 | W-01, W-02  | Drop zone, one run card per project, validation errors with their JSON path                                    |
+| Benchmark        | `/benchmark`        | W-10 … W-16 | Run summary, quality vs time, ranking, instance families and sizes, hardness check, environment and parameters |
+| Algorithms       | `/algorithms`       | W-20 … W-26 | Summary table, outcome, gap and time distributions, scaling, per family, memory and operations                 |
+| Algorithm detail | `/algorithm?id=bnb` | W-30 … W-35 | Key figures, gap histogram, time vs size, method specifics, per family, hardest instances                      |
+| Instances        | `/instances`        | W-40 … W-42 | Filters, instance × algorithm matrix, instance table                                                           |
+| Instance detail  | `/instance?id=96`   | W-50 … W-56 | Items, selection matrix, capacity used, results, time, QUBO trace                                              |
+| QUBO focus       | `/qubo`             | W-60 … W-68 | `qubo` vs `qubo_chz` head-to-head, model size, time breakdown, feasibility, comparison with exact methods      |
+| Compare          | `/compare`          | W-70 … W-75 | MATLAB vs Python: comparability, result parity, differences, speed                                             |
+| Settings         | `/settings`         | —           | Theme (5 GB Design System palettes) and interface language, saved in the browser                               |
 
 Every chart has a tooltip, a **Show data** table, and **SVG / PNG / CSV** export. Charts with a time
 axis have a **Log scale / Linear scale** toggle. The interface is available in English and French (choose on the **Settings** page). Navigation is a

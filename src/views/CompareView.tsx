@@ -28,22 +28,43 @@ interface P {
 export function W70Comparability({ parity }: P) {
   const { t } = useLabels();
   const columns: Column<ParamDiff>[] = [
-    { key: 'key', header: t('col.parameter'), value: (r) => r.key, cell: (r) => <span className="font-mono">{r.key}</span> },
+    {
+      key: 'key',
+      header: t('col.parameter'),
+      value: (r) => r.key,
+      cell: (r) => <span className="font-mono">{r.key}</span>,
+    },
     { key: 'a', header: A, value: (r) => r.a },
     { key: 'b', header: B, value: (r) => r.b },
-    { key: 'equal', header: t('w70.same'), value: (r) => r.equal, cell: (r) => (r.equal ? `✓ ${t('common.yes')}` : `✕ ${t('common.no')}`) },
+    {
+      key: 'equal',
+      header: t('w70.same'),
+      value: (r) => r.equal,
+      cell: (r) => (r.equal ? `✓ ${t('common.yes')}` : `✕ ${t('common.no')}`),
+    },
   ];
   const differing = parity.parameters.filter((p) => !p.equal);
   return (
-    <WidgetCard id="W-70" kind="table" exportProject={PROJECT} title={t('w70.title')} data={tableData(columns, parity.parameters)}>
+    <WidgetCard
+      id="W-70"
+      kind="table"
+      exportProject={PROJECT}
+      title={t('w70.title')}
+      data={tableData(columns, parity.parameters)}
+    >
       <div className="mb-3 space-y-2">
         <Notice tone={parity.parametersEqual ? 'good' : 'critical'}>
-          {parity.parametersEqual ? t('w70.paramsEqual', { n: parity.parameters.length }) : t('w70.paramsDiffer', { n: differing.length })}
+          {parity.parametersEqual
+            ? t('w70.paramsEqual', { n: parity.parameters.length })
+            : t('w70.paramsDiffer', { n: differing.length })}
         </Notice>
         <Notice tone={parity.instancesEqual ? 'good' : 'critical'}>
           {parity.instancesEqual
             ? t('w70.instancesEqual', { n: parity.instanceCountA })
-            : t('w70.instancesDiffer', { n: parity.differingInstances.length, ids: parity.differingInstances.slice(0, 12).join(', ') })}
+            : t('w70.instancesDiffer', {
+                n: parity.differingInstances.length,
+                ids: parity.differingInstances.slice(0, 12).join(', '),
+              })}
         </Notice>
         {(parity.onlyInA.length > 0 || parity.onlyInB.length > 0) && (
           <Notice tone="warning">
@@ -52,9 +73,16 @@ export function W70Comparability({ parity }: P) {
         )}
       </div>
       <details open={!parity.parametersEqual}>
-        <summary className="cursor-pointer text-sm text-muted-foreground">{t('w70.showParameters')}</summary>
+        <summary className="text-muted-foreground cursor-pointer text-sm">{t('w70.showParameters')}</summary>
         <div className="mt-2">
-          <DataTable columns={columns} rows={parity.parameters} rowKey={(r) => r.key} maxHeight={320} sortLabel={t('common.sortBy')} empty={t('common.noData')} />
+          <DataTable
+            columns={columns}
+            rows={parity.parameters}
+            rowKey={(r) => r.key}
+            maxHeight={320}
+            sortLabel={t('common.sortBy')}
+            empty={t('common.noData')}
+          />
         </div>
       </details>
     </WidgetCard>
@@ -66,18 +94,57 @@ export function W71Parity({ parity }: P) {
   const { t, f } = useLabels();
   const columns: Column<AlgoParity>[] = [
     { key: 'algo', header: t('col.algorithm'), value: (r) => r.algo, cell: (r) => <AlgoChip id={r.algo} /> },
-    { key: 'total', header: t('w71.compared'), align: 'right', value: (r) => r.total, cell: (r) => f.int(r.total) },
-    { key: 'identical', header: t('w71.identical'), align: 'right', value: (r) => r.identical, cell: (r) => f.int(r.identical) },
-    { key: 'items', header: t('w71.sameValue'), align: 'right', value: (r) => r.sameValueDifferentItems, cell: (r) => f.int(r.sameValueDifferentItems) },
-    { key: 'value', header: t('w71.differentValue'), align: 'right', value: (r) => r.differentValue, cell: (r) => f.int(r.differentValue) },
+    {
+      key: 'total',
+      header: t('w71.compared'),
+      align: 'right',
+      value: (r) => r.total,
+      cell: (r) => f.int(r.total),
+    },
+    {
+      key: 'identical',
+      header: t('w71.identical'),
+      align: 'right',
+      value: (r) => r.identical,
+      cell: (r) => f.int(r.identical),
+    },
+    {
+      key: 'items',
+      header: t('w71.sameValue'),
+      align: 'right',
+      value: (r) => r.sameValueDifferentItems,
+      cell: (r) => f.int(r.sameValueDifferentItems),
+    },
+    {
+      key: 'value',
+      header: t('w71.differentValue'),
+      align: 'right',
+      value: (r) => r.differentValue,
+      cell: (r) => f.int(r.differentValue),
+    },
   ];
   const valueDiffs = parity.perAlgo.reduce((n, p) => n + p.differentValue, 0);
   return (
-    <WidgetCard id="W-71" kind="table" exportProject={PROJECT} title={t('w71.title')} subtitle={t('w71.subtitle')} data={tableData(columns, parity.perAlgo)}>
+    <WidgetCard
+      id="W-71"
+      kind="table"
+      exportProject={PROJECT}
+      title={t('w71.title')}
+      subtitle={t('w71.subtitle')}
+      data={tableData(columns, parity.perAlgo)}
+    >
       <div className="mb-3">
-        <Notice tone={valueDiffs === 0 ? 'good' : 'critical'}>{valueDiffs === 0 ? t('w71.allValuesEqual') : t('w71.valuesDiffer', { n: valueDiffs })}</Notice>
+        <Notice tone={valueDiffs === 0 ? 'good' : 'critical'}>
+          {valueDiffs === 0 ? t('w71.allValuesEqual') : t('w71.valuesDiffer', { n: valueDiffs })}
+        </Notice>
       </div>
-      <DataTable columns={columns} rows={parity.perAlgo} rowKey={(r) => r.algo} sortLabel={t('common.sortBy')} empty={t('common.noData')} />
+      <DataTable
+        columns={columns}
+        rows={parity.perAlgo}
+        rowKey={(r) => r.algo}
+        sortLabel={t('common.sortBy')}
+        empty={t('common.noData')}
+      />
     </WidgetCard>
   );
 }
@@ -88,14 +155,37 @@ export function W72Mismatches({ parity }: P) {
   const columns: Column<Mismatch>[] = [
     { key: 'id', header: t('col.instance'), align: 'right', value: (r) => r.instanceId },
     { key: 'algo', header: t('col.algorithm'), value: (r) => r.algo, cell: (r) => <AlgoChip id={r.algo} /> },
-    { key: 'kind', header: t('w72.kind'), value: (r) => r.kind, cell: (r) => (r.kind === 'value' ? t('w71.differentValue') : t('w71.sameValue')) },
-    { key: 'va', header: `${t('col.value')} ${A}`, align: 'right', value: (r) => r.valueA, cell: (r) => f.int(r.valueA) },
-    { key: 'vb', header: `${t('col.value')} ${B}`, align: 'right', value: (r) => r.valueB, cell: (r) => f.int(r.valueB) },
+    {
+      key: 'kind',
+      header: t('w72.kind'),
+      value: (r) => r.kind,
+      cell: (r) => (r.kind === 'value' ? t('w71.differentValue') : t('w71.sameValue')),
+    },
+    {
+      key: 'va',
+      header: `${t('col.value')} ${A}`,
+      align: 'right',
+      value: (r) => r.valueA,
+      cell: (r) => f.int(r.valueA),
+    },
+    {
+      key: 'vb',
+      header: `${t('col.value')} ${B}`,
+      align: 'right',
+      value: (r) => r.valueB,
+      cell: (r) => f.int(r.valueB),
+    },
     { key: 'ia', header: `${t('col.items')} ${A}`, value: (r) => r.itemsA.join(' '), sortable: false },
     { key: 'ib', header: `${t('col.items')} ${B}`, value: (r) => r.itemsB.join(' '), sortable: false },
   ];
   return (
-    <WidgetCard id="W-72" kind="table" exportProject={PROJECT} title={t('w72.title', { n: parity.mismatches.length })} data={tableData(columns, parity.mismatches)}>
+    <WidgetCard
+      id="W-72"
+      kind="table"
+      exportProject={PROJECT}
+      title={t('w72.title', { n: parity.mismatches.length })}
+      data={tableData(columns, parity.mismatches)}
+    >
       <DataTable
         columns={columns}
         rows={parity.mismatches}
@@ -157,7 +247,11 @@ export function W74TimeVsTime({ a, b, parity }: P) {
         y: tb,
         color: algoColor(algo),
         shape: algoShape(algo),
-        tip: [`${t('col.instance')} ${i.id} · ${algoShort(algo)}`, `${A}: ${f.dur(ta)}`, `${B}: ${f.dur(tb)}`],
+        tip: [
+          `${t('col.instance')} ${i.id} · ${algoShort(algo)}`,
+          `${A}: ${f.dur(ta)}`,
+          `${B}: ${f.dur(tb)}`,
+        ],
       };
     }),
   );
@@ -209,17 +303,45 @@ export function W75Environment({ a, b }: P) {
     { key: 'project', a: a.project, b: b.project },
     { key: 'created', a: a.created, b: b.created },
     { key: 'schema_version', a: show(a.schema_version), b: show(b.schema_version) },
-    { key: 'summary.total_time_seconds', a: show(a.summary.total_time_seconds), b: show(b.summary.total_time_seconds) },
+    {
+      key: 'summary.total_time_seconds',
+      a: show(a.summary.total_time_seconds),
+      b: show(b.summary.total_time_seconds),
+    },
   ];
-  const data = [...base, ...[...new Set([...Object.keys(fa), ...Object.keys(fb)])].map((key) => ({ key, a: show(fa[key]), b: show(fb[key]) }))];
+  const data = [
+    ...base,
+    ...[...new Set([...Object.keys(fa), ...Object.keys(fb)])].map((key) => ({
+      key,
+      a: show(fa[key]),
+      b: show(fb[key]),
+    })),
+  ];
   const columns: Column<EnvRow>[] = [
-    { key: 'key', header: t('col.field'), value: (r) => r.key, cell: (r) => <span className="font-mono">{r.key}</span> },
+    {
+      key: 'key',
+      header: t('col.field'),
+      value: (r) => r.key,
+      cell: (r) => <span className="font-mono">{r.key}</span>,
+    },
     { key: 'a', header: A, value: (r) => r.a },
     { key: 'b', header: B, value: (r) => r.b },
   ];
   return (
-    <WidgetCard id="W-75" kind="table" exportProject={PROJECT} title={t('w75.title')} data={tableData(columns, data)}>
-      <DataTable columns={columns} rows={data} rowKey={(r) => r.key} sortLabel={t('common.sortBy')} empty={t('common.noData')} />
+    <WidgetCard
+      id="W-75"
+      kind="table"
+      exportProject={PROJECT}
+      title={t('w75.title')}
+      data={tableData(columns, data)}
+    >
+      <DataTable
+        columns={columns}
+        rows={data}
+        rowKey={(r) => r.key}
+        sortLabel={t('common.sortBy')}
+        empty={t('common.noData')}
+      />
     </WidgetCard>
   );
 }

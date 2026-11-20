@@ -64,7 +64,9 @@ const writeHidden = (hidden: Set<string>) => {
 /** The run without the hidden algorithms; all of them when that would leave none. */
 export function showOnly(run: Run, hidden: ReadonlySet<string>): Run {
   const algorithms = run.algorithms.filter((a) => !hidden.has(a));
-  return algorithms.length === run.algorithms.length || algorithms.length === 0 ? run : { ...run, algorithms };
+  return algorithms.length === run.algorithms.length || algorithms.length === 0
+    ? run
+    : { ...run, algorithms };
 }
 
 const writeActive = (slot: Slot | null) => {
@@ -154,7 +156,10 @@ export function RunsProvider({ children, initial }: { children: ReactNode; initi
   }, []);
 
   const shown = useMemo<Runs>(
-    () => Object.fromEntries(Object.entries(runs).map(([slot, r]) => [slot, { ...r, run: showOnly(r.run, hidden) }])),
+    () =>
+      Object.fromEntries(
+        Object.entries(runs).map(([slot, r]) => [slot, { ...r, run: showOnly(r.run, hidden) }]),
+      ),
     [runs, hidden],
   );
 

@@ -4,7 +4,8 @@ import { z } from 'zod';
 export const SUPPORTED_SCHEMA_VERSION = 3;
 
 /** N-3: MATLAB/Octave `jsonencode` collapses one-element arrays to a scalar and may write empty values. */
-export const toArray = (v: unknown): unknown => (v === undefined || v === null ? [] : Array.isArray(v) ? v : [v]);
+export const toArray = (v: unknown): unknown =>
+  v === undefined || v === null ? [] : Array.isArray(v) ? v : [v];
 
 /** N-4: any numeric field may be null (or absent) → number | null. */
 const num = z.preprocess((v) => (v === undefined ? null : v), z.number().nullable());
@@ -12,7 +13,10 @@ const bool = z.preprocess((v) => (v === 1 ? true : v === 0 ? false : v), z.boole
 const numArray = z.preprocess(toArray, z.array(z.number()));
 const strArray = z.preprocess(toArray, z.array(z.string()));
 const str = z.preprocess((v) => (v === undefined ? null : v), z.string().nullable());
-const anyRecord = z.preprocess((v) => (v === undefined || v === null ? {} : v), z.record(z.string(), z.unknown()));
+const anyRecord = z.preprocess(
+  (v) => (v === undefined || v === null ? {} : v),
+  z.record(z.string(), z.unknown()),
+);
 
 export const CostSchema = z
   .object({
@@ -130,7 +134,10 @@ export const RunSchema = z
     schema_version: z.literal(SUPPORTED_SCHEMA_VERSION),
     algorithms: z.preprocess(toArray, z.array(AlgorithmInfoSchema)),
     // Algorithms whose loader said they could not run where the benchmark ran.
-    skipped_algorithms: z.preprocess(toArray, z.array(z.object({ id: z.string(), reason: str }).passthrough())),
+    skipped_algorithms: z.preprocess(
+      toArray,
+      z.array(z.object({ id: z.string(), reason: str }).passthrough()),
+    ),
     instance_config: InstanceConfigSchema,
     reference_algorithm: z.string(),
     description: str,
@@ -149,7 +156,11 @@ export const RunSchema = z
   })
   .passthrough()
   // The views work on algorithm ids; the full entries (label, description, short_label, …) stay in `algorithm_info`.
-  .transform((run) => ({ ...run, algorithm_info: run.algorithms, algorithms: run.algorithms.map((a) => a.id) }));
+  .transform((run) => ({
+    ...run,
+    algorithm_info: run.algorithms,
+    algorithms: run.algorithms.map((a) => a.id),
+  }));
 
 export type AlgorithmInfo = z.infer<typeof AlgorithmInfoSchema>;
 export type InstanceConfig = z.infer<typeof InstanceConfigSchema>;

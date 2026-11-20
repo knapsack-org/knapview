@@ -209,7 +209,8 @@ export const INSTANCE: DocTexts = {
         },
         {
           name: 'Time ratio',
-          value: 'Recomputed from `cost.wall_time_s`; the `cost_ratio_vs_reference` field of the file is not used.',
+          value:
+            'Recomputed from `cost.wall_time_s`; the `cost_ratio_vs_reference` field of the file is not used.',
         },
         { name: 'Sorting', value: 'Click a column header; click again to reverse.' },
         { name: 'Exports', value: 'Actions menu → Export: CSV, Excel or LaTeX table.' },

@@ -11,7 +11,16 @@ import { WidgetCard } from '@/components/WidgetCard';
 import { detailBool, detailNum } from '@/data/normalize';
 import type { Run } from '@/data/schema';
 import { FEASIBILITY, TIME_BREAKDOWN, algoColor, algoShort, familyColor, familyShape } from '@/domain/colors';
-import { algoLabel, exactAlgos, familyStats, headToHead, quboAlgos, rows, timeRatio, wallTime } from '@/domain/selectors';
+import {
+  algoLabel,
+  exactAlgos,
+  familyStats,
+  headToHead,
+  quboAlgos,
+  rows,
+  timeRatio,
+  wallTime,
+} from '@/domain/selectors';
 import { finite, median } from '@/domain/stats';
 import { instanceHref, useNavigate } from '@/lib/nav';
 import { useRuns } from '@/state/RunsProvider';
@@ -43,11 +52,11 @@ export function W60HeadToHead({ run, a, b }: Pair) {
   const row = (label: string, value: string) => (
     <>
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className="text-right font-semibold text-foreground tabular-nums">{value}</dd>
+      <dd className="text-foreground text-right font-semibold tabular-nums">{value}</dd>
     </>
   );
   const side = (id: string) => (
-    <div className="flex min-w-0 flex-1 flex-col gap-2.5 rounded-lg border border-border p-4">
+    <div className="border-border flex min-w-0 flex-1 flex-col gap-2.5 rounded-lg border p-4">
       <div>
         <AlgoChip id={id} />
       </div>
@@ -63,7 +72,7 @@ export function W60HeadToHead({ run, a, b }: Pair) {
     <WidgetCard id="W-60" kind="plain" title={<ChipText template={t('w60.title')} algos={{ a, b }} />}>
       {h.n > 0 && (
         <div className="mb-4">
-          <p className="flex items-center gap-3 text-xl font-semibold text-foreground">
+          <p className="text-foreground flex items-center gap-3 text-xl font-semibold">
             {allSame && (
               <span className="text-info">
                 <Icon name="equal" size={22} />
@@ -73,12 +82,14 @@ export function W60HeadToHead({ run, a, b }: Pair) {
               <ChipText template={verdict} algos={{ name: h.aWins > h.bWins ? a : b }} />
             </span>
           </p>
-          {!allSame && <p className="mt-1 text-sm text-muted-foreground">{t('w60.ties', { n: f.int(h.ties) })}</p>}
+          {!allSame && (
+            <p className="text-muted-foreground mt-1 text-sm">{t('w60.ties', { n: f.int(h.ties) })}</p>
+          )}
         </div>
       )}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-stretch">
         {side(a)}
-        <div className="self-center text-sm font-semibold text-muted-foreground">{t('w60.vs')}</div>
+        <div className="text-muted-foreground self-center text-sm font-semibold">{t('w60.vs')}</div>
         {side(b)}
       </div>
     </WidgetCard>
@@ -96,7 +107,12 @@ export function W61GapVsGap({ run, a, b }: Pair) {
       subtitle={<ChipText template={t('w61.subtitle')} algos={{ a, b }} />}
       data={{
         columns: [t('col.instance'), t('col.family'), `${t('col.gapOf')} ${a}`, `${t('col.gapOf')} ${b}`],
-        rows: run.instances.map((i) => [i.id, i.family, i.results[a]?.gap_percent ?? null, i.results[b]?.gap_percent ?? null]),
+        rows: run.instances.map((i) => [
+          i.id,
+          i.family,
+          i.results[a]?.gap_percent ?? null,
+          i.results[b]?.gap_percent ?? null,
+        ]),
       }}
     >
       <ScatterChart
@@ -106,7 +122,12 @@ export function W61GapVsGap({ run, a, b }: Pair) {
           y: i.results[b]?.gap_percent ?? null,
           color: familyColor(i.family),
           shape: familyShape(i.family),
-          tip: [`${t('col.instance')} ${i.id}`, family(i.family), `${algoShort(a)}: ${f.pct(i.results[a]?.gap_percent)}`, `${algoShort(b)}: ${f.pct(i.results[b]?.gap_percent)}`],
+          tip: [
+            `${t('col.instance')} ${i.id}`,
+            family(i.family),
+            `${algoShort(a)}: ${f.pct(i.results[a]?.gap_percent)}`,
+            `${algoShort(b)}: ${f.pct(i.results[b]?.gap_percent)}`,
+          ],
           onClick: () => go(instanceHref(i.id)),
         }))}
         xLabel={`${t('col.gapOf')} ${algoShort(a)} (%)`}
@@ -133,7 +154,10 @@ export function W62GapByFamily({ run, ids }: Many) {
     <WidgetCard
       id="W-62"
       title={t('w62.title')}
-      data={{ columns: [t('col.family'), ...ids], rows: cats.map((c) => [c.key, ...ids.map((id) => get(c.key, id))]) }}
+      data={{
+        columns: [t('col.family'), ...ids],
+        rows: cats.map((c) => [c.key, ...ids.map((id) => get(c.key, id))]),
+      }}
     >
       <BarChart
         categories={cats}
@@ -160,7 +184,11 @@ export function W63ModelSize({ run, ids }: Many) {
         y: detailNum(r.res.details, key),
         color: algoColor(id),
         hollow: key === 'slack_bits',
-        tip: [`${t('col.instance')} ${r.inst.id} · ${algoShort(id)}`, `${t('axis.items')}: ${r.inst.n}`, `${t(key === 'variables' ? 'w63.variables' : 'w63.slackBits')}: ${f.int(detailNum(r.res.details, key))}`],
+        tip: [
+          `${t('col.instance')} ${r.inst.id} · ${algoShort(id)}`,
+          `${t('axis.items')}: ${r.inst.n}`,
+          `${t(key === 'variables' ? 'w63.variables' : 'w63.slackBits')}: ${f.int(detailNum(r.res.details, key))}`,
+        ],
       })),
     ),
   );
@@ -170,11 +198,18 @@ export function W63ModelSize({ run, ids }: Many) {
       title={t('w63.title')}
       subtitle={t('w63.subtitle')}
       data={{
-        columns: [t('col.instance'), t('axis.items'), ...ids.flatMap((id) => [`${id} ${t('w63.variables')}`, `${id} ${t('w63.slackBits')}`])],
+        columns: [
+          t('col.instance'),
+          t('axis.items'),
+          ...ids.flatMap((id) => [`${id} ${t('w63.variables')}`, `${id} ${t('w63.slackBits')}`]),
+        ],
         rows: run.instances.map((i) => [
           i.id,
           i.n,
-          ...ids.flatMap((id) => [detailNum(i.results[id]?.details ?? {}, 'variables'), detailNum(i.results[id]?.details ?? {}, 'slack_bits')]),
+          ...ids.flatMap((id) => [
+            detailNum(i.results[id]?.details ?? {}, 'variables'),
+            detailNum(i.results[id]?.details ?? {}, 'slack_bits'),
+          ]),
         ]),
       }}
     >
@@ -209,7 +244,10 @@ export function W64TimeBreakdown({ run, ids }: Many) {
     <WidgetCard
       id="W-64"
       title={t('w64.title')}
-      data={{ columns: [t('col.algorithm'), ...phases.map((p) => `${p.label} (s)`)], rows: ids.map((id) => [id, ...phases.map((p) => med(id, p.key))]) }}
+      data={{
+        columns: [t('col.algorithm'), ...phases.map((p) => `${p.label} (s)`)],
+        rows: ids.map((id) => [id, ...phases.map((p) => med(id, p.key))]),
+      }}
     >
       <BarChart
         categories={algoCategories(run, ids)}
@@ -229,15 +267,25 @@ export function W64TimeBreakdown({ run, ids }: Many) {
 /** W-65 — search effort: tabu iterations and move evaluations. */
 export function W65SearchEffort({ run, ids }: Many) {
   const { t, f, noData, statLabels } = useLabels();
-  const group = (of: (id: string) => (number | null)[]) => ids.map((id) => ({ key: id, ...algoGroupLabel(id), color: algoColor(id), values: finite(of(id)) }));
+  const group = (of: (id: string) => (number | null)[]) =>
+    ids.map((id) => ({ key: id, ...algoGroupLabel(id), color: algoColor(id), values: finite(of(id)) }));
   return (
     <WidgetCard
       id="W-65"
       title={t('w65.title')}
       logToggle
       data={{
-        columns: [t('col.instance'), ...ids.flatMap((id) => [`${id} ${t('w65.iterations')}`, `${id} ${t('col.operations')}`])],
-        rows: run.instances.map((i) => [i.id, ...ids.flatMap((id) => [detailNum(i.results[id]?.details ?? {}, 'iterations'), i.results[id]?.cost.operations ?? null])]),
+        columns: [
+          t('col.instance'),
+          ...ids.flatMap((id) => [`${id} ${t('w65.iterations')}`, `${id} ${t('col.operations')}`]),
+        ],
+        rows: run.instances.map((i) => [
+          i.id,
+          ...ids.flatMap((id) => [
+            detailNum(i.results[id]?.details ?? {}, 'iterations'),
+            i.results[id]?.cost.operations ?? null,
+          ]),
+        ]),
       }}
     >
       {({ log }) => (
@@ -272,7 +320,11 @@ function feasibility(run: Run, id: string) {
   const out = { direct: 0, repaired: 0, infeasible: 0 };
   for (const r of rows(run, id)) {
     if (!r.res.feasible) out.infeasible += 1;
-    else if (detailBool(r.res.details, 'feasible_before_repair') === false || detailBool(r.res.details, 'repaired') === true) out.repaired += 1;
+    else if (
+      detailBool(r.res.details, 'feasible_before_repair') === false ||
+      detailBool(r.res.details, 'repaired') === true
+    )
+      out.repaired += 1;
     else out.direct += 1;
   }
   return out;
@@ -291,7 +343,10 @@ export function W66Feasibility({ run, ids }: Many) {
     <WidgetCard
       id="W-66"
       title={t('w66.title')}
-      data={{ columns: [t('col.algorithm'), ...series.map((s) => s.label)], rows: ids.map((id) => [id, data[id].direct, data[id].repaired, data[id].infeasible]) }}
+      data={{
+        columns: [t('col.algorithm'), ...series.map((s) => s.label)],
+        rows: ids.map((id) => [id, data[id].direct, data[id].repaired, data[id].infeasible]),
+      }}
     >
       <BarChart
         categories={algoCategories(run, ids)}
@@ -312,7 +367,8 @@ export function W66Feasibility({ run, ids }: Many) {
 export function W67Memory({ run, ids }: Many) {
   const { t, f, noData } = useLabels();
   const ref = run.reference_algorithm;
-  const refMem = (id: number) => run.instances.find((i) => i.id === id)?.results[ref]?.cost.working_memory_bytes ?? null;
+  const refMem = (id: number) =>
+    run.instances.find((i) => i.id === id)?.results[ref]?.cost.working_memory_bytes ?? null;
   return (
     <WidgetCard
       id="W-67"
@@ -321,7 +377,11 @@ export function W67Memory({ run, ids }: Many) {
       logToggle
       data={{
         columns: [t('col.instance'), `${ref} (B)`, ...ids.map((id) => `${id} (B)`)],
-        rows: run.instances.map((i) => [i.id, refMem(i.id), ...ids.map((id) => detailNum(i.results[id]?.details ?? {}, 'model_memory_bytes'))]),
+        rows: run.instances.map((i) => [
+          i.id,
+          refMem(i.id),
+          ...ids.map((id) => detailNum(i.results[id]?.details ?? {}, 'model_memory_bytes')),
+        ]),
       }}
     >
       {({ log }) => (
@@ -380,17 +440,64 @@ export function W68VsExact({ run, ids }: Many) {
     })),
   );
   const columns: Column<VsExact>[] = [
-    { key: 'variant', header: t('w68.variant'), value: (r) => r.variant, cell: (r) => <AlgoChip id={r.variant} /> },
+    {
+      key: 'variant',
+      header: t('w68.variant'),
+      value: (r) => r.variant,
+      cell: (r) => <AlgoChip id={r.variant} />,
+    },
     { key: 'exact', header: t('w68.exact'), value: (r) => r.exact, cell: (r) => <AlgoChip id={r.exact} /> },
-    { key: 'gap', header: t('col.meanGap'), align: 'right', value: (r) => r.meanGap, cell: (r) => f.pct(r.meanGap) },
-    { key: 'opt', header: t('col.optimal'), align: 'right', value: (r) => r.optimal, cell: (r) => f.int(r.optimal) },
-    { key: 'vt', header: t('w68.variantTime'), align: 'right', value: (r) => r.variantTime, cell: (r) => f.dur(r.variantTime) },
-    { key: 'et', header: t('w68.exactTime'), align: 'right', value: (r) => r.exactTime, cell: (r) => f.dur(r.exactTime) },
-    { key: 'ratio', header: t('w68.ratio'), align: 'right', value: (r) => r.ratio, cell: (r) => f.ratio(r.ratio) },
+    {
+      key: 'gap',
+      header: t('col.meanGap'),
+      align: 'right',
+      value: (r) => r.meanGap,
+      cell: (r) => f.pct(r.meanGap),
+    },
+    {
+      key: 'opt',
+      header: t('col.optimal'),
+      align: 'right',
+      value: (r) => r.optimal,
+      cell: (r) => f.int(r.optimal),
+    },
+    {
+      key: 'vt',
+      header: t('w68.variantTime'),
+      align: 'right',
+      value: (r) => r.variantTime,
+      cell: (r) => f.dur(r.variantTime),
+    },
+    {
+      key: 'et',
+      header: t('w68.exactTime'),
+      align: 'right',
+      value: (r) => r.exactTime,
+      cell: (r) => f.dur(r.exactTime),
+    },
+    {
+      key: 'ratio',
+      header: t('w68.ratio'),
+      align: 'right',
+      value: (r) => r.ratio,
+      cell: (r) => f.ratio(r.ratio),
+    },
   ];
   return (
-    <WidgetCard id="W-68" kind="table" title={t('w68.title')} subtitle={t('w68.subtitle')} data={tableData(columns, data)}>
-      <DataTable columns={columns} rows={data} rowKey={(r) => `${r.variant}|${r.exact}`} sortLabel={t('common.sortBy')} empty={t('common.noData')} />
+    <WidgetCard
+      id="W-68"
+      kind="table"
+      title={t('w68.title')}
+      subtitle={t('w68.subtitle')}
+      data={tableData(columns, data)}
+    >
+      <DataTable
+        columns={columns}
+        rows={data}
+        rowKey={(r) => `${r.variant}|${r.exact}`}
+        sortLabel={t('common.sortBy')}
+        empty={t('common.noData')}
+      />
     </WidgetCard>
   );
 }

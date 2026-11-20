@@ -3,7 +3,16 @@
 import { useState } from 'react';
 import { BarChart } from '@/charts/BarChart';
 import { ScatterChart } from '@/charts/ScatterChart';
-import { AlgoChip, DefTable, FamilyChip, EmptyState, Grid, Notice, PageTitle, Select } from '@/components/bits';
+import {
+  AlgoChip,
+  DefTable,
+  FamilyChip,
+  EmptyState,
+  Grid,
+  Notice,
+  PageTitle,
+  Select,
+} from '@/components/bits';
 import { Icon } from '@/components/Icon';
 import { DataTable, tableData, type Column } from '@/components/DataTable';
 import { WidgetCard } from '@/components/WidgetCard';
@@ -29,7 +38,8 @@ export function W50Header({ run, inst }: P) {
   const index = run.instances.findIndex((i) => i.id === inst.id);
   const prev = run.instances[index - 1];
   const next = run.instances[index + 1];
-  const link = 'inline-flex min-h-9 items-center gap-1 rounded-md border border-border bg-background px-3 text-sm text-foreground hover:border-input';
+  const link =
+    'inline-flex min-h-9 items-center gap-1 rounded-md border border-border bg-background px-3 text-sm text-foreground hover:border-input';
   const fact = 'flex flex-col gap-0.5 sm:border-l sm:border-border sm:px-6';
   const label = 'text-sm text-muted-foreground';
   const big = 'text-xl font-semibold text-foreground tabular-nums';
@@ -40,7 +50,7 @@ export function W50Header({ run, inst }: P) {
         <dl className="grid grid-cols-2 gap-4 sm:flex sm:flex-wrap sm:items-center sm:gap-x-0">
           <div className="flex flex-col gap-0.5 sm:pr-6">
             <dt className={label}>{t('col.family')}</dt>
-            <dd className="text-sm text-foreground">
+            <dd className="text-foreground text-sm">
               <FamilyChip id={inst.family} /> {family(inst.family)}
             </dd>
           </div>
@@ -51,13 +61,15 @@ export function W50Header({ run, inst }: P) {
           <div className={fact}>
             <dt className={label}>{t('axis.capacity')}</dt>
             <dd className={big}>
-              {f.int(inst.capacity)} <span className={aside}>{t('w50.ofSum', { n: f.int(sumWeights(inst)) })}</span>
+              {f.int(inst.capacity)}{' '}
+              <span className={aside}>{t('w50.ofSum', { n: f.int(sumWeights(inst)) })}</span>
             </dd>
           </div>
           <div className={fact}>
             <dt className={label}>{t('col.optimum')}</dt>
             <dd className={big}>
-              {f.int(inst.optimum)} <span className={aside}>{t('w50.items', { n: f.int(inst.optimal_items.length) })}</span>
+              {f.int(inst.optimum)}{' '}
+              <span className={aside}>{t('w50.items', { n: f.int(inst.optimal_items.length) })}</span>
             </dd>
           </div>
         </dl>
@@ -69,7 +81,11 @@ export function W50Header({ run, inst }: P) {
             onChange={(id) => go(instanceHref(Number(id)))}
           />
           {prev ? (
-            <Link href={instanceHref(prev.id)} className={link} aria-label={`${t('w50.previous')} (${prev.id})`}>
+            <Link
+              href={instanceHref(prev.id)}
+              className={link}
+              aria-label={`${t('w50.previous')} (${prev.id})`}
+            >
               <Icon name="prev" size={16} />
               {prev.id}
             </Link>
@@ -118,7 +134,10 @@ export function W51Items({ run, inst }: P) {
         <Select
           label={t('w51.solution')}
           value={selected}
-          options={[{ value: OPTIMUM, label: t('col.optimum') }, ...run.algorithms.map((a) => ({ value: a, label: algoShort(a) }))]}
+          options={[
+            { value: OPTIMUM, label: t('col.optimum') },
+            ...run.algorithms.map((a) => ({ value: a, label: algoShort(a) })),
+          ]}
           onChange={setSelected}
         />
         {isAlgo && <AlgoChip id={selected} />}
@@ -160,14 +179,37 @@ interface ItemRow {
 /** W-52 — selection matrix: which solution takes which item. */
 export function W52SelectionMatrix({ run, inst }: P) {
   const { t, f } = useLabels();
-  const items: ItemRow[] = inst.weights.map((weight, k) => ({ item: k + 1, weight, value: inst.values[k] ?? null }));
+  const items: ItemRow[] = inst.weights.map((weight, k) => ({
+    item: k + 1,
+    weight,
+    value: inst.values[k] ?? null,
+  }));
   const optimum = new Set(inst.optimal_items);
   const sets = Object.fromEntries(run.algorithms.map((a) => [a, new Set(inst.results[a]?.items ?? [])]));
-  const mark = (on: boolean) => (on ? <span aria-label={t('common.yes')}>●</span> : <span className="text-muted-foreground" aria-label={t('common.no')}>·</span>);
+  const mark = (on: boolean) =>
+    on ? (
+      <span aria-label={t('common.yes')}>●</span>
+    ) : (
+      <span className="text-muted-foreground" aria-label={t('common.no')}>
+        ·
+      </span>
+    );
   const columns: Column<ItemRow>[] = [
     { key: 'item', header: t('col.item'), align: 'right', value: (r) => r.item },
-    { key: 'weight', header: t('axis.weight'), align: 'right', value: (r) => r.weight, cell: (r) => f.int(r.weight) },
-    { key: 'value', header: t('axis.value'), align: 'right', value: (r) => r.value, cell: (r) => f.int(r.value) },
+    {
+      key: 'weight',
+      header: t('axis.weight'),
+      align: 'right',
+      value: (r) => r.weight,
+      cell: (r) => f.int(r.weight),
+    },
+    {
+      key: 'value',
+      header: t('axis.value'),
+      align: 'right',
+      value: (r) => r.value,
+      cell: (r) => f.int(r.value),
+    },
     {
       key: 'ratio',
       header: t('col.ratio'),
@@ -175,20 +217,30 @@ export function W52SelectionMatrix({ run, inst }: P) {
       value: (r) => (r.weight > 0 && r.value !== null ? r.value / r.weight : null),
       cell: (r) => f.num(r.weight > 0 && r.value !== null ? r.value / r.weight : null, 2),
     },
-    { key: 'optimum', header: t('col.optimum'), value: (r) => optimum.has(r.item), cell: (r) => mark(optimum.has(r.item)) },
-    ...run.algorithms.map(
-      (a): Column<ItemRow> => ({
-        key: a,
-        header: a,
-        headerNode: <AlgoChip id={a} />,
-        value: (r) => sets[a].has(r.item),
-        cell: (r) => mark(sets[a].has(r.item)),
-      }),
-    ),
+    {
+      key: 'optimum',
+      header: t('col.optimum'),
+      value: (r) => optimum.has(r.item),
+      cell: (r) => mark(optimum.has(r.item)),
+    },
+    ...run.algorithms.map((a): Column<ItemRow> => ({
+      key: a,
+      header: a,
+      headerNode: <AlgoChip id={a} />,
+      value: (r) => sets[a].has(r.item),
+      cell: (r) => mark(sets[a].has(r.item)),
+    })),
   ];
   return (
     <WidgetCard id="W-52" kind="table" title={t('w52.title')} data={tableData(columns, items)}>
-      <DataTable columns={columns} rows={items} rowKey={(r) => String(r.item)} maxHeight={420} sortLabel={t('common.sortBy')} empty={t('common.noData')} />
+      <DataTable
+        columns={columns}
+        rows={items}
+        rowKey={(r) => String(r.item)}
+        maxHeight={420}
+        sortLabel={t('common.sortBy')}
+        empty={t('common.noData')}
+      />
     </WidgetCard>
   );
 }
@@ -230,13 +282,52 @@ export function W54Results({ run, inst }: P) {
   const r = (a: string) => inst.results[a];
   const columns: Column<string>[] = [
     { key: 'id', header: t('col.algorithm'), value: (a) => a, cell: (a) => <AlgoChip id={a} /> },
-    { key: 'value', header: t('col.value'), align: 'right', value: (a) => r(a)?.value ?? null, cell: (a) => f.int(r(a)?.value) },
-    { key: 'gap', header: t('axis.gap'), align: 'right', value: (a) => r(a)?.gap_percent ?? null, cell: (a) => f.pct(r(a)?.gap_percent) },
-    { key: 'weight', header: t('axis.weight'), align: 'right', value: (a) => r(a)?.weight ?? null, cell: (a) => f.int(r(a)?.weight) },
-    { key: 'feasible', header: t('col.feasible'), value: (a) => r(a)?.feasible ?? null, cell: (a) => yesNo(r(a)?.feasible) },
-    { key: 'optimal', header: t('col.optimal'), value: (a) => r(a)?.is_optimal ?? null, cell: (a) => yesNo(r(a)?.is_optimal) },
-    { key: 'proven', header: t('col.proven'), value: (a) => r(a)?.proven_optimal ?? null, cell: (a) => yesNo(r(a)?.proven_optimal) },
-    { key: 'time', header: t('axis.time'), align: 'right', value: (a) => wallTime(r(a)), cell: (a) => f.dur(wallTime(r(a))) },
+    {
+      key: 'value',
+      header: t('col.value'),
+      align: 'right',
+      value: (a) => r(a)?.value ?? null,
+      cell: (a) => f.int(r(a)?.value),
+    },
+    {
+      key: 'gap',
+      header: t('axis.gap'),
+      align: 'right',
+      value: (a) => r(a)?.gap_percent ?? null,
+      cell: (a) => f.pct(r(a)?.gap_percent),
+    },
+    {
+      key: 'weight',
+      header: t('axis.weight'),
+      align: 'right',
+      value: (a) => r(a)?.weight ?? null,
+      cell: (a) => f.int(r(a)?.weight),
+    },
+    {
+      key: 'feasible',
+      header: t('col.feasible'),
+      value: (a) => r(a)?.feasible ?? null,
+      cell: (a) => yesNo(r(a)?.feasible),
+    },
+    {
+      key: 'optimal',
+      header: t('col.optimal'),
+      value: (a) => r(a)?.is_optimal ?? null,
+      cell: (a) => yesNo(r(a)?.is_optimal),
+    },
+    {
+      key: 'proven',
+      header: t('col.proven'),
+      value: (a) => r(a)?.proven_optimal ?? null,
+      cell: (a) => yesNo(r(a)?.proven_optimal),
+    },
+    {
+      key: 'time',
+      header: t('axis.time'),
+      align: 'right',
+      value: (a) => wallTime(r(a)),
+      cell: (a) => f.dur(wallTime(r(a))),
+    },
     {
       key: 'ratio',
       header: t('col.timeVsRef', { ref: run.reference_algorithm }),
@@ -244,18 +335,33 @@ export function W54Results({ run, inst }: P) {
       value: (a) => timeRatio(inst, a, run.reference_algorithm),
       cell: (a) => f.ratio(timeRatio(inst, a, run.reference_algorithm)),
     },
-    { key: 'memory', header: t('col.memory'), align: 'right', value: (a) => r(a)?.cost.working_memory_bytes ?? null, cell: (a) => f.bytes(r(a)?.cost.working_memory_bytes) },
+    {
+      key: 'memory',
+      header: t('col.memory'),
+      align: 'right',
+      value: (a) => r(a)?.cost.working_memory_bytes ?? null,
+      cell: (a) => f.bytes(r(a)?.cost.working_memory_bytes),
+    },
     {
       key: 'ops',
       header: t('col.operations'),
       align: 'right',
       value: (a) => r(a)?.cost.operations ?? null,
-      cell: (a) => (r(a)?.cost.operations == null ? f.na : `${f.int(r(a)?.cost.operations)} ${r(a)?.cost.operations_unit ?? ''}`),
+      cell: (a) =>
+        r(a)?.cost.operations == null
+          ? f.na
+          : `${f.int(r(a)?.cost.operations)} ${r(a)?.cost.operations_unit ?? ''}`,
     },
   ];
   return (
     <WidgetCard id="W-54" kind="table" title={t('w54.title')} data={tableData(columns, run.algorithms)}>
-      <DataTable columns={columns} rows={run.algorithms} rowKey={(a) => a} sortLabel={t('common.sortBy')} empty={t('common.noData')} />
+      <DataTable
+        columns={columns}
+        rows={run.algorithms}
+        rowKey={(a) => a}
+        sortLabel={t('common.sortBy')}
+        empty={t('common.noData')}
+      />
     </WidgetCard>
   );
 }
@@ -268,7 +374,10 @@ export function W55Time({ run, inst }: P) {
       id="W-55"
       title={t('w55.title')}
       logToggle
-      data={{ columns: [t('col.algorithm'), `${t('axis.time')} (s)`], rows: run.algorithms.map((a) => [a, wallTime(inst.results[a])]) }}
+      data={{
+        columns: [t('col.algorithm'), `${t('axis.time')} (s)`],
+        rows: run.algorithms.map((a) => [a, wallTime(inst.results[a])]),
+      }}
     >
       {({ log }) => (
         <BarChart
@@ -291,13 +400,14 @@ export function W55Time({ run, inst }: P) {
 /** W-56 — QUBO trace and other algorithm details; every key of `details` is shown, known or not. */
 export function W56Details({ run, inst }: P) {
   const { t, f } = useLabels();
-  const format = (key: string, v: unknown) => (typeof v === 'number' ? (key.endsWith('_time_s') ? f.dur(v) : f.num(v, 4)) : show(v));
+  const format = (key: string, v: unknown) =>
+    typeof v === 'number' ? (key.endsWith('_time_s') ? f.dur(v) : f.num(v, 4)) : show(v);
   const withDetails = run.algorithms.filter((a) => Object.keys(inst.results[a]?.details ?? {}).length > 0);
   const qubo = withDetails.filter((a) => isQuboLike(run, a));
   const others = withDetails.filter((a) => !qubo.includes(a));
   const block = (a: string) => (
     <div key={a}>
-      <h3 className="mb-1 text-sm font-semibold text-foreground">
+      <h3 className="text-foreground mb-1 text-sm font-semibold">
         <AlgoChip id={a} /> {algoLabel(run, a)}
       </h3>
       <DefTable value={inst.results[a]?.details ?? {}} format={format} />
@@ -310,14 +420,16 @@ export function W56Details({ run, inst }: P) {
       title={t('w56.title')}
       data={{
         columns: [t('col.algorithm'), t('col.field'), t('col.value')],
-        rows: withDetails.flatMap((a) => Object.entries(inst.results[a]?.details ?? {}).map(([k, v]) => [a, k, show(v)])),
+        rows: withDetails.flatMap((a) =>
+          Object.entries(inst.results[a]?.details ?? {}).map(([k, v]) => [a, k, show(v)]),
+        ),
       }}
     >
       {withDetails.length === 0 && <Notice>{t('w34.noDetails')}</Notice>}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">{qubo.map(block)}</div>
       {others.length > 0 && (
         <details className="mt-3">
-          <summary className="cursor-pointer text-sm text-muted-foreground">{t('w56.others')}</summary>
+          <summary className="text-muted-foreground cursor-pointer text-sm">{t('w56.others')}</summary>
           <div className="mt-2 grid grid-cols-1 gap-6 md:grid-cols-3">{others.map(block)}</div>
         </details>
       )}
@@ -336,7 +448,9 @@ export function InstanceView() {
   return (
     <div className="space-y-6">
       <PageTitle intro={t('page.instance.intro')} hint={t('page.instance.hint')} selection />
-      {wanted !== null && !found && <Notice tone="warning">{t('page.instance.unknown', { id: wanted })}</Notice>}
+      {wanted !== null && !found && (
+        <Notice tone="warning">{t('page.instance.unknown', { id: wanted })}</Notice>
+      )}
       {/* The key resets the per-instance choices (selected solution) when the instance changes. */}
       <div key={inst.id} className="space-y-6">
         <W50Header run={run} inst={inst} />

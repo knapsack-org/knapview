@@ -12,7 +12,8 @@ export const ALGORITHM: DocTexts = {
         },
         {
           name: 'Description',
-          value: 'The algorithm’s own one- or two-sentence description (`description` of its entry in `algorithms`).',
+          value:
+            'The algorithm’s own one- or two-sentence description (`description` of its entry in `algorithms`).',
         },
         {
           name: 'Headline',
@@ -45,7 +46,8 @@ export const ALGORITHM: DocTexts = {
         },
         {
           name: 'Description',
-          value: 'La description en une ou deux phrases fournie par l’algorithme (`description` de son entrée dans `algorithms`).',
+          value:
+            'La description en une ou deux phrases fournie par l’algorithme (`description` de son entrée dans `algorithms`).',
         },
         {
           name: 'Chiffre principal',

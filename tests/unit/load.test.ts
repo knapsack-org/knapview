@@ -94,7 +94,8 @@ describe('parseRun — validation errors (N-1, N-9)', () => {
   it('rejects an unknown project', () => {
     const result = reparse({ ...fixtureObject('matlab'), project: 'something-else' });
     expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.issues[0]).toEqual({ path: 'project', code: 'project', detail: result.issues[0].detail });
+    if (!result.ok)
+      expect(result.issues[0]).toEqual({ path: 'project', code: 'project', detail: result.issues[0].detail });
   });
 
   it('gives the JSON path of a wrongly typed field', () => {
@@ -110,13 +111,20 @@ describe('parseRun — validation errors (N-1, N-9)', () => {
     delete obj.instances[0].results.bnb;
     const result = reparse(obj);
     expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.issues[0]).toEqual({ path: 'instances.0.results.bnb', code: 'missing_algorithm', detail: 'bnb' });
+    if (!result.ok)
+      expect(result.issues[0]).toEqual({
+        path: 'instances.0.results.bnb',
+        code: 'missing_algorithm',
+        detail: 'bnb',
+      });
   });
 });
 
 describe('parseRun — normalisation (N-3, N-6)', () => {
   it('turns scalar and missing array fields into arrays', () => {
-    const obj = fixtureObject('matlab') as { instances: { results: Record<string, { items: unknown }>; optimal_items: unknown }[] };
+    const obj = fixtureObject('matlab') as {
+      instances: { results: Record<string, { items: unknown }>; optimal_items: unknown }[];
+    };
     obj.instances[0].results.dp.items = 7; // jsonencode writes a one-element array as a scalar
     obj.instances[0].results.bnb.items = null;
     obj.instances[0].optimal_items = 7;

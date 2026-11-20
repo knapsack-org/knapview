@@ -4,7 +4,16 @@ import { scaleBand } from 'd3-scale';
 import { INK, INK_2 } from '@/domain/colors';
 import type { PlotSpec } from '@/export/tex';
 import { boxStats } from '@/domain/stats';
-import { AxisLeft, BandAxisBottom, ChartFrame, NoData, axisTicks, extent, numScale, verticalLabelSpace } from './frame';
+import {
+  AxisLeft,
+  BandAxisBottom,
+  ChartFrame,
+  NoData,
+  axisTicks,
+  extent,
+  numScale,
+  verticalLabelSpace,
+} from './frame';
 
 export interface BoxGroup {
   key: string;

@@ -17,12 +17,24 @@ describe('compareRuns — MATLAB vs Python reference runs', () => {
 
   it('dp, bnb, qubo and qubo_chz give identical values and item sets', () => {
     for (const algo of ['dp', 'bnb', 'qubo', 'qubo_chz']) {
-      expect(parity.perAlgo.find((p) => p.algo === algo)).toEqual({ algo, total: 100, identical: 100, sameValueDifferentItems: 0, differentValue: 0 });
+      expect(parity.perAlgo.find((p) => p.algo === algo)).toEqual({
+        algo,
+        total: 100,
+        identical: 100,
+        sameValueDifferentItems: 0,
+        differentValue: 0,
+      });
     }
   });
 
   it('ilp gives identical values with a different item set on 30 instances', () => {
-    expect(parity.perAlgo.find((p) => p.algo === 'ilp')).toEqual({ algo: 'ilp', total: 100, identical: 70, sameValueDifferentItems: 30, differentValue: 0 });
+    expect(parity.perAlgo.find((p) => p.algo === 'ilp')).toEqual({
+      algo: 'ilp',
+      total: 100,
+      identical: 70,
+      sameValueDifferentItems: 30,
+      differentValue: 0,
+    });
     expect(parity.mismatches).toHaveLength(30);
     expect(parity.mismatches.every((m) => m.algo === 'ilp' && m.kind === 'items')).toBe(true);
   });
@@ -41,7 +53,9 @@ describe('compareRuns — MATLAB vs Python reference runs', () => {
     expect(p.instancesEqual).toBe(false);
     expect(p.differingInstances).toEqual([edited.instances[4].id]);
     expect(p.perAlgo.find((x) => x.algo === 'dp')?.differentValue).toBe(1);
-    expect(p.mismatches.some((m) => m.kind === 'value' && m.instanceId === edited.instances[9].id)).toBe(true);
+    expect(p.mismatches.some((m) => m.kind === 'value' && m.instanceId === edited.instances[9].id)).toBe(
+      true,
+    );
   });
 
   it('detects a changed parameter', () => {

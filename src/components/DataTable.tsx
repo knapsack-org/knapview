@@ -65,12 +65,16 @@ export function DataTable<T>({
     });
   }, [rows, columns, sort]);
 
-  const toggle = (key: string) => setSort((s) => (s && s.key === key ? { key, dir: s.dir === 1 ? -1 : 1 } : { key, dir: 1 }));
+  const toggle = (key: string) =>
+    setSort((s) => (s && s.key === key ? { key, dir: s.dir === 1 ? -1 : 1 } : { key, dir: 1 }));
 
   return (
-    <div className="overflow-auto rounded-md border border-border" style={maxHeight ? { maxHeight } : undefined}>
+    <div
+      className="border-border overflow-auto rounded-md border"
+      style={maxHeight ? { maxHeight } : undefined}
+    >
       <table className="w-full border-collapse text-sm">
-        <thead className="sticky top-0 z-10 bg-muted">
+        <thead className="bg-muted sticky top-0 z-10">
           <tr>
             {columns.map((c) => {
               const active = sort?.key === c.key;
@@ -80,12 +84,17 @@ export function DataTable<T>({
                   key={c.key}
                   scope="col"
                   aria-sort={active ? (sort.dir === 1 ? 'ascending' : 'descending') : undefined}
-                  className={`border-b border-border px-2 py-1.5 font-semibold whitespace-nowrap text-foreground ${c.align === 'right' ? 'text-right' : 'text-left'}`}
+                  className={`border-border text-foreground border-b px-2 py-1.5 font-semibold whitespace-nowrap ${c.align === 'right' ? 'text-right' : 'text-left'}`}
                 >
                   {sortable ? (
-                    <button type="button" className="hover:underline" title={`${sortLabel} ${c.header}`} onClick={() => toggle(c.key)}>
+                    <button
+                      type="button"
+                      className="hover:underline"
+                      title={`${sortLabel} ${c.header}`}
+                      onClick={() => toggle(c.key)}
+                    >
                       {c.headerNode ?? c.header}
-                      <span aria-hidden="true" className="ml-1 text-muted-foreground">
+                      <span aria-hidden="true" className="text-muted-foreground ml-1">
                         {active ? (sort.dir === 1 ? '▲' : '▼') : '↕'}
                       </span>
                     </button>
@@ -100,7 +109,7 @@ export function DataTable<T>({
         <tbody>
           {sorted.length === 0 && (
             <tr>
-              <td colSpan={columns.length} className="px-2 py-4 text-center text-muted-foreground">
+              <td colSpan={columns.length} className="text-muted-foreground px-2 py-4 text-center">
                 {empty}
               </td>
             </tr>
@@ -110,7 +119,7 @@ export function DataTable<T>({
               {columns.map((c) => (
                 <td
                   key={c.key}
-                  className={`border-b border-border px-2 py-1 whitespace-nowrap text-muted-foreground tabular-nums ${c.align === 'right' ? 'text-right' : 'text-left'}`}
+                  className={`border-border text-muted-foreground border-b px-2 py-1 whitespace-nowrap tabular-nums ${c.align === 'right' ? 'text-right' : 'text-left'}`}
                 >
                   {c.cell ? c.cell(row) : (c.value(row) ?? '')}
                 </td>

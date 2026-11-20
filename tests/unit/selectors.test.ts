@@ -69,10 +69,22 @@ for (const slot of ['matlab', 'python'] as const) {
 
 describe('rankings', () => {
   it('MATLAB: ilp, dp, bnb, qubo_chz, qubo', () => {
-    expect(loadFixture('matlab').run.summary.ranking_by_median_time).toEqual(['ilp', 'dp', 'bnb', 'qubo_chz', 'qubo']);
+    expect(loadFixture('matlab').run.summary.ranking_by_median_time).toEqual([
+      'ilp',
+      'dp',
+      'bnb',
+      'qubo_chz',
+      'qubo',
+    ]);
   });
   it('Python: dp, bnb, ilp, qubo, qubo_chz', () => {
-    expect(loadFixture('python').run.summary.ranking_by_median_time).toEqual(['dp', 'bnb', 'ilp', 'qubo', 'qubo_chz']);
+    expect(loadFixture('python').run.summary.ranking_by_median_time).toEqual([
+      'dp',
+      'bnb',
+      'ilp',
+      'qubo',
+      'qubo_chz',
+    ]);
   });
 });
 

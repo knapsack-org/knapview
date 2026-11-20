@@ -141,7 +141,10 @@ export function WidgetCard({
     const done = () => span(!wide);
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
     item
-      .animate([{ width: `${from}px` }, { width: `${to}px` }], { duration: 320, easing: 'cubic-bezier(0.2, 0, 0, 1)' })
+      .animate([{ width: `${from}px` }, { width: `${to}px` }], {
+        duration: 320,
+        easing: 'cubic-bezier(0.2, 0, 0, 1)',
+      })
       .finished.then(done, () => {});
   };
 

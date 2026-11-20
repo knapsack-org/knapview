@@ -29,13 +29,15 @@ export const fr: Record<Key, string> = {
   'lang.label': 'Langue',
   'lang.description': "Langue de l'interface. Les fichiers de run et les données exportées ne changent pas.",
   'theme.label': 'Thème',
-  'theme.description': "Couleurs de l'interface. Les couleurs des algorithmes dans les graphiques restent les mêmes dans tous les thèmes.",
+  'theme.description':
+    "Couleurs de l'interface. Les couleurs des algorithmes dans les graphiques restent les mêmes dans tous les thèmes.",
   'theme.zinc-minimal': 'Gris neutres qui laissent la place aux graphiques. Le thème par défaut.',
   'theme.ocean-blue': 'Bleu calme pensé pour les tableaux de bord, avec une seconde couleur ambre.',
   'theme.graphite-dev': 'Surfaces gris froid et bleu de lien, comme les outils de développement.',
   'theme.nordic-frost': 'Bleus glacés doux avec une touche cuivrée, reposants sur la durée.',
   'theme.high-contrast-ink': 'Noir sur blanc avec un seul bleu. Le choix le plus lisible.',
-  'theme.midnight-indigo': 'Indigo profond pour une ambiance concentrée et moderne, avec une seconde couleur cyan.',
+  'theme.midnight-indigo':
+    'Indigo profond pour une ambiance concentrée et moderne, avec une seconde couleur cyan.',
   'theme.violet-haze': 'Violet créatif avec une seconde couleur ambre.',
   'theme.teal-lagoon': 'Sarcelle fraîche avec une seconde couleur terre cuite.',
   'theme.emerald-calm': 'Vert calme associé au violet plutôt qu’au rouge, sûr pour les daltoniens.',
@@ -58,7 +60,8 @@ export const fr: Record<Key, string> = {
   'common.no': 'non',
   'common.sortBy': 'Trier par',
 
-  'empty.noRun': "Aucun run n'est chargé. Chargez la sortie JSON d'un projet de benchmark pour voir cette page.",
+  'empty.noRun':
+    "Aucun run n'est chargé. Chargez la sortie JSON d'un projet de benchmark pour voir cette page.",
   'empty.goLoad': 'Charger un run',
 
   'card.scaleLog': 'Échelle log',
@@ -141,8 +144,7 @@ export const fr: Record<Key, string> = {
 
   'page.settings.title': 'Paramètres',
   'page.settings.intro': 'Choisissez la langue et le thème de couleurs.',
-  'page.settings.hint':
-    'Enregistrés dans ce navigateur, ils valent pour toutes les pages.',
+  'page.settings.hint': 'Enregistrés dans ce navigateur, ils valent pour toutes les pages.',
   'page.docs.title': 'Documentation des widgets',
   'page.docs.intro': 'Ce que montre chaque widget, et pourquoi il est dessiné ainsi.',
   'page.docs.hint':
@@ -170,7 +172,8 @@ export const fr: Record<Key, string> = {
   'page.load.hint':
     "Déposez ou choisissez le fichier JSON écrit par knapsack-benchmark-matlab ou knapsack-benchmark-python. Chaque projet a un emplacement ; les pages d'analyse montrent le run actif, que le sélecteur en haut à droite change. Les fichiers restent dans ce navigateur.",
   'page.benchmark.title': "Vue d'ensemble",
-  'page.benchmark.intro': "Qu'est-ce qui a été exécuté, et quel algorithme donne les meilleures solutions pour son temps ?",
+  'page.benchmark.intro':
+    "Qu'est-ce qui a été exécuté, et quel algorithme donne les meilleures solutions pour son temps ?",
   'page.benchmark.hint':
     "W-10 résume le run et choisit les algorithmes affichés par les autres pages ; W-12 place la qualité face au temps et W-13 classe par vitesse ; les derniers widgets décrivent les {instances} instances ({families} familles) et l'environnement de test.",
   'page.algorithms.title': 'Algorithmes',
@@ -181,7 +184,8 @@ export const fr: Record<Key, string> = {
   'page.algorithm.intro': "Comment un algorithme se comporte-t-il d'une instance à l'autre ?",
   'page.algorithm.hint':
     "Choisissez l'algorithme dans W-30. Ses écarts (W-31), son temps selon la taille (W-32) et ses résultats par famille (W-33) viennent d'abord ; W-34 montre ce qui est propre à la méthode et W-35 les instances qui lui ont été les plus difficiles.",
-  'page.algorithm.hidden': "L'algorithme « {id} » est masqué (voir W-10 sur la page Vue d'ensemble) ; le premier affiché est montré.",
+  'page.algorithm.hidden':
+    "L'algorithme « {id} » est masqué (voir W-10 sur la page Vue d'ensemble) ; le premier affiché est montré.",
   'page.algorithm.unknown': "L'algorithme « {id} » n'est pas dans ce run ; le premier est affiché.",
   'page.instances.title': 'Instances',
   'page.instances.intro': 'Sur quelles instances les algorithmes réussissent-ils ou peinent-ils ?',
@@ -196,8 +200,10 @@ export const fr: Record<Key, string> = {
   'page.qubo.intro': 'Comment les formulations QUBO se comparent-elles entre elles et aux méthodes exactes ?',
   'page.qubo.hint':
     'Choisissez les variantes A et B : W-60 à W-62 les opposent, W-63 à W-67 examinent le modèle et sa recherche (taille, temps, effort, réalisabilité, mémoire), et W-68 les mesure aux méthodes exactes.',
-  'page.qubo.none': "Aucun algorithme de type QUBO n'est affiché : le run n'en contient pas, ou ils sont masqués dans W-10.",
-  'page.qubo.single': "Une seule variante QUBO est sélectionnée : les widgets de face-à-face demandent deux variantes différentes.",
+  'page.qubo.none':
+    "Aucun algorithme de type QUBO n'est affiché : le run n'en contient pas, ou ils sont masqués dans W-10.",
+  'page.qubo.single':
+    'Une seule variante QUBO est sélectionnée : les widgets de face-à-face demandent deux variantes différentes.',
   'page.qubo.variantA': 'Variante A',
   'page.qubo.variantB': 'Variante B',
   'page.compare.title': 'Comparer les environnements',
@@ -210,13 +216,15 @@ export const fr: Record<Key, string> = {
   'err.json': "le fichier n'est pas un JSON valide",
   'err.notObject': 'le fichier doit contenir un objet JSON',
   'err.project': 'projet inconnu',
-  'err.schemaVersion': 'ce visualiseur ne lit que schema_version 3 : relancez le benchmark pour obtenir un fichier à jour',
+  'err.schemaVersion':
+    'ce visualiseur ne lit que schema_version 3 : relancez le benchmark pour obtenir un fichier à jour',
   'err.type': 'valeur inattendue',
-  'err.missingAlgorithm': "aucune donnée pour un algorithme de la liste",
+  'err.missingAlgorithm': 'aucune donnée pour un algorithme de la liste',
   'err.empty': 'la liste est vide',
 
   'w01.title': 'Charger des fichiers de run',
-  'w01.subtitle': "Le champ « project » de chaque fichier détermine l'emplacement qu'il remplit. Recharger un projet remplace son run.",
+  'w01.subtitle':
+    "Le champ « project » de chaque fichier détermine l'emplacement qu'il remplit. Recharger un projet remplace son run.",
   'w01.drop': 'Déposez ici un ou deux fichiers de run',
   'w01.choose': 'Choisir des fichiers…',
   'w01.privacy': "Les fichiers sont lus uniquement dans votre navigateur ; rien n'est envoyé.",
@@ -257,7 +265,8 @@ export const fr: Record<Key, string> = {
   'w14.title': 'Instances par famille',
   'w15.title': 'Tailles des instances',
   'w16.title': 'Contrôle de difficulté : poids total et capacité',
-  'w16.noneTrivial': "Toutes les instances sont sous la diagonale : les objets ne tiennent jamais tous, aucune instance n'est triviale.",
+  'w16.noneTrivial':
+    "Toutes les instances sont sous la diagonale : les objets ne tiennent jamais tous, aucune instance n'est triviale.",
   'w16.trivial': '{n} instances triviales : tous leurs objets tiennent dans le sac.',
 
   'w20.title': 'Synthèse par algorithme',
@@ -303,7 +312,8 @@ export const fr: Record<Key, string> = {
   'w40.clearAll': 'Tout effacer',
   'w40.remove': 'Retirer {name}',
   'w40.range': 'Objets {from}–{to}',
-  'w40.histogram': "Instances par tranche de taille, de {min} à {max} objets ; en foncé, celles qui passent les autres filtres ; l'intervalle choisi est encadré.",
+  'w40.histogram':
+    "Instances par tranche de taille, de {min} à {max} objets ; en foncé, celles qui passent les autres filtres ; l'intervalle choisi est encadré.",
   'w41.title': 'Instances',
   'w41.empty': 'Aucune instance ne correspond aux filtres.',
   'w42.title': 'Matrice instance × algorithme',
@@ -340,7 +350,8 @@ export const fr: Record<Key, string> = {
   'w61.subtitle': 'Sous la diagonale, {b} est meilleur ; au-dessus, {a} est meilleur.',
   'w62.title': 'Écart moyen par famille',
   'w63.title': 'Taille du modèle QUBO',
-  'w63.subtitle': "Nombre de variables binaires et de bits d'écart : la taille de l'espace de recherche de chaque formulation.",
+  'w63.subtitle':
+    "Nombre de variables binaires et de bits d'écart : la taille de l'espace de recherche de chaque formulation.",
   'w63.variables': 'variables',
   'w63.slackBits': "bits d'écart",
   'w63.bits': 'Variables binaires',
@@ -354,11 +365,13 @@ export const fr: Record<Key, string> = {
   'w66.direct': 'Réalisable sans réparation',
   'w66.repaired': 'Réalisable après réparation',
   'w67.title': 'Mémoire : modèle QUBO et {ref}',
-  'w67.subtitle': "Sous la diagonale, le modèle QUBO est plus petit que la mémoire de travail de l'algorithme de référence.",
+  'w67.subtitle':
+    "Sous la diagonale, le modèle QUBO est plus petit que la mémoire de travail de l'algorithme de référence.",
   'w67.model': 'Mémoire du modèle QUBO',
   'w67.refMemory': 'Mémoire de travail de {ref}',
   'w68.title': 'QUBO et méthodes exactes',
-  'w68.subtitle': 'Ratio de temps : médiane sur les instances du temps QUBO divisé par le temps de la méthode exacte.',
+  'w68.subtitle':
+    'Ratio de temps : médiane sur les instances du temps QUBO divisé par le temps de la méthode exacte.',
   'w68.variant': 'Variante QUBO',
   'w68.exact': 'Méthode exacte',
   'w68.variantTime': 'Temps médian (QUBO)',
@@ -374,7 +387,8 @@ export const fr: Record<Key, string> = {
   'w70.algorithmsDiffer': 'Algorithmes présents dans un seul run — MATLAB : {a} ; Python : {b}.',
   'w70.showParameters': 'Paramètres côte à côte',
   'w71.title': 'Parité des résultats',
-  'w71.subtitle': '« Même valeur, autres objets » est attendu quand une instance a plusieurs solutions optimales.',
+  'w71.subtitle':
+    '« Même valeur, autres objets » est attendu quand une instance a plusieurs solutions optimales.',
   'w71.compared': 'Comparés',
   'w71.identical': 'Identiques',
   'w71.sameValue': 'Même valeur, autres objets',

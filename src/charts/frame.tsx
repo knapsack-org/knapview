@@ -135,20 +135,19 @@ export function useWidth(ref: RefObject<HTMLElement | null>, fallback = 720): nu
 }
 
 /** Regular polygon (pentagon, hexagon): a filled marker comparable in size to a circle. */
-const polygonSymbol =
-  (sides: number, rotation = -Math.PI / 2): SymbolType => ({
-    draw(context, size) {
-      const r = Math.sqrt(size / Math.PI);
-      for (let i = 0; i < sides; i += 1) {
-        const a = rotation + (i * 2 * Math.PI) / sides;
-        const x = r * Math.cos(a);
-        const y = r * Math.sin(a);
-        if (i === 0) context.moveTo(x, y);
-        else context.lineTo(x, y);
-      }
-      context.closePath();
-    },
-  });
+const polygonSymbol = (sides: number, rotation = -Math.PI / 2): SymbolType => ({
+  draw(context, size) {
+    const r = Math.sqrt(size / Math.PI);
+    for (let i = 0; i < sides; i += 1) {
+      const a = rotation + (i * 2 * Math.PI) / sides;
+      const x = r * Math.cos(a);
+      const y = r * Math.sin(a);
+      if (i === 0) context.moveTo(x, y);
+      else context.lineTo(x, y);
+    }
+    context.closePath();
+  },
+});
 
 /** A plus sign: two perpendicular bars of equal thickness. */
 const symbolPlus: SymbolType = {

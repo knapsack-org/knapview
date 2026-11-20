@@ -80,17 +80,29 @@ describe('normalisation helpers', () => {
 
 describe('export helpers', () => {
   it('quotes CSV cells that need it', () => {
-    expect(toCsv({ columns: ['a', 'b'], rows: [[1, 'x,y'], [null, 'say "hi"']] })).toBe('a,b\r\n1,"x,y"\r\n,"say ""hi"""\r\n');
+    expect(
+      toCsv({
+        columns: ['a', 'b'],
+        rows: [
+          [1, 'x,y'],
+          [null, 'say "hi"'],
+        ],
+      }),
+    ).toBe('a,b\r\n1,"x,y"\r\n,"say ""hi"""\r\n');
   });
 
   it('builds file names without illegal characters (X-5)', () => {
-    expect(exportBaseName('knapsack-benchmark-python', '2026-11-14T15:08:15', 'W-12')).toBe('knapsack-benchmark-python-2026-11-14T15-08-15-W-12');
+    expect(exportBaseName('knapsack-benchmark-python', '2026-11-14T15:08:15', 'W-12')).toBe(
+      'knapsack-benchmark-python-2026-11-14T15-08-15-W-12',
+    );
   });
 });
 
 describe('colours and dictionaries', () => {
   it('gives known algorithms distinct fixed colours and unknown ones a neutral colour (N-2)', () => {
-    const known = ['dp', 'bnb', 'ilp', 'qubo', 'qubo_chz', 'fptas', 'ga', 'greedy', 'ising', 'sa'].map(algoColor);
+    const known = ['dp', 'bnb', 'ilp', 'qubo', 'qubo_chz', 'fptas', 'ga', 'greedy', 'ising', 'sa'].map(
+      algoColor,
+    );
     expect(new Set(known).size).toBe(10);
     expect(algoColor('something_new')).toBe(algoColor('another_new'));
     expect(known).not.toContain(algoColor('something_new'));
@@ -98,20 +110,47 @@ describe('colours and dictionaries', () => {
   });
 
   it('names algorithms by their capitalised initials in chips', () => {
-    expect(['dp', 'bnb', 'ilp', 'qubo', 'qubo_chz'].map(algoShort)).toEqual(['DP', 'BnB', 'ILP', 'QUBO', 'QUBO CHZ']);
+    expect(['dp', 'bnb', 'ilp', 'qubo', 'qubo_chz'].map(algoShort)).toEqual([
+      'DP',
+      'BnB',
+      'ILP',
+      'QUBO',
+      'QUBO CHZ',
+    ]);
     expect(algoShort('simulated_annealing')).toBe('SIMULATED ANNEALING');
-    expect(['uncorrelated', 'weakly_correlated', 'strongly_correlated'].map(familyShort)).toEqual(['UC', 'WC', 'SC']);
+    expect(['uncorrelated', 'weakly_correlated', 'strongly_correlated'].map(familyShort)).toEqual([
+      'UC',
+      'WC',
+      'SC',
+    ]);
     expect(familyShort('subset_sum')).toBe('SS');
   });
 
   it('gives every chip text at least 4.5:1 contrast on the shared chip background', () => {
     const lum = (hex: string) => {
-      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+      const [r, g, b] = [1, 3, 5]
+        .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+        .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
       return 0.2126 * r + 0.7152 * g + 0.0722 * b;
     };
-    const ratio = (a: string, b: string) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
-    for (const id of ['dp', 'bnb', 'ilp', 'qubo', 'qubo_chz', 'fptas', 'ga', 'greedy', 'ising', 'sa', 'unknown']) expect(ratio(algoInk(id), CHIP_BG)).toBeGreaterThanOrEqual(4.5);
-    for (const fam of ['uncorrelated', 'weakly_correlated', 'strongly_correlated', 'unknown']) expect(ratio(familyInk(fam), CHIP_BG)).toBeGreaterThanOrEqual(4.5);
+    const ratio = (a: string, b: string) =>
+      (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+    for (const id of [
+      'dp',
+      'bnb',
+      'ilp',
+      'qubo',
+      'qubo_chz',
+      'fptas',
+      'ga',
+      'greedy',
+      'ising',
+      'sa',
+      'unknown',
+    ])
+      expect(ratio(algoInk(id), CHIP_BG)).toBeGreaterThanOrEqual(4.5);
+    for (const fam of ['uncorrelated', 'weakly_correlated', 'strongly_correlated', 'unknown'])
+      expect(ratio(familyInk(fam), CHIP_BG)).toBeGreaterThanOrEqual(4.5);
   });
 
   it('has a French text for every English key (FR-07)', () => {
@@ -121,7 +160,8 @@ describe('colours and dictionaries', () => {
 
   it('keeps the same placeholders in both languages', () => {
     const placeholders = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join(',');
-    for (const key of Object.keys(en) as (keyof typeof en)[]) expect(placeholders(fr[key])).toBe(placeholders(en[key]));
+    for (const key of Object.keys(en) as (keyof typeof en)[])
+      expect(placeholders(fr[key])).toBe(placeholders(en[key]));
   });
 
   it('substitutes parameters', () => {

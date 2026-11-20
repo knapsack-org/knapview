@@ -226,7 +226,14 @@ export function BarChart({
                   format={format}
                   offset={50}
                 />
-                <BandAxisBottom scale={band} labels={labelOf} chips={chipOf} h={h} w={w} vertical={vertical} />
+                <BandAxisBottom
+                  scale={band}
+                  labels={labelOf}
+                  chips={chipOf}
+                  h={h}
+                  w={w}
+                  vertical={vertical}
+                />
               </>
             )}
             {bars}

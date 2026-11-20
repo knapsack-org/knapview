@@ -26,14 +26,20 @@ const PAGES: NavItem[] = [
   { href: ROUTES.compare, key: 'nav.compare', title: 'page.compare.title', icon: 'compare' },
 ];
 const DOCS: NavItem = { href: ROUTES.docs, key: 'nav.docs', title: 'page.docs.title', icon: 'docs' };
-const SETTINGS: NavItem = { href: ROUTES.settings, key: 'nav.settings', title: 'page.settings.title', icon: 'settings' };
+const SETTINGS: NavItem = {
+  href: ROUTES.settings,
+  key: 'nav.settings',
+  title: 'page.settings.title',
+  icon: 'settings',
+};
 
 const SLOT_LABEL: Record<Slot, string> = { matlab: 'MATLAB', python: 'Python' };
 
 const clean = (path: string): string => (path.length > 1 ? path.replace(/\/+$/, '') : path);
 
 // No display class here: each button sets its own, so `hidden` never competes with `inline-flex`.
-const iconButton = 'size-10 shrink-0 items-center justify-center rounded-md text-sidebar-foreground hover:bg-sidebar-accent';
+const iconButton =
+  'size-10 shrink-0 items-center justify-center rounded-md text-sidebar-foreground hover:bg-sidebar-accent';
 
 /**
  * X-1: application shell. Collapsible side menu (a drawer below the md breakpoint), sticky top bar with
@@ -65,7 +71,9 @@ export function Shell({ children }: { children: ReactNode }) {
         title={collapsed ? t(item.key) : undefined}
         onClick={() => setOpen(false)}
         className={`flex min-h-11 items-center gap-3 rounded-md px-3 text-sm whitespace-nowrap md:min-h-10 ${collapsed ? 'md:justify-center md:px-0' : ''} ${
-          isCurrent ? 'bg-sidebar-accent font-semibold text-sidebar-foreground' : 'font-medium text-sidebar-foreground hover:bg-sidebar-accent [&>svg]:text-muted-foreground'
+          isCurrent
+            ? 'bg-sidebar-accent text-sidebar-foreground font-semibold'
+            : 'text-sidebar-foreground hover:bg-sidebar-accent [&>svg]:text-muted-foreground font-medium'
         }`}
       >
         <Icon name={item.icon} />
@@ -78,12 +86,18 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen">
       <aside
         aria-label={t('menu.label')}
-        className={`dark fixed inset-y-0 left-0 z-40 flex w-72 flex-col gap-2 overflow-y-auto border-r border-sidebar-border bg-sidebar p-3 transition-[transform,width] duration-150 md:sticky md:top-0 md:h-screen md:translate-x-0 ${
+        className={`dark border-sidebar-border bg-sidebar fixed inset-y-0 left-0 z-40 flex w-72 flex-col gap-2 overflow-y-auto border-r p-3 transition-[transform,width] duration-150 md:sticky md:top-0 md:h-screen md:translate-x-0 ${
           open ? 'translate-x-0 shadow-lg' : '-translate-x-full'
         } ${collapsed ? 'md:w-16' : 'md:w-68'}`}
       >
-        <div className={`flex min-h-11 items-center justify-between gap-2 pl-2 ${collapsed ? 'md:justify-center md:pl-0' : ''}`}>
-          <Link href={ROUTES.load} onClick={() => setOpen(false)} className={`text-xl font-semibold tracking-tight whitespace-nowrap text-sidebar-foreground ${collapsed ? 'md:hidden' : ''}`}>
+        <div
+          className={`flex min-h-11 items-center justify-between gap-2 pl-2 ${collapsed ? 'md:justify-center md:pl-0' : ''}`}
+        >
+          <Link
+            href={ROUTES.load}
+            onClick={() => setOpen(false)}
+            className={`text-sidebar-foreground text-xl font-semibold tracking-tight whitespace-nowrap ${collapsed ? 'md:hidden' : ''}`}
+          >
             {t('app.title')}
           </Link>
           <button
@@ -96,37 +110,65 @@ export function Shell({ children }: { children: ReactNode }) {
           >
             <Icon name="panel" />
           </button>
-          <button type="button" className={`${iconButton} inline-flex md:hidden`} aria-label={t('menu.close')} onClick={() => setOpen(false)}>
+          <button
+            type="button"
+            className={`${iconButton} inline-flex md:hidden`}
+            aria-label={t('menu.close')}
+            onClick={() => setOpen(false)}
+          >
             <Icon name="close" />
           </button>
         </div>
         <nav aria-label={t('nav.label')} className="flex flex-col gap-0.5">
           {PAGES.map(navLink)}
         </nav>
-        <nav aria-label={t('nav.settings')} className="mt-auto flex flex-col gap-0.5 border-t border-sidebar-border pt-2">
+        <nav
+          aria-label={t('nav.settings')}
+          className="border-sidebar-border mt-auto flex flex-col gap-0.5 border-t pt-2"
+        >
           {navLink(DOCS)}
           {navLink(SETTINGS)}
         </nav>
       </aside>
-      {open && <div aria-hidden="true" className="fixed inset-0 z-30 bg-foreground/50 md:hidden" onClick={() => setOpen(false)} />}
+      {open && (
+        <div
+          aria-hidden="true"
+          className="bg-foreground/50 fixed inset-0 z-30 md:hidden"
+          onClick={() => setOpen(false)}
+        />
+      )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-background px-4 py-2 md:px-6 md:py-3">
-          <button type="button" className={`${iconButton} inline-flex md:hidden`} aria-label={t('menu.open')} aria-expanded={open} onClick={() => setOpen(true)}>
+        <header className="border-border bg-background sticky top-0 z-20 flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 border-b px-4 py-2 md:px-6 md:py-3">
+          <button
+            type="button"
+            className={`${iconButton} inline-flex md:hidden`}
+            aria-label={t('menu.open')}
+            aria-expanded={open}
+            onClick={() => setOpen(true)}
+          >
             <Icon name="menu" size={20} />
           </button>
-          <h1 className="min-w-0 flex-1 text-xl font-semibold tracking-tight text-foreground md:text-2xl">{t(current?.title ?? 'app.title')}</h1>
+          <h1 className="text-foreground min-w-0 flex-1 text-xl font-semibold tracking-tight md:text-2xl">
+            {t(current?.title ?? 'app.title')}
+          </h1>
           <div className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-2 md:w-auto md:justify-start">
-            <span className="text-sm text-muted-foreground" aria-live="polite">
+            <span className="text-muted-foreground text-sm" aria-live="polite">
               {active ? (
                 <>
-                  {t('switch.active')}: <strong className="font-semibold text-foreground">{active.run.project}</strong> · {f.date(active.run.created)}
+                  {t('switch.active')}:{' '}
+                  <strong className="text-foreground font-semibold">{active.run.project}</strong> ·{' '}
+                  {f.date(active.run.created)}
                 </>
               ) : (
                 t('switch.none')
               )}
             </span>
-            <div role="group" aria-label={t('switch.label')} className="flex gap-0.5 rounded-md border border-input p-0.5">
+            <div
+              role="group"
+              aria-label={t('switch.label')}
+              className="border-input flex gap-0.5 rounded-md border p-0.5"
+            >
               {SLOTS.map((slot) => {
                 const loaded = Boolean(runs[slot]);
                 const isActive = activeSlot === slot;
@@ -138,7 +180,7 @@ export function Shell({ children }: { children: ReactNode }) {
                     aria-pressed={isActive}
                     title={loaded ? runs[slot]?.fileName : t('switch.missing')}
                     onClick={() => setActive(slot)}
-                    className={`h-8 rounded-sm px-3 text-sm ${isActive ? 'bg-accent font-semibold text-foreground' : loaded ? 'font-medium text-foreground hover:bg-accent' : 'cursor-not-allowed font-medium text-muted-foreground'}`}
+                    className={`h-8 rounded-sm px-3 text-sm ${isActive ? 'bg-accent text-foreground font-semibold' : loaded ? 'text-foreground hover:bg-accent font-medium' : 'text-muted-foreground cursor-not-allowed font-medium'}`}
                   >
                     {SLOT_LABEL[slot]}
                   </button>
@@ -147,7 +189,9 @@ export function Shell({ children }: { children: ReactNode }) {
             </div>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-screen-xl px-4 pt-6 pb-12 md:px-6 md:pt-8 md:pb-16">{children}</main>
+        <main className="mx-auto w-full max-w-screen-xl px-4 pt-6 pb-12 md:px-6 md:pt-8 md:pb-16">
+          {children}
+        </main>
       </div>
     </div>
   );

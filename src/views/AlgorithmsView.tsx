@@ -34,27 +34,95 @@ export function W20SummaryTable({ run }: P) {
       ),
     },
     { key: 'label', header: t('col.method'), value: (a) => algoLabel(run, a) },
-    { key: 'exact', header: t('col.exact'), value: (a) => s(a)?.exact ?? null, cell: (a) => yesNo(s(a)?.exact) },
-    { key: 'opt', header: t('col.optimal'), align: 'right', value: (a) => s(a)?.num_optimal ?? null, cell: (a) => f.int(s(a)?.num_optimal) },
-    { key: 'proven', header: t('col.proven'), align: 'right', value: (a) => s(a)?.num_proven_optimal ?? null, cell: (a) => f.int(s(a)?.num_proven_optimal) },
-    { key: 'feasible', header: t('col.feasible'), align: 'right', value: (a) => s(a)?.num_feasible ?? null, cell: (a) => f.int(s(a)?.num_feasible) },
-    { key: 'meanGap', header: t('col.meanGap'), align: 'right', value: (a) => s(a)?.mean_gap_percent ?? null, cell: (a) => f.pct(s(a)?.mean_gap_percent) },
-    { key: 'maxGap', header: t('col.maxGap'), align: 'right', value: (a) => s(a)?.max_gap_percent ?? null, cell: (a) => f.pct(s(a)?.max_gap_percent) },
-    { key: 'medTime', header: t('col.medianTime'), align: 'right', value: (a) => s(a)?.median_wall_time_s ?? null, cell: (a) => f.dur(s(a)?.median_wall_time_s) },
-    { key: 'maxTime', header: t('col.maxTime'), align: 'right', value: (a) => s(a)?.max_wall_time_s ?? null, cell: (a) => f.dur(s(a)?.max_wall_time_s) },
-    { key: 'totTime', header: t('col.totalTime'), align: 'right', value: (a) => s(a)?.total_wall_time_s ?? null, cell: (a) => f.dur(s(a)?.total_wall_time_s) },
-    { key: 'mem', header: t('col.medianMemory'), align: 'right', value: (a) => s(a)?.median_working_memory_bytes ?? null, cell: (a) => f.bytes(s(a)?.median_working_memory_bytes) },
+    {
+      key: 'exact',
+      header: t('col.exact'),
+      value: (a) => s(a)?.exact ?? null,
+      cell: (a) => yesNo(s(a)?.exact),
+    },
+    {
+      key: 'opt',
+      header: t('col.optimal'),
+      align: 'right',
+      value: (a) => s(a)?.num_optimal ?? null,
+      cell: (a) => f.int(s(a)?.num_optimal),
+    },
+    {
+      key: 'proven',
+      header: t('col.proven'),
+      align: 'right',
+      value: (a) => s(a)?.num_proven_optimal ?? null,
+      cell: (a) => f.int(s(a)?.num_proven_optimal),
+    },
+    {
+      key: 'feasible',
+      header: t('col.feasible'),
+      align: 'right',
+      value: (a) => s(a)?.num_feasible ?? null,
+      cell: (a) => f.int(s(a)?.num_feasible),
+    },
+    {
+      key: 'meanGap',
+      header: t('col.meanGap'),
+      align: 'right',
+      value: (a) => s(a)?.mean_gap_percent ?? null,
+      cell: (a) => f.pct(s(a)?.mean_gap_percent),
+    },
+    {
+      key: 'maxGap',
+      header: t('col.maxGap'),
+      align: 'right',
+      value: (a) => s(a)?.max_gap_percent ?? null,
+      cell: (a) => f.pct(s(a)?.max_gap_percent),
+    },
+    {
+      key: 'medTime',
+      header: t('col.medianTime'),
+      align: 'right',
+      value: (a) => s(a)?.median_wall_time_s ?? null,
+      cell: (a) => f.dur(s(a)?.median_wall_time_s),
+    },
+    {
+      key: 'maxTime',
+      header: t('col.maxTime'),
+      align: 'right',
+      value: (a) => s(a)?.max_wall_time_s ?? null,
+      cell: (a) => f.dur(s(a)?.max_wall_time_s),
+    },
+    {
+      key: 'totTime',
+      header: t('col.totalTime'),
+      align: 'right',
+      value: (a) => s(a)?.total_wall_time_s ?? null,
+      cell: (a) => f.dur(s(a)?.total_wall_time_s),
+    },
+    {
+      key: 'mem',
+      header: t('col.medianMemory'),
+      align: 'right',
+      value: (a) => s(a)?.median_working_memory_bytes ?? null,
+      cell: (a) => f.bytes(s(a)?.median_working_memory_bytes),
+    },
     {
       key: 'ops',
       header: t('col.meanOperations'),
       align: 'right',
       value: (a) => s(a)?.mean_operations ?? null,
-      cell: (a) => (s(a)?.mean_operations == null ? f.na : `${f.num(s(a)?.mean_operations, 0)} ${s(a)?.operations_unit ?? ''}`),
+      cell: (a) =>
+        s(a)?.mean_operations == null
+          ? f.na
+          : `${f.num(s(a)?.mean_operations, 0)} ${s(a)?.operations_unit ?? ''}`,
     },
   ];
   return (
     <WidgetCard id="W-20" kind="table" title={t('w20.title')} data={tableData(columns, run.algorithms)}>
-      <DataTable columns={columns} rows={run.algorithms} rowKey={(a) => a} sortLabel={t('common.sortBy')} empty={t('common.noData')} />
+      <DataTable
+        columns={columns}
+        rows={run.algorithms}
+        rowKey={(a) => a}
+        sortLabel={t('common.sortBy')}
+        empty={t('common.noData')}
+      />
     </WidgetCard>
   );
 }
@@ -100,11 +168,19 @@ export function W22GapDistribution({ run }: P) {
       title={t('w22.title')}
       data={{
         columns: [t('col.instance'), ...run.algorithms],
-        rows: run.instances.map((i) => [i.id, ...run.algorithms.map((a) => i.results[a]?.gap_percent ?? null)]),
+        rows: run.instances.map((i) => [
+          i.id,
+          ...run.algorithms.map((a) => i.results[a]?.gap_percent ?? null),
+        ]),
       }}
     >
       <BoxPlot
-        groups={run.algorithms.map((a) => ({ key: a, ...algoGroupLabel(a), color: algoColor(a), values: finite(rows(run, a).map((r) => r.res.gap_percent)) }))}
+        groups={run.algorithms.map((a) => ({
+          key: a,
+          ...algoGroupLabel(a),
+          color: algoColor(a),
+          values: finite(rows(run, a).map((r) => r.res.gap_percent)),
+        }))}
         axisLabel={t('axis.gap')}
         format={(v) => f.num(v, 2)}
         ariaLabel={t('w22.title')}
@@ -130,7 +206,12 @@ export function W23TimeDistribution({ run }: P) {
     >
       {({ log }) => (
         <BoxPlot
-          groups={run.algorithms.map((a) => ({ key: a, ...algoGroupLabel(a), color: algoColor(a), values: finite(rows(run, a).map((r) => wallTime(r.res))) }))}
+          groups={run.algorithms.map((a) => ({
+            key: a,
+            ...algoGroupLabel(a),
+            color: algoColor(a),
+            values: finite(rows(run, a).map((r) => wallTime(r.res))),
+          }))}
           log={log}
           axisLabel={t('axis.time')}
           format={f.dur}
@@ -156,7 +237,14 @@ export function W24ByFamily({ run }: P) {
       logToggle
       data={{
         columns: [t('col.family'), t('col.algorithm'), t('axis.meanGap'), `${t('axis.meanTime')} (s)`],
-        rows: cats.flatMap((c) => run.algorithms.map((a) => [c.key, a, get(c.key, a)?.meanGap ?? null, get(c.key, a)?.meanTime ?? null])),
+        rows: cats.flatMap((c) =>
+          run.algorithms.map((a) => [
+            c.key,
+            a,
+            get(c.key, a)?.meanGap ?? null,
+            get(c.key, a)?.meanTime ?? null,
+          ]),
+        ),
       }}
     >
       {({ log }) => (
@@ -198,7 +286,12 @@ export function W25Scaling({ run }: P) {
     points: timeBySize(run, a, bins).map((p) => ({
       x: p.bin.mid,
       y: p.median,
-      tip: [a, `${t('axis.items')}: ${p.bin.label}`, `${t('axis.medianTime')}: ${f.dur(p.median)}`, `${t('axis.instances')}: ${p.count}`],
+      tip: [
+        a,
+        `${t('axis.items')}: ${p.bin.label}`,
+        `${t('axis.medianTime')}: ${f.dur(p.median)}`,
+        `${t('axis.instances')}: ${p.count}`,
+      ],
     })),
   }));
   return (
