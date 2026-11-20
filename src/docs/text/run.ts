@@ -76,7 +76,7 @@ export const RUN: DocTexts = {
         {
           name: 'Updates',
           value:
-            'Server-sent events (`GET /runs/{id}/events`), reconnecting with `Last-Event-ID`; the stream ends with the run.',
+            'Server-sent events (`GET /runs/{id}/events`), reconnecting with `Last-Event-ID`; the stream ends with the run. After 3 failed connections it falls back to polling `GET /runs/{id}` every 2 s with `If-None-Match`.',
         },
       ],
       representation: [
@@ -105,7 +105,7 @@ export const RUN: DocTexts = {
         {
           name: 'Mises à jour',
           value:
-            'Événements serveur (`GET /runs/{id}/events`), reconnexion avec `Last-Event-ID` ; le flux se termine avec le run.',
+            'Événements serveur (`GET /runs/{id}/events`), reconnexion avec `Last-Event-ID` ; le flux se termine avec le run. Après 3 connexions en échec, la carte interroge `GET /runs/{id}` toutes les 2 s avec `If-None-Match`.',
         },
       ],
       representation: [

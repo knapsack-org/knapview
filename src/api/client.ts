@@ -1,7 +1,8 @@
-import { readSse, type SseEvent } from './sse';
+import { readSse, sleep, SseHttpError, type SseEvent } from './sse';
 import {
   API_PREFIX,
   SSE_EVENTS,
+  isTerminalStatus,
   type AlgorithmCatalog,
   type CreateRunResponse,
   type ProblemDetails,
@@ -39,7 +40,7 @@ export interface Api {
   watch: (runId: string, onRun: (run: PublicRun) => void, signal?: AbortSignal) => Promise<void>;
 }
 
-export function makeApi(token: () => string | null, base = apiBase(), fetchImpl: typeof fetch = fetch): Api {
+export function makeApi(token: () => string | null, base = apiBase(), fetchImpl: typeof fetch = fetch, { pollMs = 2_000, retryMs = 1_000 } = {}): Api {
   const root = base.replace(/\/+$/, '');
   if (!root.endsWith(API_PREFIX)) console.warn(`NEXT_PUBLIC_API_BASE should end with ${API_PREFIX}`);
   const headers = (): Record<string, string> => {
@@ -77,15 +78,46 @@ export function makeApi(token: () => string | null, base = apiBase(), fetchImpl:
     getRun: (runId) => request(`/runs/${id(runId)}`),
     cancelRun: (runId) => request(`/runs/${id(runId)}/cancel`, { method: 'POST' }),
     file: (runId, name) => request(`/runs/${id(runId)}/files/${id(name)}`),
-    watch: (runId, onRun, signal) =>
-      readSse(`${root}/runs/${id(runId)}/events`, {
-        headers,
-        signal,
-        endEvent: SSE_EVENTS.end,
-        fetchImpl,
-        onEvent: (e: SseEvent) => {
-          if (e.event === SSE_EVENTS.run) onRun(JSON.parse(e.data) as PublicRun);
-        },
-      }),
+    watch: async (runId, onRun, signal) => {
+      try {
+        await readSse(`${root}/runs/${id(runId)}/events`, {
+          headers,
+          signal,
+          endEvent: SSE_EVENTS.end,
+          fetchImpl,
+          maxFailures: SSE_MAX_FAILURES,
+          retryMs,
+          onEvent: (e: SseEvent) => {
+            if (e.event === SSE_EVENTS.run) onRun(JSON.parse(e.data) as PublicRun);
+          },
+        });
+      } catch (e) {
+        if (signal?.aborted || (e instanceof SseHttpError && (e.status === 401 || e.status === 403))) throw e;
+        await poll(`${root}/runs/${id(runId)}`, onRun, signal);
+      }
+    },
   };
+
+  /** Plan §8 fallback when SSE does not get through: `GET /runs/{id}` with If-None-Match (304 = no change). */
+  async function poll(url: string, onRun: (run: PublicRun) => void, signal?: AbortSignal): Promise<void> {
+    let etag: string | null = null;
+    while (!signal?.aborted) {
+      const res: Response = await fetchImpl(url, {
+        cache: 'no-store',
+        signal,
+        headers: { Accept: 'application/json', ...headers(), ...(etag ? { 'If-None-Match': etag } : {}) },
+      });
+      if (res.status !== 304) {
+        if (!res.ok) throw new ApiError(res.status, (await res.json().catch(() => null)) as ProblemDetails | null);
+        etag = res.headers.get('etag');
+        const run = (await res.json()) as PublicRun;
+        onRun(run);
+        if (isTerminalStatus(run.status)) return;
+      }
+      await sleep(pollMs, signal);
+    }
+  }
 }
+
+/** Consecutive SSE connections that fail before any byte arrives, before falling back to polling. */
+const SSE_MAX_FAILURES = 3;

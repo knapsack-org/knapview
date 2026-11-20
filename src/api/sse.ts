@@ -54,10 +54,18 @@ export interface ReadSseOptions {
   /** No byte for this long (the server sends a comment every 15 s) = dead connection: reconnect. */
   heartbeatTimeoutMs?: number;
   retryMs?: number;
+  /** Give up (reject with SseUnavailableError) after this many connections in a row that brought no byte. */
+  maxFailures?: number;
   fetchImpl?: typeof fetch;
 }
 
-const sleep = (ms: number, signal?: AbortSignal) =>
+export class SseUnavailableError extends Error {
+  constructor() {
+    super('SSE stream unavailable');
+  }
+}
+
+export const sleep = (ms: number, signal?: AbortSignal) =>
   new Promise<void>((resolve) => {
     const timer = setTimeout(resolve, ms);
     signal?.addEventListener('abort', () => {
@@ -68,11 +76,13 @@ const sleep = (ms: number, signal?: AbortSignal) =>
 
 /**
  * Read an SSE stream until `endEvent` or `signal` aborts. Reconnects with `Last-Event-ID` after a network error,
- * a 5xx or a heartbeat timeout; a 4xx (401, 404) is final and rejects with SseHttpError.
+ * a 5xx or a heartbeat timeout; a 4xx (401, 404) is final and rejects with SseHttpError, `maxFailures` empty
+ * connections in a row reject with SseUnavailableError.
  */
 export async function readSse(url: string, opts: ReadSseOptions): Promise<void> {
-  const { heartbeatTimeoutMs = 45_000, retryMs = 1_000, fetchImpl = fetch } = opts;
+  const { heartbeatTimeoutMs = 45_000, retryMs = 1_000, fetchImpl = fetch, maxFailures = Infinity } = opts;
   let lastId: string | undefined;
+  let failures = 0;
   let ended = false;
   while (!ended && !opts.signal?.aborted) {
     const attempt = new AbortController();
@@ -107,6 +117,7 @@ export async function readSse(url: string, opts: ReadSseOptions): Promise<void> 
       while (!ended) {
         const { done, value } = await reader.read();
         if (done) break;
+        failures = 0;
         arm();
         parse(value);
       }
@@ -118,6 +129,7 @@ export async function readSse(url: string, opts: ReadSseOptions): Promise<void> 
       clearTimeout(timer);
       opts.signal?.removeEventListener('abort', abort);
     }
+    if (!ended && ++failures >= maxFailures) throw new SseUnavailableError();
     if (!ended) await sleep(retryMs, opts.signal);
   }
 }
