@@ -23,7 +23,9 @@ vi.mock('next/navigation', () => ({
 }));
 
 const readCatalog = (name: string) =>
-  JSON.parse(readFileSync(fileURLToPath(new URL(`../fixtures/${name}`, import.meta.url)), 'utf8')) as AlgorithmCatalog;
+  JSON.parse(
+    readFileSync(fileURLToPath(new URL(`../fixtures/${name}`, import.meta.url)), 'utf8'),
+  ) as AlgorithmCatalog;
 /** Hand-written: every validation rule. */
 const catalog = readCatalog('catalog.json');
 /** knapsack-server lane/b `test/fixtures/catalog/catalog.{matlab,python}.json`: the real `GET /algorithms` shape (C1, D9). */
@@ -107,7 +109,9 @@ describe('W-80 with the server catalog', () => {
   it('applies the repeats bound of the schema', () => {
     const form = initialForm(serverCatalog);
     form.config.ilp = { repeats: '6' };
-    expect(buildRequest(form, serverCatalog).errors).toEqual([{ path: 'algorithm_config.ilp.repeats', key: 'w80.err.range', params: { min: 1, max: 5 } }]);
+    expect(buildRequest(form, serverCatalog).errors).toEqual([
+      { path: 'algorithm_config.ilp.repeats', key: 'w80.err.range', params: { min: 1, max: 5 } },
+    ]);
   });
 });
 

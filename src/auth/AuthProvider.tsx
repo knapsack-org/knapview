@@ -37,7 +37,9 @@ function makeManager(): UserManager {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const enabled = serverEnabled();
   // Browser only (the static prerender has no window); the manager itself is never rendered.
-  const [manager] = useState<UserManager | null>(() => (enabled && typeof window !== 'undefined' ? makeManager() : null));
+  const [manager] = useState<UserManager | null>(() =>
+    enabled && typeof window !== 'undefined' ? makeManager() : null,
+  );
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(!enabled);
 

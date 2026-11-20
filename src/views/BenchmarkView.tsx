@@ -34,7 +34,7 @@ export function W10RunSummary({ run }: P) {
   const ok = issues.length === 0;
   const fact = (value: string, unit: string) => (
     <span>
-      <span className="font-semibold text-foreground tabular-nums">{value}</span> {unit}
+      <span className="text-foreground font-semibold tabular-nums">{value}</span> {unit}
     </span>
   );
   const columns: Column<string>[] = [
@@ -46,7 +46,7 @@ export function W10RunSummary({ run }: P) {
       cell: (a) => (
         <input
           type="checkbox"
-          className="size-4 cursor-pointer align-middle accent-primary disabled:cursor-not-allowed"
+          className="accent-primary size-4 cursor-pointer align-middle disabled:cursor-not-allowed"
           checked={shown(a)}
           disabled={shown(a) && last}
           title={shown(a) && last ? t('w10.showLast') : undefined}
@@ -75,37 +75,60 @@ export function W10RunSummary({ run }: P) {
           <div className="flex-1">
             <Bar value={n > 0 ? (s(a)?.num_optimal ?? 0) / n : 0} color={algoColor(a)} />
           </div>
-          <span className="tabular-nums whitespace-nowrap">
+          <span className="whitespace-nowrap tabular-nums">
             {f.int(s(a)?.num_optimal)} / {f.int(n)}
           </span>
         </div>
       ),
     },
-    { key: 'meanGap', header: t('col.meanGap'), align: 'right', value: (a) => s(a)?.mean_gap_percent ?? null, cell: (a) => f.pct(s(a)?.mean_gap_percent) },
-    { key: 'medTime', header: t('col.medianTime'), align: 'right', value: (a) => s(a)?.median_wall_time_s ?? null, cell: (a) => f.dur(s(a)?.median_wall_time_s) },
+    {
+      key: 'meanGap',
+      header: t('col.meanGap'),
+      align: 'right',
+      value: (a) => s(a)?.mean_gap_percent ?? null,
+      cell: (a) => f.pct(s(a)?.mean_gap_percent),
+    },
+    {
+      key: 'medTime',
+      header: t('col.medianTime'),
+      align: 'right',
+      value: (a) => s(a)?.median_wall_time_s ?? null,
+      cell: (a) => f.dur(s(a)?.median_wall_time_s),
+    },
   ];
   return (
     <WidgetCard id="W-10" kind="plain" title={t('w10.title')}>
-      <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+      <div className="text-muted-foreground mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
         {fact(f.int(n), t('w10.unitInstances'))}
         {fact(f.dur(run.summary.total_time_seconds), t('w10.unitTime'))}
         {fact(f.int(run.algorithms.length), t('w10.unitAlgorithms'))}
         {active && active.run.algorithms.length < run.algorithms.length && (
           <span>{t('w10.hiddenCount', { n: run.algorithms.length - active.run.algorithms.length })}</span>
         )}
-        <span className={`inline-flex items-center gap-1.5 font-medium ${ok ? 'text-success' : 'text-warning'}`}>
+        <span
+          className={`inline-flex items-center gap-1.5 font-medium ${ok ? 'text-success' : 'text-warning'}`}
+        >
           <Icon name={ok ? 'check' : 'alert'} size={16} />
           {ok ? t('w10.ok') : t('w10.issues', { n: issues.length })}
         </span>
       </div>
-      <DataTable columns={columns} rows={run.algorithms} rowKey={(a) => a} sortLabel={t('common.sortBy')} empty={t('common.noData')} />
+      <DataTable
+        columns={columns}
+        rows={run.algorithms}
+        rowKey={(a) => a}
+        sortLabel={t('common.sortBy')}
+        empty={t('common.noData')}
+      />
       {!ok && (
         <div className="mt-3">
           <Notice tone="warning">
             {t('w10.inconsistent', { n: issues.length })}{' '}
             {issues
               .slice(0, 6)
-              .map((i) => `${i.algo ? `${i.algo}.` : ''}${i.field}: ${f.num(i.summary, 6)} ≠ ${f.num(i.computed, 6)}`)
+              .map(
+                (i) =>
+                  `${i.algo ? `${i.algo}.` : ''}${i.field}: ${f.num(i.summary, 6)} ≠ ${f.num(i.computed, 6)}`,
+              )
               .join(' · ')}
           </Notice>
         </div>
@@ -126,9 +149,9 @@ export function W11Environment({ run }: P) {
   const { t } = useLabels();
   return (
     <WidgetCard id="W-11" kind="plain" title={t('w11.title')}>
-      <h3 className="mb-1 text-sm font-semibold text-foreground">{t('w11.environment')}</h3>
+      <h3 className="text-foreground mb-1 text-sm font-semibold">{t('w11.environment')}</h3>
       <DefTable value={run.environment} />
-      <h3 className="mt-4 mb-1 text-sm font-semibold text-foreground">{t('w11.parameters')}</h3>
+      <h3 className="text-foreground mt-4 mb-1 text-sm font-semibold">{t('w11.parameters')}</h3>
       <DefTable value={run.parameters} chipKeys={algorithmBlocks(run.parameters)} />
     </WidgetCard>
   );
@@ -147,7 +170,11 @@ export function W12QualityVsTime({ run }: P) {
       shape: algoShape(a),
       label: algoChipLabel(a).label,
       labelChip: algoChipLabel(a).chip,
-      tip: [algoLabel(run, a), `${t('axis.medianTime')}: ${f.dur(s?.median_wall_time_s)}`, `${t('axis.meanGap')}: ${f.pct(s?.mean_gap_percent)}`],
+      tip: [
+        algoLabel(run, a),
+        `${t('axis.medianTime')}: ${f.dur(s?.median_wall_time_s)}`,
+        `${t('axis.meanGap')}: ${f.pct(s?.mean_gap_percent)}`,
+      ],
     };
   });
   return (
@@ -190,7 +217,10 @@ export function W13Ranking({ run }: P) {
       id="W-13"
       title={t('w13.title')}
       logToggle
-      data={{ columns: [t('col.rank'), t('col.algorithm'), `${t('axis.medianTime')} (s)`], rows: order.map((a, i) => [i + 1, a, med(a)]) }}
+      data={{
+        columns: [t('col.rank'), t('col.algorithm'), `${t('axis.medianTime')} (s)`],
+        rows: order.map((a, i) => [i + 1, a, med(a)]),
+      }}
     >
       {({ log }) => (
         <BarChart
@@ -219,7 +249,10 @@ export function W14Families({ run }: P) {
     <WidgetCard
       id="W-14"
       title={t('w14.title')}
-      data={{ columns: [t('col.family'), t('axis.instances')], rows: cats.map((c) => [c.key, counts.get(c.key) ?? 0]) }}
+      data={{
+        columns: [t('col.family'), t('axis.instances')],
+        rows: cats.map((c) => [c.key, counts.get(c.key) ?? 0]),
+      }}
     >
       <BarChart
         categories={cats}
@@ -282,7 +315,12 @@ export function W16Hardness({ run }: P) {
           y: i.capacity,
           color: familyColor(i.family),
           shape: familyShape(i.family),
-          tip: [`${t('col.instance')} ${i.id}`, family(i.family), `${t('axis.sumWeights')}: ${f.int(sumWeights(i))}`, `${t('axis.capacity')}: ${f.int(i.capacity)}`],
+          tip: [
+            `${t('col.instance')} ${i.id}`,
+            family(i.family),
+            `${t('axis.sumWeights')}: ${f.int(sumWeights(i))}`,
+            `${t('axis.capacity')}: ${f.int(i.capacity)}`,
+          ],
           onClick: () => go(instanceHref(i.id)),
         }))}
         xLabel={t('axis.sumWeights')}
@@ -306,7 +344,11 @@ export function BenchmarkView() {
   const { run } = active;
   return (
     <div className="space-y-6">
-      <PageTitle intro={t('page.benchmark.intro')} hint={t('page.benchmark.hint', { instances: run.instances.length, families: families(run).length })} selection />
+      <PageTitle
+        intro={t('page.benchmark.intro')}
+        hint={t('page.benchmark.hint', { instances: run.instances.length, families: families(run).length })}
+        selection
+      />
       <W10RunSummary run={activeFull.run} />
       <Grid>
         <W12QualityVsTime run={run} />

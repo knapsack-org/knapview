@@ -29,16 +29,7 @@ export const NEUTRAL = '#949499';
 export const EMPTY_CELL = '#f3f3f4';
 
 export type Shape =
-  | 'circle'
-  | 'square'
-  | 'triangle'
-  | 'diamond'
-  | 'cross'
-  | 'star'
-  | 'wye'
-  | 'plus'
-  | 'pentagon'
-  | 'hexagon';
+  'circle' | 'square' | 'triangle' | 'diamond' | 'cross' | 'star' | 'wye' | 'plus' | 'pentagon' | 'hexagon';
 const SHAPES: Shape[] = [
   'circle',
   'square',
@@ -85,7 +76,18 @@ export const INSTANCE = '#64748b';
 export const OPTIMUM = '#334155';
 
 /** Colour follows the entity, never its rank: known ids have a fixed slot. */
-const ALGO_SLOT: Record<string, number> = { dp: 0, bnb: 1, ilp: 2, qubo: 3, qubo_chz: 4, fptas: 5, ga: 6, greedy: 7, ising: 8, sa: 9 };
+const ALGO_SLOT: Record<string, number> = {
+  dp: 0,
+  bnb: 1,
+  ilp: 2,
+  qubo: 3,
+  qubo_chz: 4,
+  fptas: 5,
+  ga: 6,
+  greedy: 7,
+  ising: 8,
+  sa: 9,
+};
 const FAMILY_SLOT: Record<string, number> = { uncorrelated: 0, weakly_correlated: 1, strongly_correlated: 2 };
 
 /** N-2: an algorithm id the viewer does not know gets a neutral colour. */
@@ -116,13 +118,25 @@ export const STATUS = { good: '#0b6e7f', warning: '#8a5200', critical: '#b42318'
 export const SEQUENTIAL: [string, string] = ['#cde2fb', '#0d366b'];
 
 /** Short names shown in algorithm chips: the `short_label` a loaded run gives, else these, else the id upper-cased. */
-const ALGO_SHORT: Record<string, string> = { dp: 'DP', bnb: 'BnB', ilp: 'ILP', qubo: 'QUBO', qubo_chz: 'QUBO CHZ', fptas: 'FPTAS', ga: 'GA', greedy: 'Greedy', ising: 'Ising', sa: 'SA' };
+const ALGO_SHORT: Record<string, string> = {
+  dp: 'DP',
+  bnb: 'BnB',
+  ilp: 'ILP',
+  qubo: 'QUBO',
+  qubo_chz: 'QUBO CHZ',
+  fptas: 'FPTAS',
+  ga: 'GA',
+  greedy: 'Greedy',
+  ising: 'Ising',
+  sa: 'SA',
+};
 // shortcut: one map for every loaded run (an id has one short name); keyed per run if two runs ever disagree.
 const RUN_SHORT = new Map<string, string>();
 export function registerShortLabels(entries: { id: string; short_label: string | null }[]): void {
   for (const e of entries) if (e.short_label) RUN_SHORT.set(e.id, e.short_label);
 }
-export const algoShort = (id: string): string => RUN_SHORT.get(id) ?? ALGO_SHORT[id] ?? id.replace(/_/g, ' ').toUpperCase();
+export const algoShort = (id: string): string =>
+  RUN_SHORT.get(id) ?? ALGO_SHORT[id] ?? id.replace(/_/g, ' ').toUpperCase();
 
 /**
  * Algorithm chip: one light background for every algorithm (no border), the text in the algorithm's colour. Every
@@ -133,7 +147,11 @@ export const CHIP_BG = '#f7f7f8';
 export const algoInk = (id: string): string => (ALGO_SLOT[id] === undefined ? INK_2 : algoColor(id));
 
 /** Short names of the instance families in chips; an unknown family shows the initials of its words. */
-const FAMILY_SHORT: Record<string, string> = { uncorrelated: 'UC', weakly_correlated: 'WC', strongly_correlated: 'SC' };
+const FAMILY_SHORT: Record<string, string> = {
+  uncorrelated: 'UC',
+  weakly_correlated: 'WC',
+  strongly_correlated: 'SC',
+};
 export const familyShort = (id: string): string =>
   FAMILY_SHORT[id] ??
   id

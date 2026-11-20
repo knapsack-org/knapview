@@ -381,7 +381,8 @@ export function W80Form({
 // W-81 — live progress
 
 /** Duration of an ended phase; a running phase shows none (pure render: no clock). */
-const seconds = (span: { start: string; end: string | null }): number => (Date.parse(span.end ?? span.start) - Date.parse(span.start)) / 1000;
+const seconds = (span: { start: string; end: string | null }): number =>
+  (Date.parse(span.end ?? span.start) - Date.parse(span.start)) / 1000;
 
 export const statusKey = (s: RunStatus) => `status.${s}` as Key;
 

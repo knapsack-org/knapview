@@ -2,7 +2,15 @@ import { registerShortLabels } from '@/domain/colors';
 import { KNOWN_PROJECTS, slotFromProject, type Slot } from './normalize';
 import { RunSchema, SUPPORTED_SCHEMA_VERSION, type Run } from './schema';
 
-export type IssueCode = 'json' | 'not_object' | 'project' | 'schema_version' | 'type' | 'missing_algorithm' | 'empty' | 'instance_set';
+export type IssueCode =
+  | 'json'
+  | 'not_object'
+  | 'project'
+  | 'schema_version'
+  | 'type'
+  | 'missing_algorithm'
+  | 'empty'
+  | 'instance_set';
 
 /** N-9: every validation problem carries the JSON path it was found at. */
 export interface LoadIssue {
@@ -17,13 +25,18 @@ export interface LoadedRun {
   run: Run;
 }
 
-export type LoadResult = { ok: true; loaded: LoadedRun } | { ok: false; fileName: string; issues: LoadIssue[] };
+export type LoadResult =
+  { ok: true; loaded: LoadedRun } | { ok: false; fileName: string; issues: LoadIssue[] };
 
 const MAX_ISSUES = 25;
 
 /** Parse, validate and normalise the text of a run file. Never throws. */
 export function parseRun(text: string, fileName: string): LoadResult {
-  const fail = (issues: LoadIssue[]): LoadResult => ({ ok: false, fileName, issues: issues.slice(0, MAX_ISSUES) });
+  const fail = (issues: LoadIssue[]): LoadResult => ({
+    ok: false,
+    fileName,
+    issues: issues.slice(0, MAX_ISSUES),
+  });
 
   let raw: unknown;
   try {
@@ -39,12 +52,20 @@ export function parseRun(text: string, fileName: string): LoadResult {
   // N-1
   const slot = slotFromProject(obj.project);
   if (!slot) {
-    return fail([{ path: 'project', code: 'project', detail: `${String(obj.project)} ∉ {${KNOWN_PROJECTS.join(', ')}}` }]);
+    return fail([
+      { path: 'project', code: 'project', detail: `${String(obj.project)} ∉ {${KNOWN_PROJECTS.join(', ')}}` },
+    ]);
   }
 
   // N-10: only the current schema version is read (older files: re-run the benchmark).
   if (obj.schema_version !== SUPPORTED_SCHEMA_VERSION) {
-    return fail([{ path: 'schema_version', code: 'schema_version', detail: `${JSON.stringify(obj.schema_version ?? null)} ≠ ${SUPPORTED_SCHEMA_VERSION}` }]);
+    return fail([
+      {
+        path: 'schema_version',
+        code: 'schema_version',
+        detail: `${JSON.stringify(obj.schema_version ?? null)} ≠ ${SUPPORTED_SCHEMA_VERSION}`,
+      },
+    ]);
   }
 
   // Schema 4: instances without weights/values need their instance set joined first (joinInstances); others embed them.
@@ -73,11 +94,13 @@ export function parseRun(text: string, fileName: string): LoadResult {
   if (run.algorithms.length === 0) issues.push({ path: 'algorithms', code: 'empty', detail: '' });
   if (run.instances.length === 0) issues.push({ path: 'instances', code: 'empty', detail: '' });
   for (const a of run.algorithms) {
-    if (!run.summary.algorithms[a]) issues.push({ path: `summary.algorithms.${a}`, code: 'missing_algorithm', detail: a });
+    if (!run.summary.algorithms[a])
+      issues.push({ path: `summary.algorithms.${a}`, code: 'missing_algorithm', detail: a });
   }
   run.instances.forEach((inst, k) => {
     for (const a of run.algorithms) {
-      if (!inst.results[a]) issues.push({ path: `instances.${k}.results.${a}`, code: 'missing_algorithm', detail: a });
+      if (!inst.results[a])
+        issues.push({ path: `instances.${k}.results.${a}`, code: 'missing_algorithm', detail: a });
     }
   });
   if (issues.length > 0) return fail(issues);
@@ -105,7 +128,8 @@ export interface InstanceSetFile {
 export function joinInstances(run: Record<string, unknown>, set: InstanceSetFile): Record<string, unknown> {
   const ref = run.instance_set as { hash?: string; file?: string } | undefined;
   if (set.format !== 'knapsack-instances') throw new Error(`not an instance set: ${String(set.format)}`);
-  if (ref?.hash && set.hash && ref.hash !== set.hash) throw new Error(`instance set ${set.hash} ≠ ${ref.hash}`);
+  if (ref?.hash && set.hash && ref.hash !== set.hash)
+    throw new Error(`instance set ${set.hash} ≠ ${ref.hash}`);
   const byId = new Map(set.instances.map((i) => [i.id, i]));
   const instances = (run.instances as Record<string, unknown>[]).map((inst) => {
     const src = byId.get(inst.id as number);

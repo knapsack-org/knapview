@@ -63,7 +63,8 @@ const sameSet = (a: number[], b: number[]): boolean => {
   return sa.every((v, i) => v === sb[i]);
 };
 
-const sameArray = (a: number[], b: number[]): boolean => a.length === b.length && a.every((v, i) => v === b[i]);
+const sameArray = (a: number[], b: number[]): boolean =>
+  a.length === b.length && a.every((v, i) => v === b[i]);
 
 /** Parameters that legitimately differ between the two projects are not part of the comparison. */
 const IGNORED_PARAMS = new Set(['timing.trace_memory']);
@@ -74,7 +75,9 @@ export function compareRuns(a: Run, b: Run): Parity {
 
   const fa = flatten(a.parameters);
   const fb = flatten(b.parameters);
-  const keys = [...new Set([...Object.keys(fa), ...Object.keys(fb)])].filter((k) => !IGNORED_PARAMS.has(k)).sort();
+  const keys = [...new Set([...Object.keys(fa), ...Object.keys(fb)])]
+    .filter((k) => !IGNORED_PARAMS.has(k))
+    .sort();
   const parameters = keys.map((key) => {
     const va = show(fa[key]);
     const vb = show(fb[key]);
@@ -86,7 +89,12 @@ export function compareRuns(a: Run, b: Run): Parity {
   const differingInstances: number[] = [];
   for (const ia of a.instances) {
     const ib = byIdB.get(ia.id);
-    if (!ib || ia.capacity !== ib.capacity || !sameArray(ia.weights, ib.weights) || !sameArray(ia.values, ib.values)) {
+    if (
+      !ib ||
+      ia.capacity !== ib.capacity ||
+      !sameArray(ia.weights, ib.weights) ||
+      !sameArray(ia.values, ib.values)
+    ) {
       differingInstances.push(ia.id);
     }
   }
@@ -100,7 +108,14 @@ export function compareRuns(a: Run, b: Run): Parity {
       const rb = byIdB.get(ia.id)?.results[algo];
       if (!ra || !rb) continue;
       p.total += 1;
-      const base = { instanceId: ia.id, algo, valueA: ra.value, valueB: rb.value, itemsA: ra.items, itemsB: rb.items };
+      const base = {
+        instanceId: ia.id,
+        algo,
+        valueA: ra.value,
+        valueB: rb.value,
+        itemsA: ra.items,
+        itemsB: rb.items,
+      };
       if (ra.value !== rb.value) {
         p.differentValue += 1;
         mismatches.push({ ...base, kind: 'value' });
@@ -117,7 +132,12 @@ export function compareRuns(a: Run, b: Run): Parity {
   const speed = algorithms.map((algo) => {
     const medianA = median(rows(a, algo).map((r) => wallTime(r.res)));
     const medianB = median(rows(b, algo).map((r) => wallTime(r.res)));
-    return { algo, medianA, medianB, ratio: medianA !== null && medianB !== null && medianB > 0 ? medianA / medianB : null };
+    return {
+      algo,
+      medianA,
+      medianB,
+      ratio: medianA !== null && medianB !== null && medianB > 0 ? medianA / medianB : null,
+    };
   });
 
   return {

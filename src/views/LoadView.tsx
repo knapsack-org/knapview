@@ -15,7 +15,10 @@ import { useLabels } from './common';
 import { apiMessage, ENV_LABEL, statusKey, useApi, useRunResult } from './RunView';
 
 const SLOT_LABEL: Record<Slot, string> = { matlab: 'MATLAB', python: 'Python' };
-const SLOT_PROJECT: Record<Slot, string> = { matlab: 'knapsack-benchmark-matlab', python: 'knapsack-benchmark-python' };
+const SLOT_PROJECT: Record<Slot, string> = {
+  matlab: 'knapsack-benchmark-matlab',
+  python: 'knapsack-benchmark-python',
+};
 
 interface Failure {
   fileName: string;
@@ -38,7 +41,10 @@ function W01DropZone({ onFailures }: { onFailures: (failures: Failure[]) => void
         const result = loadText(await file.text(), file.name);
         if (!result.ok) failures.push({ fileName: result.fileName, issues: result.issues });
       } catch (e) {
-        failures.push({ fileName: file.name, issues: [{ path: '', code: 'json', detail: e instanceof Error ? e.message : String(e) }] });
+        failures.push({
+          fileName: file.name,
+          issues: [{ path: '', code: 'json', detail: e instanceof Error ? e.message : String(e) }],
+        });
       }
     }
     onFailures(failures);
@@ -66,18 +72,26 @@ function W01DropZone({ onFailures }: { onFailures: (failures: Failure[]) => void
         onDrop={onDrop}
         className={`flex flex-col items-center gap-3 rounded-lg border-2 border-dashed px-6 py-10 text-center ${over ? 'border-ring bg-background' : 'border-input bg-muted'}`}
       >
-        <p className="text-sm text-foreground">{t('w01.drop')}</p>
-        <p className="font-mono text-sm text-muted-foreground">output/run-dd-mm-yy-hh-mm.json</p>
+        <p className="text-foreground text-sm">{t('w01.drop')}</p>
+        <p className="text-muted-foreground font-mono text-sm">output/run-dd-mm-yy-hh-mm.json</p>
         <button
           type="button"
           onClick={() => input.current?.click()}
           disabled={busy}
-          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
+          className="bg-primary text-primary-foreground rounded-md px-4 py-2 text-sm font-medium hover:opacity-90"
         >
           {busy ? t('common.loading') : t('w01.choose')}
         </button>
-        <input ref={input} type="file" accept=".json,application/json" multiple hidden onChange={onPick} aria-label={t('w01.choose')} />
-        <p className="text-sm text-muted-foreground">{t('w01.privacy')}</p>
+        <input
+          ref={input}
+          type="file"
+          accept=".json,application/json"
+          multiple
+          hidden
+          onChange={onPick}
+          aria-label={t('w01.choose')}
+        />
+        <p className="text-muted-foreground text-sm">{t('w01.privacy')}</p>
       </div>
     </WidgetCard>
   );
@@ -91,7 +105,7 @@ function W02RunCard({ slot, loaded }: { slot: Slot; loaded: LoadedRun | undefine
   if (!loaded) {
     return (
       <WidgetCard id={`W-02-${slot}`} kind="plain" title={title}>
-        <p className="py-6 text-center text-sm text-muted-foreground">{t('w02.empty')}</p>
+        <p className="text-muted-foreground py-6 text-center text-sm">{t('w02.empty')}</p>
       </WidgetCard>
     );
   }
@@ -105,7 +119,8 @@ function W02RunCard({ slot, loaded }: { slot: Slot; loaded: LoadedRun | undefine
     ['w02.schema', String(run.schema_version)],
   ];
   const active = activeSlot === slot;
-  const button = 'inline-flex h-9 items-center rounded-md border border-border bg-background px-3.5 text-sm font-medium text-foreground hover:bg-accent';
+  const button =
+    'inline-flex h-9 items-center rounded-md border border-border bg-background px-3.5 text-sm font-medium text-foreground hover:bg-accent';
   return (
     <WidgetCard id={`W-02-${slot}`} kind="plain" title={title}>
       <div className="space-y-3">
@@ -114,12 +129,12 @@ function W02RunCard({ slot, loaded }: { slot: Slot; loaded: LoadedRun | undefine
           {facts.map(([key, value]) => (
             <div key={key} className="contents">
               <dt className="text-muted-foreground">{t(key)}</dt>
-              <dd className="break-all text-foreground">{value}</dd>
+              <dd className="text-foreground break-all">{value}</dd>
             </div>
           ))}
           <div className="contents">
             <dt className="text-muted-foreground">{t('w02.algorithms')}</dt>
-            <dd className="flex flex-wrap gap-1.5 text-foreground">
+            <dd className="text-foreground flex flex-wrap gap-1.5">
               {run.algorithms.map((a) => (
                 <AlgoChip key={a} id={a} />
               ))}
@@ -184,8 +199,19 @@ function W03ServerRuns() {
   const columns: Column<RunListEntry>[] = [
     { key: 'created', header: t('w03.created'), value: (r) => r.createdAt, cell: (r) => f.date(r.createdAt) },
     { key: 'status', header: t('w03.status'), value: (r) => r.status, cell: (r) => t(statusKey(r.status)) },
-    { key: 'envs', header: t('w03.envs'), value: (r) => r.environments.join(', '), cell: (r) => r.environments.map((e) => ENV_LABEL[e]).join(', ') },
-    { key: 'instances', header: t('w03.instances'), align: 'right', value: (r) => r.instanceCount, cell: (r) => f.int(r.instanceCount) },
+    {
+      key: 'envs',
+      header: t('w03.envs'),
+      value: (r) => r.environments.join(', '),
+      cell: (r) => r.environments.map((e) => ENV_LABEL[e]).join(', '),
+    },
+    {
+      key: 'instances',
+      header: t('w03.instances'),
+      align: 'right',
+      value: (r) => r.instanceCount,
+      cell: (r) => f.int(r.instanceCount),
+    },
     {
       key: 'algorithms',
       header: t('w03.algorithms'),
@@ -199,7 +225,13 @@ function W03ServerRuns() {
         </span>
       ),
     },
-    { key: 'execution', header: t('w03.execution'), align: 'right', value: (r) => r.phasesSeconds.execution ?? null, cell: (r) => f.dur(r.phasesSeconds.execution) },
+    {
+      key: 'execution',
+      header: t('w03.execution'),
+      align: 'right',
+      value: (r) => r.phasesSeconds.execution ?? null,
+      cell: (r) => f.dur(r.phasesSeconds.execution),
+    },
     { key: 'total', header: t('w03.total'), align: 'right', value: total, cell: (r) => f.dur(total(r)) },
     {
       key: 'actions',
@@ -208,15 +240,28 @@ function W03ServerRuns() {
       value: () => null,
       cell: (r) => (
         <span className="inline-flex gap-2">
-          <Link href={`${ROUTES.run}?id=${encodeURIComponent(r.runId)}`} className="underline underline-offset-2 hover:text-foreground">
+          <Link
+            href={`${ROUTES.run}?id=${encodeURIComponent(r.runId)}`}
+            className="hover:text-foreground underline underline-offset-2"
+          >
             {t('w03.details')}
           </Link>
           {r.status === 'succeeded' && (
             <>
-              <button type="button" className="underline underline-offset-2 hover:text-foreground" disabled={result.busy} onClick={() => void result.open(r.runId, r.environments)}>
+              <button
+                type="button"
+                className="hover:text-foreground underline underline-offset-2"
+                disabled={result.busy}
+                onClick={() => void result.open(r.runId, r.environments)}
+              >
                 {t('w82.open')}
               </button>
-              <button type="button" className="underline underline-offset-2 hover:text-foreground" disabled={result.busy} onClick={() => void result.download(r.runId, r.environments)}>
+              <button
+                type="button"
+                className="hover:text-foreground underline underline-offset-2"
+                disabled={result.busy}
+                onClick={() => void result.download(r.runId, r.environments)}
+              >
                 {t('w82.download')}
               </button>
             </>
@@ -230,16 +275,24 @@ function W03ServerRuns() {
       <div className="space-y-3">
         {(error ?? result.error) && <Notice tone="critical">{error ?? result.error}</Notice>}
         {rows ? (
-          <DataTable columns={columns} rows={rows} rowKey={(r) => r.runId} initialSort={{ key: 'created', dir: -1 }} sortLabel={t('common.sortBy')} empty={t('w03.empty')} maxHeight={480} />
+          <DataTable
+            columns={columns}
+            rows={rows}
+            rowKey={(r) => r.runId}
+            initialSort={{ key: 'created', dir: -1 }}
+            sortLabel={t('common.sortBy')}
+            empty={t('w03.empty')}
+            maxHeight={480}
+          />
         ) : (
-          !error && <p className="text-sm text-muted-foreground">{t('common.loading')}</p>
+          !error && <p className="text-muted-foreground text-sm">{t('common.loading')}</p>
         )}
         {cursor && (
           <button
             type="button"
             disabled={loading}
             onClick={() => void page(cursor)}
-            className="inline-flex h-9 items-center rounded-md border border-border bg-background px-3.5 text-sm font-medium text-foreground hover:bg-accent"
+            className="border-border bg-background text-foreground hover:bg-accent inline-flex h-9 items-center rounded-md border px-3.5 text-sm font-medium"
           >
             {loading ? t('common.loading') : t('w03.more')}
           </button>
@@ -270,14 +323,15 @@ export function LoadView() {
       <PageTitle intro={t('page.load.intro')} hint={t('page.load.hint')} />
       <W01DropZone onFailures={setFailures} />
       {failures.map((failure) => (
-        <div key={failure.fileName} role="alert" className="rounded-lg border border-destructive bg-card p-4">
-          <h2 className="text-sm font-semibold text-foreground">
+        <div key={failure.fileName} role="alert" className="border-destructive bg-card rounded-lg border p-4">
+          <h2 className="text-foreground text-sm font-semibold">
             ✕ {t('err.title', { file: failure.fileName })}
           </h2>
-          <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
+          <ul className="text-muted-foreground mt-2 space-y-1 text-sm">
             {failure.issues.map((issue, i) => (
               <li key={i}>
-                <span className="font-mono text-foreground">{issue.path || '$'}</span> — {t(ISSUE_KEY[issue.code])}
+                <span className="text-foreground font-mono">{issue.path || '$'}</span> —{' '}
+                {t(ISSUE_KEY[issue.code])}
                 {issue.detail ? ` (${issue.detail})` : ''}
               </li>
             ))}

@@ -20,7 +20,8 @@ const ok = (v: number | null | undefined): v is number => typeof v === 'number' 
 export function makeFormat(locale: Locale): Format {
   const tag = TAG[locale];
   const na = locale === 'fr' ? 'n/d' : 'n/a';
-  const nf = (max: number, min = 0) => new Intl.NumberFormat(tag, { maximumFractionDigits: max, minimumFractionDigits: min });
+  const nf = (max: number, min = 0) =>
+    new Intl.NumberFormat(tag, { maximumFractionDigits: max, minimumFractionDigits: min });
   const sig = new Intl.NumberFormat(tag, { maximumSignificantDigits: 3 });
   const sp = locale === 'fr' ? ' ' : ' ';
 

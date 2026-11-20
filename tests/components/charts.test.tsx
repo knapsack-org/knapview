@@ -63,7 +63,15 @@ describe('chart components (React renders the SVG)', () => {
 
   it('BarChart: skips null values and shows the empty state without data', () => {
     const html = renderToStaticMarkup(
-      <BarChart categories={[{ key: 'a', label: 'A' }]} series={[{ key: 'x', label: 'x', color: '#111111' }]} value={() => null} axisLabel="v" format={fmt} ariaLabel="empty" noData="No data here" />,
+      <BarChart
+        categories={[{ key: 'a', label: 'A' }]}
+        series={[{ key: 'x', label: 'x', color: '#111111' }]}
+        value={() => null}
+        axisLabel="v"
+        format={fmt}
+        ariaLabel="empty"
+        noData="No data here"
+      />,
     );
     expect(html).toContain('No data here');
     expect(count(html, 'fill="#111111"')).toBe(0);
@@ -111,7 +119,15 @@ describe('chart components (React renders the SVG)', () => {
 
   it('Histogram: bins hold every value', () => {
     const html = renderToStaticMarkup(
-      <Histogram values={[1, 1, 2, 3, 5, 8, 13]} color="#abcdef" xLabel="n" yLabel="count" format={fmt} ariaLabel="hist" noData="none" />,
+      <Histogram
+        values={[1, 1, 2, 3, 5, 8, 13]}
+        color="#abcdef"
+        xLabel="n"
+        yLabel="count"
+        format={fmt}
+        ariaLabel="hist"
+        noData="none"
+      />,
     );
     expect(count(html, 'fill="#abcdef"')).toBeGreaterThan(1);
   });
@@ -140,7 +156,14 @@ describe('chart components (React renders the SVG)', () => {
   it('ScatterChart: direct labels of coinciding points get distinct rows inside the plot (W-12)', () => {
     const html = renderToStaticMarkup(
       <ScatterChart
-        points={['A', 'B', 'C'].map((label, i) => ({ key: label, x: 1 + i * 1e-6, y: 0, color: '#0a0a0a', tip: [label], label }))}
+        points={['A', 'B', 'C'].map((label, i) => ({
+          key: label,
+          x: 1 + i * 1e-6,
+          y: 0,
+          color: '#0a0a0a',
+          tip: [label],
+          label,
+        }))}
         xLabel="x"
         yLabel="y"
         xFormat={fmt}
@@ -150,7 +173,9 @@ describe('chart components (React renders the SVG)', () => {
         noData="none"
       />,
     );
-    const ys = ['A', 'B', 'C'].map((l) => Number(new RegExp(`y="([\\d.-]+)"[^>]*>${l}</text>`).exec(html)?.[1]));
+    const ys = ['A', 'B', 'C'].map((l) =>
+      Number(new RegExp(`y="([\\d.-]+)"[^>]*>${l}</text>`).exec(html)?.[1]),
+    );
     expect(new Set(ys).size).toBe(3);
     expect(Math.min(...ys)).toBeGreaterThan(0); // never pushed above the plot area
   });
@@ -159,8 +184,24 @@ describe('chart components (React renders the SVG)', () => {
     const html = renderToStaticMarkup(
       <LineChart
         series={[
-          { key: 'a', label: 'dp', color: '#aa0000', points: [{ x: 1, y: 1, tip: [] }, { x: 2, y: 2, tip: [] }] },
-          { key: 'b', label: 'bnb', color: '#00aa00', points: [{ x: 1, y: 3, tip: [] }, { x: 2, y: null, tip: [] }] },
+          {
+            key: 'a',
+            label: 'dp',
+            color: '#aa0000',
+            points: [
+              { x: 1, y: 1, tip: [] },
+              { x: 2, y: 2, tip: [] },
+            ],
+          },
+          {
+            key: 'b',
+            label: 'bnb',
+            color: '#00aa00',
+            points: [
+              { x: 1, y: 3, tip: [] },
+              { x: 2, y: null, tip: [] },
+            ],
+          },
         ]}
         xLabel="n"
         yLabel="t"

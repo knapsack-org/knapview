@@ -52,10 +52,10 @@ export function SettingsView() {
       <PageTitle intro={t('page.settings.intro')} hint={t('page.settings.hint')} />
 
       <section aria-labelledby="settings-theme" className={card}>
-        <h2 id="settings-theme" className="text-xl font-semibold tracking-tight text-foreground">
+        <h2 id="settings-theme" className="text-foreground text-xl font-semibold tracking-tight">
           {t('theme.label')}
         </h2>
-        <p className="mt-1 text-sm text-muted-foreground">{t('theme.description')}</p>
+        <p className="text-muted-foreground mt-1 text-sm">{t('theme.description')}</p>
         <div className="mt-4">
           <Select
             label={t('theme.select')}
@@ -65,33 +65,47 @@ export function SettingsView() {
           />
         </div>
         {/* The chosen palette: its description and swatches, which take their colours from the palette itself. */}
-        <div className="mt-4 flex flex-col gap-2 rounded-lg border border-border px-4 py-3.5 text-sm" aria-live="polite">
+        <div
+          className="border-border mt-4 flex flex-col gap-2 rounded-lg border px-4 py-3.5 text-sm"
+          aria-live="polite"
+        >
           <span>
-            <span className="block font-semibold text-foreground">{THEMES[palette].name}</span>
-            <span className="block text-muted-foreground">{t(THEMES[palette].description)}</span>
+            <span className="text-foreground block font-semibold">{THEMES[palette].name}</span>
+            <span className="text-muted-foreground block">{t(THEMES[palette].description)}</span>
           </span>
           <span aria-hidden="true" data-palette={palette} className="flex gap-1">
-            <span className="h-5 w-7 rounded-sm border border-border bg-background" />
+            <span className="border-border bg-background h-5 w-7 rounded-sm border" />
             {/* The side menu and widget headers use the dark variant. */}
-            <span className="dark h-5 w-7 rounded-sm border border-border bg-sidebar" />
-            <span className="h-5 w-7 rounded-sm bg-primary" />
-            <span className="h-5 w-7 rounded-sm bg-highlight" />
+            <span className="dark border-border bg-sidebar h-5 w-7 rounded-sm border" />
+            <span className="bg-primary h-5 w-7 rounded-sm" />
+            <span className="bg-highlight h-5 w-7 rounded-sm" />
           </span>
         </div>
       </section>
 
       <section aria-labelledby="settings-language" className={card}>
-        <h2 id="settings-language" className="text-xl font-semibold tracking-tight text-foreground">
+        <h2 id="settings-language" className="text-foreground text-xl font-semibold tracking-tight">
           {t('lang.label')}
         </h2>
-        <p className="mt-1 text-sm text-muted-foreground">{t('lang.description')}</p>
+        <p className="text-muted-foreground mt-1 text-sm">{t('lang.description')}</p>
         <fieldset className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-3">
           <legend className="sr-only">{t('lang.label')}</legend>
           {LANGUAGES.map((l) => (
-            <label key={l.value} lang={l.value} className={`${option(locale === l.value)} min-h-14 items-center`}>
-              <input type="radio" name="language" value={l.value} checked={locale === l.value} onChange={() => setLocale(l.value)} className={radio} />
+            <label
+              key={l.value}
+              lang={l.value}
+              className={`${option(locale === l.value)} min-h-14 items-center`}
+            >
+              <input
+                type="radio"
+                name="language"
+                value={l.value}
+                checked={locale === l.value}
+                onChange={() => setLocale(l.value)}
+                className={radio}
+              />
               <span className="flex flex-col text-sm">
-                <span className="font-semibold text-foreground">{l.name}</span>
+                <span className="text-foreground font-semibold">{l.name}</span>
                 <span className="text-muted-foreground">{l.code}</span>
               </span>
             </label>

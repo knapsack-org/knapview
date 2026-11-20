@@ -140,9 +140,17 @@ describe('watch: polling fallback (plan §8)', () => {
   it('polls GET /runs/{id} with If-None-Match after 3 failed SSE connections, until a terminal status', async () => {
     const seen: { url: string; inm?: string }[] = [];
     const answers = [
-      () => new Response(JSON.stringify({ runId: 'R', version: 1, status: 'running' }), { status: 200, headers: { ETag: '"1"' } }),
+      () =>
+        new Response(JSON.stringify({ runId: 'R', version: 1, status: 'running' }), {
+          status: 200,
+          headers: { ETag: '"1"' },
+        }),
       () => new Response(null, { status: 304 }),
-      () => new Response(JSON.stringify({ runId: 'R', version: 2, status: 'succeeded' }), { status: 200, headers: { ETag: '"2"' } }),
+      () =>
+        new Response(JSON.stringify({ runId: 'R', version: 2, status: 'succeeded' }), {
+          status: 200,
+          headers: { ETag: '"2"' },
+        }),
     ];
     const impl = (async (url: string, init?: RequestInit) => {
       const h = (init?.headers ?? {}) as Record<string, string>;
@@ -151,14 +159,22 @@ describe('watch: polling fallback (plan §8)', () => {
       return answers.shift()!();
     }) as unknown as typeof fetch;
     const runs: string[] = [];
-    await makeApi(() => 't', 'http://h/api/v1', impl, { pollMs: 0, retryMs: 0 }).watch('R', (r) => runs.push(r.status));
+    await makeApi(() => 't', 'http://h/api/v1', impl, { pollMs: 0, retryMs: 0 }).watch('R', (r) =>
+      runs.push(r.status),
+    );
     expect(seen.filter((s) => s.url.endsWith('/events'))).toHaveLength(3);
-    expect(seen.filter((s) => s.url.endsWith('/runs/R')).map((s) => s.inm)).toEqual([undefined, '"1"', '"1"']);
+    expect(seen.filter((s) => s.url.endsWith('/runs/R')).map((s) => s.inm)).toEqual([
+      undefined,
+      '"1"',
+      '"1"',
+    ]);
     expect(runs).toEqual(['running', 'succeeded']);
   });
 
   it('does not poll after a 401 on the stream', async () => {
     const impl = (async () => new Response('', { status: 401 })) as unknown as typeof fetch;
-    await expect(makeApi(() => null, 'http://h/api/v1', impl, { retryMs: 0 }).watch('R', () => undefined)).rejects.toBeInstanceOf(SseHttpError);
+    await expect(
+      makeApi(() => null, 'http://h/api/v1', impl, { retryMs: 0 }).watch('R', () => undefined),
+    ).rejects.toBeInstanceOf(SseHttpError);
   });
 });

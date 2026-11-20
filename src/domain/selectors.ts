@@ -58,7 +58,8 @@ export function isQuboLike(run: Run, algo: string): boolean {
 
 export const quboAlgos = (run: Run): string[] => run.algorithms.filter((a) => isQuboLike(run, a));
 
-export const exactAlgos = (run: Run): string[] => run.algorithms.filter((a) => run.summary.algorithms[a]?.exact === true);
+export const exactAlgos = (run: Run): string[] =>
+  run.algorithms.filter((a) => run.summary.algorithms[a]?.exact === true);
 
 export interface FamilyStat {
   family: string;
@@ -106,7 +107,11 @@ export function sizeBins(run: Run, maxBins = 8): SizeBin[] {
   return bins;
 }
 
-export function timeBySize(run: Run, algo: string, bins: SizeBin[]): { bin: SizeBin; median: number | null; count: number }[] {
+export function timeBySize(
+  run: Run,
+  algo: string,
+  bins: SizeBin[],
+): { bin: SizeBin; median: number | null; count: number }[] {
   const rs = rows(run, algo);
   return bins.map((bin) => {
     const inBin = rs.filter((r) => r.inst.n >= bin.lo && r.inst.n <= bin.hi);
@@ -117,7 +122,8 @@ export function timeBySize(run: Run, algo: string, bins: SizeBin[]): { bin: Size
 export const sumWeights = (inst: Instance): number => inst.weights.reduce((a, b) => a + b, 0);
 
 /** Instances where everything fits: not a real knapsack problem. */
-export const trivialInstances = (run: Run): Instance[] => run.instances.filter((i) => sumWeights(i) <= i.capacity);
+export const trivialInstances = (run: Run): Instance[] =>
+  run.instances.filter((i) => sumWeights(i) <= i.capacity);
 
 export function slowestAlgo(inst: Instance, algos: string[]): string | null {
   let best: string | null = null;
@@ -193,4 +199,5 @@ export function consistency(run: Run): ConsistencyIssue[] {
   return issues;
 }
 
-export const instanceById = (run: Run, id: number): Instance | undefined => run.instances.find((i) => i.id === id);
+export const instanceById = (run: Run, id: number): Instance | undefined =>
+  run.instances.find((i) => i.id === id);

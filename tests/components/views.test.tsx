@@ -115,7 +115,9 @@ describe('pages show their widgets for the active run (FR-05)', () => {
     expect(widgetIds(html)).toEqual(range(50, 56));
     expect(html).toContain('Instance 96');
     expect(html).toContain('of 2,609 total weight');
-    expect(html).toMatch(/<nav aria-label="Other instances"[^>]*>.*?<select[\s\S]*?<a href="\/instance\?id=95"/); // selector, previous / next beside the facts
+    expect(html).toMatch(
+      /<nav aria-label="Other instances"[^>]*>.*?<select[\s\S]*?<a href="\/instance\?id=95"/,
+    ); // selector, previous / next beside the facts
   });
 
   it('Compare Algorithms: W-60 to W-68', () => {
@@ -184,10 +186,20 @@ describe('instance filters (W-40)', () => {
   });
 
   it('leaves one facet out so its choices can show their counts', () => {
-    const f: InstanceFilter = { ...all, family: 'strongly_correlated', nMin: 30, nMax: 48, outcome: 'nonOptimal' };
+    const f: InstanceFilter = {
+      ...all,
+      family: 'strongly_correlated',
+      nMin: 30,
+      nMax: 48,
+      outcome: 'nonOptimal',
+    };
     expect(filterInstances(run, f)).toHaveLength(16);
     const byFamily = filterInstances(run, f, 'family');
-    expect(['uncorrelated', 'weakly_correlated', 'strongly_correlated'].map((fam) => byFamily.filter((i) => i.family === fam).length)).toEqual([3, 16, 16]);
+    expect(
+      ['uncorrelated', 'weakly_correlated', 'strongly_correlated'].map(
+        (fam) => byFamily.filter((i) => i.family === fam).length,
+      ),
+    ).toEqual([3, 16, 16]);
     expect(filterInstances(run, f, 'outcome')).toHaveLength(16); // every large SC instance has a non-optimal result
   });
 
@@ -251,7 +263,9 @@ describe('themes', () => {
 describe('algorithm chips', () => {
   it('shows algorithms as chips with short names in tiles, charts and tables', () => {
     const html = render(<BenchmarkView />, [python]);
-    expect(html).toMatch(/<span data-chip="" title="Branch and Bound \(Dantzig Bound, Depth-First\)"[^>]*>BnB<\/span>/); // W-10 tile chip, full name on hover
+    expect(html).toMatch(
+      /<span data-chip="" title="Branch and Bound \(Dantzig Bound, Depth-First\)"[^>]*>BnB<\/span>/,
+    ); // W-10 tile chip, full name on hover
     expect(html).toContain('>QUBO CHZ</text>'); // chart chip
     expect(html).toContain('<title>QUBO CHZ + Tabu Search (slack-optimal)</title>'); // chart chip hover text
     expect(html).toContain('<title>Strongly correlated</title>'); // family chip in a chart

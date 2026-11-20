@@ -130,7 +130,8 @@ export const LOAD: DocTexts = {
         },
         {
           name: 'Paging',
-          value: 'The 50 newest runs first; “Load older runs” adds the next 50 (`nextCursor` of `GET /runs`) while there are more.',
+          value:
+            'The 50 newest runs first; “Load older runs” adds the next 50 (`nextCursor` of `GET /runs`) while there are more.',
         },
         {
           name: 'Actions',
@@ -158,7 +159,8 @@ export const LOAD: DocTexts = {
         },
         {
           name: 'Pagination',
-          value: 'Les 50 runs les plus récents d’abord ; « Charger les runs plus anciens » ajoute les 50 suivants (`nextCursor` de `GET /runs`) tant qu’il en reste.',
+          value:
+            'Les 50 runs les plus récents d’abord ; « Charger les runs plus anciens » ajoute les 50 suivants (`nextCursor` de `GET /runs`) tant qu’il en reste.',
         },
         {
           name: 'Actions',

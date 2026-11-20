@@ -94,7 +94,8 @@ describe('parseRun — validation errors (N-1, N-9)', () => {
   it('rejects an unknown project', () => {
     const result = reparse({ ...fixtureObject('matlab'), project: 'something-else' });
     expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.issues[0]).toEqual({ path: 'project', code: 'project', detail: result.issues[0].detail });
+    if (!result.ok)
+      expect(result.issues[0]).toEqual({ path: 'project', code: 'project', detail: result.issues[0].detail });
   });
 
   it('gives the JSON path of a wrongly typed field', () => {
@@ -110,13 +111,20 @@ describe('parseRun — validation errors (N-1, N-9)', () => {
     delete obj.instances[0].results.bnb;
     const result = reparse(obj);
     expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.issues[0]).toEqual({ path: 'instances.0.results.bnb', code: 'missing_algorithm', detail: 'bnb' });
+    if (!result.ok)
+      expect(result.issues[0]).toEqual({
+        path: 'instances.0.results.bnb',
+        code: 'missing_algorithm',
+        detail: 'bnb',
+      });
   });
 });
 
 describe('parseRun — normalisation (N-3, N-6)', () => {
   it('turns scalar and missing array fields into arrays', () => {
-    const obj = fixtureObject('matlab') as { instances: { results: Record<string, { items: unknown }>; optimal_items: unknown }[] };
+    const obj = fixtureObject('matlab') as {
+      instances: { results: Record<string, { items: unknown }>; optimal_items: unknown }[];
+    };
     obj.instances[0].results.dp.items = 7; // jsonencode writes a one-element array as a scalar
     obj.instances[0].results.bnb.items = null;
     obj.instances[0].optimal_items = 7;
@@ -162,7 +170,11 @@ describe('schema 4: server block and instance set (plan §4)', () => {
       format: 'knapsack-instances',
       format_version: 1,
       hash: HASH,
-      instances: obj.instances.map((i) => ({ id: i.id as number, weights: i.weights as number[], values: i.values as number[] })),
+      instances: obj.instances.map((i) => ({
+        id: i.id as number,
+        weights: i.weights as number[],
+        values: i.values as number[],
+      })),
     };
     obj.instances = obj.instances.map(({ weights: _w, values: _v, ...rest }) => rest);
     return { obj: { ...obj, server, instance_set: { hash: HASH, file: 'instances.json.gz' } }, set };
@@ -185,7 +197,8 @@ describe('schema 4: server block and instance set (plan §4)', () => {
   it('asks for the instance set when instance_set.file is set and the instances are bare', () => {
     const result = reparse(split().obj);
     expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.issues[0]).toMatchObject({ path: 'instance_set.file', code: 'instance_set' });
+    if (!result.ok)
+      expect(result.issues[0]).toMatchObject({ path: 'instance_set.file', code: 'instance_set' });
   });
 
   it('rejects bare instances without instance_set.file', () => {
@@ -201,7 +214,8 @@ describe('schema 4: server block and instance set (plan §4)', () => {
     expect(joined.instance_set).toEqual({ hash: HASH });
     const result = reparse(joined);
     expect(result.ok).toBe(true);
-    if (result.ok) expect(result.loaded.run.instances[5].weights).toEqual(loadFixture('python').run.instances[5].weights);
+    if (result.ok)
+      expect(result.loaded.run.instances[5].weights).toEqual(loadFixture('python').run.instances[5].weights);
   });
 
   it('joinInstances refuses another instance set or a missing instance', () => {

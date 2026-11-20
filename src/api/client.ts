@@ -40,7 +40,12 @@ export interface Api {
   watch: (runId: string, onRun: (run: PublicRun) => void, signal?: AbortSignal) => Promise<void>;
 }
 
-export function makeApi(token: () => string | null, base = apiBase(), fetchImpl: typeof fetch = fetch, { pollMs = 2_000, retryMs = 1_000 } = {}): Api {
+export function makeApi(
+  token: () => string | null,
+  base = apiBase(),
+  fetchImpl: typeof fetch = fetch,
+  { pollMs = 2_000, retryMs = 1_000 } = {},
+): Api {
   const root = base.replace(/\/+$/, '');
   if (!root.endsWith(API_PREFIX)) console.warn(`NEXT_PUBLIC_API_BASE should end with ${API_PREFIX}`);
   const headers = (): Record<string, string> => {
@@ -73,8 +78,7 @@ export function makeApi(token: () => string | null, base = apiBase(), fetchImpl:
   return {
     algorithms: () => request('/algorithms'),
     createRun: (body) => request('/runs', { method: 'POST', body: JSON.stringify(body) }),
-    listRuns: (limit = 20, cursor) =>
-      request(`/runs?limit=${limit}${cursor ? `&cursor=${id(cursor)}` : ''}`),
+    listRuns: (limit = 20, cursor) => request(`/runs?limit=${limit}${cursor ? `&cursor=${id(cursor)}` : ''}`),
     getRun: (runId) => request(`/runs/${id(runId)}`),
     cancelRun: (runId) => request(`/runs/${id(runId)}/cancel`, { method: 'POST' }),
     file: (runId, name) => request(`/runs/${id(runId)}/files/${id(name)}`),
@@ -108,7 +112,8 @@ export function makeApi(token: () => string | null, base = apiBase(), fetchImpl:
         headers: { Accept: 'application/json', ...headers(), ...(etag ? { 'If-None-Match': etag } : {}) },
       });
       if (res.status !== 304) {
-        if (!res.ok) throw new ApiError(res.status, (await res.json().catch(() => null)) as ProblemDetails | null);
+        if (!res.ok)
+          throw new ApiError(res.status, (await res.json().catch(() => null)) as ProblemDetails | null);
         etag = res.headers.get('etag');
         const run = (await res.json()) as PublicRun;
         onRun(run);
