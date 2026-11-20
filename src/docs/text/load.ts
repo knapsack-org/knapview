@@ -17,7 +17,7 @@ export const LOAD: DocTexts = {
         {
           name: 'Validation',
           value:
-            '`schema_version` must be 3 and every field must have its expected type. A file that fails is not loaded; each problem is listed with its JSON path.',
+            '`schema_version` must be 4 and every field must have its expected type. A file that fails is not loaded; each problem is listed with its JSON path.',
         },
         {
           name: 'Storage',
@@ -47,7 +47,7 @@ export const LOAD: DocTexts = {
         {
           name: 'Validation',
           value:
-            '`schema_version` doit valoir 3 et chaque champ doit avoir le type attendu. Un fichier en échec n’est pas chargé ; chaque problème est listé avec son chemin JSON.',
+            '`schema_version` doit valoir 4 et chaque champ doit avoir le type attendu. Un fichier en échec n’est pas chargé ; chaque problème est listé avec son chemin JSON.',
         },
         {
           name: 'Stockage',

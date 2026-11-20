@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseRun } from '@/data/load';
+import { joinInstances, parseRun, type InstanceSetFile } from '@/data/load';
 import { algoShort } from '@/domain/colors';
 import { fixtureObject, fixtureText, loadFixture } from '../helpers';
 
@@ -9,7 +9,7 @@ describe('parseRun — reference runs', () => {
   it('loads the MATLAB run into the matlab slot', () => {
     const loaded = loadFixture('matlab');
     expect(loaded.slot).toBe('matlab');
-    expect(loaded.run.schema_version).toBe(3);
+    expect(loaded.run.schema_version).toBe(4);
     expect(loaded.run.instances).toHaveLength(100);
     expect(loaded.run.algorithms).toEqual(['bnb', 'dp', 'ilp', 'qubo', 'qubo_chz']); // alphabetical (schema 3)
   });
@@ -53,7 +53,7 @@ describe('parseRun — reference runs', () => {
 });
 
 describe('parseRun — schema_version (N-10)', () => {
-  it.each([[undefined], [1], [2], ['3']])('rejects schema_version %j', (version) => {
+  it.each([[undefined], [1], [2], [3], ['4']])('rejects schema_version %j', (version) => {
     const obj = fixtureObject('python');
     if (version === undefined) delete obj.schema_version;
     else obj.schema_version = version;
@@ -142,5 +142,66 @@ describe('parseRun — normalisation (N-3, N-6)', () => {
     const a = parseRun(text, 'a.json');
     const b = parseRun(text, 'a.json');
     expect(a).toEqual(b);
+  });
+});
+
+describe('schema 4: server block and instance set (plan §4)', () => {
+  const HASH = 'a'.repeat(64);
+  const server = {
+    run_id: '01JD0000000000000000000000',
+    request: { seed: 2026 },
+    code: { benchmark_sha: 'abc1234', server_version: '0.1.0', image_digest: null },
+    vm: null,
+    processes: 4,
+    phases_s: { queued: 0, instances: 1, boot: null, execution: 60, output: 2 },
+  };
+  /** A server file: instances without weights/values, plus the instance set they come from. */
+  const split = () => {
+    const obj = fixtureObject('python') as { instances: Record<string, unknown>[] } & Record<string, unknown>;
+    const set: InstanceSetFile = {
+      format: 'knapsack-instances',
+      format_version: 1,
+      hash: HASH,
+      instances: obj.instances.map((i) => ({ id: i.id as number, weights: i.weights as number[], values: i.values as number[] })),
+    };
+    obj.instances = obj.instances.map(({ weights: _w, values: _v, ...rest }) => rest);
+    return { obj: { ...obj, server, instance_set: { hash: HASH, file: 'instances.json.gz' } }, set };
+  };
+
+  it('accepts the server block', () => {
+    const result = reparse({ ...fixtureObject('matlab'), server, instance_set: { hash: HASH } });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.loaded.run.server?.processes).toBe(4);
+      expect(result.loaded.run.instance_set?.hash).toBe(HASH);
+    }
+  });
+
+  it('asks for the instance set when instance_set.file is set and the instances are bare', () => {
+    const result = reparse(split().obj);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.issues[0]).toMatchObject({ path: 'instance_set.file', code: 'instance_set' });
+  });
+
+  it('rejects bare instances without instance_set.file', () => {
+    const { obj } = split();
+    const result = reparse({ ...obj, instance_set: undefined });
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.issues[0].path).toBe('instances.0.weights');
+  });
+
+  it('joinInstances puts weights and values back and drops the file reference', () => {
+    const { obj, set } = split();
+    const joined = joinInstances(obj, set);
+    expect(joined.instance_set).toEqual({ hash: HASH });
+    const result = reparse(joined);
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.loaded.run.instances[5].weights).toEqual(loadFixture('python').run.instances[5].weights);
+  });
+
+  it('joinInstances refuses another instance set or a missing instance', () => {
+    const { obj, set } = split();
+    expect(() => joinInstances(obj, { ...set, hash: 'b'.repeat(64) })).toThrow();
+    expect(() => joinInstances(obj, { ...set, instances: set.instances.slice(1) })).toThrow(/instance 1/);
   });
 });

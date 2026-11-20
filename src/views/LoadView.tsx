@@ -149,6 +149,7 @@ const ISSUE_KEY: Record<LoadIssue['code'], Key> = {
   type: 'err.type',
   missing_algorithm: 'err.missingAlgorithm',
   empty: 'err.empty',
+  instance_set: 'err.instanceSet',
 };
 
 export function LoadView() {

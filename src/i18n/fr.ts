@@ -210,10 +210,11 @@ export const fr: Record<Key, string> = {
   'err.json': "le fichier n'est pas un JSON valide",
   'err.notObject': 'le fichier doit contenir un objet JSON',
   'err.project': 'projet inconnu',
-  'err.schemaVersion': 'ce visualiseur ne lit que schema_version 3 : relancez le benchmark pour obtenir un fichier à jour',
+  'err.schemaVersion': 'ce visualiseur ne lit que schema_version 4 : relancez le benchmark pour obtenir un fichier à jour',
   'err.type': 'valeur inattendue',
   'err.missingAlgorithm': "aucune donnée pour un algorithme de la liste",
   'err.empty': 'la liste est vide',
+  'err.instanceSet': 'les instances de ce run serveur sont dans un fichier séparé : ouvrez le run depuis Runs serveur ou Lancer le benchmark',
 
   'w01.title': 'Charger des fichiers de run',
   'w01.subtitle': "Le champ « project » de chaque fichier détermine l'emplacement qu'il remplit. Recharger un projet remplace son run.",

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /** The only `schema_version` of the benchmark JSON output this viewer reads. */
-export const SUPPORTED_SCHEMA_VERSION = 3;
+export const SUPPORTED_SCHEMA_VERSION = 4;
 
 /** N-3: MATLAB/Octave `jsonencode` collapses one-element arrays to a scalar and may write empty values. */
 export const toArray = (v: unknown): unknown => (v === undefined || v === null ? [] : Array.isArray(v) ? v : [v]);
@@ -124,6 +124,21 @@ export const InstanceConfigSchema = z
   })
   .passthrough();
 
+/** v4: knapsack-server run metadata (absent in CLI and uploaded files). */
+export const ServerInfoSchema = z
+  .object({
+    run_id: z.string(),
+    request: anyRecord,
+    code: z.object({ benchmark_sha: z.string(), server_version: z.string(), image_digest: str }).passthrough(),
+    vm: z.object({ type: z.string(), market: z.string(), vcpus: z.number(), region: z.string() }).passthrough().nullable(),
+    processes: z.number(),
+    phases_s: z.record(z.string(), num),
+  })
+  .passthrough();
+
+/** v4: the instances are stored once per server run; with `file` set the instances omit weights and values (see joinInstances). */
+export const InstanceSetRefSchema = z.object({ hash: z.string(), file: z.string().optional() }).passthrough();
+
 export const RunSchema = z
   .object({
     project: z.string(),
@@ -146,6 +161,8 @@ export const RunSchema = z
       })
       .passthrough(),
     instances: z.preprocess(toArray, z.array(InstanceSchema)),
+    server: ServerInfoSchema.optional(),
+    instance_set: InstanceSetRefSchema.optional(),
   })
   .passthrough()
   // The views work on algorithm ids; the full entries (label, description, short_label, …) stay in `algorithm_info`.
@@ -159,3 +176,4 @@ export type Instance = z.infer<typeof InstanceSchema>;
 export type FamilySummary = z.infer<typeof FamilySummarySchema>;
 export type AlgoSummary = z.infer<typeof AlgoSummarySchema>;
 export type Run = z.infer<typeof RunSchema>;
+export type ServerInfo = z.infer<typeof ServerInfoSchema>;

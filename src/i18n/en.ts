@@ -208,10 +208,11 @@ export const en = {
   'err.json': 'the file is not valid JSON',
   'err.notObject': 'the file must contain a JSON object',
   'err.project': 'unknown project',
-  'err.schemaVersion': 'this viewer reads only schema_version 3: re-run the benchmark to get a current file',
+  'err.schemaVersion': 'this viewer reads only schema_version 4: re-run the benchmark to get a current file',
   'err.type': 'unexpected value',
   'err.missingAlgorithm': 'no data for a listed algorithm',
   'err.empty': 'the list is empty',
+  'err.instanceSet': 'the instances of this server run are in a separate file: open the run from Server runs or Run benchmark',
 
   'w01.title': 'Load run files',
   'w01.subtitle': 'The "project" field of each file decides which slot it fills. Loading a project again replaces its run.',
