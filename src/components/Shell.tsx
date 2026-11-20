@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
+import { useAuth } from '@/auth/AuthProvider';
 import { SLOTS, type Slot } from '@/data/normalize';
 import type { Key } from '@/i18n/en';
 import { useT } from '@/i18n/useT';
@@ -25,6 +26,8 @@ const PAGES: NavItem[] = [
   { href: ROUTES.qubo, key: 'nav.qubo', title: 'page.qubo.title', icon: 'qubo' },
   { href: ROUTES.compare, key: 'nav.compare', title: 'page.compare.title', icon: 'compare' },
 ];
+/** Plan P9: only when a knapsack-server API is configured (NEXT_PUBLIC_API_BASE). */
+const RUN: NavItem = { href: ROUTES.run, key: 'nav.run', title: 'page.run.title', icon: 'run' };
 const DOCS: NavItem = { href: ROUTES.docs, key: 'nav.docs', title: 'page.docs.title', icon: 'docs' };
 const SETTINGS: NavItem = { href: ROUTES.settings, key: 'nav.settings', title: 'page.settings.title', icon: 'settings' };
 
@@ -42,6 +45,8 @@ const iconButton = 'size-10 shrink-0 items-center justify-center rounded-md text
 export function Shell({ children }: { children: ReactNode }) {
   const { t, f } = useT();
   const { runs, active, activeSlot, setActive } = useRuns();
+  const auth = useAuth();
+  const pages = auth.enabled ? [...PAGES, RUN] : PAGES;
   const path = clean(usePathname() ?? '/');
   const [collapsed, setCollapsed] = useState(false);
   const [open, setOpen] = useState(false);
@@ -53,7 +58,7 @@ export function Shell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
-  const current = [...PAGES, DOCS, SETTINGS].find((item) => item.href === path);
+  const current = [...pages, DOCS, SETTINGS].find((item) => item.href === path);
 
   const navLink = (item: NavItem) => {
     const isCurrent = item === current;
@@ -101,7 +106,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </button>
         </div>
         <nav aria-label={t('nav.label')} className="flex flex-col gap-0.5">
-          {PAGES.map(navLink)}
+          {pages.map(navLink)}
         </nav>
         <nav aria-label={t('nav.settings')} className="mt-auto flex flex-col gap-0.5 border-t border-sidebar-border pt-2">
           {navLink(DOCS)}
@@ -145,6 +150,17 @@ export function Shell({ children }: { children: ReactNode }) {
                 );
               })}
             </div>
+            {auth.enabled && auth.ready && (
+              <button
+                type="button"
+                onClick={auth.user ? auth.signOut : auth.signIn}
+                title={auth.user ? t('auth.signedIn', { name: String(auth.user.profile.email ?? auth.user.profile.sub) }) : undefined}
+                className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-background px-3 text-sm font-medium text-foreground hover:bg-accent"
+              >
+                <Icon name="user" />
+                {auth.user ? t('auth.signOut') : t('auth.signIn')}
+              </button>
+            )}
           </div>
         </header>
         <main className="mx-auto w-full max-w-screen-xl px-4 pt-6 pb-12 md:px-6 md:pt-8 md:pb-16">{children}</main>

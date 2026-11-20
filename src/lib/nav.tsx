@@ -28,6 +28,7 @@ export const ROUTES = {
   instance: '/instance',
   qubo: '/qubo',
   compare: '/compare',
+  run: '/run',
   settings: '/settings',
   docs: '/docs',
 } as const;

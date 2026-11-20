@@ -1,0 +1,530 @@
+'use client';
+
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { ApiError, makeApi, type Api } from '@/api/client';
+import { fetchRunFiles } from '@/api/results';
+import {
+  DEFAULT_INSTANCE_CONFIG,
+  DEFAULT_SEED,
+  ENVIRONMENTS,
+  LIMITS,
+  PHASES,
+  isTerminalStatus,
+  type AlgorithmCatalog,
+  type AlgorithmEntry,
+  type Environment,
+  type JsonSchema,
+  type PublicRun,
+  type RequestInstances,
+  type RunRequestInput,
+  type RunStatus,
+} from '@/api/types';
+import { useAuth } from '@/auth/AuthProvider';
+import { AlgoChip, Bar, Notice, PageTitle } from '@/components/bits';
+import { WidgetCard } from '@/components/WidgetCard';
+import { download } from '@/export/csv';
+import type { Key } from '@/i18n/en';
+import { useT, type Translate } from '@/i18n/useT';
+import { ROUTES, useNavigate, useQueryParam } from '@/lib/nav';
+import { useRuns } from '@/state/RunsProvider';
+
+export const ENV_LABEL: Record<Environment, string> = { matlab: 'MATLAB', python: 'Python' };
+
+const button = 'inline-flex h-9 items-center rounded-md border border-border bg-background px-3.5 text-sm font-medium text-foreground hover:bg-accent disabled:cursor-not-allowed disabled:opacity-60';
+const primary = 'inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60';
+const input = 'h-9 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground aria-[invalid=true]:border-destructive';
+
+/** The API client of the signed-in user. */
+export function useApi(): Api {
+  const { token } = useAuth();
+  return useMemo(() => makeApi(token), [token]);
+}
+
+/** Message of a failed API call: the problem detail when the server sent one. */
+export const apiMessage = (e: unknown): string => (e instanceof ApiError ? e.message : e instanceof Error ? e.message : String(e));
+
+// ---------------------------------------------------------------------------------------------------------------
+// W-80 — run form
+
+const INSTANCE_FIELDS = ['count', 'min_items', 'max_items', 'max_coefficient', 'capacity_ratio'] as const satisfies readonly (keyof RequestInstances)[];
+
+export interface RunForm {
+  environments: Environment[];
+  seed: string;
+  instances: Record<keyof RequestInstances, string>;
+  algorithms: string[];
+  /** Edited settings per algorithm, as typed (numbers as text). */
+  config: Record<string, Record<string, string | boolean>>;
+}
+
+export interface FormError {
+  /** `seed`, `instances.count`, `algorithm_config.qubo.repeats`, … */
+  path: string;
+  key: Key;
+  params?: Record<string, string | number>;
+}
+
+/** Every algorithm of the catalog once (first environment wins), reference first, then by id. */
+export function catalogAlgorithms(catalog: AlgorithmCatalog): AlgorithmEntry[] {
+  const byId = new Map<string, AlgorithmEntry>();
+  for (const env of ENVIRONMENTS) for (const a of catalog[env]?.algorithms ?? []) if (!byId.has(a.id)) byId.set(a.id, a);
+  return [...byId.values()].sort((a, b) => Number(b.reference) - Number(a.reference) || a.id.localeCompare(b.id));
+}
+
+const configSchema = (catalog: AlgorithmCatalog, id: string): JsonSchema | undefined =>
+  ENVIRONMENTS.map((env) => catalog[env]?.algorithm_schemas[id]?.config).find(Boolean);
+
+/** The editable settings of an algorithm: its top-level numbers and booleans (nested groups keep their defaults). */
+export const editableConfig = (entry: AlgorithmEntry): [string, number | boolean][] =>
+  Object.entries(entry.config).filter((e): e is [string, number | boolean] => typeof e[1] === 'number' || typeof e[1] === 'boolean');
+
+export function initialForm(catalog: AlgorithmCatalog): RunForm {
+  const algos = catalogAlgorithms(catalog);
+  return {
+    environments: ENVIRONMENTS.filter((env) => catalog[env]),
+    seed: String(DEFAULT_SEED),
+    instances: Object.fromEntries(INSTANCE_FIELDS.map((k) => [k, String(DEFAULT_INSTANCE_CONFIG[k])])) as RunForm['instances'],
+    algorithms: algos.map((a) => a.id),
+    config: Object.fromEntries(algos.map((a) => [a.id, Object.fromEntries(editableConfig(a).map(([k, v]) => [k, typeof v === 'boolean' ? v : String(v)]))])),
+  };
+}
+
+/** A number typed in a field, checked against its bounds; null = valid input missing. */
+function readNumber(
+  text: string,
+  path: string,
+  errors: FormError[],
+  { min, max, integer, exclusive }: { min: number; max: number; integer: boolean; exclusive?: boolean },
+): number | null {
+  const v = text.trim() === '' ? NaN : Number(text);
+  if (!Number.isFinite(v) || (integer && !Number.isInteger(v))) {
+    errors.push({ path, key: integer ? 'w80.err.integer' : 'w80.err.number' });
+    return null;
+  }
+  if (exclusive ? v <= min || v >= max : v < min || v > max) {
+    errors.push({ path, key: exclusive ? 'w80.err.between' : 'w80.err.range', params: { min, max } });
+    return null;
+  }
+  return v;
+}
+
+/** Validate the form (the API checks again) and build the request; only edited algorithm settings are sent. */
+export function buildRequest(form: RunForm, catalog: AlgorithmCatalog): { request: RunRequestInput | null; errors: FormError[] } {
+  const errors: FormError[] = [];
+  if (form.environments.length === 0) errors.push({ path: 'environments', key: 'w80.err.environments' });
+  const seed = readNumber(form.seed, 'seed', errors, { min: 0, max: LIMITS.maxSeed, integer: true });
+  const items = { min: 1, max: LIMITS.maxItems, integer: true };
+  const instances: Partial<RequestInstances> = {};
+  const bounds: Record<keyof RequestInstances, Parameters<typeof readNumber>[3]> = {
+    count: { min: 1, max: LIMITS.maxInstances, integer: true },
+    min_items: items,
+    max_items: items,
+    max_coefficient: { min: 1, max: LIMITS.maxCoefficient, integer: true },
+    capacity_ratio: { min: 0, max: 1, integer: false, exclusive: true },
+  };
+  for (const k of INSTANCE_FIELDS) {
+    const v = readNumber(form.instances[k], `instances.${k}`, errors, bounds[k]);
+    if (v !== null) instances[k] = v;
+  }
+  if (instances.min_items !== undefined && instances.max_items !== undefined && instances.min_items > instances.max_items)
+    errors.push({ path: 'instances.min_items', key: 'w80.err.minMax' });
+
+  const algos = catalogAlgorithms(catalog);
+  const selected = algos.filter((a) => a.reference || form.algorithms.includes(a.id));
+  if (!selected.some((a) => !a.reference)) errors.push({ path: 'algorithms', key: 'w80.err.algorithms' });
+  const algorithm_config: Record<string, Record<string, unknown>> = {};
+  for (const a of selected) {
+    const props = configSchema(catalog, a.id)?.properties ?? {};
+    for (const [k, def] of editableConfig(a)) {
+      const typed = form.config[a.id]?.[k];
+      if (typed === undefined) continue;
+      const path = `algorithm_config.${a.id}.${k}`;
+      let v: number | boolean | null;
+      if (typeof def === 'boolean') v = typed === true;
+      else {
+        const p = props[k] ?? {};
+        const integer = k === 'repeats' || p.type === 'integer' || (p.type === undefined && Number.isInteger(def));
+        v = readNumber(String(typed), path, errors, {
+          min: k === 'repeats' ? 1 : (p.minimum ?? p.exclusiveMinimum ?? -Infinity),
+          max: k === 'repeats' ? LIMITS.maxRepeats : (p.maximum ?? p.exclusiveMaximum ?? Infinity),
+          integer,
+          exclusive: k !== 'repeats' && (p.exclusiveMinimum !== undefined || p.exclusiveMaximum !== undefined),
+        });
+      }
+      if (v !== null && v !== def) (algorithm_config[a.id] ??= {})[k] = v;
+    }
+  }
+  if (errors.length > 0) return { request: null, errors };
+  return {
+    request: { environments: form.environments, seed: seed!, instances, algorithms: selected.map((a) => a.id), algorithm_config },
+    errors,
+  };
+}
+
+function Field({ label, error, children }: { label: ReactNode; error?: string; children: ReactNode }) {
+  return (
+    <label className="flex min-w-0 flex-col gap-1 text-sm text-muted-foreground">
+      <span>{label}</span>
+      {children}
+      {error && <span className="text-destructive">{error}</span>}
+    </label>
+  );
+}
+
+export function W80Form({ catalog, onSubmit, busy, submitError }: { catalog: AlgorithmCatalog; onSubmit: (r: RunRequestInput) => void; busy: boolean; submitError: string | null }) {
+  const { t } = useT();
+  const [form, setForm] = useState(() => initialForm(catalog));
+  const [errors, setErrors] = useState<FormError[]>([]);
+  const algos = catalogAlgorithms(catalog);
+  const errorAt = (path: string) => {
+    const e = errors.find((x) => x.path === path);
+    return e ? t(e.key, e.params) : undefined;
+  };
+  const toggle = <T,>(list: T[], v: T, on: boolean) => (on ? [...list, v] : list.filter((x) => x !== v));
+  const submit = () => {
+    const { request, errors: found } = buildRequest(form, catalog);
+    setErrors(found);
+    if (request) onSubmit(request);
+  };
+
+  return (
+    <WidgetCard id="W-80" kind="plain" title={t('w80.title')} subtitle={t('w80.subtitle')}>
+      <form
+        noValidate
+        className="space-y-5"
+        onSubmit={(e) => {
+          e.preventDefault();
+          submit();
+        }}
+      >
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-semibold text-foreground">{t('w80.environments')}</legend>
+          <div className="flex flex-wrap gap-4">
+            {ENVIRONMENTS.map((env) => (
+              <label key={env} className="inline-flex items-center gap-2 text-sm text-foreground">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-primary"
+                  disabled={!catalog[env]}
+                  checked={form.environments.includes(env)}
+                  onChange={(e) => setForm({ ...form, environments: toggle(form.environments, env, e.target.checked) })}
+                />
+                {ENV_LABEL[env]}
+              </label>
+            ))}
+          </div>
+          {errorAt('environments') && <p className="text-sm text-destructive">{errorAt('environments')}</p>}
+        </fieldset>
+
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-semibold text-foreground">{t('w80.instances')}</legend>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-3">
+            <Field label={t('w80.seed')} error={errorAt('seed')}>
+              <input className={input} inputMode="numeric" value={form.seed} aria-invalid={!!errorAt('seed')} onChange={(e) => setForm({ ...form, seed: e.target.value })} />
+            </Field>
+            {INSTANCE_FIELDS.map((k) => (
+              <Field key={k} label={<span className="font-mono">{k}</span>} error={errorAt(`instances.${k}`)}>
+                <input
+                  className={input}
+                  inputMode={k === 'capacity_ratio' ? 'decimal' : 'numeric'}
+                  value={form.instances[k]}
+                  aria-invalid={!!errorAt(`instances.${k}`)}
+                  onChange={(e) => setForm({ ...form, instances: { ...form.instances, [k]: e.target.value } })}
+                />
+              </Field>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-semibold text-foreground">{t('w80.algorithms')}</legend>
+          <p className="text-sm text-muted-foreground">{t('w80.algorithmsHint')}</p>
+          {errorAt('algorithms') && <p className="text-sm text-destructive">{errorAt('algorithms')}</p>}
+          <ul className="space-y-2">
+            {algos.map((a) => {
+              const on = a.reference || form.algorithms.includes(a.id);
+              return (
+                <li key={a.id} className="rounded-md border border-border px-3 py-2">
+                  <label className="flex items-center gap-2 text-sm text-foreground">
+                    <input
+                      type="checkbox"
+                      className="size-4 accent-primary"
+                      checked={on}
+                      disabled={a.reference}
+                      aria-label={a.label}
+                      onChange={(e) => setForm({ ...form, algorithms: toggle(form.algorithms, a.id, e.target.checked) })}
+                    />
+                    <AlgoChip id={a.id} />
+                    <span className="min-w-0 truncate">{a.label}</span>
+                    {a.reference && <span className="text-muted-foreground">({t('w80.reference')})</span>}
+                  </label>
+                  {on && editableConfig(a).length > 0 && (
+                    <details className="mt-2">
+                      <summary className="cursor-pointer text-sm text-muted-foreground">{t('w80.settings')}</summary>
+                      <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-3">
+                        {editableConfig(a).map(([k, def]) => {
+                          const path = `algorithm_config.${a.id}.${k}`;
+                          const value = form.config[a.id]?.[k] ?? (typeof def === 'boolean' ? def : String(def));
+                          const set = (v: string | boolean) => setForm({ ...form, config: { ...form.config, [a.id]: { ...form.config[a.id], [k]: v } } });
+                          return typeof def === 'boolean' ? (
+                            <label key={k} className="inline-flex items-center gap-2 text-sm text-foreground">
+                              <input type="checkbox" className="size-4 accent-primary" checked={value === true} onChange={(e) => set(e.target.checked)} />
+                              <span className="font-mono">{k}</span>
+                            </label>
+                          ) : (
+                            <Field key={k} label={<span className="font-mono">{k}</span>} error={errorAt(path)}>
+                              <input className={input} inputMode="decimal" value={String(value)} aria-invalid={!!errorAt(path)} onChange={(e) => set(e.target.value)} />
+                            </Field>
+                          );
+                        })}
+                      </div>
+                    </details>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </fieldset>
+
+        {errors.length > 0 && <Notice tone="critical">{t('w80.err.summary', { n: errors.length })}</Notice>}
+        {submitError && <Notice tone="critical">{submitError}</Notice>}
+        <button type="submit" className={primary} disabled={busy}>
+          {busy ? t('common.loading') : t('w80.submit')}
+        </button>
+      </form>
+    </WidgetCard>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// W-81 — live progress
+
+const seconds = (span: { start: string; end: string | null } | undefined, now: number): number | null =>
+  span ? ((span.end ? Date.parse(span.end) : now) - Date.parse(span.start)) / 1000 : null;
+
+export const statusKey = (s: RunStatus) => `status.${s}` as Key;
+
+function PhaseTimeline({ run, t, dur }: { run: PublicRun; t: Translate; dur: (s: number | null) => string }) {
+  const now = Date.now();
+  return (
+    <ol className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),1fr))] gap-2">
+      {PHASES.map((p) => {
+        const span = run.phases[p];
+        const state = !span ? 'pending' : span.end ? 'done' : isTerminalStatus(run.status) ? 'stopped' : 'active';
+        return (
+          <li
+            key={p}
+            data-phase-state={state}
+            aria-current={state === 'active' ? 'step' : undefined}
+            className={`rounded-md border px-3 py-2 text-sm ${state === 'active' ? 'border-primary' : 'border-border'} ${state === 'pending' ? 'text-muted-foreground' : 'text-foreground'}`}
+          >
+            <span className="block font-medium">
+              {state === 'done' ? '✓ ' : state === 'active' ? '● ' : ''}
+              {t(`phase.${p}` as Key)}
+            </span>
+            <span className="block text-muted-foreground tabular-nums">{span ? dur(seconds(span, now)) : '–'}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+export function W81Progress({ run, onCancel, cancelling }: { run: PublicRun; onCancel: () => void; cancelling: boolean }) {
+  const { t, f } = useT();
+  const terminal = isTerminalStatus(run.status);
+  const tone = run.status === 'succeeded' ? 'good' : run.status === 'failed' ? 'critical' : run.status === 'cancelled' ? 'warning' : 'info';
+  return (
+    <WidgetCard id="W-81" kind="plain" title={t('w81.title')} subtitle={t('w81.subtitle', { id: run.runId })}>
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Notice tone={tone}>
+            <span data-status={run.status}>{t(statusKey(run.status))}</span>
+            {run.error && ` — ${run.error.message} (${run.error.code})`}
+          </Notice>
+          {!terminal && (
+            <button type="button" className={button} onClick={onCancel} disabled={cancelling}>
+              {cancelling ? t('common.loading') : t('w81.cancel')}
+            </button>
+          )}
+        </div>
+        <PhaseTimeline run={run} t={t} dur={f.dur} />
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {run.request.environments.map((env) => {
+            const p = run.envs[env];
+            const share = p && p.instancesTotal > 0 ? p.instancesDone / p.instancesTotal : 0;
+            return (
+              <section key={env} aria-label={ENV_LABEL[env]} className="space-y-2 rounded-lg border border-border p-4">
+                <h3 className="flex items-center justify-between gap-2 text-sm font-semibold text-foreground">
+                  {ENV_LABEL[env]}
+                  <span className="font-normal text-muted-foreground">{t(`envState.${p?.state ?? 'pending'}` as Key)}</span>
+                </h3>
+                <Bar value={share} />
+                <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
+                  <dt className="text-muted-foreground">{t('w81.instances')}</dt>
+                  <dd className="text-foreground tabular-nums">
+                    {f.int(p?.instancesDone ?? 0)} / {f.int(p?.instancesTotal ?? run.request.instances.count)}
+                  </dd>
+                  <dt className="text-muted-foreground">{t('w81.current')}</dt>
+                  <dd className="text-foreground">{p?.currentAlgorithm ? <AlgoChip id={p.currentAlgorithm} /> : '–'}</dd>
+                  <dt className="text-muted-foreground">{t('w81.eta')}</dt>
+                  <dd className="text-foreground tabular-nums">{p?.etaSeconds !== null && p?.etaSeconds !== undefined && !terminal ? f.dur(p.etaSeconds) : '–'}</dd>
+                  <dt className="text-muted-foreground">{t('w81.vm')}</dt>
+                  <dd className="text-foreground">{p?.vm ? `${p.vm.type} · ${p.vm.market}` : t('w81.noVm')}</dd>
+                  <dt className="text-muted-foreground">{t('w81.processes')}</dt>
+                  <dd className="text-foreground tabular-nums">{p?.processes ?? '–'}</dd>
+                </dl>
+              </section>
+            );
+          })}
+        </div>
+      </div>
+    </WidgetCard>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// W-82 — result
+
+/** Open (load into the slots, go to Overview) or download the result files of a succeeded run; shared with W-03. */
+export function useRunResult() {
+  const api = useApi();
+  const { loadText } = useRuns();
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const act = async (runId: string, envs: Environment[], mode: 'open' | 'download') => {
+    setBusy(true);
+    setError(null);
+    try {
+      const files = await fetchRunFiles(api, runId, envs);
+      if (mode === 'download') {
+        for (const file of files) download(new Blob([file.text], { type: 'application/json' }), file.fileName);
+      } else {
+        const failed = files.map((file) => loadText(file.text, file.fileName)).find((r) => !r.ok);
+        if (failed && !failed.ok) throw new Error(`${failed.fileName}: ${failed.issues.map((i) => `${i.path} ${i.detail}`).join('; ')}`);
+        navigate(ROUTES.benchmark);
+      }
+    } catch (e) {
+      setError(apiMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return { busy, error, open: (id: string, envs: Environment[]) => act(id, envs, 'open'), download: (id: string, envs: Environment[]) => act(id, envs, 'download') };
+}
+
+function W82Result({ run }: { run: PublicRun }) {
+  const { t } = useT();
+  const result = useRunResult();
+  const envs = run.request.environments.filter((env) => run.outputs?.files[env]);
+  return (
+    <WidgetCard id="W-82" kind="plain" title={t('w82.title')} subtitle={t('w82.subtitle')}>
+      <div className="space-y-3">
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className={primary} disabled={result.busy} onClick={() => void result.open(run.runId, envs)}>
+            {t('w82.open')}
+          </button>
+          <button type="button" className={button} disabled={result.busy} onClick={() => void result.download(run.runId, envs)}>
+            {t('w82.download')}
+          </button>
+        </div>
+        {result.error && <Notice tone="critical">{result.error}</Notice>}
+      </div>
+    </WidgetCard>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Page
+
+function SignInPrompt() {
+  const { t } = useT();
+  const { signIn } = useAuth();
+  return (
+    <div className="mx-auto max-w-xl rounded-xl border border-dashed border-input bg-card px-6 py-12 text-center">
+      <p className="text-sm text-foreground">{t('auth.required')}</p>
+      <button type="button" onClick={signIn} className={`${primary} mt-4`}>
+        {t('auth.signIn')}
+      </button>
+    </div>
+  );
+}
+
+/** A watched run: first GET, then the SSE stream until a terminal status. */
+function useLiveRun(runId: string | null) {
+  const api = useApi();
+  const [run, setRun] = useState<PublicRun | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!runId) return;
+    const stop = new AbortController();
+    const update = (r: PublicRun) => setRun((current) => (current && current.runId === r.runId && current.version > r.version ? current : r));
+    api
+      .getRun(runId)
+      .then((r) => {
+        update(r);
+        if (!isTerminalStatus(r.status)) return api.watch(runId, update, stop.signal);
+      })
+      .catch((e: unknown) => !stop.signal.aborted && setError(apiMessage(e)));
+    return () => stop.abort();
+  }, [api, runId]);
+  return { run: run?.runId === runId ? run : null, error };
+}
+
+export function RunView() {
+  const { t } = useT();
+  const auth = useAuth();
+  if (!auth.enabled) return null;
+  return (
+    <div className="space-y-6">
+      <PageTitle intro={t('page.run.intro')} hint={t('page.run.hint')} />
+      {!auth.ready ? <p className="py-16 text-center text-sm text-muted-foreground">{t('common.loading')}</p> : auth.user ? <RunPanels /> : <SignInPrompt />}
+    </div>
+  );
+}
+
+function RunPanels() {
+  const { t } = useT();
+  const api = useApi();
+  const navigate = useNavigate();
+  const runId = useQueryParam('id');
+  const [catalog, setCatalog] = useState<AlgorithmCatalog | null>(null);
+  const [catalogError, setCatalogError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [cancelling, setCancelling] = useState(false);
+  const live = useLiveRun(runId);
+
+  useEffect(() => {
+    api.algorithms().then(setCatalog, (e: unknown) => setCatalogError(apiMessage(e)));
+  }, [api]);
+
+  const submit = (request: RunRequestInput) => {
+    setBusy(true);
+    setSubmitError(null);
+    api
+      .createRun(request)
+      .then((created) => navigate(`${ROUTES.run}?id=${encodeURIComponent(created.runId)}`))
+      .catch((e: unknown) => setSubmitError(apiMessage(e)))
+      .finally(() => setBusy(false));
+  };
+  const cancel = () => {
+    if (!runId) return;
+    setCancelling(true);
+    api
+      .cancelRun(runId)
+      .catch((e: unknown) => setSubmitError(apiMessage(e)))
+      .finally(() => setCancelling(false));
+  };
+
+  return (
+    <>
+      {catalogError && <Notice tone="critical">{catalogError}</Notice>}
+      {catalog ? <W80Form catalog={catalog} onSubmit={submit} busy={busy} submitError={submitError} /> : !catalogError && <p className="text-sm text-muted-foreground">{t('common.loading')}</p>}
+      {live.error && <Notice tone="critical">{live.error}</Notice>}
+      {live.run && <W81Progress run={live.run} onCancel={cancel} cancelling={cancelling} />}
+      {live.run?.status === 'succeeded' && <W82Result run={live.run} />}
+    </>
+  );
+}
