@@ -1,0 +1,34 @@
+{
+  "matlab": {
+    "algorithms": [
+      { "id": "dp", "label": "Dynamic Programming 0-1", "description": "Exact table.", "short_label": "DP", "exact": true, "reference": true, "config": { "repeats": 1 } },
+      { "id": "qubo", "label": "QUBO with Simulated Annealing", "description": "Heuristic.", "short_label": "QUBO", "exact": false, "reference": false, "config": { "repeats": 1, "steps_factor": 50, "penalty_scale": 1.5, "greedy_repair": true, "schedule": { "t0": 10 } } }
+    ],
+    "algorithm_schemas": {
+      "dp": { "entry": {}, "details": {}, "config": { "type": "object", "properties": { "repeats": { "type": "integer", "minimum": 1 } } } },
+      "qubo": {
+        "entry": {},
+        "details": {},
+        "config": {
+          "type": "object",
+          "properties": {
+            "repeats": { "type": "integer", "minimum": 1 },
+            "steps_factor": { "type": "integer", "minimum": 1, "maximum": 1000 },
+            "penalty_scale": { "type": "number", "exclusiveMinimum": 0 },
+            "greedy_repair": { "type": "boolean" }
+          }
+        }
+      }
+    }
+  },
+  "python": {
+    "algorithms": [
+      { "id": "dp", "label": "Dynamic Programming 0-1", "description": "Exact table.", "short_label": "DP", "exact": true, "reference": true, "config": { "repeats": 1 } },
+      { "id": "bnb", "label": "Branch and Bound", "description": "Exact search.", "short_label": "BnB", "exact": true, "reference": false, "config": { "repeats": 1, "max_nodes": 5000000 } }
+    ],
+    "algorithm_schemas": {
+      "dp": { "entry": {}, "details": {}, "config": {} },
+      "bnb": { "entry": {}, "details": {}, "config": { "type": "object", "properties": { "max_nodes": { "type": "integer", "minimum": 1 } } } }
+    }
+  }
+}

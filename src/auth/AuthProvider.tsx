@@ -36,14 +36,14 @@ function makeManager(): UserManager {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const enabled = serverEnabled();
-  const [manager, setManager] = useState<UserManager | null>(null);
+  // Browser only (the static prerender has no window); the manager itself is never rendered.
+  const [manager] = useState<UserManager | null>(() => (enabled && typeof window !== 'undefined' ? makeManager() : null));
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(!enabled);
 
   useEffect(() => {
-    if (!enabled) return;
-    const mgr = makeManager();
-    setManager(mgr);
+    if (!manager) return;
+    const mgr = manager;
     const url = new URL(window.location.href);
     const isCallback = url.searchParams.has('code') && url.searchParams.has('state');
     const restore = isCallback
@@ -56,7 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const onUnload = () => setUser(null);
     mgr.events.addUserUnloaded(onUnload);
     return () => mgr.events.removeUserUnloaded(onUnload);
-  }, [enabled]);
+  }, [manager]);
 
   const signIn = useCallback(() => void manager?.signinRedirect(), [manager]);
   const signOut = useCallback(() => {
@@ -67,12 +67,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [manager]);
   const token = useCallback(() => (user && !user.expired ? user.access_token : null), [user]);
 
-  const value = useMemo<AuthValue>(() => ({ enabled, ready, user, token, signIn, signOut }), [enabled, ready, user, token, signIn, signOut]);
+  const value = useMemo<AuthValue>(
+    () => ({ enabled, ready, user, token, signIn, signOut }),
+    [enabled, ready, user, token, signIn, signOut],
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 /** Outside an AuthProvider (tests of other views): the server features are off. */
-const OFF: AuthValue = { enabled: false, ready: true, user: null, token: () => null, signIn: () => undefined, signOut: () => undefined };
+const OFF: AuthValue = {
+  enabled: false,
+  ready: true,
+  user: null,
+  token: () => null,
+  signIn: () => undefined,
+  signOut: () => undefined,
+};
 
 export function useAuth(): AuthValue {
   return useContext(AuthContext) ?? OFF;

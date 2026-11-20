@@ -8,3 +8,6 @@ coverage/
 
 # delivery archive (safe to delete)
 *.tgz
+
+# local settings (see .env.local.example)
+.env*.local

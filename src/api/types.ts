@@ -9,10 +9,23 @@ export const ENVIRONMENTS = ['matlab', 'python'] as const;
 export type Environment = (typeof ENVIRONMENTS)[number];
 
 /** Run limits (Q11, decisions D3). */
-export const LIMITS = { maxInstances: 100, maxItems: 200, maxRepeats: 5, maxCoefficient: 1000, maxQueued: 5, maxSeed: 2_147_483_646 } as const;
+export const LIMITS = {
+  maxInstances: 100,
+  maxItems: 200,
+  maxRepeats: 5,
+  maxCoefficient: 1000,
+  maxQueued: 5,
+  maxSeed: 2_147_483_646,
+} as const;
 export const REFERENCE_ALGORITHM = 'dp';
 export const DEFAULT_SEED = 2026;
-export const DEFAULT_INSTANCE_CONFIG = { count: 100, min_items: 10, max_items: 48, max_coefficient: 100, capacity_ratio: 0.5 } as const;
+export const DEFAULT_INSTANCE_CONFIG = {
+  count: 100,
+  min_items: 10,
+  max_items: 48,
+  max_coefficient: 100,
+  capacity_ratio: 0.5,
+} as const;
 
 export interface RequestInstances {
   count: number;
@@ -44,7 +57,16 @@ export interface RunRequest {
   algorithm_config: Record<string, RequestAlgorithmConfig>;
 }
 
-export const RUN_STATUSES = ['queued', 'preparing', 'starting', 'running', 'formatting', 'succeeded', 'failed', 'cancelled'] as const;
+export const RUN_STATUSES = [
+  'queued',
+  'preparing',
+  'starting',
+  'running',
+  'formatting',
+  'succeeded',
+  'failed',
+  'cancelled',
+] as const;
 export type RunStatus = (typeof RUN_STATUSES)[number];
 export const TERMINAL_STATUSES: readonly RunStatus[] = ['succeeded', 'failed', 'cancelled'];
 export const isTerminalStatus = (status: RunStatus): boolean => TERMINAL_STATUSES.includes(status);
@@ -166,5 +188,11 @@ export interface JsonSchema {
  * `--describe` output of each environment, keyed by environment.
  */
 export type AlgorithmCatalog = Partial<
-  Record<Environment, { algorithms: AlgorithmEntry[]; algorithm_schemas: Record<string, { entry?: JsonSchema; config?: JsonSchema; details?: JsonSchema }> }>
+  Record<
+    Environment,
+    {
+      algorithms: AlgorithmEntry[];
+      algorithm_schemas: Record<string, { entry?: JsonSchema; config?: JsonSchema; details?: JsonSchema }>;
+    }
+  >
 >;

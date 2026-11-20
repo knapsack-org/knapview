@@ -11,7 +11,9 @@ const collect = (chunks: string[]): SseEvent[] => {
 
 describe('SSE parser', () => {
   it('reads event, id and data, ignores heartbeat comments', () => {
-    expect(collect([': heartbeat\n\nid: 3\nevent: run\ndata: {"a":1}\n\n'])).toEqual([{ event: 'run', id: '3', data: '{"a":1}' }]);
+    expect(collect([': heartbeat\n\nid: 3\nevent: run\ndata: {"a":1}\n\n'])).toEqual([
+      { event: 'run', id: '3', data: '{"a":1}' },
+    ]);
   });
 
   it('joins data lines and keeps the last id for later events', () => {
@@ -36,7 +38,8 @@ function fakeFetch(answers: (string | number)[]) {
   const impl = (async (url: string, init?: RequestInit) => {
     calls.push({ url, headers: (init?.headers ?? {}) as Record<string, string> });
     const answer = answers.shift() ?? 500;
-    if (typeof answer === 'number') return new Response('{"title":"x","status":' + answer + ',"type":"about:blank"}', { status: answer });
+    if (typeof answer === 'number')
+      return new Response('{"title":"x","status":' + answer + ',"type":"about:blank"}', { status: answer });
     return new Response(answer, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
   }) as unknown as typeof fetch;
   return { impl, calls };
@@ -44,9 +47,19 @@ function fakeFetch(answers: (string | number)[]) {
 
 describe('readSse', () => {
   it('reconnects with Last-Event-ID after the stream drops, stops at the end event', async () => {
-    const { impl, calls } = fakeFetch(['id: 1\nevent: run\ndata: 1\n\n', 503, 'id: 2\nevent: run\ndata: 2\n\nevent: end\ndata: {}\n\n']);
+    const { impl, calls } = fakeFetch([
+      'id: 1\nevent: run\ndata: 1\n\n',
+      503,
+      'id: 2\nevent: run\ndata: 2\n\nevent: end\ndata: {}\n\n',
+    ]);
     const seen: string[] = [];
-    await readSse('http://x/events', { headers: () => ({ Authorization: 'Bearer t' }), onEvent: (e) => seen.push(e.event), endEvent: 'end', retryMs: 0, fetchImpl: impl });
+    await readSse('http://x/events', {
+      headers: () => ({ Authorization: 'Bearer t' }),
+      onEvent: (e) => seen.push(e.event),
+      endEvent: 'end',
+      retryMs: 0,
+      fetchImpl: impl,
+    });
     expect(seen).toEqual(['run', 'run', 'end']);
     expect(calls).toHaveLength(3);
     expect(calls[0].headers['Last-Event-ID']).toBeUndefined();
@@ -69,13 +82,27 @@ describe('readSse', () => {
       }
       return new Response('event: end\ndata: {}\n\n', { status: 200 });
     }) as unknown as typeof fetch;
-    await readSse('http://x/events', { headers: () => ({}), onEvent: () => undefined, endEvent: 'end', retryMs: 0, heartbeatTimeoutMs: 20, fetchImpl: impl });
+    await readSse('http://x/events', {
+      headers: () => ({}),
+      onEvent: () => undefined,
+      endEvent: 'end',
+      retryMs: 0,
+      heartbeatTimeoutMs: 20,
+      fetchImpl: impl,
+    });
     expect(n).toBe(2);
   });
 
   it('gives up on a 4xx', async () => {
     const { impl } = fakeFetch([401]);
-    await expect(readSse('http://x/events', { headers: () => ({}), onEvent: () => undefined, retryMs: 0, fetchImpl: impl })).rejects.toBeInstanceOf(SseHttpError);
+    await expect(
+      readSse('http://x/events', {
+        headers: () => ({}),
+        onEvent: () => undefined,
+        retryMs: 0,
+        fetchImpl: impl,
+      }),
+    ).rejects.toBeInstanceOf(SseHttpError);
   });
 });
 
@@ -84,7 +111,15 @@ describe('API client', () => {
     const calls: [string, RequestInit | undefined][] = [];
     const impl = (async (url: string, init?: RequestInit) => {
       calls.push([url, init]);
-      return new Response(JSON.stringify({ type: 'urn:knapsack:problem:queue-full', title: 'Queue full', status: 409, detail: '5 runs are queued' }), { status: 409 });
+      return new Response(
+        JSON.stringify({
+          type: 'urn:knapsack:problem:queue-full',
+          title: 'Queue full',
+          status: 409,
+          detail: '5 runs are queued',
+        }),
+        { status: 409 },
+      );
     }) as unknown as typeof fetch;
     const api = makeApi(() => 'tok', 'http://localhost:8095/api/v1/', impl);
     const error = await api.createRun({ seed: 1 }).catch((e: unknown) => e);

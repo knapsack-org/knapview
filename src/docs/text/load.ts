@@ -115,4 +115,53 @@ export const LOAD: DocTexts = {
       ],
     },
   },
+  'W-03': {
+    en: {
+      goal: 'Which runs has the server done, and which can I open? The table lists the server runs, newest first; it is shown only when signed in.',
+      parameters: [
+        {
+          name: 'Columns',
+          value:
+            'Created, status, environments, number of instances, algorithms as chips, execution time and total time (sum of the phase durations).',
+        },
+        {
+          name: 'Sorting',
+          value: 'Every column but algorithms and actions sorts on click; created, newest first, at start.',
+        },
+        {
+          name: 'Actions',
+          value:
+            '“Progress” opens the run on the Run benchmark page; a succeeded run can also be opened in Knapview or downloaded (as in W-82).',
+        },
+      ],
+      representation: [
+        'The shared sortable table keeps the habits of the Instances page; dates and durations are formatted in the interface language.',
+        'Opening a run fills the same slots as W-01, so every analysis page works on server runs without a change.',
+      ],
+    },
+    fr: {
+      goal: 'Quels runs le serveur a-t-il faits, et lesquels puis-je ouvrir ? Le tableau liste les runs serveur, du plus récent au plus ancien ; il n’est affiché qu’une fois connecté.',
+      parameters: [
+        {
+          name: 'Colonnes',
+          value:
+            'Créé, statut, environnements, nombre d’instances, algorithmes en puces, temps d’exécution et temps total (somme des durées des phases).',
+        },
+        {
+          name: 'Tri',
+          value:
+            'Chaque colonne sauf algorithmes et actions se trie d’un clic ; au départ, par date de création, du plus récent au plus ancien.',
+        },
+        {
+          name: 'Actions',
+          value:
+            '« Progression » ouvre le run sur la page Lancer le benchmark ; un run réussi peut aussi être ouvert dans Knapview ou téléchargé (comme dans W-82).',
+        },
+      ],
+      representation: [
+        'Le tableau triable partagé reprend les habitudes de la page Instances ; dates et durées sont formatées dans la langue de l’interface.',
+        'Ouvrir un run remplit les mêmes emplacements que W-01 : toutes les pages d’analyse fonctionnent sur les runs serveur sans modification.',
+      ],
+    },
+  },
 };

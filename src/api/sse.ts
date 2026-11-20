@@ -14,7 +14,8 @@ export function createSseParser(onEvent: (e: SseEvent) => void): (chunk: string)
   let id: string | undefined;
   const line = (text: string) => {
     if (text === '') {
-      if (data.length > 0) onEvent({ event: event || 'message', data: data.join('\n'), ...(id !== undefined ? { id } : {}) });
+      if (data.length > 0)
+        onEvent({ event: event || 'message', data: data.join('\n'), ...(id !== undefined ? { id } : {}) });
       event = '';
       data = [];
       return;
@@ -85,7 +86,11 @@ export async function readSse(url: string, opts: ReadSseOptions): Promise<void> 
     try {
       arm();
       const res = await fetchImpl(url, {
-        headers: { Accept: 'text/event-stream', ...opts.headers(), ...(lastId !== undefined ? { 'Last-Event-ID': lastId } : {}) },
+        headers: {
+          Accept: 'text/event-stream',
+          ...opts.headers(),
+          ...(lastId !== undefined ? { 'Last-Event-ID': lastId } : {}),
+        },
         signal: attempt.signal,
         cache: 'no-store',
       });
