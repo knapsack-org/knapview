@@ -221,7 +221,7 @@
         "mean_wall_time_s": 0.0005757049977546558,
         "median_wall_time_s": 0.0005575499963015318,
         "max_wall_time_s": 0.0015248999698087573,
-        "mean_cpu_time_s": 0.0004375,
+        "mean_cpu_time_s": 0.00043750000000000006,
         "mean_working_memory_bytes": 200029.68,
         "median_working_memory_bytes": 175104,
         "max_working_memory_bytes": 495472,
@@ -272,7 +272,7 @@
         "mean_wall_time_s": 0.023845196000183932,
         "median_wall_time_s": 0.018242850026581436,
         "max_wall_time_s": 0.1102369999862276,
-        "mean_cpu_time_s": 0.03760416666666667,
+        "mean_cpu_time_s": 0.03760416666666668,
         "mean_working_memory_bytes": 928,
         "median_working_memory_bytes": 928,
         "max_working_memory_bytes": 1536,
@@ -337,7 +337,7 @@
             "family": "strongly_correlated",
             "count": 33,
             "num_optimal": 7,
-            "mean_gap_percent": 1.9096597593403912,
+            "mean_gap_percent": 1.9096597593403908,
             "mean_wall_time_s": 0.26354440000740753,
             "max_wall_time_s": 0.48312889999942854,
             "mean_working_memory_bytes": 16725.575757575756
@@ -388,7 +388,7 @@
             "family": "strongly_correlated",
             "count": 33,
             "num_optimal": 7,
-            "mean_gap_percent": 1.9096597593403912,
+            "mean_gap_percent": 1.9096597593403908,
             "mean_wall_time_s": 0.26466124242870137,
             "max_wall_time_s": 0.50775099999737,
             "mean_working_memory_bytes": 16725.575757575756
@@ -522,8 +522,8 @@
           "gap_percent": 0,
           "cost": {
             "repeats": 5,
-            "wall_time_s": 8.859997615218163e-05,
-            "wall_time_min_s": 8.620001608505845e-05,
+            "wall_time_s": 0.00008859997615218163,
+            "wall_time_min_s": 0.00008620001608505845,
             "cpu_time_s": 0,
             "working_memory_bytes": 25328,
             "traced_peak_memory_bytes": null,
@@ -632,9 +632,9 @@
             "raw_weight": 254,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.739996701478958e-05,
+            "build_time_s": 0.00008739996701478958,
             "solve_time_s": 0.058802500017918646,
-            "decode_time_s": 8.709996473044157e-05
+            "decode_time_s": 0.00008709996473044157
           },
           "cost_ratio_vs_reference": {
             "time": 665.8940843656546,
@@ -691,9 +691,9 @@
             "raw_weight": 254,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 6.19000056758523e-05,
+            "build_time_s": 0.0000619000056758523,
             "solve_time_s": 0.05760900001041591,
-            "decode_time_s": 4.139996599406004e-05
+            "decode_time_s": 0.00004139996599406004
           },
           "cost_ratio_vs_reference": {
             "time": 651.5938549512001,
@@ -799,8 +799,8 @@
           "gap_percent": 0,
           "cost": {
             "repeats": 5,
-            "wall_time_s": 8.080003317445517e-05,
-            "wall_time_min_s": 8.010002784430981e-05,
+            "wall_time_s": 0.00008080003317445517,
+            "wall_time_min_s": 0.00008010002784430981,
             "cpu_time_s": 0,
             "working_memory_bytes": 17672,
             "traced_peak_memory_bytes": null,
@@ -906,9 +906,9 @@
             "raw_weight": 193,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.289997301995754e-05,
+            "build_time_s": 0.00007289997301995754,
             "solve_time_s": 0.07093650003662333,
-            "decode_time_s": 4.799995804205537e-05
+            "decode_time_s": 0.00004799995804205537
           },
           "cost_ratio_vs_reference": {
             "time": 879.7521139889953,
@@ -963,9 +963,9 @@
             "raw_weight": 193,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 5.9699988923966885e-05,
+            "build_time_s": 0.000059699988923966885,
             "solve_time_s": 0.071701499982737,
-            "decode_time_s": 4.8900023102760315e-05
+            "decode_time_s": 0.000048900023102760315
           },
           "cost_ratio_vs_reference": {
             "time": 888.9959218634513,
@@ -1192,9 +1192,9 @@
             "raw_weight": 299,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.760000880807638e-05,
+            "build_time_s": 0.00007760000880807638,
             "solve_time_s": 0.07893710001371801,
-            "decode_time_s": 5.2099989261478186e-05
+            "decode_time_s": 0.000052099989261478186
           },
           "cost_ratio_vs_reference": {
             "time": 728.9022288435292,
@@ -1253,9 +1253,9 @@
             "raw_weight": 299,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 6.230000872164965e-05,
+            "build_time_s": 0.00006230000872164965,
             "solve_time_s": 0.08138440002221614,
-            "decode_time_s": 4.8099958803504705e-05
+            "decode_time_s": 0.000048099958803504705
           },
           "cost_ratio_vs_reference": {
             "time": 751.274576505781,
@@ -1482,9 +1482,9 @@
             "raw_weight": 306,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 6.490002851933241e-05,
+            "build_time_s": 0.00006490002851933241,
             "solve_time_s": 0.07701690000249073,
-            "decode_time_s": 4.610000178217888e-05
+            "decode_time_s": 0.00004610000178217888
           },
           "cost_ratio_vs_reference": {
             "time": 646.7193194825421,
@@ -1543,9 +1543,9 @@
             "raw_weight": 306,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 5.779997445642948e-05,
+            "build_time_s": 0.00005779997445642948,
             "solve_time_s": 0.07359069999074563,
-            "decode_time_s": 4.18000272475183e-05
+            "decode_time_s": 0.0000418000272475183
           },
           "cost_ratio_vs_reference": {
             "time": 617.8207389105359,
@@ -1768,9 +1768,9 @@
             "raw_weight": 297,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.41000403650105e-05,
+            "build_time_s": 0.0000741000403650105,
             "solve_time_s": 0.07298519997857511,
-            "decode_time_s": 4.250003257766366e-05
+            "decode_time_s": 0.00004250003257766366
           },
           "cost_ratio_vs_reference": {
             "time": 597.8691745934744,
@@ -1827,9 +1827,9 @@
             "raw_weight": 297,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 5.3499999921768904e-05,
+            "build_time_s": 0.000053499999921768904,
             "solve_time_s": 0.06978040002286434,
-            "decode_time_s": 4.3599982745945454e-05
+            "decode_time_s": 0.000043599982745945454
           },
           "cost_ratio_vs_reference": {
             "time": 571.5020441692867,
@@ -2064,9 +2064,9 @@
             "raw_weight": 298,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.239998714998364e-05,
+            "build_time_s": 0.00008239998714998364,
             "solve_time_s": 0.09234410000499338,
-            "decode_time_s": 5.15999854542315e-05
+            "decode_time_s": 0.0000515999854542315
           },
           "cost_ratio_vs_reference": {
             "time": 802.9418120468632,
@@ -2127,9 +2127,9 @@
             "raw_weight": 298,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 6.0699996538460255e-05,
+            "build_time_s": 0.000060699996538460255,
             "solve_time_s": 0.07491470000240952,
-            "decode_time_s": 4.6900007873773575e-05
+            "decode_time_s": 0.000046900007873773575
           },
           "cost_ratio_vs_reference": {
             "time": 651.3975466886562,
@@ -2358,9 +2358,9 @@
             "raw_weight": 289,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 6.880000000819564e-05,
+            "build_time_s": 0.00006880000000819564,
             "solve_time_s": 0.07552230003057048,
-            "decode_time_s": 4.9099966417998075e-05
+            "decode_time_s": 0.000049099966417998075
           },
           "cost_ratio_vs_reference": {
             "time": 629.9631469541798,
@@ -2419,9 +2419,9 @@
             "raw_weight": 289,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.459998596459627e-05,
+            "build_time_s": 0.00007459998596459627,
             "solve_time_s": 0.08170520002022386,
-            "decode_time_s": 4.5900000259280205e-05
+            "decode_time_s": 0.000045900000259280205
           },
           "cost_ratio_vs_reference": {
             "time": 681.4810306581244,
@@ -2642,9 +2642,9 @@
             "raw_weight": 272,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.729996625334024e-05,
+            "build_time_s": 0.00008729996625334024,
             "solve_time_s": 0.09975689998827875,
-            "decode_time_s": 4.8600020818412304e-05
+            "decode_time_s": 0.000048600020818412304
           },
           "cost_ratio_vs_reference": {
             "time": 755.767678373215,
@@ -2701,9 +2701,9 @@
             "raw_weight": 272,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 6.410002242773771e-05,
+            "build_time_s": 0.00006410002242773771,
             "solve_time_s": 0.08491679996950552,
-            "decode_time_s": 4.320003790780902e-05
+            "decode_time_s": 0.00004320003790780902
           },
           "cost_ratio_vs_reference": {
             "time": 643.2858475707991,
@@ -2940,9 +2940,9 @@
             "raw_weight": 404,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.03000114299357e-05,
+            "build_time_s": 0.0000703000114299357,
             "solve_time_s": 0.09269959997618571,
-            "decode_time_s": 4.900002386420965e-05
+            "decode_time_s": 0.00004900002386420965
           },
           "cost_ratio_vs_reference": {
             "time": 674.2679699771903,
@@ -3003,9 +3003,9 @@
             "raw_weight": 404,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 5.5100012104958296e-05,
+            "build_time_s": 0.000055100012104958296,
             "solve_time_s": 0.0863237000303343,
-            "decode_time_s": 4.6200002543628216e-05
+            "decode_time_s": 0.000046200002543628216
           },
           "cost_ratio_vs_reference": {
             "time": 627.7748690856029,
@@ -3236,9 +3236,9 @@
             "raw_weight": 440,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 6.160000339150429e-05,
+            "build_time_s": 0.00006160000339150429,
             "solve_time_s": 0.08213639998575673,
-            "decode_time_s": 4.309997893869877e-05
+            "decode_time_s": 0.00004309997893869877
           },
           "cost_ratio_vs_reference": {
             "time": 570.8431988120951,
@@ -3297,9 +3297,9 @@
             "raw_weight": 440,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 5.470000905916095e-05,
+            "build_time_s": 0.00005470000905916095,
             "solve_time_s": 0.08340960001805797,
-            "decode_time_s": 4.600000102072954e-05
+            "decode_time_s": 0.00004600000102072954
           },
           "cost_ratio_vs_reference": {
             "time": 579.6613812545469,
@@ -3540,9 +3540,9 @@
             "raw_weight": 374,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.369997911155224e-05,
+            "build_time_s": 0.00007369997911155224,
             "solve_time_s": 0.0931978999869898,
-            "decode_time_s": 4.549999721348286e-05
+            "decode_time_s": 0.00004549999721348286
           },
           "cost_ratio_vs_reference": {
             "time": 589.2374339973196,
@@ -3603,9 +3603,9 @@
             "raw_weight": 374,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 5.8699981309473515e-05,
+            "build_time_s": 0.000058699981309473515,
             "solve_time_s": 0.09549300000071526,
-            "decode_time_s": 4.6900007873773575e-05
+            "decode_time_s": 0.000046900007873773575
           },
           "cost_ratio_vs_reference": {
             "time": 603.646526593444,
@@ -3856,9 +3856,9 @@
             "raw_weight": 294,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.920002099126577e-05,
+            "build_time_s": 0.00007920002099126577,
             "solve_time_s": 0.09812249999959022,
-            "decode_time_s": 5.299999611452222e-05
+            "decode_time_s": 0.00005299999611452222
           },
           "cost_ratio_vs_reference": {
             "time": 689.1571802996838,
@@ -3923,9 +3923,9 @@
             "raw_weight": 294,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 5.7800032664090395e-05,
+            "build_time_s": 0.000057800032664090395,
             "solve_time_s": 0.09319290000712499,
-            "decode_time_s": 4.3899985030293465e-05
+            "decode_time_s": 0.000043899985030293465
           },
           "cost_ratio_vs_reference": {
             "time": 654.3584376016644,
@@ -4172,9 +4172,9 @@
             "raw_weight": 379,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 6.550003308802843e-05,
+            "build_time_s": 0.00006550003308802843,
             "solve_time_s": 0.09089379996294156,
-            "decode_time_s": 4.439998883754015e-05
+            "decode_time_s": 0.00004439998883754015
           },
           "cost_ratio_vs_reference": {
             "time": 578.2796301631109,
@@ -4237,9 +4237,9 @@
             "raw_weight": 379,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 5.520001286640763e-05,
+            "build_time_s": 0.00005520001286640763,
             "solve_time_s": 0.10402480000630021,
-            "decode_time_s": 5.329999839887023e-05
+            "decode_time_s": 0.00005329999839887023
           },
           "cost_ratio_vs_reference": {
             "time": 661.711663463519,
@@ -4474,9 +4474,9 @@
             "raw_weight": 398,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 9.210000280290842e-05,
+            "build_time_s": 0.00009210000280290842,
             "solve_time_s": 0.10331029997905716,
-            "decode_time_s": 4.650000482797623e-05
+            "decode_time_s": 0.00004650000482797623
           },
           "cost_ratio_vs_reference": {
             "time": 535.5926060610078,
@@ -4535,9 +4535,9 @@
             "raw_weight": 398,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 5.979998968541622e-05,
+            "build_time_s": 0.00005979998968541622,
             "solve_time_s": 0.09369170002173632,
-            "decode_time_s": 4.4599990360438824e-05
+            "decode_time_s": 0.000044599990360438824
           },
           "cost_ratio_vs_reference": {
             "time": 485.5781174161706,
@@ -4796,9 +4796,9 @@
             "raw_weight": 327,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.149998029693961e-05,
+            "build_time_s": 0.00008149998029693961,
             "solve_time_s": 0.10070579999592155,
-            "decode_time_s": 4.840001929551363e-05
+            "decode_time_s": 0.00004840001929551363
           },
           "cost_ratio_vs_reference": {
             "time": 648.5860120405664,
@@ -4865,9 +4865,9 @@
             "raw_weight": 327,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 5.64999645575881e-05,
+            "build_time_s": 0.0000564999645575881,
             "solve_time_s": 0.10090020002098754,
-            "decode_time_s": 4.569999873638153e-05
+            "decode_time_s": 0.00004569999873638153
           },
           "cost_ratio_vs_reference": {
             "time": 649.6503208534331,
@@ -5116,9 +5116,9 @@
             "raw_weight": 458,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 6.739998934790492e-05,
+            "build_time_s": 0.00006739998934790492,
             "solve_time_s": 0.10120600002119318,
-            "decode_time_s": 4.640000406652689e-05
+            "decode_time_s": 0.00004640000406652689
           },
           "cost_ratio_vs_reference": {
             "time": 548.3679353920197,
@@ -5181,9 +5181,9 @@
             "raw_weight": 458,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 5.730002885684371e-05,
+            "build_time_s": 0.00005730002885684371,
             "solve_time_s": 0.10059099999489263,
-            "decode_time_s": 4.640000406652689e-05
+            "decode_time_s": 0.00004640000406652689
           },
           "cost_ratio_vs_reference": {
             "time": 545.0118746141538,
@@ -5414,9 +5414,9 @@
             "raw_weight": 467,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.919996278360486e-05,
+            "build_time_s": 0.00007919996278360486,
             "solve_time_s": 0.14859540003817528,
-            "decode_time_s": 5.390000296756625e-05
+            "decode_time_s": 0.00005390000296756625
           },
           "cost_ratio_vs_reference": {
             "time": 792.9025648297225,
@@ -5473,9 +5473,9 @@
             "raw_weight": 467,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.289997301995754e-05,
+            "build_time_s": 0.00007289997301995754,
             "solve_time_s": 0.15945090004242957,
-            "decode_time_s": 4.759995499625802e-05
+            "decode_time_s": 0.00004759995499625802
           },
           "cost_ratio_vs_reference": {
             "time": 850.6936179138136,
@@ -5738,9 +5738,9 @@
             "raw_weight": 540,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 9.039998985826969e-05,
+            "build_time_s": 0.00009039998985826969,
             "solve_time_s": 0.15286550001474097,
-            "decode_time_s": 4.20999713242054e-05
+            "decode_time_s": 0.0000420999713242054
           },
           "cost_ratio_vs_reference": {
             "time": 704.8048117983275,
@@ -5807,9 +5807,9 @@
             "raw_weight": 540,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 4.970002919435501e-05,
+            "build_time_s": 0.00004970002919435501,
             "solve_time_s": 0.14886369998566806,
-            "decode_time_s": 4.229997284710407e-05
+            "decode_time_s": 0.00004229997284710407
           },
           "cost_ratio_vs_reference": {
             "time": 686.1852786876543,
@@ -6060,7 +6060,7 @@
             "raw_weight": 617,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 5.949998740106821e-05,
+            "build_time_s": 0.00005949998740106821,
             "solve_time_s": 0.1038461999851279,
             "decode_time_s": 0.00012700003571808338
           },
@@ -6125,9 +6125,9 @@
             "raw_weight": 617,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 6.839999696239829e-05,
+            "build_time_s": 0.00006839999696239829,
             "solve_time_s": 0.10715080000227317,
-            "decode_time_s": 4.689994966611266e-05
+            "decode_time_s": 0.00004689994966611266
           },
           "cost_ratio_vs_reference": {
             "time": 480.66081730123534,
@@ -6370,9 +6370,9 @@
             "raw_weight": 393,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.670001989230514e-05,
+            "build_time_s": 0.00008670001989230514,
             "solve_time_s": 0.133977799967397,
-            "decode_time_s": 5.129998316988349e-05
+            "decode_time_s": 0.00005129998316988349
           },
           "cost_ratio_vs_reference": {
             "time": 671.3508240841034,
@@ -6435,9 +6435,9 @@
             "raw_weight": 393,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 6.279995432123542e-05,
+            "build_time_s": 0.00006279995432123542,
             "solve_time_s": 0.12743670004419982,
-            "decode_time_s": 4.5199994929134846e-05
+            "decode_time_s": 0.000045199994929134846
           },
           "cost_ratio_vs_reference": {
             "time": 638.4514260293695,
@@ -6702,9 +6702,9 @@
             "raw_weight": 569,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.079997496679425e-05,
+            "build_time_s": 0.00008079997496679425,
             "solve_time_s": 0.1317501000012271,
-            "decode_time_s": 5.0200033001601696e-05
+            "decode_time_s": 0.000050200033001601696
           },
           "cost_ratio_vs_reference": {
             "time": 590.1605898480116,
@@ -6771,9 +6771,9 @@
             "raw_weight": 569,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 6.089999806135893e-05,
+            "build_time_s": 0.00006089999806135893,
             "solve_time_s": 0.15357419999781996,
-            "decode_time_s": 4.6200002543628216e-05
+            "decode_time_s": 0.000046200002543628216
           },
           "cost_ratio_vs_reference": {
             "time": 687.6979439284465,
@@ -7038,9 +7038,9 @@
             "raw_weight": 497,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.559999357908964e-05,
+            "build_time_s": 0.00007559999357908964,
             "solve_time_s": 0.12835370004177094,
-            "decode_time_s": 4.309997893869877e-05
+            "decode_time_s": 0.00004309997893869877
           },
           "cost_ratio_vs_reference": {
             "time": 550.9880611879406,
@@ -7109,7 +7109,7 @@
             "repaired": false,
             "build_time_s": 0.00012809998588636518,
             "solve_time_s": 0.1285079000517726,
-            "decode_time_s": 5.8399979025125504e-05
+            "decode_time_s": 0.000058399979025125504
           },
           "cost_ratio_vs_reference": {
             "time": 551.940891510841,
@@ -7362,9 +7362,9 @@
             "raw_weight": 509,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.82000133767724e-05,
+            "build_time_s": 0.0000782000133767724,
             "solve_time_s": 0.12954499997431412,
-            "decode_time_s": 4.120002267882228e-05
+            "decode_time_s": 0.00004120002267882228
           },
           "cost_ratio_vs_reference": {
             "time": 606.5584712021815,
@@ -7427,9 +7427,9 @@
             "raw_weight": 509,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 5.390000296756625e-05,
+            "build_time_s": 0.00005390000296756625,
             "solve_time_s": 0.12534450000384822,
-            "decode_time_s": 4.220003029331565e-05
+            "decode_time_s": 0.00004220003029331565
           },
           "cost_ratio_vs_reference": {
             "time": 586.7988824564613,
@@ -7702,7 +7702,7 @@
             "repaired": false,
             "build_time_s": 0.00012929999502375722,
             "solve_time_s": 0.13393040001392365,
-            "decode_time_s": 5.339999916031957e-05
+            "decode_time_s": 0.00005339999916031957
           },
           "cost_ratio_vs_reference": {
             "time": 633.3371617194731,
@@ -7769,9 +7769,9 @@
             "raw_weight": 470,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 6.440002471208572e-05,
+            "build_time_s": 0.00006440002471208572,
             "solve_time_s": 0.15067829994950444,
-            "decode_time_s": 4.780001472681761e-05
+            "decode_time_s": 0.00004780001472681761
           },
           "cost_ratio_vs_reference": {
             "time": 712.0401896723441,
@@ -8042,7 +8042,7 @@
             "raw_weight": 517,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.179998258128762e-05,
+            "build_time_s": 0.00008179998258128762,
             "solve_time_s": 0.13529150001704693,
             "decode_time_s": 0.00017960002878680825
           },
@@ -8111,9 +8111,9 @@
             "raw_weight": 517,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 6.0999998822808266e-05,
+            "build_time_s": 0.000060999998822808266,
             "solve_time_s": 0.12405819998821244,
-            "decode_time_s": 4.4199987314641476e-05
+            "decode_time_s": 0.000044199987314641476
           },
           "cost_ratio_vs_reference": {
             "time": 417.000675115052,
@@ -8376,9 +8376,9 @@
             "raw_weight": 527,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.360003655776381e-05,
+            "build_time_s": 0.00007360003655776381,
             "solve_time_s": 0.2135363999987021,
-            "decode_time_s": 4.499999340623617e-05
+            "decode_time_s": 0.00004499999340623617
           },
           "cost_ratio_vs_reference": {
             "time": 915.4750285676379,
@@ -8443,9 +8443,9 @@
             "raw_weight": 527,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 5.91999851167202e-05,
+            "build_time_s": 0.0000591999851167202,
             "solve_time_s": 0.19012430001748726,
-            "decode_time_s": 4.2600033339113e-05
+            "decode_time_s": 0.000042600033339113
           },
           "cost_ratio_vs_reference": {
             "time": 815.0954361109906,
@@ -8736,9 +8736,9 @@
             "raw_weight": 337,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 9.06999921426177e-05,
+            "build_time_s": 0.0000906999921426177,
             "solve_time_s": 0.14378679997753352,
-            "decode_time_s": 5.050003528594971e-05
+            "decode_time_s": 0.00005050003528594971
           },
           "cost_ratio_vs_reference": {
             "time": 728.1092861390978,
@@ -8811,9 +8811,9 @@
             "raw_weight": 337,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 6.459996802732348e-05,
+            "build_time_s": 0.00006459996802732348,
             "solve_time_s": 0.1651723000104539,
-            "decode_time_s": 4.75000124424696e-05
+            "decode_time_s": 0.0000475000124424696
           },
           "cost_ratio_vs_reference": {
             "time": 836.1285114501569,
@@ -9082,9 +9082,9 @@
             "raw_weight": 567,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.169998181983829e-05,
+            "build_time_s": 0.00008169998181983829,
             "solve_time_s": 0.1512118999962695,
-            "decode_time_s": 4.390004323795438e-05
+            "decode_time_s": 0.00004390004323795438
           },
           "cost_ratio_vs_reference": {
             "time": 549.5820594859465,
@@ -9151,9 +9151,9 @@
             "raw_weight": 567,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 5.64999645575881e-05,
+            "build_time_s": 0.0000564999645575881,
             "solve_time_s": 0.144664500025101,
-            "decode_time_s": 4.799995804205537e-05
+            "decode_time_s": 0.00004799995804205537
           },
           "cost_ratio_vs_reference": {
             "time": 525.7378328235408,
@@ -9424,9 +9424,9 @@
             "raw_weight": 576,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.379999781027436e-05,
+            "build_time_s": 0.00008379999781027436,
             "solve_time_s": 0.1595130999921821,
-            "decode_time_s": 4.45000478066504e-05
+            "decode_time_s": 0.0000445000478066504
           },
           "cost_ratio_vs_reference": {
             "time": 600.9326624737578,
@@ -9493,9 +9493,9 @@
             "raw_weight": 576,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 5.730002885684371e-05,
+            "build_time_s": 0.00005730002885684371,
             "solve_time_s": 0.1618884999770671,
-            "decode_time_s": 4.6200002543628216e-05
+            "decode_time_s": 0.000046200002543628216
           },
           "cost_ratio_vs_reference": {
             "time": 609.7474919989107,
@@ -9780,9 +9780,9 @@
             "raw_weight": 502,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.529999129474163e-05,
+            "build_time_s": 0.00007529999129474163,
             "solve_time_s": 0.17811909998999909,
-            "decode_time_s": 4.45000478066504e-05
+            "decode_time_s": 0.0000445000478066504
           },
           "cost_ratio_vs_reference": {
             "time": 732.9663154261797,
@@ -9851,9 +9851,9 @@
             "raw_weight": 502,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 5.5699958465993404e-05,
+            "build_time_s": 0.000055699958465993404,
             "solve_time_s": 0.17907360004028305,
-            "decode_time_s": 4.88999648950994e-05
+            "decode_time_s": 0.0000488999648950994
           },
           "cost_ratio_vs_reference": {
             "time": 736.8310359815267,
@@ -10144,9 +10144,9 @@
             "raw_weight": 632,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.690000347793102e-05,
+            "build_time_s": 0.00007690000347793102,
             "solve_time_s": 0.1592835999908857,
-            "decode_time_s": 5.460000829771161e-05
+            "decode_time_s": 0.00005460000829771161
           },
           "cost_ratio_vs_reference": {
             "time": 541.1935321917439,
@@ -10219,9 +10219,9 @@
             "raw_weight": 632,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 6.399996345862746e-05,
+            "build_time_s": 0.00006399996345862746,
             "solve_time_s": 0.17487660003826022,
-            "decode_time_s": 5.400000372901559e-05
+            "decode_time_s": 0.00005400000372901559
           },
           "cost_ratio_vs_reference": {
             "time": 594.0706584954642,
@@ -10506,7 +10506,7 @@
             "repaired": false,
             "build_time_s": 0.00011769996490329504,
             "solve_time_s": 0.237323000037577,
-            "decode_time_s": 6.32999581284821e-05
+            "decode_time_s": 0.0000632999581284821
           },
           "cost_ratio_vs_reference": {
             "time": 701.911906218243,
@@ -10575,9 +10575,9 @@
             "raw_weight": 460,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.14000198058784e-05,
+            "build_time_s": 0.0000714000198058784,
             "solve_time_s": 0.21815679996507242,
-            "decode_time_s": 5.2799994591623545e-05
+            "decode_time_s": 0.000052799994591623545
           },
           "cost_ratio_vs_reference": {
             "time": 645.0995565966272,
@@ -10874,7 +10874,7 @@
             "repaired": false,
             "build_time_s": 0.0001238000113517046,
             "solve_time_s": 0.22485790000064299,
-            "decode_time_s": 5.199998850002885e-05
+            "decode_time_s": 0.00005199998850002885
           },
           "cost_ratio_vs_reference": {
             "time": 677.46303865746,
@@ -10947,9 +10947,9 @@
             "raw_weight": 515,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 6.609997944906354e-05,
+            "build_time_s": 0.00006609997944906354,
             "solve_time_s": 0.18287610000697896,
-            "decode_time_s": 5.420000525191426e-05
+            "decode_time_s": 0.00005420000525191426
           },
           "cost_ratio_vs_reference": {
             "time": 550.9199802283171,
@@ -11230,9 +11230,9 @@
             "raw_weight": 637,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 9.350001346319914e-05,
+            "build_time_s": 0.00009350001346319914,
             "solve_time_s": 0.24314929998945445,
-            "decode_time_s": 5.470000905916095e-05
+            "decode_time_s": 0.00005470000905916095
           },
           "cost_ratio_vs_reference": {
             "time": 644.0624250160425,
@@ -11301,9 +11301,9 @@
             "raw_weight": 637,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 6.9500005338341e-05,
+            "build_time_s": 0.000069500005338341,
             "solve_time_s": 0.2380987000069581,
-            "decode_time_s": 5.2499992307275534e-05
+            "decode_time_s": 0.000052499992307275534
           },
           "cost_ratio_vs_reference": {
             "time": 630.6005414020835,
@@ -11576,9 +11576,9 @@
             "raw_weight": 638,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.510000770911574e-05,
+            "build_time_s": 0.00008510000770911574,
             "solve_time_s": 0.29380119999404997,
-            "decode_time_s": 6.350001785904169e-05
+            "decode_time_s": 0.00006350001785904169
           },
           "cost_ratio_vs_reference": {
             "time": 793.2313113891795,
@@ -11643,9 +11643,9 @@
             "raw_weight": 638,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 6.999995093792677e-05,
+            "build_time_s": 0.00006999995093792677,
             "solve_time_s": 0.2835948000429198,
-            "decode_time_s": 5.4500007536262274e-05
+            "decode_time_s": 0.000054500007536262274
           },
           "cost_ratio_vs_reference": {
             "time": 765.6236458197048,
@@ -11942,9 +11942,9 @@
             "raw_weight": 619,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.690002141520381e-05,
+            "build_time_s": 0.00008690002141520381,
             "solve_time_s": 0.2143633000086993,
-            "decode_time_s": 5.329999839887023e-05
+            "decode_time_s": 0.00005329999839887023
           },
           "cost_ratio_vs_reference": {
             "time": 552.8995047698029,
@@ -12017,9 +12017,9 @@
             "raw_weight": 619,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 6.560003384947777e-05,
+            "build_time_s": 0.00006560003384947777,
             "solve_time_s": 0.21426109998719767,
-            "decode_time_s": 5.4500007536262274e-05
+            "decode_time_s": 0.000054500007536262274
           },
           "cost_ratio_vs_reference": {
             "time": 552.583782955026,
@@ -12314,7 +12314,7 @@
             "raw_weight": 438,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.98000255599618e-05,
+            "build_time_s": 0.0000798000255599618,
             "solve_time_s": 0.24570229998789728,
             "decode_time_s": 0.00013840000610798597
           },
@@ -12391,7 +12391,7 @@
             "repaired": false,
             "build_time_s": 0.00014350004494190216,
             "solve_time_s": 0.249031399958767,
-            "decode_time_s": 5.740002961829305e-05
+            "decode_time_s": 0.00005740002961829305
           },
           "cost_ratio_vs_reference": {
             "time": 741.1703843644149,
@@ -12678,9 +12678,9 @@
             "raw_weight": 568,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.160003926604986e-05,
+            "build_time_s": 0.00008160003926604986,
             "solve_time_s": 0.2514448000001721,
-            "decode_time_s": 5.420000525191426e-05
+            "decode_time_s": 0.00005420000525191426
           },
           "cost_ratio_vs_reference": {
             "time": 643.8103770792892,
@@ -12749,9 +12749,9 @@
             "raw_weight": 568,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.730000652372837e-05,
+            "build_time_s": 0.00007730000652372837,
             "solve_time_s": 0.26383710000663996,
-            "decode_time_s": 5.329999839887023e-05
+            "decode_time_s": 0.00005329999839887023
           },
           "cost_ratio_vs_reference": {
             "time": 675.5071524077015,
@@ -13066,7 +13066,7 @@
             "repaired": false,
             "build_time_s": 0.00010679999832063913,
             "solve_time_s": 0.25067109998781234,
-            "decode_time_s": 5.949998740106821e-05
+            "decode_time_s": 0.00005949998740106821
           },
           "cost_ratio_vs_reference": {
             "time": 614.1235846170484,
@@ -13143,9 +13143,9 @@
             "raw_weight": 626,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.420004112645984e-05,
+            "build_time_s": 0.00007420004112645984,
             "solve_time_s": 0.2333748999517411,
-            "decode_time_s": 5.4500007536262274e-05
+            "decode_time_s": 0.000054500007536262274
           },
           "cost_ratio_vs_reference": {
             "time": 571.6628773505528,
@@ -13460,9 +13460,9 @@
             "raw_weight": 538,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.9599983766675e-05,
+            "build_time_s": 0.000089599983766675,
             "solve_time_s": 0.19250299996929243,
-            "decode_time_s": 5.5500015150755644e-05
+            "decode_time_s": 0.000055500015150755644
           },
           "cost_ratio_vs_reference": {
             "time": 511.8708631233914,
@@ -13541,9 +13541,9 @@
             "raw_weight": 538,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 6.819999543949962e-05,
+            "build_time_s": 0.00006819999543949962,
             "solve_time_s": 0.1932519000256434,
-            "decode_time_s": 5.4500007536262274e-05
+            "decode_time_s": 0.000054500007536262274
           },
           "cost_ratio_vs_reference": {
             "time": 513.8015219354263,
@@ -13820,7 +13820,7 @@
             "repaired": false,
             "build_time_s": 0.00010350003140047193,
             "solve_time_s": 0.3408476000186056,
-            "decode_time_s": 6.160000339150429e-05
+            "decode_time_s": 0.00006160000339150429
           },
           "cost_ratio_vs_reference": {
             "time": 881.6868387494443,
@@ -13889,7 +13889,7 @@
             "repaired": false,
             "build_time_s": 0.00010530004510655999,
             "solve_time_s": 0.299511999997776,
-            "decode_time_s": 5.420000525191426e-05
+            "decode_time_s": 0.00005420000525191426
           },
           "cost_ratio_vs_reference": {
             "time": 774.8070655486222,
@@ -14210,9 +14210,9 @@
             "raw_weight": 575,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.900003740563989e-05,
+            "build_time_s": 0.00008900003740563989,
             "solve_time_s": 0.24761249998118728,
-            "decode_time_s": 6.230000872164965e-05
+            "decode_time_s": 0.00006230000872164965
           },
           "cost_ratio_vs_reference": {
             "time": 577.1854838239495,
@@ -14291,9 +14291,9 @@
             "raw_weight": 575,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.03000114299357e-05,
+            "build_time_s": 0.0000703000114299357,
             "solve_time_s": 0.2579552999814041,
-            "decode_time_s": 6.19000056758523e-05
+            "decode_time_s": 0.0000619000056758523
           },
           "cost_ratio_vs_reference": {
             "time": 601.2348693622254,
@@ -14606,7 +14606,7 @@
             "repaired": false,
             "build_time_s": 0.00010189996100962162,
             "solve_time_s": 0.22156289999838918,
-            "decode_time_s": 6.230000872164965e-05
+            "decode_time_s": 0.00006230000872164965
           },
           "cost_ratio_vs_reference": {
             "time": 489.29874631337583,
@@ -14683,9 +14683,9 @@
             "raw_weight": 563,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 9.26000066101551e-05,
+            "build_time_s": 0.0000926000066101551,
             "solve_time_s": 0.25544559996342286,
-            "decode_time_s": 6.130000110715628e-05
+            "decode_time_s": 0.00006130000110715628
           },
           "cost_ratio_vs_reference": {
             "time": 564.0372697268671,
@@ -14990,9 +14990,9 @@
             "raw_weight": 700,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 9.190000128000975e-05,
+            "build_time_s": 0.00009190000128000975,
             "solve_time_s": 0.29803820000961423,
-            "decode_time_s": 5.6800025049597025e-05
+            "decode_time_s": 0.000056800025049597025
           },
           "cost_ratio_vs_reference": {
             "time": 610.604635303495,
@@ -15065,7 +15065,7 @@
             "raw_weight": 700,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.509998977184296e-05,
+            "build_time_s": 0.00007509998977184296,
             "solve_time_s": 0.3387720000464469,
             "decode_time_s": 0.00012799998512491584
           },
@@ -15396,9 +15396,9 @@
             "raw_weight": 645,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 9.879999561235309e-05,
+            "build_time_s": 0.00009879999561235309,
             "solve_time_s": 0.30562739999732,
-            "decode_time_s": 5.4100004490464926e-05
+            "decode_time_s": 0.000054100004490464926
           },
           "cost_ratio_vs_reference": {
             "time": 544.8076218544736,
@@ -15479,9 +15479,9 @@
             "raw_weight": 645,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 6.800005212426186e-05,
+            "build_time_s": 0.00006800005212426186,
             "solve_time_s": 0.26158219994977117,
-            "decode_time_s": 5.150004290044308e-05
+            "decode_time_s": 0.00005150004290044308
           },
           "cost_ratio_vs_reference": {
             "time": 466.2792010005123,
@@ -15808,9 +15808,9 @@
             "raw_weight": 637,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.219998562708497e-05,
+            "build_time_s": 0.00008219998562708497,
             "solve_time_s": 0.2436355000245385,
-            "decode_time_s": 5.659996531903744e-05
+            "decode_time_s": 0.00005659996531903744
           },
           "cost_ratio_vs_reference": {
             "time": 548.4722054168611,
@@ -15889,9 +15889,9 @@
             "raw_weight": 637,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.469998672604561e-05,
+            "build_time_s": 0.00007469998672604561,
             "solve_time_s": 0.2577670000027865,
-            "decode_time_s": 5.470000905916095e-05
+            "decode_time_s": 0.00005470000905916095
           },
           "cost_ratio_vs_reference": {
             "time": 580.2436332998623,
@@ -16192,7 +16192,7 @@
             "repaired": false,
             "build_time_s": 0.00010199996177107096,
             "solve_time_s": 0.259861099999398,
-            "decode_time_s": 5.5100012104958296e-05
+            "decode_time_s": 0.000055100012104958296
           },
           "cost_ratio_vs_reference": {
             "time": 537.9377174433569,
@@ -16265,9 +16265,9 @@
             "raw_weight": 672,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 6.849999772384763e-05,
+            "build_time_s": 0.00006849999772384763,
             "solve_time_s": 0.25804689998039976,
-            "decode_time_s": 5.6500022765249014e-05
+            "decode_time_s": 0.000056500022765249014
           },
           "cost_ratio_vs_reference": {
             "time": 534.1207957037594,
@@ -16596,9 +16596,9 @@
             "raw_weight": 618,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 9.250000584870577e-05,
+            "build_time_s": 0.00009250000584870577,
             "solve_time_s": 0.2426411000196822,
-            "decode_time_s": 6.589997792616487e-05
+            "decode_time_s": 0.00006589997792616487
           },
           "cost_ratio_vs_reference": {
             "time": 534.7318180198421,
@@ -16677,9 +16677,9 @@
             "raw_weight": 618,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 9.059999138116837e-05,
+            "build_time_s": 0.00009059999138116837,
             "solve_time_s": 0.32474509999156,
-            "decode_time_s": 7.280003046616912e-05
+            "decode_time_s": 0.00007280003046616912
           },
           "cost_ratio_vs_reference": {
             "time": 715.5541177468904,
@@ -17000,9 +17000,9 @@
             "raw_weight": 754,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.180004078894854e-05,
+            "build_time_s": 0.00008180004078894854,
             "solve_time_s": 0.2969312999630347,
-            "decode_time_s": 6.510003004223108e-05
+            "decode_time_s": 0.00006510003004223108
           },
           "cost_ratio_vs_reference": {
             "time": 405.1131734239089,
@@ -17081,9 +17081,9 @@
             "raw_weight": 754,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.089997572824359e-05,
+            "build_time_s": 0.00008089997572824359,
             "solve_time_s": 0.3226241000229493,
-            "decode_time_s": 6.429996574297547e-05
+            "decode_time_s": 0.00006429996574297547
           },
           "cost_ratio_vs_reference": {
             "time": 440.130899299635,
@@ -17398,7 +17398,7 @@
             "repaired": false,
             "build_time_s": 0.00012830004561692476,
             "solve_time_s": 0.3617120999842882,
-            "decode_time_s": 6.639998173341155e-05
+            "decode_time_s": 0.00006639998173341155
           },
           "cost_ratio_vs_reference": {
             "time": 637.877849164401,
@@ -17471,9 +17471,9 @@
             "raw_weight": 642,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.189998334273696e-05,
+            "build_time_s": 0.00008189998334273696,
             "solve_time_s": 0.35290310002164915,
-            "decode_time_s": 6.86999992467463e-05
+            "decode_time_s": 0.0000686999992467463
           },
           "cost_ratio_vs_reference": {
             "time": 622.2740427691909,
@@ -17812,7 +17812,7 @@
             "repaired": false,
             "build_time_s": 0.0001233000075444579,
             "solve_time_s": 0.2820162999560125,
-            "decode_time_s": 6.200000643730164e-05
+            "decode_time_s": 0.00006200000643730164
           },
           "cost_ratio_vs_reference": {
             "time": 439.330322313142,
@@ -17893,9 +17893,9 @@
             "raw_weight": 745,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.889996049925685e-05,
+            "build_time_s": 0.00007889996049925685,
             "solve_time_s": 0.3306014999980107,
-            "decode_time_s": 8.09000339359045e-05
+            "decode_time_s": 0.0000809000339359045
           },
           "cost_ratio_vs_reference": {
             "time": 514.9277691316004,
@@ -18228,7 +18228,7 @@
             "repaired": false,
             "build_time_s": 0.00016870000399649143,
             "solve_time_s": 0.30068539996864274,
-            "decode_time_s": 5.440000677481294e-05
+            "decode_time_s": 0.00005440000677481294
           },
           "cost_ratio_vs_reference": {
             "time": 348.74041305516425,
@@ -18309,9 +18309,9 @@
             "raw_weight": 688,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 6.839999696239829e-05,
+            "build_time_s": 0.00006839999696239829,
             "solve_time_s": 0.3076909999945201,
-            "decode_time_s": 5.420000525191426e-05
+            "decode_time_s": 0.00005420000525191426
           },
           "cost_ratio_vs_reference": {
             "time": 356.74539635680344,
@@ -18626,9 +18626,9 @@
             "raw_weight": 794,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.50000069476664e-05,
+            "build_time_s": 0.0000850000069476664,
             "solve_time_s": 0.3169335999991745,
-            "decode_time_s": 6.639998173341155e-05
+            "decode_time_s": 0.00006639998173341155
           },
           "cost_ratio_vs_reference": {
             "time": 580.1435840007531,
@@ -18705,9 +18705,9 @@
             "raw_weight": 794,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.099995855242014e-05,
+            "build_time_s": 0.00007099995855242014,
             "solve_time_s": 0.3283822000375949,
-            "decode_time_s": 5.460000829771161e-05
+            "decode_time_s": 0.00005460000829771161
           },
           "cost_ratio_vs_reference": {
             "time": 601.0396676775091,
@@ -19044,9 +19044,9 @@
             "raw_weight": 819,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 9.55999712459743e-05,
+            "build_time_s": 0.0000955999712459743,
             "solve_time_s": 0.27763889997731894,
-            "decode_time_s": 6.9500005338341e-05
+            "decode_time_s": 0.000069500005338341
           },
           "cost_ratio_vs_reference": {
             "time": 463.51216029266584,
@@ -19125,9 +19125,9 @@
             "raw_weight": 819,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.73999490775168e-05,
+            "build_time_s": 0.0000773999490775168,
             "solve_time_s": 0.3044462000252679,
-            "decode_time_s": 5.500001134350896e-05
+            "decode_time_s": 0.00005500001134350896
           },
           "cost_ratio_vs_reference": {
             "time": 508.1766563594246,
@@ -19472,9 +19472,9 @@
             "raw_weight": 736,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.810003055259585e-05,
+            "build_time_s": 0.00008810003055259585,
             "solve_time_s": 0.29893049999373034,
-            "decode_time_s": 5.329999839887023e-05
+            "decode_time_s": 0.00005329999839887023
           },
           "cost_ratio_vs_reference": {
             "time": 554.489644291176,
@@ -19559,9 +19559,9 @@
             "raw_weight": 736,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 6.649998249486089e-05,
+            "build_time_s": 0.00006649998249486089,
             "solve_time_s": 0.28737769997678697,
-            "decode_time_s": 5.830003647133708e-05
+            "decode_time_s": 0.00005830003647133708
           },
           "cost_ratio_vs_reference": {
             "time": 533.0454460057014,
@@ -19876,9 +19876,9 @@
             "raw_weight": 832,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.690002141520381e-05,
+            "build_time_s": 0.00008690002141520381,
             "solve_time_s": 0.3227537000202574,
-            "decode_time_s": 5.4800009820610285e-05
+            "decode_time_s": 0.000054800009820610285
           },
           "cost_ratio_vs_reference": {
             "time": 562.7699511118545,
@@ -19949,9 +19949,9 @@
             "raw_weight": 832,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.199996616691351e-05,
+            "build_time_s": 0.00007199996616691351,
             "solve_time_s": 0.32443450001301244,
-            "decode_time_s": 5.8399979025125504e-05
+            "decode_time_s": 0.000058399979025125504
           },
           "cost_ratio_vs_reference": {
             "time": 565.6770616066917,
@@ -20300,7 +20300,7 @@
             "repaired": false,
             "build_time_s": 0.00011929997708648443,
             "solve_time_s": 0.2924032000009902,
-            "decode_time_s": 6.769999163225293e-05
+            "decode_time_s": 0.00006769999163225293
           },
           "cost_ratio_vs_reference": {
             "time": 528.3762843417826,
@@ -20383,9 +20383,9 @@
             "raw_weight": 740,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.750000804662704e-05,
+            "build_time_s": 0.00007750000804662704,
             "solve_time_s": 0.295339000003878,
-            "decode_time_s": 5.859998054802418e-05
+            "decode_time_s": 0.00005859998054802418
           },
           "cost_ratio_vs_reference": {
             "time": 533.5886351912276,
@@ -20728,7 +20728,7 @@
             "repaired": false,
             "build_time_s": 0.00017640000442042947,
             "solve_time_s": 0.3430576999671757,
-            "decode_time_s": 5.339999916031957e-05
+            "decode_time_s": 0.00005339999916031957
           },
           "cost_ratio_vs_reference": {
             "time": 301.0694528209378,
@@ -20811,9 +20811,9 @@
             "raw_weight": 828,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.019995246082544e-05,
+            "build_time_s": 0.00007019995246082544,
             "solve_time_s": 0.3576335000107065,
-            "decode_time_s": 5.660002352669835e-05
+            "decode_time_s": 0.00005660002352669835
           },
           "cost_ratio_vs_reference": {
             "time": 313.76146354772703,
@@ -21132,9 +21132,9 @@
             "raw_weight": 796,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 9.360001422464848e-05,
+            "build_time_s": 0.00009360001422464848,
             "solve_time_s": 0.33202269999310374,
-            "decode_time_s": 5.5299955420196056e-05
+            "decode_time_s": 0.000055299955420196056
           },
           "cost_ratio_vs_reference": {
             "time": 586.2032741526353,
@@ -21207,9 +21207,9 @@
             "raw_weight": 796,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.289997301995754e-05,
+            "build_time_s": 0.00007289997301995754,
             "solve_time_s": 0.31531590002123266,
-            "decode_time_s": 5.370000144466758e-05
+            "decode_time_s": 0.00005370000144466758
           },
           "cost_ratio_vs_reference": {
             "time": 556.6790112031514,
@@ -21572,9 +21572,9 @@
             "raw_weight": 769,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.149998029693961e-05,
+            "build_time_s": 0.00008149998029693961,
             "solve_time_s": 0.2643187000066973,
-            "decode_time_s": 5.3800002206116915e-05
+            "decode_time_s": 0.000053800002206116915
           },
           "cost_ratio_vs_reference": {
             "time": 437.364970019734,
@@ -21661,9 +21661,9 @@
             "raw_weight": 769,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 6.849999772384763e-05,
+            "build_time_s": 0.00006849999772384763,
             "solve_time_s": 0.32973280001897365,
-            "decode_time_s": 8.520000847056508e-05
+            "decode_time_s": 0.00008520000847056508
           },
           "cost_ratio_vs_reference": {
             "time": 545.5829282043596,
@@ -22030,9 +22030,9 @@
             "raw_weight": 696,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.60999571159482e-05,
+            "build_time_s": 0.0000860999571159482,
             "solve_time_s": 0.3119453000253998,
-            "decode_time_s": 5.189998773857951e-05
+            "decode_time_s": 0.00005189998773857951
           },
           "cost_ratio_vs_reference": {
             "time": 300.5040461778538,
@@ -22123,9 +22123,9 @@
             "raw_weight": 696,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 6.67999847792089e-05,
+            "build_time_s": 0.0000667999847792089,
             "solve_time_s": 0.29796200001146644,
-            "decode_time_s": 5.800003418698907e-05
+            "decode_time_s": 0.00005800003418698907
           },
           "cost_ratio_vs_reference": {
             "time": 287.0274429563798,
@@ -22452,9 +22452,9 @@
             "raw_weight": 907,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.420000085607171e-05,
+            "build_time_s": 0.00008420000085607171,
             "solve_time_s": 0.4079542000545189,
-            "decode_time_s": 6.019999273121357e-05
+            "decode_time_s": 0.00006019999273121357
           },
           "cost_ratio_vs_reference": {
             "time": 636.4970437733961,
@@ -22533,9 +22533,9 @@
             "raw_weight": 907,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.700000423938036e-05,
+            "build_time_s": 0.00007700000423938036,
             "solve_time_s": 0.40514580003218725,
-            "decode_time_s": 5.219999002292752e-05
+            "decode_time_s": 0.00005219999002292752
           },
           "cost_ratio_vs_reference": {
             "time": 632.0878110505956,
@@ -22906,7 +22906,7 @@
             "repaired": false,
             "build_time_s": 0.00011659995652735233,
             "solve_time_s": 0.42039980000117794,
-            "decode_time_s": 6.859999848529696e-05
+            "decode_time_s": 0.00006859999848529696
           },
           "cost_ratio_vs_reference": {
             "time": 725.4389556433122,
@@ -22993,9 +22993,9 @@
             "raw_weight": 750,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.200002437457442e-05,
+            "build_time_s": 0.00007200002437457442,
             "solve_time_s": 0.2980424999841489,
-            "decode_time_s": 5.540001438930631e-05
+            "decode_time_s": 0.00005540001438930631
           },
           "cost_ratio_vs_reference": {
             "time": 514.300456344856,
@@ -23344,9 +23344,9 @@
             "raw_weight": 809,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 9.190000128000975e-05,
+            "build_time_s": 0.00009190000128000975,
             "solve_time_s": 0.37491190002765507,
-            "decode_time_s": 5.360000068321824e-05
+            "decode_time_s": 0.00005360000068321824
           },
           "cost_ratio_vs_reference": {
             "time": 599.3172584414592,
@@ -23429,9 +23429,9 @@
             "raw_weight": 809,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.300003198906779e-05,
+            "build_time_s": 0.00007300003198906779,
             "solve_time_s": 0.3865902000106871,
-            "decode_time_s": 5.4100004490464926e-05
+            "decode_time_s": 0.000054100004490464926
           },
           "cost_ratio_vs_reference": {
             "time": 617.793456714979,
@@ -23780,9 +23780,9 @@
             "raw_weight": 907,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 9.159999899566174e-05,
+            "build_time_s": 0.00009159999899566174,
             "solve_time_s": 0.38804319995688275,
-            "decode_time_s": 5.329999839887023e-05
+            "decode_time_s": 0.00005329999839887023
           },
           "cost_ratio_vs_reference": {
             "time": 567.9754006854282,
@@ -23863,9 +23863,9 @@
             "raw_weight": 907,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 6.930000381544232e-05,
+            "build_time_s": 0.00006930000381544232,
             "solve_time_s": 0.3865567999891937,
-            "decode_time_s": 6.500002928078175e-05
+            "decode_time_s": 0.00006500002928078175
           },
           "cost_ratio_vs_reference": {
             "time": 565.7853495708431,
@@ -24230,7 +24230,7 @@
             "raw_weight": 969,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.889997843652964e-05,
+            "build_time_s": 0.00008889997843652964,
             "solve_time_s": 0.32838770002126694,
             "decode_time_s": 0.00019639998208731413
           },
@@ -24317,9 +24317,9 @@
             "raw_weight": 969,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.339999476447701e-05,
+            "build_time_s": 0.00008339999476447701,
             "solve_time_s": 0.28148060000967234,
-            "decode_time_s": 6.130000110715628e-05
+            "decode_time_s": 0.00006130000110715628
           },
           "cost_ratio_vs_reference": {
             "time": 352.58776958480547,
@@ -24678,9 +24678,9 @@
             "raw_weight": 759,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 9.029998909682035e-05,
+            "build_time_s": 0.00009029998909682035,
             "solve_time_s": 0.43567299999995157,
-            "decode_time_s": 5.1499984692782164e-05
+            "decode_time_s": 0.000051499984692782164
           },
           "cost_ratio_vs_reference": {
             "time": 634.9576161045269,
@@ -24767,9 +24767,9 @@
             "raw_weight": 759,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 6.619998021051288e-05,
+            "build_time_s": 0.00006619998021051288,
             "solve_time_s": 0.36113139998633415,
-            "decode_time_s": 6.120000034570694e-05
+            "decode_time_s": 0.00006120000034570694
           },
           "cost_ratio_vs_reference": {
             "time": 526.3416468358657,
@@ -25111,9 +25111,9 @@
             "raw_weight": 1154,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.929998148232698e-05,
+            "build_time_s": 0.00008929998148232698,
             "solve_time_s": 0.3289548000320792,
-            "decode_time_s": 5.989999044686556e-05
+            "decode_time_s": 0.00005989999044686556
           },
           "cost_ratio_vs_reference": {
             "time": 398.6517683679153,
@@ -25192,9 +25192,9 @@
             "raw_weight": 1154,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.319997530430555e-05,
+            "build_time_s": 0.00007319997530430555,
             "solve_time_s": 0.4286300999810919,
-            "decode_time_s": 6.960000609979033e-05
+            "decode_time_s": 0.00006960000609979033
           },
           "cost_ratio_vs_reference": {
             "time": 519.3788758927501,
@@ -25573,7 +25573,7 @@
             "repaired": false,
             "build_time_s": 0.00010520004434511065,
             "solve_time_s": 0.3194233999820426,
-            "decode_time_s": 7.870001718401909e-05
+            "decode_time_s": 0.00007870001718401909
           },
           "cost_ratio_vs_reference": {
             "time": 349.60834303036614,
@@ -25662,7 +25662,7 @@
             "repaired": false,
             "build_time_s": 0.0001002000062726438,
             "solve_time_s": 0.3052437999867834,
-            "decode_time_s": 5.3499999921768904e-05
+            "decode_time_s": 0.000053499999921768904
           },
           "cost_ratio_vs_reference": {
             "time": 334.04692952193574,
@@ -26035,9 +26035,9 @@
             "raw_weight": 892,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.82000133767724e-05,
+            "build_time_s": 0.0000782000133767724,
             "solve_time_s": 0.4099696999765001,
-            "decode_time_s": 6.78999931551516e-05
+            "decode_time_s": 0.0000678999931551516
           },
           "cost_ratio_vs_reference": {
             "time": 578.5558032809283,
@@ -26130,7 +26130,7 @@
             "repaired": false,
             "build_time_s": 0.0001343999756500125,
             "solve_time_s": 0.35187380004208535,
-            "decode_time_s": 5.889998283237219e-05
+            "decode_time_s": 0.00005889998283237219
           },
           "cost_ratio_vs_reference": {
             "time": 496.67090936396164,
@@ -26483,9 +26483,9 @@
             "raw_weight": 856,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.869997691363096e-05,
+            "build_time_s": 0.00008869997691363096,
             "solve_time_s": 0.4835461000329815,
-            "decode_time_s": 6.140000186860561e-05
+            "decode_time_s": 0.00006140000186860561
           },
           "cost_ratio_vs_reference": {
             "time": 587.3246829887472,
@@ -26566,9 +26566,9 @@
             "raw_weight": 856,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.780001033097506e-05,
+            "build_time_s": 0.00007780001033097506,
             "solve_time_s": 0.5485658000106923,
-            "decode_time_s": 5.329999839887023e-05
+            "decode_time_s": 0.00005329999839887023
           },
           "cost_ratio_vs_reference": {
             "time": 666.2427271519379,
@@ -26963,9 +26963,9 @@
             "raw_weight": 776,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.550001075491309e-05,
+            "build_time_s": 0.00008550001075491309,
             "solve_time_s": 0.3278058000141755,
-            "decode_time_s": 5.789997521787882e-05
+            "decode_time_s": 0.00005789997521787882
           },
           "cost_ratio_vs_reference": {
             "time": 505.58193950943513,
@@ -27060,9 +27060,9 @@
             "raw_weight": 776,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.499998901039362e-05,
+            "build_time_s": 0.00007499998901039362,
             "solve_time_s": 0.3311970999930054,
-            "decode_time_s": 5.89000410400331e-05
+            "decode_time_s": 0.0000589000410400331
           },
           "cost_ratio_vs_reference": {
             "time": 510.79713916566266,
@@ -27445,9 +27445,9 @@
             "raw_weight": 954,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 9.280000813305378e-05,
+            "build_time_s": 0.00009280000813305378,
             "solve_time_s": 0.3812650000327267,
-            "decode_time_s": 5.709996912628412e-05
+            "decode_time_s": 0.00005709996912628412
           },
           "cost_ratio_vs_reference": {
             "time": 462.1795722918274,
@@ -27540,9 +27540,9 @@
             "raw_weight": 954,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.119996007531881e-05,
+            "build_time_s": 0.00007119996007531881,
             "solve_time_s": 0.4096947000361979,
-            "decode_time_s": 6.049999501556158e-05
+            "decode_time_s": 0.00006049999501556158
           },
           "cost_ratio_vs_reference": {
             "time": 496.60584160040105,
@@ -27879,9 +27879,9 @@
             "raw_weight": 854,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.940004045143723e-05,
+            "build_time_s": 0.00008940004045143723,
             "solve_time_s": 0.465726199967321,
-            "decode_time_s": 6.250001024454832e-05
+            "decode_time_s": 0.00006250001024454832
           },
           "cost_ratio_vs_reference": {
             "time": 622.5454349529384,
@@ -27960,9 +27960,9 @@
             "raw_weight": 854,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.259998867288232e-05,
+            "build_time_s": 0.00008259998867288232,
             "solve_time_s": 0.39080390002345666,
-            "decode_time_s": 5.490001058205962e-05
+            "decode_time_s": 0.00005490001058205962
           },
           "cost_ratio_vs_reference": {
             "time": 522.3983203776436,
@@ -28345,9 +28345,9 @@
             "raw_weight": 1090,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.47000046633184e-05,
+            "build_time_s": 0.0000847000046633184,
             "solve_time_s": 0.3078357999911532,
-            "decode_time_s": 5.7500030379742384e-05
+            "decode_time_s": 0.000057500030379742384
           },
           "cost_ratio_vs_reference": {
             "time": 397.77837179877605,
@@ -28436,9 +28436,9 @@
             "raw_weight": 1090,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.650000043213367e-05,
+            "build_time_s": 0.00007650000043213367,
             "solve_time_s": 0.32788280001841486,
-            "decode_time_s": 5.7299970649182796e-05
+            "decode_time_s": 0.000057299970649182796
           },
           "cost_ratio_vs_reference": {
             "time": 423.65813362773696,
@@ -28833,7 +28833,7 @@
             "repaired": false,
             "build_time_s": 0.00010819995077326894,
             "solve_time_s": 0.3717977000051178,
-            "decode_time_s": 6.370001938194036e-05
+            "decode_time_s": 0.00006370001938194036
           },
           "cost_ratio_vs_reference": {
             "time": 465.69706270636925,
@@ -28930,9 +28930,9 @@
             "raw_weight": 903,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.099997648969293e-05,
+            "build_time_s": 0.00008099997648969293,
             "solve_time_s": 0.3988014000351541,
-            "decode_time_s": 9.159999899566174e-05
+            "decode_time_s": 0.00009159999899566174
           },
           "cost_ratio_vs_reference": {
             "time": 499.50477549862535,
@@ -29300,9 +29300,9 @@
             "raw_weight": 1001,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.450000314041972e-05,
+            "build_time_s": 0.00008450000314041972,
             "solve_time_s": 0.440673400007654,
-            "decode_time_s": 6.250001024454832e-05
+            "decode_time_s": 0.00006250001024454832
           },
           "cost_ratio_vs_reference": {
             "time": 289.09588087175376,
@@ -29387,7 +29387,7 @@
             "repaired": false,
             "build_time_s": 0.0001583000412210822,
             "solve_time_s": 0.4365965999895707,
-            "decode_time_s": 5.8699981309473515e-05
+            "decode_time_s": 0.000058699981309473515
           },
           "cost_ratio_vs_reference": {
             "time": 286.46842979630713,
@@ -29786,9 +29786,9 @@
             "raw_weight": 1138,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 9.830005001276731e-05,
+            "build_time_s": 0.00009830005001276731,
             "solve_time_s": 0.3162575999740511,
-            "decode_time_s": 5.819997750222683e-05
+            "decode_time_s": 0.00005819997750222683
           },
           "cost_ratio_vs_reference": {
             "time": 337.17368620469733,
@@ -29881,9 +29881,9 @@
             "raw_weight": 1138,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.700000423938036e-05,
+            "build_time_s": 0.00007700000423938036,
             "solve_time_s": 0.3495097999693826,
-            "decode_time_s": 5.860003875568509e-05
+            "decode_time_s": 0.00005860003875568509
           },
           "cost_ratio_vs_reference": {
             "time": 372.58103886504176,
@@ -30276,9 +30276,9 @@
             "raw_weight": 1065,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.329999400302768e-05,
+            "build_time_s": 0.00008329999400302768,
             "solve_time_s": 0.38683939998736605,
-            "decode_time_s": 6.539997411891818e-05
+            "decode_time_s": 0.00006539997411891818
           },
           "cost_ratio_vs_reference": {
             "time": 444.2417365098467,
@@ -30373,9 +30373,9 @@
             "raw_weight": 1065,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.760002674534917e-05,
+            "build_time_s": 0.00008760002674534917,
             "solve_time_s": 0.3671922999783419,
-            "decode_time_s": 6.200000643730164e-05
+            "decode_time_s": 0.00006200000643730164
           },
           "cost_ratio_vs_reference": {
             "time": 421.6775720510223,
@@ -30737,9 +30737,9 @@
             "raw_weight": 1011,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 9.059999138116837e-05,
+            "build_time_s": 0.00009059999138116837,
             "solve_time_s": 0.4228288999875076,
-            "decode_time_s": 5.849997978657484e-05
+            "decode_time_s": 0.00005849997978657484
           },
           "cost_ratio_vs_reference": {
             "time": 500.1169085470837,
@@ -30820,9 +30820,9 @@
             "raw_weight": 1011,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.43999844416976e-05,
+            "build_time_s": 0.0000743999844416976,
             "solve_time_s": 0.42976830003317446,
-            "decode_time_s": 5.3099996875971556e-05
+            "decode_time_s": 0.000053099996875971556
           },
           "cost_ratio_vs_reference": {
             "time": 508.2937821310334,
@@ -31231,9 +31231,9 @@
             "raw_weight": 991,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.670001989230514e-05,
+            "build_time_s": 0.00008670001989230514,
             "solve_time_s": 0.38779369997791946,
-            "decode_time_s": 8.600001456215978e-05
+            "decode_time_s": 0.00008600001456215978
           },
           "cost_ratio_vs_reference": {
             "time": 459.4369615834249,
@@ -31326,9 +31326,9 @@
             "raw_weight": 991,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 9.679998038336635e-05,
+            "build_time_s": 0.00009679998038336635,
             "solve_time_s": 0.3911136999959126,
-            "decode_time_s": 7.760000880807638e-05
+            "decode_time_s": 0.00007760000880807638
           },
           "cost_ratio_vs_reference": {
             "time": 463.36958461095537,
@@ -31725,7 +31725,7 @@
             "repaired": false,
             "build_time_s": 0.00010649999603629112,
             "solve_time_s": 0.4894073999603279,
-            "decode_time_s": 5.3800002206116915e-05
+            "decode_time_s": 0.000053800002206116915
           },
           "cost_ratio_vs_reference": {
             "time": 445.89153866282265,
@@ -31820,9 +31820,9 @@
             "raw_weight": 1173,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 6.86999992467463e-05,
+            "build_time_s": 0.0000686999992467463,
             "solve_time_s": 0.4543833000352606,
-            "decode_time_s": 5.579995922744274e-05
+            "decode_time_s": 0.00005579995922744274
           },
           "cost_ratio_vs_reference": {
             "time": 413.96048160955957,
@@ -32191,9 +32191,9 @@
             "raw_weight": 907,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.899997919797897e-05,
+            "build_time_s": 0.00008899997919797897,
             "solve_time_s": 0.4681247000116855,
-            "decode_time_s": 6.0399994254112244e-05
+            "decode_time_s": 0.000060399994254112244
           },
           "cost_ratio_vs_reference": {
             "time": 516.7689070513228,
@@ -32278,9 +32278,9 @@
             "raw_weight": 907,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.810001261532307e-05,
+            "build_time_s": 0.00007810001261532307,
             "solve_time_s": 0.4327441999921575,
-            "decode_time_s": 6.500002928078175e-05
+            "decode_time_s": 0.00006500002928078175
           },
           "cost_ratio_vs_reference": {
             "time": 477.72101612510164,
@@ -32691,7 +32691,7 @@
             "repaired": false,
             "build_time_s": 0.00010230002226307988,
             "solve_time_s": 0.3528379999916069,
-            "decode_time_s": 5.8399979025125504e-05
+            "decode_time_s": 0.000058399979025125504
           },
           "cost_ratio_vs_reference": {
             "time": 374.20965764653613,
@@ -32786,9 +32786,9 @@
             "raw_weight": 1124,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.789997082203627e-05,
+            "build_time_s": 0.00008789997082203627,
             "solve_time_s": 0.3323791000293568,
-            "decode_time_s": 6.120000034570694e-05
+            "decode_time_s": 0.00006120000034570694
           },
           "cost_ratio_vs_reference": {
             "time": 352.50168702875567,
@@ -33193,7 +33193,7 @@
             "repaired": false,
             "build_time_s": 0.00012280000373721123,
             "solve_time_s": 0.3357528000487946,
-            "decode_time_s": 5.8999983593821526e-05
+            "decode_time_s": 0.000058999983593821526
           },
           "cost_ratio_vs_reference": {
             "time": 368.17204608566726,
@@ -33290,9 +33290,9 @@
             "raw_weight": 1114,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.639999967068434e-05,
+            "build_time_s": 0.00007639999967068434,
             "solve_time_s": 0.3591815999825485,
-            "decode_time_s": 6.600003689527512e-05
+            "decode_time_s": 0.00006600003689527512
           },
           "cost_ratio_vs_reference": {
             "time": 393.80470306407034,
@@ -33663,7 +33663,7 @@
             "repaired": false,
             "build_time_s": 0.00011590000940486789,
             "solve_time_s": 0.49975369998719543,
-            "decode_time_s": 5.6100019719451666e-05
+            "decode_time_s": 0.000056100019719451666
           },
           "cost_ratio_vs_reference": {
             "time": 463.73063636938394,
@@ -33746,9 +33746,9 @@
             "raw_weight": 1082,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.289997301995754e-05,
+            "build_time_s": 0.00007289997301995754,
             "solve_time_s": 0.48363839997909963,
-            "decode_time_s": 6.030005170032382e-05
+            "decode_time_s": 0.00006030005170032382
           },
           "cost_ratio_vs_reference": {
             "time": 448.7480745336652,
@@ -34175,9 +34175,9 @@
             "raw_weight": 939,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.630001684650779e-05,
+            "build_time_s": 0.00008630001684650779,
             "solve_time_s": 0.39867530000628904,
-            "decode_time_s": 5.6699966080486774e-05
+            "decode_time_s": 0.000056699966080486774
           },
           "cost_ratio_vs_reference": {
             "time": 442.5658042390834,
@@ -34276,9 +34276,9 @@
             "raw_weight": 939,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.35999783501029e-05,
+            "build_time_s": 0.0000735999783501029,
             "solve_time_s": 0.3943202000227757,
-            "decode_time_s": 6.029999349266291e-05
+            "decode_time_s": 0.00006029999349266291
           },
           "cost_ratio_vs_reference": {
             "time": 437.72381582093533,
@@ -34677,7 +34677,7 @@
             "raw_weight": 1207,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.830003207549453e-05,
+            "build_time_s": 0.00008830003207549453,
             "solve_time_s": 0.41349050001008436,
             "decode_time_s": 0.0001854999572969973
           },
@@ -34776,7 +34776,7 @@
             "repaired": false,
             "build_time_s": 0.00011189997894689441,
             "solve_time_s": 0.4469664000207558,
-            "decode_time_s": 6.340001709759235e-05
+            "decode_time_s": 0.00006340001709759235
           },
           "cost_ratio_vs_reference": {
             "time": 460.37907791466637,
@@ -35165,9 +35165,9 @@
             "raw_weight": 1153,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.74000252224505e-05,
+            "build_time_s": 0.0000874000252224505,
             "solve_time_s": 0.4702115000109188,
-            "decode_time_s": 6.130000110715628e-05
+            "decode_time_s": 0.00006130000110715628
           },
           "cost_ratio_vs_reference": {
             "time": 439.70059949864583,
@@ -35254,9 +35254,9 @@
             "raw_weight": 1153,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.539999205619097e-05,
+            "build_time_s": 0.00007539999205619097,
             "solve_time_s": 0.5048566000186838,
-            "decode_time_s": 7.399998139590025e-05
+            "decode_time_s": 0.00007399998139590025
           },
           "cost_ratio_vs_reference": {
             "time": 472.0823532305089,
@@ -35687,9 +35687,9 @@
             "raw_weight": 930,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.889997843652964e-05,
+            "build_time_s": 0.00008889997843652964,
             "solve_time_s": 0.48291950003476813,
-            "decode_time_s": 8.979998528957367e-05
+            "decode_time_s": 0.00008979998528957367
           },
           "cost_ratio_vs_reference": {
             "time": 398.358268494839,
@@ -36209,9 +36209,9 @@
             "raw_weight": 1056,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.079997496679425e-05,
+            "build_time_s": 0.00008079997496679425,
             "solve_time_s": 0.529530200001318,
-            "decode_time_s": 6.910000229254365e-05
+            "decode_time_s": 0.00006910000229254365
           },
           "cost_ratio_vs_reference": {
             "time": 561.0729621693374,
@@ -36312,9 +36312,9 @@
             "raw_weight": 1056,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.590001380071044e-05,
+            "build_time_s": 0.00008590001380071044,
             "solve_time_s": 0.5461886000121012,
-            "decode_time_s": 6.739998934790492e-05
+            "decode_time_s": 0.00006739998934790492
           },
           "cost_ratio_vs_reference": {
             "time": 578.7146308628834,
@@ -36701,7 +36701,7 @@
             "repaired": false,
             "build_time_s": 0.00010250002378597856,
             "solve_time_s": 0.6205545000266284,
-            "decode_time_s": 7.149996235966682e-05
+            "decode_time_s": 0.00007149996235966682
           },
           "cost_ratio_vs_reference": {
             "time": 617.6647950441591,
@@ -36786,9 +36786,9 @@
             "raw_weight": 1089,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.040003012865782e-05,
+            "build_time_s": 0.00008040003012865782,
             "solve_time_s": 0.6158836999675259,
-            "decode_time_s": 6.430002395063639e-05
+            "decode_time_s": 0.00006430002395063639
           },
           "cost_ratio_vs_reference": {
             "time": 612.9871830201819,
@@ -37221,9 +37221,9 @@
             "raw_weight": 1132,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 9.560002945363522e-05,
+            "build_time_s": 0.00009560002945363522,
             "solve_time_s": 0.4159384000231512,
-            "decode_time_s": 5.719996988773346e-05
+            "decode_time_s": 0.00005719996988773346
           },
           "cost_ratio_vs_reference": {
             "time": 401.6160481005039,
@@ -37324,9 +37324,9 @@
             "raw_weight": 1132,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 6.990000838413835e-05,
+            "build_time_s": 0.00006990000838413835,
             "solve_time_s": 0.4283634999883361,
-            "decode_time_s": 5.5999960750341415e-05
+            "decode_time_s": 0.000055999960750341415
           },
           "cost_ratio_vs_reference": {
             "time": 413.58091597765696,
@@ -37757,7 +37757,7 @@
             "repaired": false,
             "build_time_s": 0.00012809998588636518,
             "solve_time_s": 0.48940249998122454,
-            "decode_time_s": 6.160000339150429e-05
+            "decode_time_s": 0.00006160000339150429
           },
           "cost_ratio_vs_reference": {
             "time": 532.8367543398565,
@@ -37860,9 +37860,9 @@
             "raw_weight": 1025,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.71000050008297e-05,
+            "build_time_s": 0.0000771000050008297,
             "solve_time_s": 0.5952989000361413,
-            "decode_time_s": 6.9500005338341e-05
+            "decode_time_s": 0.000069500005338341
           },
           "cost_ratio_vs_reference": {
             "time": 648.0255655720789,
@@ -38255,7 +38255,7 @@
             "repaired": false,
             "build_time_s": 0.00010160001693293452,
             "solve_time_s": 0.42880850000074133,
-            "decode_time_s": 5.709996912628412e-05
+            "decode_time_s": 0.00005709996912628412
           },
           "cost_ratio_vs_reference": {
             "time": 371.1939915712971,
@@ -38342,9 +38342,9 @@
             "raw_weight": 1161,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.529999129474163e-05,
+            "build_time_s": 0.00007529999129474163,
             "solve_time_s": 0.42564349999884143,
-            "decode_time_s": 5.9699988923966885e-05
+            "decode_time_s": 0.000059699988923966885
           },
           "cost_ratio_vs_reference": {
             "time": 368.4362689579711,
@@ -38775,9 +38775,9 @@
             "raw_weight": 1304,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 9.810004848986864e-05,
+            "build_time_s": 0.00009810004848986864,
             "solve_time_s": 0.38726549997227266,
-            "decode_time_s": 5.319999763742089e-05
+            "decode_time_s": 0.00005319999763742089
           },
           "cost_ratio_vs_reference": {
             "time": 327.6986436772906,
@@ -38878,9 +38878,9 @@
             "raw_weight": 1304,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.100003469735384e-05,
+            "build_time_s": 0.00008100003469735384,
             "solve_time_s": 0.38713009998900816,
-            "decode_time_s": 7.529999129474163e-05
+            "decode_time_s": 0.00007529999129474163
           },
           "cost_ratio_vs_reference": {
             "time": 327.60755004034854,
@@ -39305,9 +39305,9 @@
             "raw_weight": 1274,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 9.370001498609781e-05,
+            "build_time_s": 0.00009370001498609781,
             "solve_time_s": 0.654744400002528,
-            "decode_time_s": 5.8299978263676167e-05
+            "decode_time_s": 0.000058299978263676167
           },
           "cost_ratio_vs_reference": {
             "time": 632.039355051048,
@@ -39408,9 +39408,9 @@
             "raw_weight": 1274,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.639999967068434e-05,
+            "build_time_s": 0.00007639999967068434,
             "solve_time_s": 0.5902818999602459,
-            "decode_time_s": 6.040005246177316e-05
+            "decode_time_s": 0.00006040005246177316
           },
           "cost_ratio_vs_reference": {
             "time": 569.8141109027238,
@@ -39801,7 +39801,7 @@
             "repaired": false,
             "build_time_s": 0.00011550000635907054,
             "solve_time_s": 0.6094701000256464,
-            "decode_time_s": 5.5800017435103655e-05
+            "decode_time_s": 0.000055800017435103655
           },
           "cost_ratio_vs_reference": {
             "time": 576.9518555365888,
@@ -39890,9 +39890,9 @@
             "raw_weight": 1182,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.6299998909235e-05,
+            "build_time_s": 0.000076299998909235,
             "solve_time_s": 0.6681150000076741,
-            "decode_time_s": 6.890000076964498e-05
+            "decode_time_s": 0.00006890000076964498
           },
           "cost_ratio_vs_reference": {
             "time": 632.4270163650733,
@@ -40341,7 +40341,7 @@
             "repaired": false,
             "build_time_s": 0.00011739996261894703,
             "solve_time_s": 0.4400255000218749,
-            "decode_time_s": 6.0699996538460255e-05
+            "decode_time_s": 0.000060699996538460255
           },
           "cost_ratio_vs_reference": {
             "time": 337.73433790782593,
@@ -40442,9 +40442,9 @@
             "raw_weight": 1261,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.639999967068434e-05,
+            "build_time_s": 0.00007639999967068434,
             "solve_time_s": 0.42558540002210066,
-            "decode_time_s": 5.909998435527086e-05
+            "decode_time_s": 0.00005909998435527086
           },
           "cost_ratio_vs_reference": {
             "time": 326.614506438991,
@@ -40889,9 +40889,9 @@
             "raw_weight": 1088,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 8.699996396899223e-05,
+            "build_time_s": 0.00008699996396899223,
             "solve_time_s": 0.5371068000094965,
-            "decode_time_s": 6.500002928078175e-05
+            "decode_time_s": 0.00006500002928078175
           },
           "cost_ratio_vs_reference": {
             "time": 505.77266404294755,
@@ -40998,9 +40998,9 @@
             "raw_weight": 1088,
             "feasible_before_repair": true,
             "repaired": false,
-            "build_time_s": 7.680000271648169e-05,
+            "build_time_s": 0.00007680000271648169,
             "solve_time_s": 0.49806519999401644,
-            "decode_time_s": 7.040001219138503e-05
+            "decode_time_s": 0.00007040001219138503
           },
           "cost_ratio_vs_reference": {
             "time": 469.01967520859387,
@@ -41010,5 +41010,8 @@
         }
       }
     }
-  ]
+  ],
+  "instance_set": {
+    "hash": "fed0541fe8ce015e4bf52166426747496215aed29f40b8b8af996e0ac887ad53"
+  }
 }
