@@ -166,7 +166,8 @@ export function buildRequest(
     const props = configSchema(catalog, a.id)?.properties ?? {};
     for (const [k, def] of editableConfig(a)) {
       const typed = form.config[a.id]?.[k];
-      if (typed === undefined) continue;
+      // A default is never sent, so the benchmark's own value stands (greedy repeats 20 > LIMITS.maxRepeats).
+      if (typed === undefined || typed === (typeof def === 'boolean' ? def : String(def))) continue;
       const path = `algorithm_config.${a.id}.${k}`;
       let v: number | boolean | null;
       if (typeof def === 'boolean') v = typed === true;
@@ -244,7 +245,7 @@ export function W80Form({
           submit();
         }}
       >
-        <fieldset className="space-y-2">
+        <fieldset className="min-w-0 space-y-2">
           <legend className="text-foreground text-sm font-semibold">{t('w80.environments')}</legend>
           <div className="flex flex-wrap gap-4">
             {ENVIRONMENTS.map((env) => (
@@ -265,7 +266,7 @@ export function W80Form({
           {errorAt('environments') && <p className="text-destructive text-sm">{errorAt('environments')}</p>}
         </fieldset>
 
-        <fieldset className="space-y-2">
+        <fieldset className="min-w-0 space-y-2">
           <legend className="text-foreground text-sm font-semibold">{t('w80.instances')}</legend>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-3">
             <Field label={t('w80.seed')} error={errorAt('seed')}>
@@ -293,7 +294,7 @@ export function W80Form({
           </div>
         </fieldset>
 
-        <fieldset className="space-y-2">
+        <fieldset className="min-w-0 space-y-2">
           <legend className="text-foreground text-sm font-semibold">{t('w80.algorithms')}</legend>
           <p className="text-muted-foreground text-sm">{t('w80.algorithmsHint')}</p>
           {errorAt('algorithms') && <p className="text-destructive text-sm">{errorAt('algorithms')}</p>}

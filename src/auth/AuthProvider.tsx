@@ -34,6 +34,9 @@ function makeManager(): UserManager {
   });
 }
 
+// One exchange per page load: a code is single-use, and React StrictMode (dev) runs the effect twice.
+let callback: Promise<User> | undefined;
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const enabled = serverEnabled();
   // Browser only (the static prerender has no window); the manager itself is never rendered.
@@ -49,7 +52,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const url = new URL(window.location.href);
     const isCallback = url.searchParams.has('code') && url.searchParams.has('state');
     const restore = isCallback
-      ? mgr.signinRedirectCallback().finally(() => window.history.replaceState(null, '', url.pathname))
+      ? (callback ??= mgr
+          .signinRedirectCallback()
+          .finally(() => window.history.replaceState(null, '', url.pathname)))
       : mgr.getUser();
     restore
       .then((u) => setUser(u && !u.expired ? u : null))

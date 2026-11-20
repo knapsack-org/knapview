@@ -104,6 +104,7 @@ describe('W-80 with the server catalog', () => {
     expect(request?.algorithms?.[0]).toBe('dp');
     expect(request?.algorithm_config).toEqual({});
     expect(initialForm(serverCatalog).config.qubo).toEqual({ repeats: '1' }); // penalty "auto" and tabu.* not editable
+    expect(initialForm(serverCatalog).config.greedy.repeats).toBe('20'); // a default above maxRepeats stays valid
   });
 
   it('applies the repeats bound of the schema', () => {
