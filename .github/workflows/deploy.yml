@@ -1,6 +1,6 @@
 name: Deploy
 
-# Test, build and publish Knapview to https://knapview.rafikadiche.com.
+# Test, build and publish Knapview to https://knapsack.rafikadiche.com (knapview.rafikadiche.com redirects there).
 # AWS side: https://github.com/knapsack-org/infrastructure (stack knapview).
 # Repository variables (Settings > Secrets and variables > Actions > Variables), from `terraform output`:
 #   AWS_DEPLOY_ROLE_ARN, AWS_REGION, KNAPVIEW_BUCKET, KNAPVIEW_DISTRIBUTION_ID
@@ -32,6 +32,12 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+        env:
+          # knapsack-server plan 2: the API behind the same CloudFront host, Cognito sign-in (public values).
+          # Remove these three lines to hide Run benchmark, Server runs and sign-in again (plan P9).
+          NEXT_PUBLIC_API_BASE: https://knapsack.rafikadiche.com/api/v1
+          NEXT_PUBLIC_OIDC_ISSUER: https://cognito-idp.eu-west-3.amazonaws.com/eu-west-3_VgTRwMHsn
+          NEXT_PUBLIC_OIDC_CLIENT_ID: 5h4i35gsolo764hqt7i2bqgp0j
       - uses: aws-actions/configure-aws-credentials@v5
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
