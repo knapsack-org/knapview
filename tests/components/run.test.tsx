@@ -18,7 +18,7 @@ vi.mock('next/link', () => ({
 }));
 vi.mock('next/navigation', () => ({
   usePathname: () => '/run',
-  useRouter: () => ({ push: () => undefined }),
+  useRouter: () => ({ push: () => undefined, replace: () => undefined }),
   useSearchParams: () => new URLSearchParams(''),
 }));
 
@@ -79,14 +79,16 @@ describe('server UI hidden without NEXT_PUBLIC_API_BASE (plan P9)', () => {
     ).not.toContain('W-03');
   });
 
-  it('with an API base: the Run benchmark entry appears', () => {
+  it('with an API base: signed out, the dashboard stays closed; signed in, the Run benchmark entry appears', () => {
     vi.stubEnv('NEXT_PUBLIC_API_BASE', 'http://localhost:8095/api/v1');
-    const shell = render(
+    const closed = render(
       <AuthProvider>
-        <Shell>x</Shell>
+        <Shell>dashboard</Shell>
       </AuthProvider>,
     );
-    expect(shell).toContain('href="/run"');
+    expect(closed).not.toContain('dashboard');
+    expect(closed).not.toContain('href="/run"');
+    expect(render(<Shell>dashboard</Shell>, signedIn)).toContain('href="/run"');
   });
 
   it('signed out: the Run page asks to sign in; signed in: W-80 and Server runs (W-03)', () => {

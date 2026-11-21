@@ -36,7 +36,7 @@ export interface WidgetDoc {
   text?: Record<Locale, WidgetDocText>;
 }
 
-type Page = Exclude<keyof typeof ROUTES, 'settings' | 'docs'>;
+type Page = Exclude<keyof typeof ROUTES, 'home' | 'settings' | 'docs'>;
 
 const TEXTS: DocTexts = {
   ...LOAD,

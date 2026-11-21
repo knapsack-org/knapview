@@ -11,7 +11,8 @@ QUBO variants (`qubo`, `qubo_chz`).
 Run files are read in the browser and never uploaded. The optional server pages (Run benchmark,
 Server runs, sign-in) talk to [knapsack-server](https://github.com/knapsack-org/knapsack-server) and
 appear only when `NEXT_PUBLIC_API_BASE` is set (local stack: copy `.env.local.example` to `.env.local`).
-The deploy workflow leaves it unset, so the live site shows no server UI.
+The live site sets it (deploy workflow). With sign-in configured, `/` is a landing page open to all and the
+dashboard (`/load` and every other page) needs sign-in; signing out returns to the landing page.
 
 Specification: `C:\Vaults\knapsack\docs\shared\benchmark-viewer\specification.en.md` (also in French).
 

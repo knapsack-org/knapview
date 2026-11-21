@@ -1,6 +1,7 @@
 'use client';
 
 import { UserManager, type User } from 'oidc-client-ts';
+import { useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { serverEnabled } from '@/api/client';
 import { ROUTES } from '@/lib/nav';
@@ -13,7 +14,9 @@ export interface AuthValue {
   user: User | null;
   /** Bearer token for the API, null when signed out or expired (silent renew is off: sign in again). */
   token: () => string | null;
-  signIn: () => void;
+  /** Sign in, then open `returnTo` (a path; default: the Run page, the callback URL). */
+  signIn: (returnTo?: string) => void;
+  /** Sign out (ends the provider session too), then the landing page. */
   signOut: () => void;
 }
 
@@ -45,6 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(!enabled);
+  const router = useRouter();
 
   useEffect(() => {
     if (!manager) return;
@@ -57,21 +61,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           .finally(() => window.history.replaceState(null, '', url.pathname)))
       : mgr.getUser();
     restore
-      .then((u) => setUser(u && !u.expired ? u : null))
+      .then((u) => {
+        setUser(u && !u.expired ? u : null);
+        // The page the sign-in started from asked to go on to another one (landing → dashboard).
+        if (isCallback && u && typeof u.state === 'string' && u.state.startsWith('/'))
+          router.replace(u.state);
+      })
       .catch(() => setUser(null))
       .finally(() => setReady(true));
     const onUnload = () => setUser(null);
     mgr.events.addUserUnloaded(onUnload);
     return () => mgr.events.removeUserUnloaded(onUnload);
-  }, [manager]);
+  }, [manager, router]);
 
-  const signIn = useCallback(() => void manager?.signinRedirect(), [manager]);
+  const signIn = useCallback(
+    // Buttons pass their click event: only a path is a return target.
+    (returnTo?: unknown) =>
+      void manager?.signinRedirect(typeof returnTo === 'string' ? { state: returnTo } : undefined),
+    [manager],
+  );
   const signOut = useCallback(() => {
     if (!manager) return;
     setUser(null);
-    // Providers without an end-session endpoint: forget the local session only.
-    manager.signoutRedirect().catch(() => manager.removeUser());
-  }, [manager]);
+    const home = `${window.location.origin}/`;
+    const logout = process.env.NEXT_PUBLIC_OIDC_LOGOUT_URL;
+    if (logout) {
+      // Cognito publishes no end_session_endpoint: its /logout ends the hosted sign-in session, then returns home.
+      const query = new URLSearchParams({
+        client_id: process.env.NEXT_PUBLIC_OIDC_CLIENT_ID ?? '',
+        logout_uri: home,
+      });
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- external Cognito URL
+      void manager.removeUser().finally(() => (window.location.href = `${logout}?${query}`));
+      return;
+    }
+    // The provider's end-session endpoint returns to post_logout_redirect_uri (home); without one, forget the
+    // local session and go home.
+    manager.signoutRedirect().catch(() => manager.removeUser().finally(() => router.replace('/')));
+  }, [manager, router]);
   const token = useCallback(() => (user && !user.expired ? user.access_token : null), [user]);
 
   const value = useMemo<AuthValue>(

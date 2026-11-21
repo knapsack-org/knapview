@@ -73,6 +73,7 @@ const ICONS = {
     </>
   ),
   back: <path d="m12 19-7-7 7-7M19 12H5" />,
+  forward: <path d="M5 12h14M12 5l7 7-7 7" />,
   check: (
     <>
       <circle cx="12" cy="12" r="10" />

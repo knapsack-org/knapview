@@ -2,6 +2,38 @@
 export const en = {
   'app.title': 'Knapview',
 
+  // Landing page
+  'landing.skip': 'Skip to content',
+  'landing.home': 'Knapview home',
+  'landing.openDashboard': 'Open the dashboard',
+  'landing.openDashboardShort': 'Dashboard',
+  'landing.hero.title': 'See how each knapsack algorithm performs, instance by instance',
+  'landing.hero.lead':
+    'Knapview turns the runs of the MATLAB/Octave and Python knapsack benchmarks into charts and tables: how close each algorithm gets to the optimum, and what it costs in time and memory.',
+  'landing.features.overline': 'Features',
+  'landing.features.heading': "What you'll find in the dashboard",
+  'landing.f.load.title': 'Your run files stay in your browser',
+  'landing.f.load.body':
+    'Drop the JSON file of each benchmark project. It is checked against the schema and kept in this browser only: nothing is uploaded.',
+  'landing.f.quality.title': 'Quality and cost side by side',
+  'landing.f.quality.body':
+    'For every algorithm: how often it finds the optimum, its gap to the best value, and its time, CPU and memory compared with the dynamic-programming reference.',
+  'landing.f.instances.title': 'Down to a single instance',
+  'landing.f.instances.body':
+    "Filter the instances by family and size, then open one to see each algorithm's packing, its value and how long it took.",
+  'landing.f.environments.title': 'MATLAB and Python compared',
+  'landing.f.environments.body':
+    'Put the two implementations side by side on the same instances: the values that must match, and where the times differ.',
+  'landing.f.server.title': 'Run a benchmark on the server',
+  'landing.f.server.body':
+    'Choose the instances and the algorithms, start a run on AWS and follow it live. When it is done, the result opens on every page.',
+  'landing.invite.heading': 'Open the dashboard',
+  'landing.invite.body':
+    'Load a run file of each project, or open a run from the server. Every page follows the run you choose.',
+  'landing.invite.bodySignIn':
+    'Sign in with your account to open the dashboard and start runs on the server.',
+  'landing.footer': 'Knapview shows the results of knapsack-benchmark-matlab and knapsack-benchmark-python.',
+
   'nav.label': 'Pages',
   'nav.load': 'Load',
   'nav.benchmark': 'Overview',

@@ -31,8 +31,8 @@ vi.mock('next/link', () => ({
     createElement('a', { href: props.href, className: props.className }, props.children),
 }));
 vi.mock('next/navigation', () => ({
-  usePathname: () => '/',
-  useRouter: () => ({ push: () => undefined }),
+  usePathname: () => '/load',
+  useRouter: () => ({ push: () => undefined, replace: () => undefined }),
   useSearchParams: () => new URLSearchParams(query.current),
 }));
 
@@ -214,7 +214,7 @@ describe('instance filters (W-40)', () => {
 
 describe('shell and settings', () => {
   it('names the current page in the top bar and lists Settings in the menu', () => {
-    const html = render(<Shell>content</Shell>, [python]); // usePathname is mocked to '/'
+    const html = render(<Shell>content</Shell>, [python]); // usePathname is mocked to '/load'
     expect(html).toMatch(/<h1[^>]*>Load benchmark runs<\/h1>/);
     expect(html).toContain('href="/settings"');
     expect(html).toContain('knapsack-benchmark-python');

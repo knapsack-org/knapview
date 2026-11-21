@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useAuth } from '@/auth/AuthProvider';
 import { SLOTS, type Slot } from '@/data/normalize';
@@ -56,6 +57,13 @@ export function Shell({ children }: { children: ReactNode }) {
   const path = clean(usePathname() ?? '/');
   const [collapsed, setCollapsed] = useState(false);
   const [open, setOpen] = useState(false);
+  const router = useRouter();
+  // With sign-in configured, the dashboard is for signed-in users only; the landing page is open to all.
+  const blocked = auth.enabled && !auth.user && path !== ROUTES.home;
+
+  useEffect(() => {
+    if (blocked && auth.ready) router.replace(ROUTES.home);
+  }, [blocked, auth.ready, router]);
 
   useEffect(() => {
     if (!open) return;
@@ -65,6 +73,15 @@ export function Shell({ children }: { children: ReactNode }) {
   }, [open]);
 
   const current = [...pages, DOCS, SETTINGS].find((item) => item.href === path);
+
+  // The landing page has its own header and footer.
+  if (path === ROUTES.home) return <>{children}</>;
+  if (blocked)
+    return (
+      <p className="text-muted-foreground py-24 text-center text-sm" aria-live="polite">
+        {t('common.loading')}
+      </p>
+    );
 
   const navLink = (item: NavItem) => {
     const isCurrent = item === current;
@@ -195,7 +212,7 @@ export function Shell({ children }: { children: ReactNode }) {
             {auth.enabled && auth.ready && (
               <button
                 type="button"
-                onClick={auth.user ? auth.signOut : auth.signIn}
+                onClick={auth.user ? auth.signOut : () => auth.signIn()}
                 title={
                   auth.user
                     ? t('auth.signedIn', { name: String(auth.user.profile.email ?? auth.user.profile.sub) })

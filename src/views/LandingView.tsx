@@ -1,0 +1,294 @@
+'use client';
+
+import type { ReactNode } from 'react';
+import { useAuth } from '@/auth/AuthProvider';
+import { Icon } from '@/components/Icon';
+import type { Key } from '@/i18n/en';
+import { useT } from '@/i18n/useT';
+import { Link, ROUTES } from '@/lib/nav';
+
+// Landing page (same structure as the NexusBench one): header, dark hero, feature cards, invite, footer.
+// Illustrations use the palette tokens, so they follow the chosen palette.
+const SURFACE = 'var(--color-card)';
+const INK = 'var(--color-primary)';
+const BLUE = 'var(--color-highlight)';
+const TEAL = 'var(--color-success)';
+const AMBER = 'var(--color-warning)';
+
+const FEATURES = ['load', 'quality', 'instances', 'environments', 'server'] as const;
+type FeatureId = (typeof FEATURES)[number];
+
+function Frame({ children }: { children: ReactNode }) {
+  return (
+    <svg
+      viewBox="0 0 96 96"
+      width="72"
+      height="72"
+      aria-hidden="true"
+      focusable="false"
+      fill="none"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {children}
+    </svg>
+  );
+}
+
+const ART: Record<FeatureId, () => ReactNode> = {
+  // A file dropped into one of two slots.
+  load: () => (
+    <Frame>
+      <rect x="10" y="54" width="34" height="30" rx="6" fill={SURFACE} stroke={INK} strokeWidth="2.5" />
+      <rect x="52" y="54" width="34" height="30" rx="6" fill={SURFACE} stroke={INK} strokeWidth="2.5" />
+      <path d="M30 10h20l10 10v22H30z" fill={SURFACE} stroke={BLUE} strokeWidth="2.5" />
+      <path d="M45 46v10m-5-5 5 5 5-5" stroke={BLUE} strokeWidth="2.5" />
+      <rect x="18" y="66" width="18" height="4" rx="2" fill={TEAL} />
+    </Frame>
+  ),
+  // Bars of value with the optimum line and a gap marker.
+  quality: () => (
+    <Frame>
+      <path d="M12 84h72" stroke={INK} strokeWidth="2.5" />
+      <path d="M12 24h72" stroke={INK} strokeWidth="1.5" strokeDasharray="4 4" opacity="0.6" />
+      <rect x="18" y="24" width="14" height="60" rx="3" fill={TEAL} />
+      <rect x="41" y="32" width="14" height="52" rx="3" fill={BLUE} />
+      <rect x="64" y="44" width="14" height="40" rx="3" fill={AMBER} />
+      <path d="M71 26v14" stroke={AMBER} strokeWidth="2.5" />
+    </Frame>
+  ),
+  // A grid of items, one picked out.
+  instances: () => (
+    <Frame>
+      {[0, 1, 2].map((r) =>
+        [0, 1, 2].map((c) => (
+          <rect
+            key={`${r}-${c}`}
+            x={16 + c * 24}
+            y={16 + r * 24}
+            width="18"
+            height="18"
+            rx="4"
+            fill={r === 1 && c === 1 ? BLUE : SURFACE}
+            stroke={r === 1 && c === 1 ? BLUE : INK}
+            strokeWidth="2"
+            opacity={r === 1 && c === 1 ? 1 : 0.6}
+          />
+        )),
+      )}
+    </Frame>
+  ),
+  // Two columns of the same measures, matching rows.
+  environments: () => (
+    <Frame>
+      <rect x="10" y="14" width="34" height="68" rx="7" fill={SURFACE} stroke={INK} strokeWidth="2.5" />
+      <rect x="52" y="14" width="34" height="68" rx="7" fill={SURFACE} stroke={INK} strokeWidth="2.5" />
+      {[0, 1, 2].map((i) => (
+        <g key={i}>
+          <rect x="17" y={28 + i * 16} width={18 - i * 3} height="5" rx="2.5" fill={TEAL} />
+          <rect x="59" y={28 + i * 16} width={18 - i * 3} height="5" rx="2.5" fill={BLUE} />
+        </g>
+      ))}
+    </Frame>
+  ),
+  // A server with a progress bar.
+  server: () => (
+    <Frame>
+      <rect x="14" y="16" width="68" height="26" rx="6" fill={SURFACE} stroke={INK} strokeWidth="2.5" />
+      <rect x="14" y="48" width="68" height="26" rx="6" fill={SURFACE} stroke={INK} strokeWidth="2.5" />
+      <circle cx="26" cy="29" r="3.5" fill={TEAL} />
+      <circle cx="26" cy="61" r="3.5" fill={AMBER} />
+      <rect x="36" y="27" width="38" height="5" rx="2.5" fill={INK} opacity="0.25" />
+      <rect x="36" y="27" width="26" height="5" rx="2.5" fill={BLUE} />
+      <rect x="36" y="59" width="38" height="5" rx="2.5" fill={INK} opacity="0.25" />
+    </Frame>
+  ),
+};
+
+/** Decorative scatter (gap against time) behind the hero text. */
+function HeroArt() {
+  const dots = [
+    [8, 70],
+    [14, 52],
+    [20, 64],
+    [27, 38],
+    [33, 58],
+    [40, 30],
+    [46, 47],
+    [52, 22],
+    [58, 40],
+    [64, 18],
+    [70, 33],
+    [76, 14],
+  ];
+  return (
+    <svg
+      viewBox="0 0 100 80"
+      preserveAspectRatio="xMinYMid slice"
+      className="absolute inset-0 h-full w-full"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <g stroke="var(--color-border)" strokeWidth="0.25" opacity="0.6">
+        {[16, 32, 48, 64].map((y) => (
+          <path key={y} d={`M0 ${y}H100`} />
+        ))}
+      </g>
+      {dots.map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r="1.6" fill={[BLUE, TEAL, AMBER][i % 3]} opacity="0.85" />
+      ))}
+    </svg>
+  );
+}
+
+const pill =
+  'inline-flex h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90';
+
+export function LandingView() {
+  const { t, locale, setLocale } = useT();
+  const auth = useAuth();
+  const needsSignIn = auth.enabled && !auth.user;
+
+  // Signed out on a site with sign-in: the action signs in and comes back to the dashboard.
+  const action = (label: Key, big = false, short?: Key) =>
+    needsSignIn ? (
+      <button
+        type="button"
+        onClick={() => auth.signIn(ROUTES.load)}
+        className={`${pill} ${big ? 'h-12 px-6 text-base' : ''}`}
+      >
+        {t('auth.signIn')}
+        <Icon name="forward" />
+      </button>
+    ) : (
+      <Link href={ROUTES.load} className={`${pill} ${big ? 'h-12 px-6 text-base' : ''}`}>
+        {short ? (
+          <>
+            <span className="sm:hidden">{t(short)}</span>
+            <span className="hidden sm:inline">{t(label)}</span>
+          </>
+        ) : (
+          t(label)
+        )}
+        <Icon name="forward" />
+      </Link>
+    );
+
+  return (
+    <div className="bg-background text-foreground flex min-h-screen flex-col">
+      <a
+        href="#main"
+        className="bg-primary text-primary-foreground sr-only rounded-full px-4 py-2 text-sm font-semibold focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50"
+      >
+        {t('landing.skip')}
+      </a>
+
+      <header className="border-border bg-card border-b">
+        <div className="mx-auto flex h-16 w-full max-w-[1100px] items-center justify-between gap-2 px-4 sm:px-6">
+          <Link
+            href={ROUTES.home}
+            aria-label={t('landing.home')}
+            className="text-foreground text-xl font-semibold tracking-tight"
+          >
+            {t('app.title')}
+          </Link>
+          <div className="flex items-center gap-2">
+            <div
+              role="group"
+              aria-label={t('lang.label')}
+              className="border-input flex gap-0.5 rounded-full border p-0.5"
+            >
+              {(['en', 'fr'] as const).map((l) => (
+                <button
+                  key={l}
+                  type="button"
+                  lang={l}
+                  aria-pressed={locale === l}
+                  onClick={() => setLocale(l)}
+                  className={`h-8 rounded-full px-3 text-sm uppercase ${locale === l ? 'bg-accent text-foreground font-semibold' : 'text-muted-foreground hover:bg-accent font-medium'}`}
+                >
+                  {l}
+                </button>
+              ))}
+            </div>
+            {action('landing.openDashboard', false, 'landing.openDashboardShort')}
+          </div>
+        </div>
+      </header>
+
+      <main id="main" className="flex-1">
+        {/* HERO: the palette's dark surface, a decorative scatter, two scrims so the right-aligned text keeps its contrast. */}
+        <section aria-labelledby="hero-title" className="dark bg-background relative overflow-hidden">
+          <HeroArt />
+          <div className="from-background via-background/80 to-background/30 absolute inset-0 bg-linear-to-l" />
+          <div className="from-background/60 absolute inset-0 bg-linear-to-t via-transparent to-transparent" />
+          <div className="relative mx-auto flex min-h-[420px] w-full max-w-[1100px] items-center px-6 py-20 md:min-h-[520px]">
+            <div className="text-foreground ml-auto max-w-[520px] text-right">
+              <h1 id="hero-title" className="mb-4 text-4xl font-semibold tracking-tight sm:text-5xl">
+                {t('landing.hero.title')}
+              </h1>
+              <p className="text-foreground/90 text-lg">{t('landing.hero.lead')}</p>
+            </div>
+          </div>
+        </section>
+
+        <section
+          aria-labelledby="features-title"
+          className="mx-auto w-full max-w-[1100px] px-4 py-16 sm:px-6 sm:py-24"
+        >
+          <p className="text-highlight text-xs font-semibold tracking-[0.08em] uppercase">
+            {t('landing.features.overline')}
+          </p>
+          <h2
+            id="features-title"
+            className="mt-2 max-w-[24ch] text-3xl font-semibold tracking-tight sm:text-4xl"
+          >
+            {t('landing.features.heading')}
+          </h2>
+          <ul className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-6">
+            {FEATURES.map((id, i) => {
+              const Art = ART[id];
+              return (
+                <li
+                  key={id}
+                  className={`border-border bg-card flex flex-col gap-4 rounded-xl border p-6 shadow-sm sm:p-7 ${
+                    i < 3 ? 'lg:col-span-2' : 'lg:col-span-3'
+                  } ${i === 4 ? 'md:col-span-2 lg:col-span-3' : ''}`}
+                >
+                  <div className="bg-muted flex size-[88px] items-center justify-center rounded-xl">
+                    <Art />
+                  </div>
+                  <h3 className="text-lg font-semibold">{t(`landing.f.${id}.title` as Key)}</h3>
+                  <p className="text-muted-foreground leading-relaxed">{t(`landing.f.${id}.body` as Key)}</p>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        <section
+          aria-labelledby="invite-title"
+          className="mx-auto w-full max-w-[1100px] px-4 pb-20 sm:px-6 sm:pb-28"
+        >
+          <div className="dark bg-background text-foreground flex flex-col items-start justify-between gap-6 rounded-xl p-8 sm:flex-row sm:items-center sm:p-12">
+            <div className="max-w-[56ch]">
+              <h2 id="invite-title" className="text-2xl font-semibold tracking-tight">
+                {t('landing.invite.heading')}
+              </h2>
+              <p className="text-muted-foreground mt-2 text-lg">
+                {t(needsSignIn ? 'landing.invite.bodySignIn' : 'landing.invite.body')}
+              </p>
+            </div>
+            <div className="shrink-0">{action('landing.openDashboard', true)}</div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-border border-t">
+        <p className="text-muted-foreground mx-auto w-full max-w-[1100px] px-4 py-6 text-sm sm:px-6">
+          {t('landing.footer')}
+        </p>
+      </footer>
+    </div>
+  );
+}

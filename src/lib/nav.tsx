@@ -20,7 +20,9 @@ export function useNavigate(): (href: string) => void {
 }
 
 export const ROUTES = {
-  load: '/',
+  /** Landing page, outside the dashboard shell. */
+  home: '/',
+  load: '/load',
   benchmark: '/benchmark',
   algorithms: '/algorithms',
   algorithm: '/algorithm',

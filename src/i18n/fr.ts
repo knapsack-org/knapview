@@ -4,6 +4,39 @@ import type { Key } from './en';
 export const fr: Record<Key, string> = {
   'app.title': 'Knapview',
 
+  // Landing page
+  'landing.skip': 'Aller au contenu',
+  'landing.home': 'Accueil de Knapview',
+  'landing.openDashboard': 'Ouvrir le tableau de bord',
+  'landing.openDashboardShort': 'Tableau de bord',
+  'landing.hero.title': 'Voyez ce que vaut chaque algorithme du sac à dos, instance par instance',
+  'landing.hero.lead':
+    "Knapview transforme les runs des benchmarks du sac à dos MATLAB/Octave et Python en graphiques et en tableaux : à quelle distance de l'optimum arrive chaque algorithme, et ce qu'il coûte en temps et en mémoire.",
+  'landing.features.overline': 'Fonctionnalités',
+  'landing.features.heading': 'Ce que vous trouverez dans le tableau de bord',
+  'landing.f.load.title': 'Vos fichiers de run restent dans votre navigateur',
+  'landing.f.load.body':
+    "Déposez le fichier JSON de chaque projet de benchmark. Il est vérifié selon le schéma et gardé dans ce navigateur seulement : rien n'est envoyé.",
+  'landing.f.quality.title': 'Qualité et coût côte à côte',
+  'landing.f.quality.body':
+    "Pour chaque algorithme : combien de fois il trouve l'optimum, son écart à la meilleure valeur, et son temps, son CPU et sa mémoire comparés à la référence en programmation dynamique.",
+  'landing.f.instances.title': "Jusqu'à une seule instance",
+  'landing.f.instances.body':
+    'Filtrez les instances par famille et par taille, puis ouvrez-en une pour voir le remplissage de chaque algorithme, sa valeur et son temps.',
+  'landing.f.environments.title': 'MATLAB et Python comparés',
+  'landing.f.environments.body':
+    'Mettez les deux implémentations côte à côte sur les mêmes instances : les valeurs qui doivent être égales, et les écarts de temps.',
+  'landing.f.server.title': 'Lancer un benchmark sur le serveur',
+  'landing.f.server.body':
+    "Choisissez les instances et les algorithmes, lancez un run sur AWS et suivez-le en direct. Une fois terminé, le résultat s'ouvre sur toutes les pages.",
+  'landing.invite.heading': 'Ouvrir le tableau de bord',
+  'landing.invite.body':
+    'Chargez un fichier de run de chaque projet, ou ouvrez un run du serveur. Toutes les pages suivent le run choisi.',
+  'landing.invite.bodySignIn':
+    'Connectez-vous avec votre compte pour ouvrir le tableau de bord et lancer des runs sur le serveur.',
+  'landing.footer':
+    'Knapview affiche les résultats de knapsack-benchmark-matlab et de knapsack-benchmark-python.',
+
   'nav.label': 'Pages',
   'nav.load': 'Chargement',
   'nav.benchmark': "Vue d'ensemble",

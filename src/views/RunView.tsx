@@ -592,7 +592,7 @@ function SignInPrompt() {
   return (
     <div className="border-input bg-card mx-auto max-w-xl rounded-xl border border-dashed px-6 py-12 text-center">
       <p className="text-foreground text-sm">{t('auth.required')}</p>
-      <button type="button" onClick={signIn} className={`${primary} mt-4`}>
+      <button type="button" onClick={() => signIn()} className={`${primary} mt-4`}>
         {t('auth.signIn')}
       </button>
     </div>

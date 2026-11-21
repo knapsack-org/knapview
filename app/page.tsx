@@ -1,5 +1,5 @@
-import { LoadView } from '@/views/LoadView';
+import { LandingView } from '@/views/LandingView';
 
 export default function Page() {
-  return <LoadView />;
+  return <LandingView />;
 }
