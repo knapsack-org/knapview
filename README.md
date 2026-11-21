@@ -111,9 +111,9 @@ React renders every SVG element.
 
 - The list of algorithms and families is read from the file, never hard-coded. An algorithm id the
   viewer does not know gets a neutral colour and the generic widgets.
-- `schema_version` must be `4`: `algorithms` lists objects `{id, label, description, short_label,
-  exact, reference, config}` and `instance_config` gives the generator settings; server runs add a
-  `server` block. A file whose `instance_set.file` is set has no weights or values: the server pages
+- `schema_version` must be `4`: `algorithms` lists objects
+  `{id, label, description, short_label, exact, reference, config}` and `instance_config` gives the
+  generator settings; server runs add a `server` block. A file whose `instance_set.file` is set has no weights or values: the server pages
   join them from the run's instance set before loading. Any other version (or a missing field) is
   rejected; re-run the benchmark to get a current file. Saved files that no longer load are
   forgotten on start-up.
