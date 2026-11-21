@@ -8,7 +8,10 @@ It answers the two evaluation questions of the study from a run file: **how good
 (gap to the optimum) and **how long** do they take, for the exact methods (`dp`, `bnb`, `ilp`) and the
 QUBO variants (`qubo`, `qubo_chz`).
 
-Everything runs in the browser: there is no server, and the files you load are never uploaded.
+Run files are read in the browser and never uploaded. The optional server pages (Run benchmark,
+Server runs, sign-in) talk to [knapsack-server](https://github.com/knapsack-org/knapsack-server) and
+appear only when `NEXT_PUBLIC_API_BASE` is set (local stack: copy `.env.local.example` to `.env.local`).
+The deploy workflow leaves it unset, so the live site shows no server UI.
 
 Specification: `C:\Vaults\knapsack\docs\shared\benchmark-viewer\specification.en.md` (also in French).
 
@@ -21,12 +24,14 @@ npm install
 npm run dev        # http://localhost:3000
 ```
 
-Then, on the **Load** page, drop (or choose) one run file from each project:
+Then, on the **Load** page, drop (or choose) one run file from each project. A benchmark run writes raw
+results; knapsack-server's `knapsack-output` turns them into the run file:
 
 ```
-..\knapsack-benchmark-matlab\output\run-dd-mm-yy-hh-mm.json
-..\knapsack-benchmark-python\output\run-dd-mm-yy-hh-mm.json
+pnpm -C ..\knapsack-server knapsack-output ..\knapsack-benchmark-python\output\run-dd-mm-yy-hh-mm
 ```
+
+With the server pages on, a finished server run opens with **Open in Knapview** instead.
 
 The `project` field of each file decides which slot it fills (MATLAB or Python). The switch in the top bar
 chooses the **active run**; every page shows the active run only, except **Compare**, which needs both.
@@ -106,8 +111,10 @@ React renders every SVG element.
 
 - The list of algorithms and families is read from the file, never hard-coded. An algorithm id the
   viewer does not know gets a neutral colour and the generic widgets.
-- `schema_version` must be `2`: `algorithms` lists objects `{id, label, exact, config}` and
-  `instance_config` gives the generator settings. Any other version (or a missing field) is
+- `schema_version` must be `4`: `algorithms` lists objects `{id, label, description, short_label,
+  exact, reference, config}` and `instance_config` gives the generator settings; server runs add a
+  `server` block. A file whose `instance_set.file` is set has no weights or values: the server pages
+  join them from the run's instance set before loading. Any other version (or a missing field) is
   rejected; re-run the benchmark to get a current file. Saved files that no longer load are
   forgotten on start-up.
 - Array fields accept a scalar (MATLAB/Octave `jsonencode` collapses one-element arrays).
