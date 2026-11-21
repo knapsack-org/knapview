@@ -111,20 +111,33 @@ export function initialForm(catalog: AlgorithmCatalog): RunForm {
   };
 }
 
+interface Bounds {
+  min: number;
+  max: number;
+  integer: boolean;
+  /** Each bound on its own: `0 < t ≤ 300` excludes the minimum only (JSON Schema exclusiveMinimum + maximum). */
+  exclusiveMin?: boolean;
+  exclusiveMax?: boolean;
+}
+
+/** The message that names the bounds that exist, each as inclusive or exclusive. */
+function boundKey({ min, max, exclusiveMin, exclusiveMax }: Bounds): Key {
+  if (max === Infinity) return exclusiveMin ? 'w80.err.gt' : 'w80.err.ge';
+  if (min === -Infinity) return exclusiveMax ? 'w80.err.lt' : 'w80.err.le';
+  if (exclusiveMin && exclusiveMax) return 'w80.err.between';
+  return exclusiveMin ? 'w80.err.gtLe' : exclusiveMax ? 'w80.err.geLt' : 'w80.err.range';
+}
+
 /** A number typed in a field, checked against its bounds; null = valid input missing. */
-function readNumber(
-  text: string,
-  path: string,
-  errors: FormError[],
-  { min, max, integer, exclusive }: { min: number; max: number; integer: boolean; exclusive?: boolean },
-): number | null {
+function readNumber(text: string, path: string, errors: FormError[], bounds: Bounds): number | null {
+  const { min, max, integer, exclusiveMin, exclusiveMax } = bounds;
   const v = text.trim() === '' ? NaN : Number(text);
   if (!Number.isFinite(v) || (integer && !Number.isInteger(v))) {
     errors.push({ path, key: integer ? 'w80.err.integer' : 'w80.err.number' });
     return null;
   }
-  if (exclusive ? v <= min || v >= max : v < min || v > max) {
-    errors.push({ path, key: exclusive ? 'w80.err.between' : 'w80.err.range', params: { min, max } });
+  if ((exclusiveMin ? v <= min : v < min) || (exclusiveMax ? v >= max : v > max)) {
+    errors.push({ path, key: boundKey(bounds), params: { min, max } });
     return null;
   }
   return v;
@@ -140,12 +153,12 @@ export function buildRequest(
   const seed = readNumber(form.seed, 'seed', errors, { min: 0, max: LIMITS.maxSeed, integer: true });
   const items = { min: 1, max: LIMITS.maxItems, integer: true };
   const instances: Partial<RequestInstances> = {};
-  const bounds: Record<keyof RequestInstances, Parameters<typeof readNumber>[3]> = {
+  const bounds: Record<keyof RequestInstances, Bounds> = {
     count: { min: 1, max: LIMITS.maxInstances, integer: true },
     min_items: items,
     max_items: items,
     max_coefficient: { min: 1, max: LIMITS.maxCoefficient, integer: true },
-    capacity_ratio: { min: 0, max: 1, integer: false, exclusive: true },
+    capacity_ratio: { min: 0, max: 1, integer: false, exclusiveMin: true, exclusiveMax: true },
   };
   for (const k of INSTANCE_FIELDS) {
     const v = readNumber(form.instances[k], `instances.${k}`, errors, bounds[k]);
@@ -179,8 +192,8 @@ export function buildRequest(
           min: k === 'repeats' ? 1 : (p.minimum ?? p.exclusiveMinimum ?? -Infinity),
           max: k === 'repeats' ? LIMITS.maxRepeats : (p.maximum ?? p.exclusiveMaximum ?? Infinity),
           integer,
-          exclusive:
-            k !== 'repeats' && (p.exclusiveMinimum !== undefined || p.exclusiveMaximum !== undefined),
+          exclusiveMin: k !== 'repeats' && p.minimum === undefined && p.exclusiveMinimum !== undefined,
+          exclusiveMax: k !== 'repeats' && p.maximum === undefined && p.exclusiveMaximum !== undefined,
         });
       }
       if (v !== null && v !== def) (algorithm_config[a.id] ??= {})[k] = v;

@@ -109,6 +109,27 @@ describe('W-80 with the server catalog', () => {
     expect(initialForm(serverCatalog).config.greedy.repeats).toBe('20'); // a default above maxRepeats stays valid
   });
 
+  it('applies an exclusive minimum and an inclusive maximum separately (ilp.time_limit_s: 0 < t <= 300)', () => {
+    const cat = structuredClone(serverCatalog);
+    for (const env of ['matlab', 'python'] as const) {
+      cat[env]!.algorithm_schemas.ilp.config.properties!.time_limit_s = {
+        type: 'number',
+        exclusiveMinimum: 0,
+        maximum: 300,
+      };
+      cat[env]!.algorithms.find((a) => a.id === 'ilp')!.config.time_limit_s = 10;
+    }
+    const form = initialForm(cat);
+    form.config.ilp = { ...form.config.ilp, time_limit_s: '300' };
+    expect(buildRequest(form, cat).request?.algorithm_config).toEqual({ ilp: { time_limit_s: 300 } });
+    for (const bad of ['0', '301']) {
+      form.config.ilp = { ...form.config.ilp, time_limit_s: bad };
+      expect(buildRequest(form, cat).errors).toEqual([
+        { path: 'algorithm_config.ilp.time_limit_s', key: 'w80.err.gtLe', params: { min: 0, max: 300 } },
+      ]);
+    }
+  });
+
   it('applies the repeats bound of the schema', () => {
     const form = initialForm(serverCatalog);
     form.config.ilp = { repeats: '6' };
@@ -171,7 +192,7 @@ describe('W-80 run form', () => {
       'instances.capacity_ratio': 'w80.err.between',
       'algorithm_config.qubo.repeats': 'w80.err.range',
       'algorithm_config.qubo.steps_factor': 'w80.err.range',
-      'algorithm_config.qubo.penalty_scale': 'w80.err.between',
+      'algorithm_config.qubo.penalty_scale': 'w80.err.gt', // exclusiveMinimum 0, no maximum
     });
   });
 
