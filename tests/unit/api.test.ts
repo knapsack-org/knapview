@@ -136,6 +136,19 @@ describe('API client', () => {
   });
 });
 
+describe('ApiError', () => {
+  it('names the field errors of a 400', () => {
+    const e = new ApiError(400, {
+      type: 'urn:knapsack:problem:invalid-request',
+      title: 'Bad Request',
+      status: 400,
+      detail: 'The run request is not valid.',
+      errors: [{ path: 'instances.count', message: 'Too big' }],
+    });
+    expect(e.message).toBe('The run request is not valid. (instances.count: Too big)');
+  });
+});
+
 describe('watch: polling fallback (plan §8)', () => {
   it('polls GET /runs/{id} with If-None-Match after 3 failed SSE connections, until a terminal status', async () => {
     const seen: { url: string; inm?: string }[] = [];

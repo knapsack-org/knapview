@@ -24,7 +24,9 @@ export class ApiError extends Error {
     readonly status: number,
     readonly problem: ProblemDetails | null,
   ) {
-    super(problem?.detail ?? problem?.title ?? `HTTP ${status}`);
+    // Field errors (400) name the offending path, e.g. "algorithm_config.qubo.repeats: Too big".
+    const fields = problem?.errors?.map((e) => `${e.path || '(body)'}: ${e.message}`).join('; ');
+    super(`${problem?.detail ?? problem?.title ?? `HTTP ${status}`}${fields ? ` (${fields})` : ''}`);
   }
 }
 
