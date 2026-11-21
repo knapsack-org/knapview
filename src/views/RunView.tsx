@@ -424,10 +424,12 @@ export function W81Progress({
   run,
   onCancel,
   cancelling,
+  cancelError = null,
 }: {
   run: PublicRun;
   onCancel: () => void;
   cancelling: boolean;
+  cancelError?: string | null;
 }) {
   const { t, f } = useT();
   const terminal = isTerminalStatus(run.status);
@@ -453,6 +455,7 @@ export function W81Progress({
             </button>
           )}
         </div>
+        {cancelError && <Notice tone="critical">{cancelError}</Notice>}
         <PhaseTimeline run={run} t={t} dur={f.dur} />
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {run.request.environments.map((env) => {
@@ -467,7 +470,10 @@ export function W81Progress({
                 <h3 className="text-foreground flex items-center justify-between gap-2 text-sm font-semibold">
                   {ENV_LABEL[env]}
                   <span className="text-muted-foreground font-normal">
-                    {t(`envState.${p?.state ?? 'pending'}` as Key)}
+                    {/* a cancelled run's workers are killed before they report: show the run status */}
+                    {terminal && p?.state !== 'done' && p?.state !== 'failed'
+                      ? t(statusKey(run.status))
+                      : t(`envState.${p?.state ?? 'pending'}` as Key)}
                   </span>
                 </h3>
                 <Bar value={share} />
@@ -645,6 +651,7 @@ function RunPanels() {
   const [busy, setBusy] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState<string | null>(null);
   const live = useLiveRun(runId);
 
   useEffect(() => {
@@ -663,9 +670,10 @@ function RunPanels() {
   const cancel = () => {
     if (!runId) return;
     setCancelling(true);
+    setCancelError(null);
     api
       .cancelRun(runId)
-      .catch((e: unknown) => setSubmitError(apiMessage(e)))
+      .catch((e: unknown) => setCancelError(apiMessage(e)))
       .finally(() => setCancelling(false));
   };
 
@@ -678,7 +686,9 @@ function RunPanels() {
         !catalogError && <p className="text-muted-foreground text-sm">{t('common.loading')}</p>
       )}
       {live.error && <Notice tone="critical">{live.error}</Notice>}
-      {live.run && <W81Progress run={live.run} onCancel={cancel} cancelling={cancelling} />}
+      {live.run && (
+        <W81Progress run={live.run} onCancel={cancel} cancelling={cancelling} cancelError={cancelError} />
+      )}
       {live.run?.status === 'succeeded' && <W82Result run={live.run} />}
     </>
   );

@@ -106,11 +106,18 @@ export function makeApi(
   async function poll(url: string, onRun: (run: PublicRun) => void, signal?: AbortSignal): Promise<void> {
     let etag: string | null = null;
     while (!signal?.aborted) {
-      const res: Response = await fetchImpl(url, {
-        cache: 'no-store',
-        signal,
-        headers: { Accept: 'application/json', ...headers(), ...(etag ? { 'If-None-Match': etag } : {}) },
-      });
+      let res: Response;
+      try {
+        res = await fetchImpl(url, {
+          cache: 'no-store',
+          signal,
+          headers: { Accept: 'application/json', ...headers(), ...(etag ? { 'If-None-Match': etag } : {}) },
+        });
+      } catch (e) {
+        if (signal?.aborted) throw e;
+        await sleep(pollMs, signal); // network error: try again, as readSse does
+        continue;
+      }
       if (res.status !== 304) {
         if (!res.ok)
           throw new ApiError(res.status, (await res.json().catch(() => null)) as ProblemDetails | null);

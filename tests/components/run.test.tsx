@@ -237,6 +237,24 @@ describe('W-81 progress', () => {
     expect(html).toContain('Waiting'); // matlab has no progress yet
   });
 
+  it('a cancelled run shows its status for environments that never reported an end', () => {
+    const html = show('cancelled');
+    expect(html).not.toContain('>Running<');
+    expect(html.match(/>Cancelled</g)?.length).toBeGreaterThanOrEqual(3); // run notice + both env cards
+  });
+
+  it('shows a cancel error on the card', () => {
+    const html = render(
+      <W81Progress
+        run={run('running')}
+        onCancel={() => undefined}
+        cancelling={false}
+        cancelError="conflict"
+      />,
+    );
+    expect(html).toContain('conflict');
+  });
+
   it('shows the error of a failed run and no ETA once finished', () => {
     const html = show('failed');
     expect(html).toContain('capacity lost (Spot.Interrupted)');

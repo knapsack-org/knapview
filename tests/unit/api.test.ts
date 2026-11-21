@@ -171,6 +171,20 @@ describe('watch: polling fallback (plan §8)', () => {
     expect(runs).toEqual(['running', 'succeeded']);
   });
 
+  it('keeps polling through a network error', async () => {
+    let calls = 0;
+    const impl = (async (url: string) => {
+      if (url.endsWith('/events')) return new Response('', { status: 503 });
+      if (++calls === 1) throw new TypeError('Failed to fetch');
+      return new Response(JSON.stringify({ runId: 'R', version: 2, status: 'succeeded' }), { status: 200 });
+    }) as unknown as typeof fetch;
+    const runs: string[] = [];
+    await makeApi(() => 't', 'http://h/api/v1', impl, { pollMs: 0, retryMs: 0 }).watch('R', (r) =>
+      runs.push(r.status),
+    );
+    expect(runs).toEqual(['succeeded']);
+  });
+
   it('does not poll after a 401 on the stream', async () => {
     const impl = (async () => new Response('', { status: 401 })) as unknown as typeof fetch;
     await expect(
