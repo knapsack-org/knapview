@@ -1,9 +1,10 @@
 'use client';
 
-import { UserManager, type User } from 'oidc-client-ts';
+import { User, UserManager } from 'oidc-client-ts';
 import { useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { serverEnabled } from '@/api/client';
+import { cognitoPool, signInWithPassword } from '@/auth/cognito';
 import { ROUTES } from '@/lib/nav';
 
 export interface AuthValue {
@@ -16,6 +17,19 @@ export interface AuthValue {
   token: () => string | null;
   /** Sign in, then open `returnTo` (a path; default: the Run page, the callback URL). */
   signIn: (returnTo?: string) => void;
+  /**
+   * Sign in from the landing-page form (Cognito SRP), then open `returnTo`. 'newPassword': an admin-created user must
+   * choose a password first (call again with it). Throws a CognitoError. Null when the issuer is not Cognito (local
+   * mock OIDC): use `signIn`.
+   */
+  passwordSignIn:
+    | ((
+        email: string,
+        password: string,
+        newPassword?: string,
+        returnTo?: string,
+      ) => Promise<'newPassword' | void>)
+    | null;
   /** Sign out (ends the provider session too), then the landing page. */
   signOut: () => void;
 }
@@ -101,9 +115,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [manager, router]);
   const token = useCallback(() => (user && !user.expired ? user.access_token : null), [user]);
 
+  const [pool] = useState(() =>
+    enabled
+      ? cognitoPool(process.env.NEXT_PUBLIC_OIDC_ISSUER ?? '', process.env.NEXT_PUBLIC_OIDC_CLIENT_ID ?? '')
+      : null,
+  );
+  const passwordSignIn = useMemo<AuthValue['passwordSignIn']>(
+    () =>
+      pool &&
+      (async (email, password, newPassword, returnTo = ROUTES.load) => {
+        const tokens = await signInWithPassword(pool, email, password, newPassword);
+        if (tokens === 'newPassword') return tokens;
+        // Stored like a redirect sign-in (same sessionStorage key), so token(), expiry and sign-out work unchanged.
+        const payload = atob(tokens.IdToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'));
+        const claims = JSON.parse(new TextDecoder().decode(Uint8Array.from(payload, (c) => c.charCodeAt(0))));
+        const u = new User({
+          id_token: tokens.IdToken,
+          access_token: tokens.AccessToken,
+          refresh_token: tokens.RefreshToken,
+          token_type: 'Bearer',
+          profile: claims,
+          expires_at: Math.floor(Date.now() / 1000) + tokens.ExpiresIn,
+        });
+        await manager?.storeUser(u);
+        setUser(u);
+        router.push(returnTo);
+      }),
+    [manager, router, pool],
+  );
+
   const value = useMemo<AuthValue>(
-    () => ({ enabled, ready, user, token, signIn, signOut }),
-    [enabled, ready, user, token, signIn, signOut],
+    () => ({ enabled, ready, user, token, signIn, passwordSignIn, signOut }),
+    [enabled, ready, user, token, signIn, passwordSignIn, signOut],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
@@ -115,6 +158,7 @@ const OFF: AuthValue = {
   user: null,
   token: () => null,
   signIn: () => undefined,
+  passwordSignIn: null,
   signOut: () => undefined,
 };
 

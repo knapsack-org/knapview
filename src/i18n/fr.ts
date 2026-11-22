@@ -34,6 +34,24 @@ export const fr: Record<Key, string> = {
     'Chargez un fichier de run de chaque projet, ou ouvrez un run du serveur. Toutes les pages suivent le run choisi.',
   'landing.invite.bodySignIn':
     'Connectez-vous avec votre compte pour ouvrir le tableau de bord et lancer des runs sur le serveur.',
+  'landing.signIn.overline': 'Connexion',
+  'landing.signIn.heading': 'Connectez-vous pour ouvrir le tableau de bord',
+  'landing.signIn.email': 'E-mail',
+  'landing.signIn.emailPlaceholder': 'vous@exemple.com',
+  'landing.signIn.password': 'Mot de passe',
+  'landing.signIn.temporaryPassword': 'Mot de passe temporaire',
+  'landing.signIn.newPassword': 'Nouveau mot de passe',
+  'landing.signIn.newPasswordHint':
+    'Première connexion : choisissez votre mot de passe, au moins 12 caractères avec majuscules, minuscules et un chiffre.',
+  'landing.signIn.setPassword': 'Enregistrer le mot de passe et se connecter',
+  'landing.signIn.submitting': 'Connexion…',
+  'landing.signIn.errorTitle': 'Connexion impossible',
+  'landing.signIn.err.credentials': 'E-mail ou mot de passe incorrect.',
+  'landing.signIn.err.newPassword':
+    'Ce mot de passe ne respecte pas les règles : au moins 12 caractères avec majuscules, minuscules et un chiffre.',
+  'landing.signIn.err.reset': 'Votre mot de passe doit être réinitialisé. Contactez le propriétaire du site.',
+  'landing.signIn.err.tooMany': 'Trop de tentatives. Attendez quelques minutes, puis réessayez.',
+  'landing.signIn.err.other': 'Une erreur est survenue. Vérifiez votre connexion, puis réessayez.',
   'landing.footer':
     'Knapview affiche les résultats de knapsack-benchmark-matlab et de knapsack-benchmark-python.',
 

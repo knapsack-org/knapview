@@ -16,7 +16,7 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(''),
 }));
 
-const auth = (enabled: boolean, signedIn: boolean): AuthValue => ({
+const auth = (enabled: boolean, signedIn: boolean, cognito = true): AuthValue => ({
   enabled,
   ready: true,
   user: signedIn
@@ -24,6 +24,7 @@ const auth = (enabled: boolean, signedIn: boolean): AuthValue => ({
     : null,
   token: () => (signedIn ? 't' : null),
   signIn: () => undefined,
+  passwordSignIn: cognito ? async () => undefined : null,
   signOut: () => undefined,
 });
 
@@ -45,11 +46,24 @@ describe('landing page', () => {
     expect(html).not.toContain('Sign in');
   });
 
-  it('signed out with sign-in configured: Sign in instead of the dashboard link', () => {
+  it('signed out with sign-in configured: Sign in goes to the sign-in form on the page', () => {
     const html = render(auth(true, false));
-    expect(html).toContain('Sign in');
+    expect(html).toContain('href="#sign-in"');
+    expect(html).toContain('id="sign-in"');
     expect(html).not.toContain('href="/load"');
+    expect(html).not.toContain('id="invite-title"');
     expect(html).toContain('Sign in with your account');
+    expect(html).toContain('id="sign-in-email"');
+    expect(html).toContain('autoComplete="current-password"');
+    // Submit stays locked until email and password are filled in.
+    expect(html).toMatch(/<button type="submit" disabled=""/);
+  });
+
+  it('local stack without Cognito: the form section offers the provider sign-in button', () => {
+    const html = render(auth(true, false, false));
+    expect(html).toContain('id="sign-in"');
+    expect(html).not.toContain('id="sign-in-email"');
+    expect(html).toContain('>Sign in<');
   });
 
   it('signed in: opens the dashboard; French texts', () => {

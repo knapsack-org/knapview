@@ -37,6 +37,7 @@ const signedIn: AuthValue = {
   user: { profile: { sub: 'local-user' }, expired: false, access_token: 't' } as unknown as User,
   token: () => 't',
   signIn: () => undefined,
+  passwordSignIn: null,
   signOut: () => undefined,
 };
 

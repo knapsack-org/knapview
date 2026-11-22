@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { useAuth } from '@/auth/AuthProvider';
 import { Icon } from '@/components/Icon';
 import type { Key } from '@/i18n/en';
@@ -144,22 +144,156 @@ function HeroArt() {
 const pill =
   'inline-flex h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90';
 
+// Sign-in form in the style of the Portfolio contact form (portfolio-org/frontend Contact.tsx): centred heading,
+// one raised card, small uppercase mono labels above the inputs, a full-width submit locked until the fields are valid.
+const label = 'block font-mono text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase';
+const input =
+  'mt-1.5 w-full rounded-md border border-input bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-highlight focus:ring-1 focus:ring-highlight focus:outline-none';
+const EMAIL = /^\S+@\S+\.\S+$/;
+
+const ERRORS: Record<string, Key> = {
+  NotAuthorizedException: 'landing.signIn.err.credentials',
+  UserNotFoundException: 'landing.signIn.err.credentials',
+  InvalidPasswordException: 'landing.signIn.err.newPassword',
+  PasswordResetRequiredException: 'landing.signIn.err.reset',
+  TooManyRequestsException: 'landing.signIn.err.tooMany',
+  LimitExceededException: 'landing.signIn.err.tooMany',
+};
+
+function SignInForm() {
+  const { t } = useT();
+  const { passwordSignIn, signIn } = useAuth();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [newPassword, setNewPassword] = useState<string | null>(null); // set once Cognito asks for one
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<Key | null>(null);
+
+  // Local stack (mock OIDC, no Cognito API): the provider's own page signs in.
+  if (!passwordSignIn)
+    return (
+      <button
+        type="button"
+        onClick={() => signIn(ROUTES.load)}
+        className={`${pill} h-11 w-full justify-center`}
+      >
+        {t('auth.signIn')}
+        <Icon name="forward" />
+      </button>
+    );
+
+  const valid = EMAIL.test(email.trim()) && password !== '' && newPassword !== '';
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!valid || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      if ((await passwordSignIn(email.trim(), password, newPassword ?? undefined)) === 'newPassword')
+        setNewPassword('');
+    } catch (err) {
+      setError(ERRORS[(err as Error).name] ?? 'landing.signIn.err.other');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form noValidate onSubmit={submit} className="space-y-4">
+      <div>
+        <label htmlFor="sign-in-email" className={label}>
+          {t('landing.signIn.email')}
+        </label>
+        <input
+          id="sign-in-email"
+          type="email"
+          autoComplete="username"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder={t('landing.signIn.emailPlaceholder')}
+          className={input}
+        />
+      </div>
+      <div>
+        <label htmlFor="sign-in-password" className={label}>
+          {t(newPassword === null ? 'landing.signIn.password' : 'landing.signIn.temporaryPassword')}
+        </label>
+        <input
+          id="sign-in-password"
+          type="password"
+          autoComplete="current-password"
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          className={input}
+        />
+      </div>
+      {newPassword !== null && (
+        <div>
+          <label htmlFor="sign-in-new-password" className={label}>
+            {t('landing.signIn.newPassword')}
+          </label>
+          <input
+            id="sign-in-new-password"
+            type="password"
+            autoComplete="new-password"
+            required
+            autoFocus
+            aria-describedby="sign-in-new-password-hint"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            className={input}
+          />
+          <p id="sign-in-new-password-hint" className="text-muted-foreground mt-1.5 text-sm">
+            {t('landing.signIn.newPasswordHint')}
+          </p>
+        </div>
+      )}
+      {error && (
+        <div
+          role="alert"
+          className="border-destructive/30 bg-destructive/10 rounded-md border px-4 py-3 text-sm"
+        >
+          <p className="text-destructive font-medium">{t('landing.signIn.errorTitle')}</p>
+          <p className="text-muted-foreground mt-1">{t(error)}</p>
+        </div>
+      )}
+      <button
+        type="submit"
+        disabled={!valid || busy}
+        className={`${pill} h-11 w-full justify-center disabled:cursor-not-allowed disabled:opacity-50`}
+      >
+        {busy
+          ? t('landing.signIn.submitting')
+          : t(newPassword === null ? 'auth.signIn' : 'landing.signIn.setPassword')}
+      </button>
+    </form>
+  );
+}
+
 export function LandingView() {
   const { t, locale, setLocale } = useT();
   const auth = useAuth();
   const needsSignIn = auth.enabled && !auth.user;
 
-  // Signed out on a site with sign-in: the action signs in and comes back to the dashboard.
+  // Signed out on a site with sign-in: the action goes down to the sign-in form.
   const action = (label: Key, big = false, short?: Key) =>
     needsSignIn ? (
-      <button
-        type="button"
-        onClick={() => auth.signIn(ROUTES.load)}
+      <a
+        href="#sign-in"
+        // Scroll to the section and type straight away (a plain fragment jump would leave focus on the link).
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById('sign-in')?.scrollIntoView();
+          document.getElementById('sign-in-email')?.focus({ preventScroll: true });
+          history.replaceState(null, '', '#sign-in');
+        }}
         className={`${pill} ${big ? 'h-12 px-6 text-base' : ''}`}
       >
         {t('auth.signIn')}
         <Icon name="forward" />
-      </button>
+      </a>
     ) : (
       <Link href={ROUTES.load} className={`${pill} ${big ? 'h-12 px-6 text-base' : ''}`}>
         {short ? (
@@ -266,22 +400,41 @@ export function LandingView() {
           </ul>
         </section>
 
-        <section
-          aria-labelledby="invite-title"
-          className="mx-auto w-full max-w-[1100px] px-4 pb-20 sm:px-6 sm:pb-28"
-        >
-          <div className="dark bg-background text-foreground flex flex-col items-start justify-between gap-6 rounded-xl p-8 sm:flex-row sm:items-center sm:p-12">
-            <div className="max-w-[56ch]">
-              <h2 id="invite-title" className="text-2xl font-semibold tracking-tight">
-                {t('landing.invite.heading')}
-              </h2>
-              <p className="text-muted-foreground mt-2 text-lg">
-                {t(needsSignIn ? 'landing.invite.bodySignIn' : 'landing.invite.body')}
-              </p>
+        {needsSignIn ? (
+          <section
+            id="sign-in"
+            aria-labelledby="sign-in-title"
+            className="mx-auto w-full max-w-[1100px] scroll-mt-6 px-4 pb-20 text-center sm:px-6 sm:pb-28"
+          >
+            <p className="text-highlight text-xs font-semibold tracking-[0.08em] uppercase">
+              {t('landing.signIn.overline')}
+            </p>
+            <h2 id="sign-in-title" className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+              {t('landing.signIn.heading')}
+            </h2>
+            <p className="text-muted-foreground mx-auto mt-3 max-w-[56ch] text-lg">
+              {t('landing.invite.bodySignIn')}
+            </p>
+            <div className="border-border bg-muted mx-auto mt-10 max-w-xl rounded-xl border p-6 text-left sm:mt-12 sm:p-8">
+              <SignInForm />
             </div>
-            <div className="shrink-0">{action('landing.openDashboard', true)}</div>
-          </div>
-        </section>
+          </section>
+        ) : (
+          <section
+            aria-labelledby="invite-title"
+            className="mx-auto w-full max-w-[1100px] px-4 pb-20 sm:px-6 sm:pb-28"
+          >
+            <div className="dark bg-background text-foreground flex flex-col items-start justify-between gap-6 rounded-xl p-8 sm:flex-row sm:items-center sm:p-12">
+              <div className="max-w-[56ch]">
+                <h2 id="invite-title" className="text-2xl font-semibold tracking-tight">
+                  {t('landing.invite.heading')}
+                </h2>
+                <p className="text-muted-foreground mt-2 text-lg">{t('landing.invite.body')}</p>
+              </div>
+              <div className="shrink-0">{action('landing.openDashboard', true)}</div>
+            </div>
+          </section>
+        )}
       </main>
 
       <footer className="border-border border-t">

@@ -32,6 +32,24 @@ export const en = {
     'Load a run file of each project, or open a run from the server. Every page follows the run you choose.',
   'landing.invite.bodySignIn':
     'Sign in with your account to open the dashboard and start runs on the server.',
+  'landing.signIn.overline': 'Sign in',
+  'landing.signIn.heading': 'Sign in to open the dashboard',
+  'landing.signIn.email': 'Email',
+  'landing.signIn.emailPlaceholder': 'you@example.com',
+  'landing.signIn.password': 'Password',
+  'landing.signIn.temporaryPassword': 'Temporary password',
+  'landing.signIn.newPassword': 'New password',
+  'landing.signIn.newPasswordHint':
+    'First sign-in: choose your own password, at least 12 characters with upper- and lower-case letters and a number.',
+  'landing.signIn.setPassword': 'Set password and sign in',
+  'landing.signIn.submitting': 'Signing in…',
+  'landing.signIn.errorTitle': 'Could not sign in',
+  'landing.signIn.err.credentials': 'Incorrect email or password.',
+  'landing.signIn.err.newPassword':
+    'This password does not follow the rules: at least 12 characters with upper- and lower-case letters and a number.',
+  'landing.signIn.err.reset': 'Your password must be reset. Ask the site owner.',
+  'landing.signIn.err.tooMany': 'Too many attempts. Wait a few minutes, then try again.',
+  'landing.signIn.err.other': 'Something went wrong. Check your connection, then try again.',
   'landing.footer': 'Knapview shows the results of knapsack-benchmark-matlab and knapsack-benchmark-python.',
 
   'nav.label': 'Pages',
