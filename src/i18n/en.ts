@@ -53,14 +53,16 @@ export const en = {
   'landing.footer': 'Knapview shows the results of knapsack-benchmark-matlab and knapsack-benchmark-python.',
 
   'nav.label': 'Pages',
-  'nav.load': 'Load',
-  'nav.benchmark': 'Overview',
+  'nav.simulation': 'Simulation',
+  'nav.dataset': 'Dataset',
+  'nav.overview': 'Overview',
+  'nav.details': 'Details',
+  'nav.environments': 'Environments',
+  'nav.group.algorithms': 'Algorithms',
+  'nav.group.instances': 'Instances',
+  'nav.group.compare': 'Compare',
   'nav.algorithms': 'Algorithms',
-  'nav.algorithm': 'Algorithm detail',
   'nav.instances': 'Instances',
-  'nav.instance': 'Instance detail',
-  'nav.qubo': 'Compare Algorithms',
-  'nav.compare': 'Compare Environments',
   'nav.settings': 'Settings',
   'nav.docs': 'Documentation',
 
@@ -197,7 +199,7 @@ export const en = {
     "Entries follow the pages. Each gives the widget's goal, the data behind it and the reasons for its chart type; the arrow of an entry leads back to its widget.",
   'docs.contents': 'Widgets',
   'docs.todo': 'Not written yet.',
-  'w02.name': 'Run card',
+  'w02.name': 'Active dataset',
   'w30.name': 'Algorithm identity',
   'w50.name': 'Instance header',
   'w60.name': 'Head-to-head',
@@ -212,12 +214,12 @@ export const en = {
   'docs.representation': 'Why this representation',
   'docs.back': 'Back to {id} on the {page} page',
   'page.selection': '{shown} of {total} algorithms shown.',
-  'page.selectionChange': 'Change in W-10',
-  'page.load.title': 'Load benchmark runs',
-  'page.load.intro': 'Start here: load the result files of the two benchmark projects.',
-  'page.load.hint':
-    'Drop or pick the JSON file written by knapsack-benchmark-matlab or knapsack-benchmark-python. Each project has one slot; the analysis pages show the active run, which the switch at the top right changes. Files stay in this browser.',
-  'page.benchmark.title': 'Overview',
+  'page.selectionChange': 'Change in W-02',
+  'page.simulation.title': 'Simulation',
+  'page.simulation.intro': 'What do you want to run, and which dataset do you want to look at?',
+  'page.simulation.hint':
+    'W-03 lists the runs of your account. W-80 starts a new one, W-81 follows it live and W-82 opens or downloads its result. W-02 shows the active dataset of each project that the analysis pages use, and W-01 loads a result file from your computer (files stay in this browser).',
+  'page.benchmark.title': 'Dataset',
   'page.benchmark.intro': 'What was run, and which algorithm gives the best solutions for its time?',
   'page.benchmark.hint':
     'W-10 sums up the run and sets which algorithms the other pages show; W-12 plots quality against time and W-13 ranks by speed; the last widgets describe the {instances} instances ({families} families) and the test environment.',
@@ -230,7 +232,7 @@ export const en = {
   'page.algorithm.hint':
     'Pick the algorithm in W-30. Its gaps (W-31), its time against instance size (W-32) and its results per family (W-33) come first; W-34 shows what is specific to the method and W-35 the instances it found hardest.',
   'page.algorithm.hidden':
-    'Algorithm "{id}" is hidden (see W-10 on the Overview page); showing the first shown one.',
+    'Algorithm "{id}" is hidden (see W-02 on the Simulation page); showing the first shown one.',
   'page.algorithm.unknown': 'Algorithm "{id}" is not in this run; showing the first one.',
   'page.instances.title': 'Instances',
   'page.instances.intro': 'On which instances do the algorithms succeed or struggle?',
@@ -265,7 +267,7 @@ export const en = {
   'err.missingAlgorithm': 'no data for a listed algorithm',
   'err.empty': 'the list is empty',
   'err.instanceSet':
-    'the instances of this server run are in a separate file: open the run from Server runs or Run benchmark',
+    'the instances of this server run are in a separate file: open the run from History on the Simulation page',
 
   'w01.title': 'Load run files',
   'w01.subtitle':
@@ -274,7 +276,11 @@ export const en = {
   'w01.choose': 'Choose files…',
   'w01.privacy': 'Files are read in your browser only; nothing is uploaded.',
 
-  'w02.empty': 'No run loaded for this project.',
+  'w02.empty': 'No dataset yet. Open a run from History, or load a result file below.',
+  'w02.project': 'Project',
+  'w02.algorithmsHint': 'The analysis pages show the checked algorithms.',
+  'w02.showAlgo': 'Show {id} in the analysis pages',
+  'w02.referenceLocked': 'The reference algorithm is always shown',
   'w02.valid': 'File validated against the schema.',
   'w02.file': 'File',
   'w02.created': 'Created',
@@ -283,17 +289,13 @@ export const en = {
   'w02.totalTime': 'Total time',
   'w02.schema': 'Schema version',
   'w02.algorithms': 'Algorithms',
-  'w02.open': 'Open the Overview page',
-  'w02.activate': 'Make active',
+  'w02.open': 'Open the Dataset page',
   'w02.remove': 'Remove',
 
   'w10.title': 'Run summary',
   'w10.unitInstances': 'instances',
   'w10.unitTime': 'total run time',
   'w10.unitAlgorithms': 'algorithms',
-  'w10.show': 'Show',
-  'w10.showAlgo': 'Show {id} in the analysis pages',
-  'w10.showLast': 'At least one algorithm stays shown',
   'w10.hiddenCount': '{n} hidden',
   'w10.type': 'Type',
   'w10.ok': 'Summary consistent',
@@ -448,11 +450,6 @@ export const en = {
   'w74.subtitle': 'Below the diagonal {b} is faster; above it {a} is faster.',
   'w75.title': 'Environments',
   // knapsack-server (plan §10): shown only when NEXT_PUBLIC_API_BASE is set
-  'nav.run': 'Run benchmark',
-  'page.run.title': 'Run benchmark',
-  'page.run.intro': 'Which benchmark do you want the server to run, and how far has it got?',
-  'page.run.hint':
-    'Choose the environments, the instances and the algorithms in W-80 and start the run; W-81 follows it live (phases, progress per environment, cancel) and W-82 opens or downloads the result once it has succeeded.',
   'auth.signIn': 'Sign in',
   'auth.signOut': 'Sign out',
   'auth.signedIn': 'Signed in as {name}',
@@ -476,7 +473,7 @@ export const en = {
   'phase.boot': 'Machine start',
   'phase.execution': 'Execution',
   'phase.output': 'Result files',
-  'w03.title': 'Server runs',
+  'w03.title': 'History',
   'w03.subtitle':
     'Benchmark runs started on the server, newest first. A succeeded run can be opened in Knapview or downloaded.',
   'w03.created': 'Created',

@@ -9,15 +9,15 @@ import { AuthContext, AuthProvider, type AuthValue } from '@/auth/AuthProvider';
 import { Shell } from '@/components/Shell';
 import { LanguageProvider } from '@/i18n/useT';
 import { RunsProvider } from '@/state/RunsProvider';
-import { LoadView } from '@/views/LoadView';
-import { buildRequest, initialForm, RunView, W80Form, W81Progress } from '@/views/RunView';
+import { buildRequest, initialForm, W80Form, W81Progress } from '@/views/RunView';
+import { SimulationView } from '@/views/SimulationView';
 
 vi.mock('next/link', () => ({
   default: (props: { href: string; className?: string; children?: ReactNode }) =>
     createElement('a', { href: props.href, className: props.className }, props.children),
 }));
 vi.mock('next/navigation', () => ({
-  usePathname: () => '/run',
+  usePathname: () => '/simulation',
   useRouter: () => ({ push: () => undefined, replace: () => undefined }),
   useSearchParams: () => new URLSearchParams(''),
 }));
@@ -55,32 +55,24 @@ function render(view: ReactNode, auth?: AuthValue): string {
 afterEach(() => vi.unstubAllEnvs());
 
 describe('server UI hidden without NEXT_PUBLIC_API_BASE (plan P9)', () => {
-  it('no Run benchmark entry, no sign-in button, an empty Run page, no Server runs', () => {
+  it('no sign-in button, no Server runs', () => {
     vi.stubEnv('NEXT_PUBLIC_API_BASE', '');
     const shell = render(
       <AuthProvider>
         <Shell>x</Shell>
       </AuthProvider>,
     );
-    expect(shell).not.toContain('href="/run"');
     expect(shell).not.toContain('Sign in');
     expect(
       render(
         <AuthProvider>
-          <RunView />
+          <SimulationView />
         </AuthProvider>,
       ),
-    ).toBe('');
-    expect(
-      render(
-        <AuthProvider>
-          <LoadView />
-        </AuthProvider>,
-      ),
-    ).not.toContain('W-03');
+    ).not.toContain('id="W-03-title"');
   });
 
-  it('with an API base: signed out, the dashboard stays closed; signed in, the Run benchmark entry appears', () => {
+  it('with an API base: signed out, the dashboard stays closed; signed in, the Simulation entry shows', () => {
     vi.stubEnv('NEXT_PUBLIC_API_BASE', 'http://localhost:8095/api/v1');
     const closed = render(
       <AuthProvider>
@@ -88,15 +80,14 @@ describe('server UI hidden without NEXT_PUBLIC_API_BASE (plan P9)', () => {
       </AuthProvider>,
     );
     expect(closed).not.toContain('dashboard');
-    expect(closed).not.toContain('href="/run"');
-    expect(render(<Shell>dashboard</Shell>, signedIn)).toContain('href="/run"');
+    expect(render(<Shell>dashboard</Shell>, signedIn)).toContain('href="/simulation"');
   });
 
-  it('signed out: the Run page asks to sign in; signed in: W-80 and Server runs (W-03)', () => {
-    expect(render(<RunView />, { ...signedIn, user: null })).toContain('Sign in to start benchmark runs');
+  it('signed in: Server runs (W-03) and the run form (W-80) on the Simulation page; signed out: neither', () => {
     expect(render(<Shell>x</Shell>, signedIn)).toContain('Sign out');
-    expect(render(<LoadView />, signedIn)).toContain('id="W-03-title"');
-    expect(render(<LoadView />, { ...signedIn, user: null })).not.toContain('W-03');
+    expect(render(<SimulationView />, signedIn)).toContain('id="W-03-title"');
+    expect(render(<SimulationView />, { ...signedIn, user: null })).not.toContain('id="W-03-title"');
+    expect(render(<SimulationView />, { ...signedIn, user: null })).not.toContain('id="W-80-title"');
   });
 });
 
@@ -145,13 +136,24 @@ describe('W-80 run form', () => {
     const html = render(
       <W80Form catalog={catalog} onSubmit={() => undefined} busy={false} submitError={null} />,
     );
-    const labels = [...html.matchAll(/aria-label="([^"]+)"/g)].map((m) => m[1]);
+    const labels = [...html.matchAll(/<input type="checkbox"[^>]*aria-label="([^"]+)"/g)].map((m) => m[1]);
     expect(labels).toEqual(['Dynamic Programming 0-1', 'Branch and Bound', 'QUBO with Simulated Annealing']);
     expect(html).toMatch(
       /<input type="checkbox"[^>]*disabled=""[^>]*aria-label="Dynamic Programming 0-1" checked=""/,
     );
     expect(html).toContain('>steps_factor<');
     expect(html).not.toContain('>schedule<'); // nested groups keep their defaults
+  });
+
+  it('capped instance settings are sliders within their bounds, beside a field for an exact value', () => {
+    const html = render(
+      <W80Form catalog={catalog} onSubmit={() => undefined} busy={false} submitError={null} />,
+    );
+    expect(html).toMatch(/type="range" aria-label="count"[^>]*min="1" max="100" step="1" value="100"/);
+    expect(html).toMatch(/aria-label="max_coefficient"[^>]*min="1" max="1000"/);
+    expect(html).toMatch(/aria-label="capacity_ratio"[^>]*min="0.01" max="0.99"/); // exclusive 0 and 1
+    expect(html.indexOf('>count<')).toBeLessThan(html.indexOf('>MATLAB<')); // instances, then environments
+    expect(html.indexOf('>MATLAB<')).toBeLessThan(html.indexOf('Dynamic Programming 0-1'));
   });
 
   it('defaults give a valid request; unchanged settings are not sent', () => {

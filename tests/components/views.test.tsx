@@ -13,7 +13,7 @@ import { BenchmarkView } from '@/views/BenchmarkView';
 import { CompareView } from '@/views/CompareView';
 import { filterInstances, InstancesView, type InstanceFilter } from '@/views/InstancesView';
 import { InstanceView } from '@/views/InstanceView';
-import { LoadView } from '@/views/LoadView';
+import { SimulationView } from '@/views/SimulationView';
 import { QuboView } from '@/views/QuboView';
 import { SettingsView } from '@/views/SettingsView';
 import { DocsView } from '@/views/DocsView';
@@ -31,7 +31,7 @@ vi.mock('next/link', () => ({
     createElement('a', { href: props.href, className: props.className }, props.children),
 }));
 vi.mock('next/navigation', () => ({
-  usePathname: () => '/load',
+  usePathname: () => '/simulation',
   useRouter: () => ({ push: () => undefined, replace: () => undefined }),
   useSearchParams: () => new URLSearchParams(query.current),
 }));
@@ -62,12 +62,9 @@ describe('pages show their widgets for the active run (FR-05)', () => {
     expect(html.match(/>Heuristic</g)).toHaveLength(2); // one scoreboard row per algorithm: QUBO, QUBO CHZ
   });
 
-  it('Overview: W-10 has one checked checkbox per algorithm to choose the shown ones', () => {
+  it('Overview: W-10 lists every algorithm and has no selection checkboxes (they moved to W-02)', () => {
     const html = render(<BenchmarkView />, [python]);
-    const boxes = html.match(/<input type="checkbox"[^>]*>/g) ?? [];
-    expect(boxes).toHaveLength(python.run.algorithms.length);
-    expect(boxes.every((b) => b.includes('checked=""') && !b.includes('disabled=""'))).toBe(true);
-    expect(html).toContain('aria-label="Show Branch and Bound');
+    expect(html).not.toContain('type="checkbox"');
   });
 
   it('page intro: a lead question and a hint whose widget ids link to the widgets', () => {
@@ -116,7 +113,7 @@ describe('pages show their widgets for the active run (FR-05)', () => {
     expect(html).toContain('Instance 96');
     expect(html).toContain('of 2,609 total weight');
     expect(html).toMatch(
-      /<nav aria-label="Other instances"[^>]*>.*?<select[\s\S]*?<a href="\/instance\?id=95"/,
+      /<nav aria-label="Other instances"[^>]*>.*?<select[\s\S]*?<a href="\/instances\/details\?id=95"/,
     ); // selector, previous / next beside the facts
   });
 
@@ -133,11 +130,15 @@ describe('pages show their widgets for the active run (FR-05)', () => {
     expect(html).toContain('Both runs find the same value');
   });
 
-  it('Load: one run card per project slot', () => {
-    const html = render(<LoadView />, [matlab]);
+  it('Simulation: W-02 shows the active dataset and one checkbox per algorithm, the reference locked', () => {
+    const html = render(<SimulationView />, [matlab]);
     expect(html).toContain('W-01');
-    expect(html).toContain('MATLAB — knapsack-benchmark-matlab');
-    expect(html).toContain('No run loaded for this project.');
+    expect(html).toContain('Active dataset');
+    expect(html).toContain('knapsack-benchmark-matlab');
+    const boxes = html.match(/<input type="checkbox"[^>]*>/g) ?? [];
+    expect(boxes).toHaveLength(matlab.run.algorithms.length);
+    expect(boxes.filter((b) => b.includes('disabled=""'))).toHaveLength(1); // dp
+    expect(render(<SimulationView />, [])).toContain('No dataset yet.');
   });
 });
 
@@ -214,8 +215,8 @@ describe('instance filters (W-40)', () => {
 
 describe('shell and settings', () => {
   it('names the current page in the top bar and lists Settings in the menu', () => {
-    const html = render(<Shell>content</Shell>, [python]); // usePathname is mocked to '/load'
-    expect(html).toMatch(/<h1[^>]*>Load benchmark runs<\/h1>/);
+    const html = render(<Shell>content</Shell>, [python]); // usePathname is mocked to '/simulation'
+    expect(html).toMatch(/<h1[^>]*>Simulation<\/h1>/);
     expect(html).toContain('href="/settings"');
     expect(html).toContain('knapsack-benchmark-python');
   });
@@ -284,7 +285,7 @@ describe('widget documentation', () => {
   it('every widget links to its entry from its info button', () => {
     expect(docLinks(render(<BenchmarkView />, [python])).sort()).toEqual(range(10, 16));
     expect(docLinks(render(<AlgorithmsView />, [python])).sort()).toEqual(range(20, 26));
-    expect(docLinks(render(<LoadView />, [matlab]))).toEqual(['W-01', 'W-02', 'W-02']); // both run cards share W-02
+    expect(docLinks(render(<SimulationView />, [matlab]))).toEqual(['W-02', 'W-01']); // page order
   });
 
   it('every widget id on a page has an entry whose title key exists', () => {
@@ -304,7 +305,7 @@ describe('widget documentation', () => {
     const html = render(<DocsView />, []);
     for (const id of ['W-13', 'W-15']) {
       expect(html).toContain(`id="${id}"`);
-      expect(html).toContain(`href="/benchmark#${id}-title"`);
+      expect(html).toContain(`href="/dataset#${id}-title"`);
     }
     for (const label of ['Main goal', 'Chart parameters', 'Why this representation'])
       expect(html.split(label).length - 1).toBe(WIDGET_DOCS.length);
@@ -356,14 +357,15 @@ describe('family chips', () => {
   });
 });
 
-describe('showOnly keeps the algorithms selected in W-10', () => {
+describe('showOnly keeps the algorithms selected in W-02', () => {
   const run = python.run;
   it('drops the hidden algorithms and keeps the order', () => {
-    const [first, ...rest] = run.algorithms;
-    expect(showOnly(run, new Set([first])).algorithms).toEqual(rest);
+    const last = run.algorithms[run.algorithms.length - 1];
+    expect(showOnly(run, new Set([last])).algorithms).toEqual(run.algorithms.slice(0, -1));
     expect(showOnly(run, new Set()).algorithms).toBe(run.algorithms);
   });
-  it('shows every algorithm rather than none', () => {
-    expect(showOnly(run, new Set(run.algorithms))).toBe(run);
+  it('never drops the reference algorithm', () => {
+    const shown = showOnly(run, new Set(run.algorithms));
+    expect(shown.algorithms).toEqual([run.reference_algorithm]);
   });
 });

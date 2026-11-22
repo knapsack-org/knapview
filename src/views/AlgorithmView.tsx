@@ -365,8 +365,8 @@ export function W34Specifics({ run, algo }: P) {
           {isQuboLike(run, algo) && (
             <Notice>
               {t('w34.quboHint')}{' '}
-              <Link href={ROUTES.qubo} className="underline">
-                {t('nav.qubo')}
+              <Link href={ROUTES.compareAlgorithms} className="underline">
+                {t('page.qubo.title')}
               </Link>
             </Notice>
           )}

@@ -7,9 +7,8 @@ import { BENCHMARK } from './text/benchmark';
 import { COMPARE } from './text/compare';
 import { INSTANCE } from './text/instance';
 import { INSTANCES } from './text/instances';
-import { LOAD } from './text/load';
 import { QUBO } from './text/qubo';
-import { RUN } from './text/run';
+import { SIMULATION } from './text/simulation';
 
 /** One documentation entry, in one language. `code` spans are written between backticks. */
 export interface WidgetDocText {
@@ -36,10 +35,21 @@ export interface WidgetDoc {
   text?: Record<Locale, WidgetDocText>;
 }
 
-type Page = Exclude<keyof typeof ROUTES, 'home' | 'settings' | 'docs'>;
+/** Doc page ids (the text files are named after them) with their route. */
+const PAGE_ROUTE = {
+  simulation: ROUTES.simulation,
+  benchmark: ROUTES.dataset,
+  algorithms: ROUTES.algorithms,
+  algorithm: ROUTES.algorithm,
+  instances: ROUTES.instances,
+  instance: ROUTES.instance,
+  qubo: ROUTES.compareAlgorithms,
+  compare: ROUTES.compareEnvironments,
+} as const;
+type Page = keyof typeof PAGE_ROUTE;
 
 const TEXTS: DocTexts = {
-  ...LOAD,
+  ...SIMULATION,
   ...BENCHMARK,
   ...ALGORITHMS,
   ...ALGORITHM,
@@ -47,13 +57,12 @@ const TEXTS: DocTexts = {
   ...INSTANCE,
   ...QUBO,
   ...COMPARE,
-  ...RUN,
 };
 
 const entry = (id: string, page: Page, title: Key): WidgetDoc => ({
   id,
-  page: ROUTES[page],
-  pageName: `nav.${page}`,
+  page: PAGE_ROUTE[page],
+  pageName: `page.${page}.title`,
   title,
   text: TEXTS[id],
 });
@@ -68,9 +77,10 @@ const titled = (page: Page, ...nums: number[]): WidgetDoc[] =>
  * `./text/<page>.ts` (both languages); an id without text there is shown as "not written yet".
  */
 export const WIDGET_DOCS: WidgetDoc[] = [
-  entry('W-01', 'load', 'w01.title'),
-  entry('W-02', 'load', 'w02.name'),
-  entry('W-03', 'load', 'w03.title'),
+  entry('W-03', 'simulation', 'w03.title'),
+  ...titled('simulation', 80, 81, 82),
+  entry('W-02', 'simulation', 'w02.name'),
+  entry('W-01', 'simulation', 'w01.title'),
   ...titled('benchmark', 10, 11, 12, 13, 14, 15, 16),
   ...titled('algorithms', 20, 21, 22, 23, 24, 25, 26),
   entry('W-30', 'algorithm', 'w30.name'),
@@ -86,7 +96,6 @@ export const WIDGET_DOCS: WidgetDoc[] = [
   entry('W-72', 'compare', 'w72.name'),
   entry('W-73', 'compare', 'w73.name'),
   ...titled('compare', 74, 75),
-  ...titled('run', 80, 81, 82),
 ];
 
 export const widgetDoc = (id: string): WidgetDoc | undefined => WIDGET_DOCS.find((d) => d.id === id);

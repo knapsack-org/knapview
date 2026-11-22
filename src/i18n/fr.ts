@@ -56,14 +56,16 @@ export const fr: Record<Key, string> = {
     'Knapview affiche les résultats de knapsack-benchmark-matlab et de knapsack-benchmark-python.',
 
   'nav.label': 'Pages',
-  'nav.load': 'Chargement',
-  'nav.benchmark': "Vue d'ensemble",
+  'nav.simulation': 'Simulation',
+  'nav.dataset': 'Jeu de données',
+  'nav.overview': "Vue d'ensemble",
+  'nav.details': 'Détails',
+  'nav.environments': 'Environnements',
+  'nav.group.algorithms': 'Algorithmes',
+  'nav.group.instances': 'Instances',
+  'nav.group.compare': 'Comparer',
   'nav.algorithms': 'Algorithmes',
-  'nav.algorithm': "Détail d'un algorithme",
   'nav.instances': 'Instances',
-  'nav.instance': "Détail d'une instance",
-  'nav.qubo': 'Comparer les algorithmes',
-  'nav.compare': 'Comparer les environnements',
   'nav.settings': 'Paramètres',
   'nav.docs': 'Documentation',
 
@@ -202,7 +204,7 @@ export const fr: Record<Key, string> = {
     "Les entrées suivent les pages. Chacune donne le but du widget, les données derrière lui et les raisons de son type de graphique ; la flèche d'une entrée ramène à son widget.",
   'docs.contents': 'Widgets',
   'docs.todo': 'Pas encore rédigé.',
-  'w02.name': 'Carte de run',
+  'w02.name': 'Jeu de données actif',
   'w30.name': "Identité de l'algorithme",
   'w50.name': "En-tête de l'instance",
   'w60.name': 'Face-à-face',
@@ -217,12 +219,12 @@ export const fr: Record<Key, string> = {
   'docs.representation': 'Pourquoi cette représentation',
   'docs.back': 'Retour à {id} sur la page {page}',
   'page.selection': '{shown} algorithmes affichés sur {total}.',
-  'page.selectionChange': 'Modifier dans W-10',
-  'page.load.title': 'Charger des runs de benchmark',
-  'page.load.intro': 'Point de départ : chargez les fichiers de résultats des deux projets de benchmark.',
-  'page.load.hint':
-    "Déposez ou choisissez le fichier JSON écrit par knapsack-benchmark-matlab ou knapsack-benchmark-python. Chaque projet a un emplacement ; les pages d'analyse montrent le run actif, que le sélecteur en haut à droite change. Les fichiers restent dans ce navigateur.",
-  'page.benchmark.title': "Vue d'ensemble",
+  'page.selectionChange': 'Modifier dans W-02',
+  'page.simulation.title': 'Simulation',
+  'page.simulation.intro': 'Que voulez-vous exécuter, et quel jeu de données voulez-vous examiner ?',
+  'page.simulation.hint':
+    "W-03 liste les runs de votre compte. W-80 en lance un nouveau, W-81 le suit en direct et W-82 ouvre ou télécharge son résultat. W-02 montre le jeu de données actif de chaque projet, utilisé par les pages d'analyse, et W-01 charge un fichier de résultats depuis votre ordinateur (les fichiers restent dans ce navigateur).",
+  'page.benchmark.title': 'Jeu de données',
   'page.benchmark.intro':
     "Qu'est-ce qui a été exécuté, et quel algorithme donne les meilleures solutions pour son temps ?",
   'page.benchmark.hint':
@@ -236,7 +238,7 @@ export const fr: Record<Key, string> = {
   'page.algorithm.hint':
     "Choisissez l'algorithme dans W-30. Ses écarts (W-31), son temps selon la taille (W-32) et ses résultats par famille (W-33) viennent d'abord ; W-34 montre ce qui est propre à la méthode et W-35 les instances qui lui ont été les plus difficiles.",
   'page.algorithm.hidden':
-    "L'algorithme « {id} » est masqué (voir W-10 sur la page Vue d'ensemble) ; le premier affiché est montré.",
+    "L'algorithme « {id} » est masqué (voir W-02 sur la page Simulation) ; le premier affiché est montré.",
   'page.algorithm.unknown': "L'algorithme « {id} » n'est pas dans ce run ; le premier est affiché.",
   'page.instances.title': 'Instances',
   'page.instances.intro': 'Sur quelles instances les algorithmes réussissent-ils ou peinent-ils ?',
@@ -273,7 +275,7 @@ export const fr: Record<Key, string> = {
   'err.missingAlgorithm': 'aucune donnée pour un algorithme de la liste',
   'err.empty': 'la liste est vide',
   'err.instanceSet':
-    'les instances de ce run serveur sont dans un fichier séparé : ouvrez le run depuis Runs serveur ou Lancer le benchmark',
+    'les instances de ce run serveur sont dans un fichier séparé : ouvrez le run depuis l’historique, sur la page Simulation',
 
   'w01.title': 'Charger des fichiers de run',
   'w01.subtitle':
@@ -282,7 +284,12 @@ export const fr: Record<Key, string> = {
   'w01.choose': 'Choisir des fichiers…',
   'w01.privacy': "Les fichiers sont lus uniquement dans votre navigateur ; rien n'est envoyé.",
 
-  'w02.empty': 'Aucun run chargé pour ce projet.',
+  'w02.empty':
+    'Pas encore de jeu de données. Ouvrez un run depuis l’historique ou chargez un fichier de résultats ci-dessous.',
+  'w02.project': 'Projet',
+  'w02.algorithmsHint': 'Les pages d’analyse montrent les algorithmes cochés.',
+  'w02.showAlgo': 'Afficher {id} dans les pages d’analyse',
+  'w02.referenceLocked': 'L’algorithme de référence est toujours affiché',
   'w02.valid': 'Fichier validé selon le schéma.',
   'w02.file': 'Fichier',
   'w02.created': 'Créé le',
@@ -291,17 +298,13 @@ export const fr: Record<Key, string> = {
   'w02.totalTime': 'Temps total',
   'w02.schema': 'Version du schéma',
   'w02.algorithms': 'Algorithmes',
-  'w02.open': "Ouvrir la page Vue d'ensemble",
-  'w02.activate': 'Rendre actif',
+  'w02.open': 'Ouvrir la page Jeu de données',
   'w02.remove': 'Retirer',
 
   'w10.title': 'Synthèse du run',
   'w10.unitInstances': 'instances',
   'w10.unitTime': 'de durée totale',
   'w10.unitAlgorithms': 'algorithmes',
-  'w10.show': 'Afficher',
-  'w10.showAlgo': 'Afficher {id} dans les pages d’analyse',
-  'w10.showLast': 'Au moins un algorithme reste affiché',
   'w10.hiddenCount': '{n} masqués',
   'w10.type': 'Type',
   'w10.ok': 'Synthèse cohérente',
@@ -458,11 +461,6 @@ export const fr: Record<Key, string> = {
   'w74.subtitle': 'Sous la diagonale, {b} est plus rapide ; au-dessus, {a} est plus rapide.',
   'w75.title': 'Environnements',
   // knapsack-server (plan §10) : affiché seulement si NEXT_PUBLIC_API_BASE est défini
-  'nav.run': 'Lancer le benchmark',
-  'page.run.title': 'Lancer le benchmark',
-  'page.run.intro': 'Quel benchmark voulez-vous faire exécuter par le serveur, et où en est-il ?',
-  'page.run.hint':
-    'Choisissez les environnements, les instances et les algorithmes dans W-80 et lancez le run ; W-81 le suit en direct (phases, progression par environnement, annulation) et W-82 ouvre ou télécharge le résultat une fois le run réussi.',
   'auth.signIn': 'Se connecter',
   'auth.signOut': 'Se déconnecter',
   'auth.signedIn': 'Connecté en tant que {name}',
@@ -486,7 +484,7 @@ export const fr: Record<Key, string> = {
   'phase.boot': 'Démarrage machine',
   'phase.execution': 'Exécution',
   'phase.output': 'Fichiers de résultat',
-  'w03.title': 'Runs serveur',
+  'w03.title': 'Historique',
   'w03.subtitle':
     'Runs lancés sur le serveur, du plus récent au plus ancien. Un run réussi peut être ouvert dans Knapview ou téléchargé.',
   'w03.created': 'Créé',

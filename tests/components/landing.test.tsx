@@ -42,7 +42,7 @@ describe('landing page', () => {
     const html = render(auth(false, false));
     expect(html).toContain('id="hero-title"');
     expect(html.match(/<li /g)).toHaveLength(5);
-    expect(html).toContain('href="/load"');
+    expect(html).toContain('href="/simulation"');
     expect(html).not.toContain('Sign in');
   });
 
@@ -50,7 +50,7 @@ describe('landing page', () => {
     const html = render(auth(true, false));
     expect(html).toContain('href="#sign-in"');
     expect(html).toContain('id="sign-in"');
-    expect(html).not.toContain('href="/load"');
+    expect(html).not.toContain('href="/simulation"');
     expect(html).not.toContain('id="invite-title"');
     expect(html).toContain('Sign in with your account');
     expect(html).toContain('id="sign-in-email"');
@@ -59,15 +59,14 @@ describe('landing page', () => {
     expect(html).toMatch(/<button type="submit" disabled=""/);
   });
 
-  it('local stack without Cognito: the form section offers the provider sign-in button', () => {
+  it('the form is there before the provider is ready (static prerender), as on every stack', () => {
     const html = render(auth(true, false, false));
-    expect(html).toContain('id="sign-in"');
-    expect(html).not.toContain('id="sign-in-email"');
-    expect(html).toContain('>Sign in<');
+    expect(html).toContain('id="sign-in-email"');
+    expect(html).toContain('id="sign-in-password"');
   });
 
   it('signed in: opens the dashboard; French texts', () => {
-    expect(render(auth(true, true))).toContain('href="/load"');
+    expect(render(auth(true, true))).toContain('href="/simulation"');
     expect(render(auth(false, false), 'fr')).toContain('Ouvrir le tableau de bord');
   });
 });

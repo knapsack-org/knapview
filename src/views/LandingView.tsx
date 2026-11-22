@@ -162,30 +162,17 @@ const ERRORS: Record<string, Key> = {
 
 function SignInForm() {
   const { t } = useT();
-  const { passwordSignIn, signIn } = useAuth();
+  const { passwordSignIn } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [newPassword, setNewPassword] = useState<string | null>(null); // set once Cognito asks for one
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Key | null>(null);
 
-  // Local stack (mock OIDC, no Cognito API): the provider's own page signs in.
-  if (!passwordSignIn)
-    return (
-      <button
-        type="button"
-        onClick={() => signIn(ROUTES.load)}
-        className={`${pill} h-11 w-full justify-center`}
-      >
-        {t('auth.signIn')}
-        <Icon name="forward" />
-      </button>
-    );
-
   const valid = EMAIL.test(email.trim()) && password !== '' && newPassword !== '';
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!valid || busy) return;
+    if (!valid || busy || !passwordSignIn) return;
     setBusy(true);
     setError(null);
     try {
@@ -295,7 +282,7 @@ export function LandingView() {
         <Icon name="forward" />
       </a>
     ) : (
-      <Link href={ROUTES.load} className={`${pill} ${big ? 'h-12 px-6 text-base' : ''}`}>
+      <Link href={ROUTES.simulation} className={`${pill} ${big ? 'h-12 px-6 text-base' : ''}`}>
         {short ? (
           <>
             <span className="sm:hidden">{t(short)}</span>

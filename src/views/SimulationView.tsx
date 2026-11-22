@@ -6,19 +6,16 @@ import { useAuth } from '@/auth/AuthProvider';
 import { AlgoChip, Notice, PageTitle } from '@/components/bits';
 import { DataTable, type Column } from '@/components/DataTable';
 import { WidgetCard } from '@/components/WidgetCard';
-import type { LoadIssue, LoadedRun } from '@/data/load';
+import type { LoadIssue } from '@/data/load';
 import { SLOTS, show, type Slot } from '@/data/normalize';
+import { algoLabel } from '@/domain/selectors';
 import type { Key } from '@/i18n/en';
 import { Link, ROUTES } from '@/lib/nav';
 import { useRuns } from '@/state/RunsProvider';
 import { useLabels } from './common';
-import { apiMessage, ENV_LABEL, statusKey, useApi, useRunResult } from './RunView';
+import { apiMessage, ENV_LABEL, RunPanels, statusKey, useApi, useRunResult } from './RunView';
 
 const SLOT_LABEL: Record<Slot, string> = { matlab: 'MATLAB', python: 'Python' };
-const SLOT_PROJECT: Record<Slot, string> = {
-  matlab: 'knapsack-benchmark-matlab',
-  python: 'knapsack-benchmark-python',
-};
 
 interface Failure {
   fileName: string;
@@ -62,7 +59,7 @@ function W01DropZone({ onFailures }: { onFailures: (failures: Failure[]) => void
   };
 
   return (
-    <WidgetCard id="W-01" kind="plain" title={t('w01.title')} subtitle={t('w01.subtitle')}>
+    <WidgetCard id="W-01" kind="plain" title={t('w01.title')}>
       <div
         onDragOver={(e) => {
           e.preventDefault();
@@ -70,15 +67,13 @@ function W01DropZone({ onFailures }: { onFailures: (failures: Failure[]) => void
         }}
         onDragLeave={() => setOver(false)}
         onDrop={onDrop}
-        className={`flex flex-col items-center gap-3 rounded-lg border-2 border-dashed px-6 py-10 text-center ${over ? 'border-ring bg-background' : 'border-input bg-muted'}`}
+        className={`flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border-2 border-dashed px-4 py-3 ${over ? 'border-ring bg-background' : 'border-input bg-muted'}`}
       >
-        <p className="text-foreground text-sm">{t('w01.drop')}</p>
-        <p className="text-muted-foreground font-mono text-sm">output/run-dd-mm-yy-hh-mm.json</p>
         <button
           type="button"
           onClick={() => input.current?.click()}
           disabled={busy}
-          className="bg-primary text-primary-foreground rounded-md px-4 py-2 text-sm font-medium hover:opacity-90"
+          className="bg-primary text-primary-foreground inline-flex h-9 items-center rounded-md px-4 text-sm font-medium hover:opacity-90 disabled:opacity-60"
         >
           {busy ? t('common.loading') : t('w01.choose')}
         </button>
@@ -91,71 +86,105 @@ function W01DropZone({ onFailures }: { onFailures: (failures: Failure[]) => void
           onChange={onPick}
           aria-label={t('w01.choose')}
         />
-        <p className="text-muted-foreground text-sm">{t('w01.privacy')}</p>
+        <p className="text-foreground text-sm">{t('w01.drop')}</p>
+        <p className="text-muted-foreground text-sm sm:ml-auto">{t('w01.privacy')}</p>
       </div>
     </WidgetCard>
   );
 }
 
-/** W-02 — run card of one project slot. */
-function W02RunCard({ slot, loaded }: { slot: Slot; loaded: LoadedRun | undefined }) {
+/** W-02 — the dataset the analysis pages use: its facts, and which of its algorithms they show. */
+function W02ActiveDataset() {
   const { t, f } = useLabels();
-  const { activeSlot, setActive, remove } = useRuns();
-  const title = `${SLOT_LABEL[slot]} — ${SLOT_PROJECT[slot]}`;
-  if (!loaded) {
-    return (
-      <WidgetCard id={`W-02-${slot}`} kind="plain" title={title}>
-        <p className="text-muted-foreground py-6 text-center text-sm">{t('w02.empty')}</p>
-      </WidgetCard>
-    );
-  }
-  const { run } = loaded;
-  const facts: [Key, string][] = [
-    ['w02.file', loaded.fileName],
-    ['w02.created', f.date(run.created)],
-    ['w02.interpreter', `${show(run.environment.interpreter)} ${show(run.environment.version)}`.trim()],
-    ['w02.instances', f.int(run.instances.length)],
-    ['w02.totalTime', f.dur(run.summary.total_time_seconds)],
-    ['w02.schema', String(run.schema_version)],
-  ];
-  const active = activeSlot === slot;
+  const { runs, activeSlot, activeFull, setActive, remove, setShown, hidden } = useRuns();
+  const run = activeFull?.run;
   const button =
     'inline-flex h-9 items-center rounded-md border border-border bg-background px-3.5 text-sm font-medium text-foreground hover:bg-accent';
+  const facts: [Key, string][] =
+    activeFull && run
+      ? [
+          ['w02.project', run.project],
+          ['w02.file', activeFull.fileName],
+          ['w02.created', f.date(run.created)],
+          ['w02.interpreter', `${show(run.environment.interpreter)} ${show(run.environment.version)}`.trim()],
+          ['w02.instances', f.int(run.instances.length)],
+          ['w02.totalTime', f.dur(run.summary.total_time_seconds)],
+          ['w02.schema', String(run.schema_version)],
+        ]
+      : [];
   return (
-    <WidgetCard id={`W-02-${slot}`} kind="plain" title={title}>
-      <div className="space-y-3">
-        <Notice tone="good">{t('w02.valid')}</Notice>
-        <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
-          {facts.map(([key, value]) => (
-            <div key={key} className="contents">
-              <dt className="text-muted-foreground">{t(key)}</dt>
-              <dd className="text-foreground break-all">{value}</dd>
-            </div>
-          ))}
-          <div className="contents">
-            <dt className="text-muted-foreground">{t('w02.algorithms')}</dt>
-            <dd className="text-foreground flex flex-wrap gap-1.5">
-              {run.algorithms.map((a) => (
-                <AlgoChip key={a} id={a} />
-              ))}
-            </dd>
+    <WidgetCard id="W-02" kind="plain" title={t('w02.name')}>
+      {!activeFull || !run ? (
+        <p className="text-muted-foreground py-6 text-center text-sm">{t('w02.empty')}</p>
+      ) : (
+        <div className="space-y-4">
+          <div
+            role="group"
+            aria-label={t('switch.label')}
+            className="border-input flex w-fit gap-0.5 rounded-md border p-0.5"
+          >
+            {SLOTS.map((slot) => (
+              <button
+                key={slot}
+                type="button"
+                disabled={!runs[slot]}
+                aria-pressed={activeSlot === slot}
+                title={runs[slot]?.fileName ?? t('switch.missing')}
+                onClick={() => setActive(slot)}
+                className={`h-8 rounded-sm px-3 text-sm ${activeSlot === slot ? 'bg-accent text-foreground font-semibold' : runs[slot] ? 'text-foreground hover:bg-accent font-medium' : 'text-muted-foreground cursor-not-allowed font-medium'}`}
+              >
+                {SLOT_LABEL[slot]}
+              </button>
+            ))}
           </div>
-        </dl>
-        <div className="flex flex-wrap gap-2">
-          {active ? (
-            <Link href={ROUTES.benchmark} className={button}>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <div className="space-y-3">
+              <Notice tone="good">{t('w02.valid')}</Notice>
+              <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
+                {facts.map(([key, value]) => (
+                  <div key={key} className="contents">
+                    <dt className="text-muted-foreground">{t(key)}</dt>
+                    <dd className="text-foreground break-all">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <fieldset className="min-w-0 space-y-2">
+              <legend className="text-foreground text-sm font-semibold">{t('w02.algorithms')}</legend>
+              <p className="text-muted-foreground text-sm">{t('w02.algorithmsHint')}</p>
+              <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-2">
+                {run.algorithms.map((a) => {
+                  const locked = a === run.reference_algorithm;
+                  return (
+                    <li key={a} className="border-border rounded-md border px-3 py-2">
+                      <label className="text-foreground flex items-center gap-2 text-sm">
+                        <input
+                          type="checkbox"
+                          className="accent-primary size-4"
+                          checked={locked || !hidden.has(a)}
+                          disabled={locked}
+                          title={locked ? t('w02.referenceLocked') : undefined}
+                          aria-label={t('w02.showAlgo', { id: algoLabel(run, a) })}
+                          onChange={(e) => setShown(a, e.target.checked)}
+                        />
+                        <AlgoChip id={a} />
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+            </fieldset>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link href={ROUTES.dataset} className={button}>
               {t('w02.open')}
             </Link>
-          ) : (
-            <button type="button" className={button} onClick={() => setActive(slot)}>
-              {t('w02.activate')}
+            <button type="button" className={button} onClick={() => remove(activeSlot!)}>
+              {t('w02.remove')}
             </button>
-          )}
-          <button type="button" className={button} onClick={() => remove(slot)}>
-            {t('w02.remove')}
-          </button>
+          </div>
         </div>
-      </div>
+      )}
     </WidgetCard>
   );
 }
@@ -241,7 +270,7 @@ function W03ServerRuns() {
       cell: (r) => (
         <span className="inline-flex gap-2">
           <Link
-            href={`${ROUTES.run}?id=${encodeURIComponent(r.runId)}`}
+            href={`${ROUTES.simulation}?id=${encodeURIComponent(r.runId)}`}
             className="hover:text-foreground underline underline-offset-2"
           >
             {t('w03.details')}
@@ -313,14 +342,19 @@ const ISSUE_KEY: Record<LoadIssue['code'], Key> = {
   instance_set: 'err.instanceSet',
 };
 
-export function LoadView() {
+/** Simulation: the account's runs (W-03), a new run (W-80 to W-82), the active dataset (W-02), then a local file (W-01). */
+export function SimulationView() {
   const { t } = useLabels();
-  const { runs, ready } = useRuns();
+  const { ready } = useRuns();
   const auth = useAuth();
   const [failures, setFailures] = useState<Failure[]>([]);
+  const server = auth.enabled && auth.user;
   return (
     <div className="space-y-6">
-      <PageTitle intro={t('page.load.intro')} hint={t('page.load.hint')} />
+      <PageTitle intro={t('page.simulation.intro')} hint={t('page.simulation.hint')} />
+      {server && <W03ServerRuns />}
+      {server && <RunPanels />}
+      {ready && <W02ActiveDataset />}
       <W01DropZone onFailures={setFailures} />
       {failures.map((failure) => (
         <div key={failure.fileName} role="alert" className="border-destructive bg-card rounded-lg border p-4">
@@ -338,14 +372,6 @@ export function LoadView() {
           </ul>
         </div>
       ))}
-      {ready && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          {SLOTS.map((slot) => (
-            <W02RunCard key={slot} slot={slot} loaded={runs[slot]} />
-          ))}
-        </div>
-      )}
-      {auth.enabled && auth.user && <W03ServerRuns />}
     </div>
   );
 }

@@ -4,7 +4,7 @@ import { User, UserManager } from 'oidc-client-ts';
 import { useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { serverEnabled } from '@/api/client';
-import { cognitoPool, signInWithPassword } from '@/auth/cognito';
+import { CognitoError, cognitoPool, signInWithPassword, type CognitoTokens } from '@/auth/cognito';
 import { ROUTES } from '@/lib/nav';
 
 export interface AuthValue {
@@ -19,8 +19,8 @@ export interface AuthValue {
   signIn: (returnTo?: string) => void;
   /**
    * Sign in from the landing-page form (Cognito SRP), then open `returnTo`. 'newPassword': an admin-created user must
-   * choose a password first (call again with it). Throws a CognitoError. Null when the issuer is not Cognito (local
-   * mock OIDC): use `signIn`.
+   * choose a password first (call again with it). Throws a CognitoError (or a TypeError when the provider is down).
+   * Cognito issuer: SRP; any other issuer (local mock OIDC): the password grant. Null when sign-in is off.
    */
   passwordSignIn:
     | ((
@@ -42,13 +42,46 @@ function makeManager(): UserManager {
   return new UserManager({
     authority: process.env.NEXT_PUBLIC_OIDC_ISSUER ?? '',
     client_id: process.env.NEXT_PUBLIC_OIDC_CLIENT_ID ?? '',
-    redirect_uri: `${origin}${ROUTES.run}/`,
+    redirect_uri: `${origin}${ROUTES.simulation}/`,
     post_logout_redirect_uri: `${origin}/`,
     response_type: 'code',
     scope: 'openid',
     automaticSilentRenew: false,
     // userStore: the default WebStorageStateStore on sessionStorage (never localStorage, plan §9).
   });
+}
+
+/**
+ * Local stack only (a non-Cognito issuer, mock-oauth2-server): the form signs in with the OAuth password grant, so the
+ * landing page has the same form locally as on AWS. A refused login reads as wrong credentials.
+ */
+async function passwordGrant(email: string, password: string): Promise<CognitoTokens> {
+  const issuer = (process.env.NEXT_PUBLIC_OIDC_ISSUER ?? '').replace(/\/$/, '');
+  const meta = await fetch(`${issuer}/.well-known/openid-configuration`).then((r) => r.json());
+  const res = await fetch(meta.token_endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'password',
+      username: email,
+      password,
+      client_id: process.env.NEXT_PUBLIC_OIDC_CLIENT_ID ?? '',
+      scope: 'openid',
+    }),
+  });
+  const t = await res.json().catch(() => ({}));
+  if (!res.ok || !t.access_token) {
+    const err = new CognitoError(String(t.error_description ?? t.error ?? res.statusText));
+    err.name = res.status === 400 || res.status === 401 ? 'NotAuthorizedException' : 'Error';
+    throw err;
+  }
+  // No id_token (scope without openid): the access token carries the same subject.
+  return {
+    AccessToken: t.access_token,
+    IdToken: t.id_token ?? t.access_token,
+    RefreshToken: t.refresh_token,
+    ExpiresIn: t.expires_in ?? 3600,
+  };
 }
 
 // One exchange per page load: a code is single-use, and React StrictMode (dev) runs the effect twice.
@@ -122,9 +155,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
   const passwordSignIn = useMemo<AuthValue['passwordSignIn']>(
     () =>
-      pool &&
-      (async (email, password, newPassword, returnTo = ROUTES.load) => {
-        const tokens = await signInWithPassword(pool, email, password, newPassword);
+      manager &&
+      (async (email, password, newPassword, returnTo = ROUTES.simulation) => {
+        const tokens = pool
+          ? await signInWithPassword(pool, email, password, newPassword)
+          : await passwordGrant(email, password);
         if (tokens === 'newPassword') return tokens;
         // Stored like a redirect sign-in (same sessionStorage key), so token(), expiry and sign-out work unchanged.
         const payload = atob(tokens.IdToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'));
@@ -137,7 +172,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           profile: claims,
           expires_at: Math.floor(Date.now() / 1000) + tokens.ExpiresIn,
         });
-        await manager?.storeUser(u);
+        await manager.storeUser(u);
         setUser(u);
         router.push(returnTo);
       }),

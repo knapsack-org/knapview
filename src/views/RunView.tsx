@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import { ApiError, makeApi, type Api } from '@/api/client';
 import { fetchRunFiles } from '@/api/results';
 import {
@@ -20,7 +20,7 @@ import {
   type RunStatus,
 } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
-import { AlgoChip, Bar, Notice, PageTitle } from '@/components/bits';
+import { AlgoChip, Bar, Notice } from '@/components/bits';
 import { WidgetCard } from '@/components/WidgetCard';
 import { download } from '@/export/csv';
 import type { Key } from '@/i18n/en';
@@ -57,6 +57,16 @@ const INSTANCE_FIELDS = [
   'max_coefficient',
   'capacity_ratio',
 ] as const satisfies readonly (keyof RequestInstances)[];
+
+const ITEMS: Bounds = { min: 1, max: LIMITS.maxItems, integer: true };
+/** Every instance setting is capped, so each one is a slider. */
+const INSTANCE_BOUNDS: Record<keyof RequestInstances, Bounds> = {
+  count: { min: 1, max: LIMITS.maxInstances, integer: true },
+  min_items: ITEMS,
+  max_items: ITEMS,
+  max_coefficient: { min: 1, max: LIMITS.maxCoefficient, integer: true },
+  capacity_ratio: { min: 0, max: 1, integer: false, exclusiveMin: true, exclusiveMax: true },
+};
 
 export interface RunForm {
   environments: Environment[];
@@ -111,7 +121,7 @@ export function initialForm(catalog: AlgorithmCatalog): RunForm {
   };
 }
 
-interface Bounds {
+export interface Bounds {
   min: number;
   max: number;
   integer: boolean;
@@ -143,6 +153,18 @@ function readNumber(text: string, path: string, errors: FormError[], bounds: Bou
   return v;
 }
 
+/** Bounds of one algorithm setting: `repeats` by the run limit, the rest by its config schema. */
+export function settingBounds(k: string, def: number, p: JsonSchema): Bounds {
+  const integer = k === 'repeats' || p.type === 'integer' || (p.type === undefined && Number.isInteger(def));
+  return {
+    min: k === 'repeats' ? 1 : (p.minimum ?? p.exclusiveMinimum ?? -Infinity),
+    max: k === 'repeats' ? LIMITS.maxRepeats : (p.maximum ?? p.exclusiveMaximum ?? Infinity),
+    integer,
+    exclusiveMin: k !== 'repeats' && p.minimum === undefined && p.exclusiveMinimum !== undefined,
+    exclusiveMax: k !== 'repeats' && p.maximum === undefined && p.exclusiveMaximum !== undefined,
+  };
+}
+
 /** Validate the form (the API checks again) and build the request; only edited algorithm settings are sent. */
 export function buildRequest(
   form: RunForm,
@@ -151,15 +173,8 @@ export function buildRequest(
   const errors: FormError[] = [];
   if (form.environments.length === 0) errors.push({ path: 'environments', key: 'w80.err.environments' });
   const seed = readNumber(form.seed, 'seed', errors, { min: 0, max: LIMITS.maxSeed, integer: true });
-  const items = { min: 1, max: LIMITS.maxItems, integer: true };
   const instances: Partial<RequestInstances> = {};
-  const bounds: Record<keyof RequestInstances, Bounds> = {
-    count: { min: 1, max: LIMITS.maxInstances, integer: true },
-    min_items: items,
-    max_items: items,
-    max_coefficient: { min: 1, max: LIMITS.maxCoefficient, integer: true },
-    capacity_ratio: { min: 0, max: 1, integer: false, exclusiveMin: true, exclusiveMax: true },
-  };
+  const bounds = INSTANCE_BOUNDS;
   for (const k of INSTANCE_FIELDS) {
     const v = readNumber(form.instances[k], `instances.${k}`, errors, bounds[k]);
     if (v !== null) instances[k] = v;
@@ -184,18 +199,7 @@ export function buildRequest(
       const path = `algorithm_config.${a.id}.${k}`;
       let v: number | boolean | null;
       if (typeof def === 'boolean') v = typed === true;
-      else {
-        const p = props[k] ?? {};
-        const integer =
-          k === 'repeats' || p.type === 'integer' || (p.type === undefined && Number.isInteger(def));
-        v = readNumber(String(typed), path, errors, {
-          min: k === 'repeats' ? 1 : (p.minimum ?? p.exclusiveMinimum ?? -Infinity),
-          max: k === 'repeats' ? LIMITS.maxRepeats : (p.maximum ?? p.exclusiveMaximum ?? Infinity),
-          integer,
-          exclusiveMin: k !== 'repeats' && p.minimum === undefined && p.exclusiveMinimum !== undefined,
-          exclusiveMax: k !== 'repeats' && p.maximum === undefined && p.exclusiveMaximum !== undefined,
-        });
-      }
+      else v = readNumber(String(typed), path, errors, settingBounds(k, def, props[k] ?? {}));
       if (v !== null && v !== def) (algorithm_config[a.id] ??= {})[k] = v;
     }
   }
@@ -219,6 +223,60 @@ function Field({ label, error, children }: { label: ReactNode; error?: string; c
       {children}
       {error && <span className="text-destructive">{error}</span>}
     </label>
+  );
+}
+
+/**
+ * A capped number: a slider and a number field on the same text value, so an exact value can still be typed.
+ * The slider only offers values the bounds allow (an exclusive bound moves in by one step).
+ */
+function RangeField({
+  name,
+  value,
+  bounds,
+  onChange,
+  error,
+}: {
+  name: string;
+  value: string;
+  bounds: Bounds;
+  onChange: (v: string) => void;
+  error?: string;
+}) {
+  const id = useId();
+  const { min, max, integer, exclusiveMin, exclusiveMax } = bounds;
+  const step = integer ? 1 : (max - min) / 100;
+  const lo = exclusiveMin ? min + step : min;
+  const hi = exclusiveMax ? max - step : max;
+  const n = value.trim() === '' ? NaN : Number(value);
+  const thumb = Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo;
+  return (
+    <div className="flex min-w-0 flex-col gap-1 text-sm">
+      <label htmlFor={id} className="text-muted-foreground font-mono">
+        {name}
+      </label>
+      <div className="flex items-center gap-3">
+        <input
+          type="range"
+          aria-label={name}
+          className="accent-primary h-11 min-w-0 flex-1 cursor-pointer md:h-9"
+          min={lo}
+          max={hi}
+          step={step}
+          value={thumb}
+          onChange={(e) => onChange(String(Number(Number(e.target.value).toPrecision(3))))}
+        />
+        <input
+          id={id}
+          className={`${input} w-20 shrink-0 tabular-nums`}
+          inputMode={integer ? 'numeric' : 'decimal'}
+          value={value}
+          aria-invalid={!!error}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      </div>
+      {error && <span className="text-destructive">{error}</span>}
+    </div>
   );
 }
 
@@ -258,6 +316,31 @@ export function W80Form({
           submit();
         }}
       >
+        <fieldset className="min-w-0 space-y-3">
+          <legend className="text-foreground text-sm font-semibold">{t('w80.instances')}</legend>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-x-6 gap-y-4">
+            <Field label={t('w80.seed')} error={errorAt('seed')}>
+              <input
+                className={input}
+                inputMode="numeric"
+                value={form.seed}
+                aria-invalid={!!errorAt('seed')}
+                onChange={(e) => setForm({ ...form, seed: e.target.value })}
+              />
+            </Field>
+            {INSTANCE_FIELDS.map((k) => (
+              <RangeField
+                key={k}
+                name={k}
+                value={form.instances[k]}
+                bounds={INSTANCE_BOUNDS[k]}
+                error={errorAt(`instances.${k}`)}
+                onChange={(v) => setForm({ ...form, instances: { ...form.instances, [k]: v } })}
+              />
+            ))}
+          </div>
+        </fieldset>
+
         <fieldset className="min-w-0 space-y-2">
           <legend className="text-foreground text-sm font-semibold">{t('w80.environments')}</legend>
           <div className="flex flex-wrap gap-4">
@@ -277,34 +360,6 @@ export function W80Form({
             ))}
           </div>
           {errorAt('environments') && <p className="text-destructive text-sm">{errorAt('environments')}</p>}
-        </fieldset>
-
-        <fieldset className="min-w-0 space-y-2">
-          <legend className="text-foreground text-sm font-semibold">{t('w80.instances')}</legend>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-3">
-            <Field label={t('w80.seed')} error={errorAt('seed')}>
-              <input
-                className={input}
-                inputMode="numeric"
-                value={form.seed}
-                aria-invalid={!!errorAt('seed')}
-                onChange={(e) => setForm({ ...form, seed: e.target.value })}
-              />
-            </Field>
-            {INSTANCE_FIELDS.map((k) => (
-              <Field key={k} label={<span className="font-mono">{k}</span>} error={errorAt(`instances.${k}`)}>
-                <input
-                  className={input}
-                  inputMode={k === 'capacity_ratio' ? 'decimal' : 'numeric'}
-                  value={form.instances[k]}
-                  aria-invalid={!!errorAt(`instances.${k}`)}
-                  onChange={(e) =>
-                    setForm({ ...form, instances: { ...form.instances, [k]: e.target.value } })
-                  }
-                />
-              </Field>
-            ))}
-          </div>
         </fieldset>
 
         <fieldset className="min-w-0 space-y-2">
@@ -346,16 +401,35 @@ export function W80Form({
                               ...form,
                               config: { ...form.config, [a.id]: { ...form.config[a.id], [k]: v } },
                             });
-                          return typeof def === 'boolean' ? (
-                            <label key={k} className="text-foreground inline-flex items-center gap-2 text-sm">
-                              <input
-                                type="checkbox"
-                                className="accent-primary size-4"
-                                checked={value === true}
-                                onChange={(e) => set(e.target.checked)}
-                              />
-                              <span className="font-mono">{k}</span>
-                            </label>
+                          if (typeof def === 'boolean')
+                            return (
+                              <label
+                                key={k}
+                                className="text-foreground inline-flex items-center gap-2 text-sm"
+                              >
+                                <input
+                                  type="checkbox"
+                                  className="accent-primary size-4"
+                                  checked={value === true}
+                                  onChange={(e) => set(e.target.checked)}
+                                />
+                                <span className="font-mono">{k}</span>
+                              </label>
+                            );
+                          const bounds = settingBounds(
+                            k,
+                            def,
+                            configSchema(catalog, a.id)?.properties?.[k] ?? {},
+                          );
+                          return Number.isFinite(bounds.min) && Number.isFinite(bounds.max) ? (
+                            <RangeField
+                              key={k}
+                              name={k}
+                              value={String(value)}
+                              bounds={bounds}
+                              error={errorAt(path)}
+                              onChange={set}
+                            />
                           ) : (
                             <Field
                               key={k}
@@ -549,7 +623,7 @@ export function useRunResult() {
           throw new Error(
             `${failed.fileName}: ${failed.issues.map((i) => `${i.path} ${i.detail}`).join('; ')}`,
           );
-        navigate(ROUTES.benchmark);
+        navigate(ROUTES.dataset);
       }
     } catch (e) {
       setError(apiMessage(e));
@@ -599,19 +673,6 @@ function W82Result({ run }: { run: PublicRun }) {
 // ---------------------------------------------------------------------------------------------------------------
 // Page
 
-function SignInPrompt() {
-  const { t } = useT();
-  const { signIn } = useAuth();
-  return (
-    <div className="border-input bg-card mx-auto max-w-xl rounded-xl border border-dashed px-6 py-12 text-center">
-      <p className="text-foreground text-sm">{t('auth.required')}</p>
-      <button type="button" onClick={() => signIn()} className={`${primary} mt-4`}>
-        {t('auth.signIn')}
-      </button>
-    </div>
-  );
-}
-
 /** A watched run: first GET, then the SSE stream until a terminal status. */
 function useLiveRun(runId: string | null) {
   const api = useApi();
@@ -636,25 +697,7 @@ function useLiveRun(runId: string | null) {
   return { run: run?.runId === runId ? run : null, error };
 }
 
-export function RunView() {
-  const { t } = useT();
-  const auth = useAuth();
-  if (!auth.enabled) return null;
-  return (
-    <div className="space-y-6">
-      <PageTitle intro={t('page.run.intro')} hint={t('page.run.hint')} />
-      {!auth.ready ? (
-        <p className="text-muted-foreground py-16 text-center text-sm">{t('common.loading')}</p>
-      ) : auth.user ? (
-        <RunPanels />
-      ) : (
-        <SignInPrompt />
-      )}
-    </div>
-  );
-}
-
-function RunPanels() {
+export function RunPanels() {
   const { t } = useT();
   const api = useApi();
   const navigate = useNavigate();
@@ -676,7 +719,7 @@ function RunPanels() {
     setSubmitError(null);
     api
       .createRun(request)
-      .then((created) => navigate(`${ROUTES.run}?id=${encodeURIComponent(created.runId)}`))
+      .then((created) => navigate(`${ROUTES.simulation}?id=${encodeURIComponent(created.runId)}`))
       .catch((e: unknown) => setSubmitError(apiMessage(e)))
       .finally(() => setBusy(false));
   };

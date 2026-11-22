@@ -11,7 +11,7 @@ import type { Run } from '@/data/schema';
 import { INSTANCE, algoColor, algoShape, familyColor, familyShape } from '@/domain/colors';
 import { algoLabel, consistency, families, sumWeights, trivialInstances } from '@/domain/selectors';
 import { countBy } from '@/domain/stats';
-import { Link, algorithmHref, instanceHref, useNavigate } from '@/lib/nav';
+import { Link, ROUTES, algorithmHref, instanceHref, useNavigate } from '@/lib/nav';
 import { useRuns } from '@/state/RunsProvider';
 import { algoCategories, algoChipLabel, useLabels } from './common';
 
@@ -21,13 +21,11 @@ interface P {
 
 /**
  * W-10 — run facts and consistency in the header, then a scoreboard with one row per algorithm (FR-10).
- * `run` holds every algorithm; the checkboxes choose the ones the analysis pages show.
+ * `run` holds every algorithm; the ones the analysis pages show are chosen in W-02 on the Simulation page.
  */
 export function W10RunSummary({ run }: P) {
   const { t, f } = useLabels();
-  const { active, setShown } = useRuns();
-  const shown = (a: string) => active?.run.algorithms.includes(a) ?? true;
-  const last = (active?.run.algorithms.length ?? 0) <= 1;
+  const { active } = useRuns();
   const n = run.instances.length;
   const issues = consistency(run);
   const s = (a: string) => run.summary.algorithms[a];
@@ -38,23 +36,6 @@ export function W10RunSummary({ run }: P) {
     </span>
   );
   const columns: Column<string>[] = [
-    {
-      key: 'shown',
-      header: t('w10.show'),
-      value: shown,
-      sortable: false,
-      cell: (a) => (
-        <input
-          type="checkbox"
-          className="accent-primary size-4 cursor-pointer align-middle disabled:cursor-not-allowed"
-          checked={shown(a)}
-          disabled={shown(a) && last}
-          title={shown(a) && last ? t('w10.showLast') : undefined}
-          aria-label={t('w10.showAlgo', { id: algoLabel(run, a) })}
-          onChange={(e) => setShown(a, e.target.checked)}
-        />
-      ),
-    },
     {
       key: 'id',
       header: t('col.algorithm'),
@@ -103,7 +84,12 @@ export function W10RunSummary({ run }: P) {
         {fact(f.dur(run.summary.total_time_seconds), t('w10.unitTime'))}
         {fact(f.int(run.algorithms.length), t('w10.unitAlgorithms'))}
         {active && active.run.algorithms.length < run.algorithms.length && (
-          <span>{t('w10.hiddenCount', { n: run.algorithms.length - active.run.algorithms.length })}</span>
+          <Link
+            href={`${ROUTES.simulation}#W-02-title`}
+            className="hover:text-foreground underline underline-offset-2"
+          >
+            {t('w10.hiddenCount', { n: run.algorithms.length - active.run.algorithms.length })}
+          </Link>
         )}
         <span
           className={`inline-flex items-center gap-1.5 font-medium ${ok ? 'text-success' : 'text-warning'}`}

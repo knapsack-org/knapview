@@ -13,12 +13,12 @@ interface RunsContextValue {
   ready: boolean;
   /** The loaded runs, with every algorithm. */
   runs: Runs;
-  /** The loaded runs restricted to the algorithms selected in W-10. */
+  /** The loaded runs restricted to the algorithms selected in W-02. */
   shown: Runs;
   activeSlot: Slot | null;
   /** The active run restricted to the selected algorithms: what the analysis pages show. */
   active: LoadedRun | null;
-  /** The active run with every algorithm (W-10 lists them all). */
+  /** The active run with every algorithm (W-10 and W-02 list them all). */
   activeFull: LoadedRun | null;
   /** Algorithm ids left out of the analysis pages, the same for both runs. */
   hidden: ReadonlySet<string>;
@@ -61,12 +61,10 @@ const writeHidden = (hidden: Set<string>) => {
   }
 };
 
-/** The run without the hidden algorithms; all of them when that would leave none. */
+/** The run without the hidden algorithms; the reference algorithm always stays. */
 export function showOnly(run: Run, hidden: ReadonlySet<string>): Run {
-  const algorithms = run.algorithms.filter((a) => !hidden.has(a));
-  return algorithms.length === run.algorithms.length || algorithms.length === 0
-    ? run
-    : { ...run, algorithms };
+  const algorithms = run.algorithms.filter((a) => !hidden.has(a) || a === run.reference_algorithm);
+  return algorithms.length === run.algorithms.length ? run : { ...run, algorithms };
 }
 
 const writeActive = (slot: Slot | null) => {

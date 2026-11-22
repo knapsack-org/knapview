@@ -156,7 +156,7 @@ function SelectionNote() {
       <span className="bg-warning size-1.5 rounded-full" aria-hidden="true" />
       {t('page.selection', { shown, total })}
       <Link
-        href={`${ROUTES.benchmark}#W-10-title`}
+        href={`${ROUTES.simulation}#W-02-title`}
         className="text-muted-foreground hover:text-foreground underline underline-offset-2"
       >
         {t('page.selectionChange')}
@@ -207,7 +207,7 @@ export function EmptyState({ message }: { message?: string }) {
     <div className="border-input bg-card mx-auto max-w-xl rounded-xl border border-dashed px-6 py-12 text-center">
       <p className="text-foreground text-sm">{message ?? t('empty.noRun')}</p>
       <Link
-        href={ROUTES.load}
+        href={ROUTES.simulation}
         className="bg-primary text-primary-foreground mt-4 inline-block rounded-md px-4 py-2 text-sm font-medium hover:opacity-90"
       >
         {t('empty.goLoad')}

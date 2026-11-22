@@ -17,18 +17,51 @@ interface NavItem {
   icon: IconName;
 }
 
-const PAGES: NavItem[] = [
-  { href: ROUTES.load, key: 'nav.load', title: 'page.load.title', icon: 'load' },
-  { href: ROUTES.benchmark, key: 'nav.benchmark', title: 'page.benchmark.title', icon: 'benchmark' },
-  { href: ROUTES.algorithms, key: 'nav.algorithms', title: 'page.algorithms.title', icon: 'algorithms' },
-  { href: ROUTES.algorithm, key: 'nav.algorithm', title: 'page.algorithm.title', icon: 'algorithm' },
-  { href: ROUTES.instances, key: 'nav.instances', title: 'page.instances.title', icon: 'instances' },
-  { href: ROUTES.instance, key: 'nav.instance', title: 'page.instance.title', icon: 'instance' },
-  { href: ROUTES.qubo, key: 'nav.qubo', title: 'page.qubo.title', icon: 'qubo' },
-  { href: ROUTES.compare, key: 'nav.compare', title: 'page.compare.title', icon: 'compare' },
+interface NavGroup {
+  label: Key;
+  items: NavItem[];
+}
+
+const SIMULATION: NavItem = {
+  href: ROUTES.simulation,
+  key: 'nav.simulation',
+  title: 'page.simulation.title',
+  icon: 'load',
+};
+const DATASET: NavItem = {
+  href: ROUTES.dataset,
+  key: 'nav.dataset',
+  title: 'page.benchmark.title',
+  icon: 'benchmark',
+};
+const GROUPS: NavGroup[] = [
+  {
+    label: 'nav.group.algorithms',
+    items: [
+      { href: ROUTES.algorithms, key: 'nav.overview', title: 'page.algorithms.title', icon: 'algorithms' },
+      { href: ROUTES.algorithm, key: 'nav.details', title: 'page.algorithm.title', icon: 'algorithm' },
+    ],
+  },
+  {
+    label: 'nav.group.instances',
+    items: [
+      { href: ROUTES.instances, key: 'nav.overview', title: 'page.instances.title', icon: 'instances' },
+      { href: ROUTES.instance, key: 'nav.details', title: 'page.instance.title', icon: 'instance' },
+    ],
+  },
+  {
+    label: 'nav.group.compare',
+    items: [
+      { href: ROUTES.compareAlgorithms, key: 'nav.algorithms', title: 'page.qubo.title', icon: 'qubo' },
+      {
+        href: ROUTES.compareEnvironments,
+        key: 'nav.environments',
+        title: 'page.compare.title',
+        icon: 'compare',
+      },
+    ],
+  },
 ];
-/** Plan P9: only when a knapsack-server API is configured (NEXT_PUBLIC_API_BASE). */
-const RUN: NavItem = { href: ROUTES.run, key: 'nav.run', title: 'page.run.title', icon: 'run' };
 const DOCS: NavItem = { href: ROUTES.docs, key: 'nav.docs', title: 'page.docs.title', icon: 'docs' };
 const SETTINGS: NavItem = {
   href: ROUTES.settings,
@@ -53,7 +86,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const { t, f } = useT();
   const { runs, active, activeSlot, setActive } = useRuns();
   const auth = useAuth();
-  const pages = auth.enabled ? [...PAGES, RUN] : PAGES;
+  const top = [SIMULATION, DATASET];
   const path = clean(usePathname() ?? '/');
   const [collapsed, setCollapsed] = useState(false);
   const [open, setOpen] = useState(false);
@@ -72,7 +105,9 @@ export function Shell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
-  const current = [...pages, DOCS, SETTINGS].find((item) => item.href === path);
+  const current = [...top, ...GROUPS.flatMap((g) => g.items), DOCS, SETTINGS].find(
+    (item) => item.href === path,
+  );
 
   // The landing page has its own header and footer.
   if (path === ROUTES.home) return <>{children}</>;
@@ -116,7 +151,7 @@ export function Shell({ children }: { children: ReactNode }) {
           className={`flex min-h-11 items-center justify-between gap-2 pl-2 ${collapsed ? 'md:justify-center md:pl-0' : ''}`}
         >
           <Link
-            href={ROUTES.load}
+            href={ROUTES.simulation}
             onClick={() => setOpen(false)}
             className={`text-sidebar-foreground text-xl font-semibold tracking-tight whitespace-nowrap ${collapsed ? 'md:hidden' : ''}`}
           >
@@ -142,7 +177,17 @@ export function Shell({ children }: { children: ReactNode }) {
           </button>
         </div>
         <nav aria-label={t('nav.label')} className="flex flex-col gap-0.5">
-          {pages.map(navLink)}
+          {top.map(navLink)}
+          {GROUPS.map((g) => (
+            <div key={g.label} className="mt-2 flex flex-col gap-0.5">
+              <p
+                className={`text-muted-foreground px-3 py-1 text-xs font-medium ${collapsed ? 'md:sr-only' : ''}`}
+              >
+                {t(g.label)}
+              </p>
+              {g.items.map(navLink)}
+            </div>
+          ))}
         </nav>
         <nav
           aria-label={t('nav.settings')}

@@ -22,15 +22,14 @@ export function useNavigate(): (href: string) => void {
 export const ROUTES = {
   /** Landing page, outside the dashboard shell. */
   home: '/',
-  load: '/load',
-  benchmark: '/benchmark',
+  simulation: '/simulation',
+  dataset: '/dataset',
   algorithms: '/algorithms',
-  algorithm: '/algorithm',
+  algorithm: '/algorithms/details',
   instances: '/instances',
-  instance: '/instance',
-  qubo: '/qubo',
-  compare: '/compare',
-  run: '/run',
+  instance: '/instances/details',
+  compareAlgorithms: '/compare/algorithms',
+  compareEnvironments: '/compare/environments',
   settings: '/settings',
   docs: '/docs',
 } as const;
