@@ -37,6 +37,9 @@ const primary =
 const input =
   'h-9 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground aria-[invalid=true]:border-destructive';
 
+/** The number field beside a slider: fixed width, so `w-full` does not squeeze the slider away. */
+const numberInput = input.replace('w-full', 'w-20 shrink-0');
+
 /** The API client of the signed-in user. */
 export function useApi(): Api {
   const { token } = useAuth();
@@ -268,7 +271,7 @@ function RangeField({
         />
         <input
           id={id}
-          className={`${input} w-20 shrink-0 tabular-nums`}
+          className={`${numberInput} tabular-nums`}
           inputMode={integer ? 'numeric' : 'decimal'}
           value={value}
           aria-invalid={!!error}
