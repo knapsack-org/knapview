@@ -21,6 +21,7 @@ import {
 } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
 import { AlgoChip, Bar, Notice } from '@/components/bits';
+import { Icon } from '@/components/Icon';
 import { WidgetCard } from '@/components/WidgetCard';
 import { download } from '@/export/csv';
 import type { Key } from '@/i18n/en';
@@ -33,7 +34,7 @@ export const ENV_LABEL: Record<Environment, string> = { matlab: 'MATLAB', python
 const button =
   'inline-flex h-9 items-center rounded-md border border-border bg-background px-3.5 text-sm font-medium text-foreground hover:bg-accent disabled:cursor-not-allowed disabled:opacity-60';
 const primary =
-  'inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60';
+  'inline-flex h-9 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60';
 const input =
   'h-9 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground aria-[invalid=true]:border-destructive';
 
@@ -185,7 +186,7 @@ export function buildRequest(
   if (
     instances.min_items !== undefined &&
     instances.max_items !== undefined &&
-    instances.min_items > instances.max_items
+    instances.min_items >= instances.max_items
   )
     errors.push({ path: 'instances.min_items', key: 'w80.err.minMax' });
 
@@ -283,6 +284,96 @@ function RangeField({
   );
 }
 
+/**
+ * Two handles on one track for a pair of bounds: the lower value is always below the upper one (the handles
+ * cannot cross or meet), and each value also has a field at its end of the track for an exact value.
+ */
+function DualRangeField({
+  minName,
+  maxName,
+  minValue,
+  maxValue,
+  bounds,
+  onMin,
+  onMax,
+  error,
+}: {
+  minName: string;
+  maxName: string;
+  minValue: string;
+  maxValue: string;
+  bounds: Bounds;
+  onMin: (v: string) => void;
+  onMax: (v: string) => void;
+  error?: string;
+}) {
+  const minId = useId();
+  const maxId = useId();
+  const { min: lo, max: hi } = bounds;
+  const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+  const num = (text: string, fallback: number) =>
+    text.trim() === '' || !Number.isFinite(Number(text)) ? fallback : Number(text);
+  const a = clamp(num(minValue, lo), lo, hi - 1);
+  const b = clamp(num(maxValue, hi), a + 1, hi);
+  const pct = (v: number) => ((v - lo) / (hi - lo)) * 100;
+  return (
+    <div className="col-span-full flex min-w-0 flex-col gap-1 text-sm">
+      <div className="text-muted-foreground flex justify-between font-mono">
+        <label htmlFor={minId}>{minName}</label>
+        <label htmlFor={maxId}>{maxName}</label>
+      </div>
+      <div className="flex items-center gap-3">
+        <input
+          id={minId}
+          className={`${numberInput} tabular-nums`}
+          inputMode="numeric"
+          value={minValue}
+          aria-invalid={!!error}
+          onChange={(e) => onMin(e.target.value)}
+        />
+        <div className="dual-range relative h-11 min-w-0 flex-1 md:h-9">
+          <div
+            aria-hidden="true"
+            className="bg-muted absolute inset-x-[9px] top-1/2 h-1.5 -translate-y-1/2 rounded-full"
+          >
+            <div
+              className="bg-primary absolute h-full rounded-full"
+              style={{ left: `${pct(a)}%`, width: `${pct(b) - pct(a)}%` }}
+            />
+          </div>
+          <input
+            type="range"
+            aria-label={minName}
+            min={lo}
+            max={hi}
+            step={1}
+            value={a}
+            onChange={(e) => onMin(String(Math.min(Number(e.target.value), b - 1)))}
+          />
+          <input
+            type="range"
+            aria-label={maxName}
+            min={lo}
+            max={hi}
+            step={1}
+            value={b}
+            onChange={(e) => onMax(String(Math.max(Number(e.target.value), a + 1)))}
+          />
+        </div>
+        <input
+          id={maxId}
+          className={`${numberInput} tabular-nums`}
+          inputMode="numeric"
+          value={maxValue}
+          aria-invalid={!!error}
+          onChange={(e) => onMax(e.target.value)}
+        />
+      </div>
+      {error && <span className="text-destructive">{error}</span>}
+    </div>
+  );
+}
+
 export function W80Form({
   catalog,
   onSubmit,
@@ -331,16 +422,30 @@ export function W80Form({
                 onChange={(e) => setForm({ ...form, seed: e.target.value })}
               />
             </Field>
-            {INSTANCE_FIELDS.map((k) => (
-              <RangeField
-                key={k}
-                name={k}
-                value={form.instances[k]}
-                bounds={INSTANCE_BOUNDS[k]}
-                error={errorAt(`instances.${k}`)}
-                onChange={(v) => setForm({ ...form, instances: { ...form.instances, [k]: v } })}
-              />
-            ))}
+            {INSTANCE_FIELDS.map((k) =>
+              k === 'min_items' ? (
+                <DualRangeField
+                  key={k}
+                  minName="min_items"
+                  maxName="max_items"
+                  minValue={form.instances.min_items}
+                  maxValue={form.instances.max_items}
+                  bounds={ITEMS}
+                  error={errorAt('instances.min_items') ?? errorAt('instances.max_items')}
+                  onMin={(v) => setForm({ ...form, instances: { ...form.instances, min_items: v } })}
+                  onMax={(v) => setForm({ ...form, instances: { ...form.instances, max_items: v } })}
+                />
+              ) : k === 'max_items' ? null : (
+                <RangeField
+                  key={k}
+                  name={k}
+                  value={form.instances[k]}
+                  bounds={INSTANCE_BOUNDS[k]}
+                  error={errorAt(`instances.${k}`)}
+                  onChange={(v) => setForm({ ...form, instances: { ...form.instances, [k]: v } })}
+                />
+              ),
+            )}
           </div>
         </fieldset>
 
@@ -461,7 +566,14 @@ export function W80Form({
         {errors.length > 0 && <Notice tone="critical">{t('w80.err.summary', { n: errors.length })}</Notice>}
         {submitError && <Notice tone="critical">{submitError}</Notice>}
         <button type="submit" className={primary} disabled={busy}>
-          {busy ? t('common.loading') : t('w80.submit')}
+          {busy ? (
+            t('common.loading')
+          ) : (
+            <>
+              <Icon name="run" />
+              {t('w80.submit')}
+            </>
+          )}
         </button>
       </form>
     </WidgetCard>

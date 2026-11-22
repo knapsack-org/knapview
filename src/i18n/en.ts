@@ -508,7 +508,7 @@ export const en = {
   'w80.err.ge': 'At least {min}.',
   'w80.err.lt': 'Less than {max}.',
   'w80.err.le': 'At most {max}.',
-  'w80.err.minMax': 'min_items must not exceed max_items.',
+  'w80.err.minMax': 'min_items must be lower than max_items.',
   'w80.err.environments': 'Choose at least one environment.',
   'w80.err.algorithms': 'Choose at least one algorithm besides the reference.',
   'w80.err.summary': '{n} field(s) to correct before the run can start.',

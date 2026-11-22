@@ -156,6 +156,21 @@ describe('W-80 run form', () => {
     expect(html.indexOf('>MATLAB<')).toBeLessThan(html.indexOf('Dynamic Programming 0-1'));
   });
 
+  it('min_items and max_items share one slider with two handles; min must stay below max', () => {
+    const html = render(
+      <W80Form catalog={catalog} onSubmit={() => undefined} busy={false} submitError={null} />,
+    );
+    expect(html.match(/type="range" aria-label="(min|max)_items"/g)).toHaveLength(2);
+    expect(html).toMatch(/aria-label="min_items"[^>]*min="1" max="200" step="1" value="10"/);
+    expect(html).toMatch(/aria-label="max_items"[^>]*min="1" max="200" step="1" value="48"/);
+    expect(html).toContain('<svg'); // the play icon of the submit button
+    const form = initialForm(catalog);
+    form.instances = { ...form.instances, min_items: '48', max_items: '48' };
+    expect(buildRequest(form, catalog).errors).toEqual([
+      { path: 'instances.min_items', key: 'w80.err.minMax' },
+    ]);
+  });
+
   it('defaults give a valid request; unchanged settings are not sent', () => {
     const { request, errors } = buildRequest(initialForm(catalog), catalog);
     expect(errors).toEqual([]);

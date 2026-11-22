@@ -520,7 +520,7 @@ export const fr: Record<Key, string> = {
   'w80.err.ge': 'Au moins {min}.',
   'w80.err.lt': 'Inférieur à {max}.',
   'w80.err.le': 'Au plus {max}.',
-  'w80.err.minMax': 'min_items ne doit pas dépasser max_items.',
+  'w80.err.minMax': 'min_items doit être inférieur à max_items.',
   'w80.err.environments': 'Choisissez au moins un environnement.',
   'w80.err.algorithms': 'Choisissez au moins un algorithme en plus de la référence.',
   'w80.err.summary': '{n} champ(s) à corriger avant de lancer le run.',
