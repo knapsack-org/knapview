@@ -1,7 +1,7 @@
 import type { DocTexts } from '../widgets';
 
 export const COMPARE: DocTexts = {
-  'W-70': {
+  'W-80': {
     en: {
       goal: 'Did the MATLAB and Python runs solve the same problems with the same settings? Every comparison on this page assumes so; this widget checks it first.',
       parameters: [
@@ -60,7 +60,7 @@ export const COMPARE: DocTexts = {
       ],
     },
   },
-  'W-71': {
+  'W-81': {
     en: {
       goal: 'Do the two projects find the same solutions? For each algorithm, how many instances give the same value and the same items.',
       parameters: [
@@ -98,9 +98,9 @@ export const COMPARE: DocTexts = {
       ],
     },
   },
-  'W-72': {
+  'W-82': {
     en: {
-      goal: 'Which results differ between the two runs, exactly? The list behind the counts of W-71.',
+      goal: 'Which results differ between the two runs, exactly? The list behind the counts of W-81.',
       parameters: [
         { name: 'Rows', value: 'One per (instance, algorithm) whose value or item set differs.' },
         {
@@ -121,7 +121,7 @@ export const COMPARE: DocTexts = {
       ],
     },
     fr: {
-      goal: 'Quels résultats diffèrent entre les deux runs, exactement ? La liste derrière les effectifs de W-71.',
+      goal: 'Quels résultats diffèrent entre les deux runs, exactement ? La liste derrière les effectifs de W-81.',
       parameters: [
         {
           name: 'Lignes',
@@ -146,7 +146,7 @@ export const COMPARE: DocTexts = {
       ],
     },
   },
-  'W-73': {
+  'W-83': {
     en: {
       goal: 'How much faster is one implementation than the other, algorithm by algorithm?',
       parameters: [
@@ -207,7 +207,7 @@ export const COMPARE: DocTexts = {
       ],
     },
   },
-  'W-74': {
+  'W-84': {
     en: {
       goal: 'Is the speed difference between the two implementations the same on every instance, or does it depend on the instance?',
       parameters: [
@@ -271,9 +271,9 @@ export const COMPARE: DocTexts = {
       ],
     },
   },
-  'W-75': {
+  'W-85': {
     en: {
-      goal: 'What differs between the two environments? Interpreter, solver and machine explain the speed differences of W-73 and W-74.',
+      goal: 'What differs between the two environments? Interpreter, solver and machine explain the speed differences of W-83 and W-84.',
       parameters: [
         {
           name: 'Rows',
@@ -293,7 +293,7 @@ export const COMPARE: DocTexts = {
       ],
     },
     fr: {
-      goal: 'Qu’est-ce qui diffère entre les deux environnements ? L’interpréteur, le solveur et la machine expliquent les écarts de vitesse de W-73 et W-74.',
+      goal: 'Qu’est-ce qui diffère entre les deux environnements ? L’interpréteur, le solveur et la machine expliquent les écarts de vitesse de W-83 et W-84.',
       parameters: [
         {
           name: 'Lignes',

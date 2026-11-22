@@ -1,7 +1,7 @@
 import type { DocTexts } from '../widgets';
 
 export const BENCHMARK: DocTexts = {
-  'W-10': {
+  'W-20': {
     en: {
       goal: 'What did this run do, and how did each algorithm do overall? The header line gives the size of the run and whether its summary can be trusted; the scoreboard gives one line per algorithm with the two headline measures, quality and time.',
       parameters: [
@@ -22,7 +22,7 @@ export const BENCHMARK: DocTexts = {
         {
           name: 'Hidden algorithms',
           value:
-            'W-10 keeps every row and counts the algorithms hidden from the analysis pages in its header; the count links to W-02 on the Simulation page, where they are chosen.',
+            'W-20 keeps every row and counts the algorithms hidden from the analysis pages in its header; the count links to W-14 on the Simulation page, where they are chosen.',
         },
         { name: 'Sorting', value: 'Click a column header; click again to reverse.' },
         {
@@ -58,7 +58,7 @@ export const BENCHMARK: DocTexts = {
         {
           name: 'Algorithmes masqués',
           value:
-            'W-10 garde toutes ses lignes et compte dans son en-tête les algorithmes masqués des pages d’analyse ; le compte renvoie à W-02, sur la page Simulation, où ils se choisissent.',
+            'W-20 garde toutes ses lignes et compte dans son en-tête les algorithmes masqués des pages d’analyse ; le compte renvoie à W-14, sur la page Simulation, où ils se choisissent.',
         },
         { name: 'Tri', value: 'Cliquer sur un en-tête de colonne ; cliquer à nouveau pour inverser.' },
         {
@@ -74,7 +74,7 @@ export const BENCHMARK: DocTexts = {
       ],
     },
   },
-  'W-11': {
+  'W-21': {
     en: {
       goal: 'On which machine and with which settings was the run made? Times and some results depend on them, so they are needed to interpret or reproduce the run.',
       parameters: [
@@ -91,7 +91,7 @@ export const BENCHMARK: DocTexts = {
       ],
       representation: [
         'A definition table (name → value) is the plain form for configuration: there is nothing to compare, only values to look up.',
-        'The ILP solver line matters when reading results: the reference runs use GLPK under Octave and HiGHS under Python, which explains why ILP returns other optimal item sets on 30 instances (see W-71).',
+        'The ILP solver line matters when reading results: the reference runs use GLPK under Octave and HiGHS under Python, which explains why ILP returns other optimal item sets on 30 instances (see W-81).',
         'Algorithm blocks carry their chip so a setting is tied to its algorithm by colour, as everywhere else.',
       ],
     },
@@ -111,12 +111,12 @@ export const BENCHMARK: DocTexts = {
       ],
       representation: [
         'Un tableau de définitions (nom → valeur) est la forme simple pour une configuration : rien à comparer, seulement des valeurs à consulter.',
-        'La ligne du solveur ILP compte pour lire les résultats : les runs de référence utilisent GLPK sous Octave et HiGHS sous Python, ce qui explique que l’ILP rende d’autres ensembles d’objets optimaux sur 30 instances (voir W-71).',
+        'La ligne du solveur ILP compte pour lire les résultats : les runs de référence utilisent GLPK sous Octave et HiGHS sous Python, ce qui explique que l’ILP rende d’autres ensembles d’objets optimaux sur 30 instances (voir W-81).',
         'Les blocs d’algorithme portent leur puce : un réglage est rattaché à son algorithme par la couleur, comme partout ailleurs.',
       ],
     },
   },
-  'W-12': {
+  'W-22': {
     en: {
       goal: 'What does each algorithm trade between solution quality and speed? This is the headline chart of the run: the best algorithms sit in the bottom-left corner.',
       parameters: [
@@ -142,7 +142,7 @@ export const BENCHMARK: DocTexts = {
         'Two measures per algorithm and a trade-off between them is a scatter plot: each axis keeps its own unit and the position shows both at once.',
         'Log time axis: in the Python reference run the medians go from 0.56 ms (DP) to 0.30 s (QUBO CHZ), a factor above 500. On a linear axis the three exact methods would sit on top of each other.',
         'Reading: the exact methods lie on the 0 % line; the two QUBO variants sit at 1.02 % and far to the right. Today they overlap because their results are identical.',
-        'Median and mean are summaries: the spread behind each point is in W-22 (gaps) and W-23 (times).',
+        'Median and mean are summaries: the spread behind each point is in W-32 (gaps) and W-33 (times).',
       ],
     },
     fr: {
@@ -170,11 +170,11 @@ export const BENCHMARK: DocTexts = {
         'Deux mesures par algorithme et un compromis entre elles : un nuage de points. Chaque axe garde son unité et la position montre les deux à la fois.',
         'Axe des temps en log : dans le run Python de référence, les médianes vont de 0,56 ms (DP) à 0,30 s (QUBO CHZ), un facteur supérieur à 500. Sur un axe linéaire, les trois méthodes exactes se superposeraient.',
         'Lecture : les méthodes exactes sont sur la ligne 0 % ; les deux variantes QUBO sont à 1,02 % et loin à droite. Elles se superposent aujourd’hui car leurs résultats sont identiques.',
-        'Médiane et moyenne résument : la dispersion derrière chaque point est dans W-22 (écarts) et W-23 (temps).',
+        'Médiane et moyenne résument : la dispersion derrière chaque point est dans W-32 (écarts) et W-33 (temps).',
       ],
     },
   },
-  'W-13': {
+  'W-23': {
     en: {
       goal: 'Which algorithm is fastest on a typical instance of this run, and by how much? The algorithms are ordered from fastest to slowest by their median wall time over all instances.',
       parameters: [
@@ -260,7 +260,7 @@ export const BENCHMARK: DocTexts = {
       ],
     },
   },
-  'W-14': {
+  'W-24': {
     en: {
       goal: 'How are the instances split between the three generator families? Results differ a lot by family, so the split tells how much each family weighs in every overall figure.',
       parameters: [
@@ -285,7 +285,7 @@ export const BENCHMARK: DocTexts = {
       representation: [
         'Counts of a few categories are a bar chart; a pie would make 34 against 33 hard to tell apart.',
         'Reading: both reference runs have 34 uncorrelated, 33 weakly and 33 strongly correlated instances. The generator cycles through the families, so the split is even by design; an uneven split would point to a change in the generator.',
-        'Strongly correlated instances are the hard ones for the QUBO variants (7 / 33 optimal, see W-24 and W-62), so their share drives the overall optimal count.',
+        'Strongly correlated instances are the hard ones for the QUBO variants (7 / 33 optimal, see W-34 and W-72), so their share drives the overall optimal count.',
       ],
     },
     fr: {
@@ -312,11 +312,11 @@ export const BENCHMARK: DocTexts = {
       representation: [
         'Des effectifs pour quelques catégories : un diagramme en barres ; un camembert rendrait 34 contre 33 difficiles à distinguer.',
         'Lecture : les deux runs de référence ont 34 instances non corrélées, 33 faiblement et 33 fortement corrélées. Le générateur alterne les familles : la répartition est égale par construction ; une répartition inégale signalerait un changement du générateur.',
-        'Les instances fortement corrélées sont les difficiles pour les variantes QUBO (7 / 33 optimales, voir W-24 et W-62) : leur part pèse sur le nombre global d’optimaux.',
+        'Les instances fortement corrélées sont les difficiles pour les variantes QUBO (7 / 33 optimales, voir W-34 et W-72) : leur part pèse sur le nombre global d’optimaux.',
       ],
     },
   },
-  'W-15': {
+  'W-25': {
     en: {
       goal: 'Which instance sizes does the run cover? The histogram shows how the number of items n is spread over the instances, so every other result can be read knowing the sizes behind it. The generator grows n linearly from `min_items` to `max_items`, so the expected profile is flat.',
       parameters: [
@@ -341,7 +341,7 @@ export const BENCHMARK: DocTexts = {
         'One numeric variable over many observations (100 instances) is a histogram: it shows the shape of the distribution (flat, skewed, gaps) at a glance. One bar per instance would be 100 thin bars; a box plot would hide the flat shape.',
         'Linear axes: n spans a narrow range and counts start at zero, so bar heights compare directly.',
         'Reading: with the default parameters every bin holds 12 or 13 instances (10 in the last, which is cut at 48), which confirms the linear growth of n. A missing bar would show sizes the run does not cover.',
-        'The split by family is in W-14 and the weight/capacity check in W-16, so this chart stays one-dimensional.',
+        'The split by family is in W-24 and the weight/capacity check in W-26, so this chart stays one-dimensional.',
       ],
     },
     fr: {
@@ -374,11 +374,11 @@ export const BENCHMARK: DocTexts = {
         'Une variable numérique sur de nombreuses observations (100 instances) : un histogramme. Il montre d’un coup d’œil la forme de la distribution (plate, asymétrique, trous). Une barre par instance ferait 100 barres fines ; une boîte à moustaches cacherait la forme plate.',
         'Axes linéaires : n varie sur une plage étroite et les effectifs partent de zéro, donc les hauteurs se comparent directement.',
         'Lecture : avec les paramètres par défaut, chaque classe contient 12 ou 13 instances (10 dans la dernière, coupée à 48), ce qui confirme la croissance linéaire de n. Une barre manquante signalerait des tailles non couvertes.',
-        'La répartition par famille est dans W-14 et le contrôle poids/capacité dans W-16 : ce graphique reste à une dimension.',
+        'La répartition par famille est dans W-24 et le contrôle poids/capacité dans W-26 : ce graphique reste à une dimension.',
       ],
     },
   },
-  'W-16': {
+  'W-26': {
     en: {
       goal: 'Is every instance a real knapsack problem? If the items’ total weight fits in the capacity, the answer is “take everything” and the instance says nothing about the algorithms. The chart puts each instance against that limit.',
       parameters: [

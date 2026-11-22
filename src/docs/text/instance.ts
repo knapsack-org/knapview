@@ -1,7 +1,7 @@
 import type { DocTexts } from '../widgets';
 
 export const INSTANCE: DocTexts = {
-  'W-50': {
+  'W-60': {
     en: {
       goal: 'Which instance is this, and how tight is it? The header gives the facts that frame every result below, and the way to the neighbouring instances.',
       parameters: [
@@ -50,7 +50,7 @@ export const INSTANCE: DocTexts = {
       ],
     },
   },
-  'W-51': {
+  'W-61': {
     en: {
       goal: 'What do the items look like, and which ones does a solution take? Each item is a point; the items of the selected solution are filled.',
       parameters: [
@@ -108,7 +108,7 @@ export const INSTANCE: DocTexts = {
       ],
     },
   },
-  'W-52': {
+  'W-62': {
     en: {
       goal: 'Which items does each solution take, item by item? The matrix shows where the solutions agree with the optimum and where they differ.',
       parameters: [
@@ -125,9 +125,9 @@ export const INSTANCE: DocTexts = {
         { name: 'Exports', value: 'Actions menu → Export: CSV, Excel or LaTeX table.' },
       ],
       representation: [
-        'A table, because the question is exact membership item by item; W-51 gives the picture, this gives the list.',
+        'A table, because the question is exact membership item by item; W-61 gives the picture, this gives the list.',
         'Solutions as columns side by side make differences visible along a row: an item taken by the optimum and missed by QUBO stands out.',
-        'Different item sets can have the same value: on 33 reference instances ILP takes other items than the stored optimum for the same value (see also W-71 on the Compare page).',
+        'Different item sets can have the same value: on 33 reference instances ILP takes other items than the stored optimum for the same value (see also W-81 on the Compare page).',
       ],
     },
     fr: {
@@ -147,13 +147,13 @@ export const INSTANCE: DocTexts = {
         { name: 'Exports', value: 'Menu d’actions → Export : CSV, Excel ou tableau LaTeX.' },
       ],
       representation: [
-        'Un tableau, car la question est l’appartenance exacte objet par objet ; W-51 donne l’image, celui-ci la liste.',
+        'Un tableau, car la question est l’appartenance exacte objet par objet ; W-61 donne l’image, celui-ci la liste.',
         'Les solutions en colonnes côte à côte rendent les différences visibles le long d’une ligne : un objet pris par l’optimum et manqué par QUBO ressort.',
-        'Des ensembles d’objets différents peuvent avoir la même valeur : sur 33 instances de référence, l’ILP prend d’autres objets que l’optimum enregistré pour la même valeur (voir aussi W-71 sur la page Comparaison).',
+        'Des ensembles d’objets différents peuvent avoir la même valeur : sur 33 instances de référence, l’ILP prend d’autres objets que l’optimum enregistré pour la même valeur (voir aussi W-81 sur la page Comparaison).',
       ],
     },
   },
-  'W-53': {
+  'W-63': {
     en: {
       goal: 'How much of the capacity does each solution fill? A solution far below the capacity left room for more value.',
       parameters: [
@@ -172,7 +172,7 @@ export const INSTANCE: DocTexts = {
       representation: [
         'One proportion per algorithm is a bar chart on a common scale.',
         'Above 100 % would mean an infeasible solution; none occurs in the reference runs.',
-        'A full knapsack is not an optimal one: on instance 96 every algorithm, QUBO included, uses 1 304 of 1 304, yet QUBO’s value is 1.25 % below the optimum. Read this chart with W-54.',
+        'A full knapsack is not an optimal one: on instance 96 every algorithm, QUBO included, uses 1 304 of 1 304, yet QUBO’s value is 1.25 % below the optimum. Read this chart with W-64.',
       ],
     },
     fr: {
@@ -193,11 +193,11 @@ export const INSTANCE: DocTexts = {
       representation: [
         'Une proportion par algorithme : un diagramme en barres sur une échelle commune.',
         'Au-delà de 100 %, la solution serait non réalisable ; cela n’arrive pas dans les runs de référence.',
-        'Un sac plein n’est pas un sac optimal : sur l’instance 96, chaque algorithme, QUBO compris, utilise 1 304 sur 1 304, et pourtant la valeur de QUBO est 1,25 % sous l’optimum. Lire ce graphique avec W-54.',
+        'Un sac plein n’est pas un sac optimal : sur l’instance 96, chaque algorithme, QUBO compris, utilise 1 304 sur 1 304, et pourtant la valeur de QUBO est 1,25 % sous l’optimum. Lire ce graphique avec W-64.',
       ],
     },
   },
-  'W-54': {
+  'W-64': {
     en: {
       goal: 'What did every algorithm return on this instance, and at what cost? All per-instance results in one table.',
       parameters: [
@@ -245,7 +245,7 @@ export const INSTANCE: DocTexts = {
       ],
     },
   },
-  'W-55': {
+  'W-65': {
     en: {
       goal: 'How long did each algorithm take on this instance?',
       parameters: [
@@ -263,9 +263,9 @@ export const INSTANCE: DocTexts = {
         },
       ],
       representation: [
-        'Same chart as the ranking W-13, for one instance instead of the median.',
+        'Same chart as the ranking W-23, for one instance instead of the median.',
         'Log scale because the times differ by orders of magnitude on one instance: on instance 96 under Octave, DP takes 6.5 ms and branch and bound 14.2 s.',
-        'Comparing this chart with W-13 shows whether the instance is typical: on instance 96 under Octave branch and bound moves from third place to last.',
+        'Comparing this chart with W-23 shows whether the instance is typical: on instance 96 under Octave branch and bound moves from third place to last.',
       ],
     },
     fr: {
@@ -288,13 +288,13 @@ export const INSTANCE: DocTexts = {
         },
       ],
       representation: [
-        'Même graphique que le classement W-13, pour une instance au lieu de la médiane.',
+        'Même graphique que le classement W-23, pour une instance au lieu de la médiane.',
         'Échelle log car les temps diffèrent de plusieurs ordres de grandeur sur une même instance : sur l’instance 96 sous Octave, DP met 6,5 ms et le branch and bound 14,2 s.',
-        'Comparer ce graphique à W-13 montre si l’instance est typique : sur l’instance 96 sous Octave, le branch and bound passe de la troisième place à la dernière.',
+        'Comparer ce graphique à W-23 montre si l’instance est typique : sur l’instance 96 sous Octave, le branch and bound passe de la troisième place à la dernière.',
       ],
     },
   },
-  'W-56': {
+  'W-66': {
     en: {
       goal: 'What happened inside each algorithm on this instance? For QUBO-type algorithms the trace shows the model and the search; the other algorithms’ details are one click away.',
       parameters: [

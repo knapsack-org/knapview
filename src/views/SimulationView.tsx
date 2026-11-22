@@ -22,7 +22,7 @@ interface Failure {
   issues: LoadIssue[];
 }
 
-/** W-01 — drop zone and file picker; the project named in the file decides the slot (FR-01 to FR-03). */
+/** W-15 — drop zone and file picker; the project named in the file decides the slot (FR-01 to FR-03). */
 function W01DropZone({ onFailures }: { onFailures: (failures: Failure[]) => void }) {
   const { t } = useLabels();
   const { loadText } = useRuns();
@@ -59,7 +59,7 @@ function W01DropZone({ onFailures }: { onFailures: (failures: Failure[]) => void
   };
 
   return (
-    <WidgetCard id="W-01" kind="plain" title={t('w01.title')}>
+    <WidgetCard id="W-15" kind="plain" title={t('w15.title')}>
       <div
         onDragOver={(e) => {
           e.preventDefault();
@@ -75,7 +75,7 @@ function W01DropZone({ onFailures }: { onFailures: (failures: Failure[]) => void
           disabled={busy}
           className="bg-primary text-primary-foreground inline-flex h-9 items-center rounded-md px-4 text-sm font-medium hover:opacity-90 disabled:opacity-60"
         >
-          {busy ? t('common.loading') : t('w01.choose')}
+          {busy ? t('common.loading') : t('w15.choose')}
         </button>
         <input
           ref={input}
@@ -84,16 +84,16 @@ function W01DropZone({ onFailures }: { onFailures: (failures: Failure[]) => void
           multiple
           hidden
           onChange={onPick}
-          aria-label={t('w01.choose')}
+          aria-label={t('w15.choose')}
         />
-        <p className="text-foreground text-sm">{t('w01.drop')}</p>
-        <p className="text-muted-foreground text-sm sm:ml-auto">{t('w01.privacy')}</p>
+        <p className="text-foreground text-sm">{t('w15.drop')}</p>
+        <p className="text-muted-foreground text-sm sm:ml-auto">{t('w15.privacy')}</p>
       </div>
     </WidgetCard>
   );
 }
 
-/** W-02 — the dataset the analysis pages use: its facts, and which of its algorithms they show. */
+/** W-14 — the dataset the analysis pages use: its facts, and which of its algorithms they show. */
 function W02ActiveDataset() {
   const { t, f } = useLabels();
   const { runs, activeSlot, activeFull, setActive, remove, setShown, hidden } = useRuns();
@@ -103,19 +103,19 @@ function W02ActiveDataset() {
   const facts: [Key, string][] =
     activeFull && run
       ? [
-          ['w02.project', run.project],
-          ['w02.file', activeFull.fileName],
-          ['w02.created', f.date(run.created)],
-          ['w02.interpreter', `${show(run.environment.interpreter)} ${show(run.environment.version)}`.trim()],
-          ['w02.instances', f.int(run.instances.length)],
-          ['w02.totalTime', f.dur(run.summary.total_time_seconds)],
-          ['w02.schema', String(run.schema_version)],
+          ['w14.project', run.project],
+          ['w14.file', activeFull.fileName],
+          ['w14.created', f.date(run.created)],
+          ['w14.interpreter', `${show(run.environment.interpreter)} ${show(run.environment.version)}`.trim()],
+          ['w14.instances', f.int(run.instances.length)],
+          ['w14.totalTime', f.dur(run.summary.total_time_seconds)],
+          ['w14.schema', String(run.schema_version)],
         ]
       : [];
   return (
-    <WidgetCard id="W-02" kind="plain" title={t('w02.name')}>
+    <WidgetCard id="W-14" kind="plain" title={t('w14.name')}>
       {!activeFull || !run ? (
-        <p className="text-muted-foreground py-6 text-center text-sm">{t('w02.empty')}</p>
+        <p className="text-muted-foreground py-6 text-center text-sm">{t('w14.empty')}</p>
       ) : (
         <div className="space-y-4">
           <div
@@ -139,7 +139,7 @@ function W02ActiveDataset() {
           </div>
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <div className="space-y-3">
-              <Notice tone="good">{t('w02.valid')}</Notice>
+              <Notice tone="good">{t('w14.valid')}</Notice>
               <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
                 {facts.map(([key, value]) => (
                   <div key={key} className="contents">
@@ -150,8 +150,8 @@ function W02ActiveDataset() {
               </dl>
             </div>
             <fieldset className="min-w-0 space-y-2">
-              <legend className="text-foreground text-sm font-semibold">{t('w02.algorithms')}</legend>
-              <p className="text-muted-foreground text-sm">{t('w02.algorithmsHint')}</p>
+              <legend className="text-foreground text-sm font-semibold">{t('w14.algorithms')}</legend>
+              <p className="text-muted-foreground text-sm">{t('w14.algorithmsHint')}</p>
               <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-2">
                 {run.algorithms.map((a) => {
                   const locked = a === run.reference_algorithm;
@@ -163,8 +163,8 @@ function W02ActiveDataset() {
                           className="accent-primary size-4"
                           checked={locked || !hidden.has(a)}
                           disabled={locked}
-                          title={locked ? t('w02.referenceLocked') : undefined}
-                          aria-label={t('w02.showAlgo', { id: algoLabel(run, a) })}
+                          title={locked ? t('w14.referenceLocked') : undefined}
+                          aria-label={t('w14.showAlgo', { id: algoLabel(run, a) })}
                           onChange={(e) => setShown(a, e.target.checked)}
                         />
                         <AlgoChip id={a} />
@@ -177,10 +177,10 @@ function W02ActiveDataset() {
           </div>
           <div className="flex flex-wrap gap-2">
             <Link href={ROUTES.dataset} className={button}>
-              {t('w02.open')}
+              {t('w14.open')}
             </Link>
             <button type="button" className={button} onClick={() => remove(activeSlot!)}>
-              {t('w02.remove')}
+              {t('w14.remove')}
             </button>
           </div>
         </div>
@@ -189,10 +189,10 @@ function W02ActiveDataset() {
   );
 }
 
-/** Rows per request of W-03 (the API allows 1–100). */
+/** Rows per request of W-10 (the API allows 1–100). */
 const W03_PAGE = 50;
 
-/** W-03 — runs of the knapsack-server (signed-in users only, plan P9); "Load more" follows `nextCursor`. */
+/** W-10 — runs of the knapsack-server (signed-in users only, plan P9); "Load more" follows `nextCursor`. */
 function W03ServerRuns() {
   const { t, f } = useLabels();
   const api = useApi();
@@ -226,24 +226,24 @@ function W03ServerRuns() {
   }, [api]);
   const total = (r: RunListEntry) => Object.values(r.phasesSeconds).reduce((a, b) => a + b, 0);
   const columns: Column<RunListEntry>[] = [
-    { key: 'created', header: t('w03.created'), value: (r) => r.createdAt, cell: (r) => f.date(r.createdAt) },
-    { key: 'status', header: t('w03.status'), value: (r) => r.status, cell: (r) => t(statusKey(r.status)) },
+    { key: 'created', header: t('w10.created'), value: (r) => r.createdAt, cell: (r) => f.date(r.createdAt) },
+    { key: 'status', header: t('w10.status'), value: (r) => r.status, cell: (r) => t(statusKey(r.status)) },
     {
       key: 'envs',
-      header: t('w03.envs'),
+      header: t('w10.envs'),
       value: (r) => r.environments.join(', '),
       cell: (r) => r.environments.map((e) => ENV_LABEL[e]).join(', '),
     },
     {
       key: 'instances',
-      header: t('w03.instances'),
+      header: t('w10.instances'),
       align: 'right',
       value: (r) => r.instanceCount,
       cell: (r) => f.int(r.instanceCount),
     },
     {
       key: 'algorithms',
-      header: t('w03.algorithms'),
+      header: t('w10.algorithms'),
       sortable: false,
       value: (r) => r.algorithms.join(' '),
       cell: (r) => (
@@ -256,15 +256,15 @@ function W03ServerRuns() {
     },
     {
       key: 'execution',
-      header: t('w03.execution'),
+      header: t('w10.execution'),
       align: 'right',
       value: (r) => r.phasesSeconds.execution ?? null,
       cell: (r) => f.dur(r.phasesSeconds.execution),
     },
-    { key: 'total', header: t('w03.total'), align: 'right', value: total, cell: (r) => f.dur(total(r)) },
+    { key: 'total', header: t('w10.total'), align: 'right', value: total, cell: (r) => f.dur(total(r)) },
     {
       key: 'actions',
-      header: t('w03.actions'),
+      header: t('w10.actions'),
       sortable: false,
       value: () => null,
       cell: (r) => (
@@ -273,7 +273,7 @@ function W03ServerRuns() {
             href={`${ROUTES.simulation}?id=${encodeURIComponent(r.runId)}`}
             className="hover:text-foreground underline underline-offset-2"
           >
-            {t('w03.details')}
+            {t('w10.details')}
           </Link>
           {r.status === 'succeeded' && (
             <>
@@ -283,7 +283,7 @@ function W03ServerRuns() {
                 disabled={result.busy}
                 onClick={() => void result.open(r.runId, r.environments)}
               >
-                {t('w82.open')}
+                {t('w13.open')}
               </button>
               <button
                 type="button"
@@ -291,7 +291,7 @@ function W03ServerRuns() {
                 disabled={result.busy}
                 onClick={() => void result.download(r.runId, r.environments)}
               >
-                {t('w82.download')}
+                {t('w13.download')}
               </button>
             </>
           )}
@@ -300,7 +300,7 @@ function W03ServerRuns() {
     },
   ];
   return (
-    <WidgetCard id="W-03" kind="plain" title={t('w03.title')} subtitle={t('w03.subtitle')}>
+    <WidgetCard id="W-10" kind="plain" title={t('w10.title')} subtitle={t('w10.subtitle')}>
       <div className="space-y-3">
         {(error ?? result.error) && <Notice tone="critical">{error ?? result.error}</Notice>}
         {rows ? (
@@ -310,7 +310,7 @@ function W03ServerRuns() {
             rowKey={(r) => r.runId}
             initialSort={{ key: 'created', dir: -1 }}
             sortLabel={t('common.sortBy')}
-            empty={t('w03.empty')}
+            empty={t('w10.empty')}
             maxHeight={480}
           />
         ) : (
@@ -323,7 +323,7 @@ function W03ServerRuns() {
             onClick={() => void page(cursor)}
             className="border-border bg-background text-foreground hover:bg-accent inline-flex h-9 items-center rounded-md border px-3.5 text-sm font-medium"
           >
-            {loading ? t('common.loading') : t('w03.more')}
+            {loading ? t('common.loading') : t('w10.more')}
           </button>
         )}
       </div>
@@ -342,7 +342,7 @@ const ISSUE_KEY: Record<LoadIssue['code'], Key> = {
   instance_set: 'err.instanceSet',
 };
 
-/** Simulation: the account's runs (W-03), a new run (W-80 to W-82), the active dataset (W-02), then a local file (W-01). */
+/** Simulation: the account's runs (W-10), a new run (W-11 to W-13), the active dataset (W-14), then a local file (W-15). */
 export function SimulationView() {
   const { t } = useLabels();
   const { ready } = useRuns();

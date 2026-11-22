@@ -20,8 +20,8 @@ interface P {
 }
 
 /**
- * W-10 — run facts and consistency in the header, then a scoreboard with one row per algorithm (FR-10).
- * `run` holds every algorithm; the ones the analysis pages show are chosen in W-02 on the Simulation page.
+ * W-20 — run facts and consistency in the header, then a scoreboard with one row per algorithm (FR-10).
+ * `run` holds every algorithm; the ones the analysis pages show are chosen in W-14 on the Simulation page.
  */
 export function W10RunSummary({ run }: P) {
   const { t, f } = useLabels();
@@ -46,7 +46,7 @@ export function W10RunSummary({ run }: P) {
         </Link>
       ),
     },
-    { key: 'type', header: t('w10.type'), value: (a) => (s(a)?.exact ? t('w30.exact') : t('w30.heuristic')) },
+    { key: 'type', header: t('w20.type'), value: (a) => (s(a)?.exact ? t('w40.exact') : t('w40.heuristic')) },
     {
       key: 'opt',
       header: t('col.optimal'),
@@ -78,24 +78,24 @@ export function W10RunSummary({ run }: P) {
     },
   ];
   return (
-    <WidgetCard id="W-10" kind="plain" title={t('w10.title')}>
+    <WidgetCard id="W-20" kind="plain" title={t('w20.title')}>
       <div className="text-muted-foreground mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-        {fact(f.int(n), t('w10.unitInstances'))}
-        {fact(f.dur(run.summary.total_time_seconds), t('w10.unitTime'))}
-        {fact(f.int(run.algorithms.length), t('w10.unitAlgorithms'))}
+        {fact(f.int(n), t('w20.unitInstances'))}
+        {fact(f.dur(run.summary.total_time_seconds), t('w20.unitTime'))}
+        {fact(f.int(run.algorithms.length), t('w20.unitAlgorithms'))}
         {active && active.run.algorithms.length < run.algorithms.length && (
           <Link
-            href={`${ROUTES.simulation}#W-02-title`}
+            href={`${ROUTES.simulation}#W-14-title`}
             className="hover:text-foreground underline underline-offset-2"
           >
-            {t('w10.hiddenCount', { n: run.algorithms.length - active.run.algorithms.length })}
+            {t('w20.hiddenCount', { n: run.algorithms.length - active.run.algorithms.length })}
           </Link>
         )}
         <span
           className={`inline-flex items-center gap-1.5 font-medium ${ok ? 'text-success' : 'text-warning'}`}
         >
           <Icon name={ok ? 'check' : 'alert'} size={16} />
-          {ok ? t('w10.ok') : t('w10.issues', { n: issues.length })}
+          {ok ? t('w20.ok') : t('w20.issues', { n: issues.length })}
         </span>
       </div>
       <DataTable
@@ -108,7 +108,7 @@ export function W10RunSummary({ run }: P) {
       {!ok && (
         <div className="mt-3">
           <Notice tone="warning">
-            {t('w10.inconsistent', { n: issues.length })}{' '}
+            {t('w20.inconsistent', { n: issues.length })}{' '}
             {issues
               .slice(0, 6)
               .map(
@@ -130,20 +130,20 @@ const algorithmBlocks = (parameters: Record<string, unknown>): string[] =>
     return v !== null && typeof v === 'object' && !Array.isArray(v) && 'repeats' in v;
   });
 
-/** W-11 — environment and parameters. */
+/** W-21 — environment and parameters. */
 export function W11Environment({ run }: P) {
   const { t } = useLabels();
   return (
-    <WidgetCard id="W-11" kind="plain" title={t('w11.title')}>
-      <h3 className="text-foreground mb-1 text-sm font-semibold">{t('w11.environment')}</h3>
+    <WidgetCard id="W-21" kind="plain" title={t('w21.title')}>
+      <h3 className="text-foreground mb-1 text-sm font-semibold">{t('w21.environment')}</h3>
       <DefTable value={run.environment} />
-      <h3 className="text-foreground mt-4 mb-1 text-sm font-semibold">{t('w11.parameters')}</h3>
+      <h3 className="text-foreground mt-4 mb-1 text-sm font-semibold">{t('w21.parameters')}</h3>
       <DefTable value={run.parameters} chipKeys={algorithmBlocks(run.parameters)} />
     </WidgetCard>
   );
 }
 
-/** W-12 — quality vs time, one point per algorithm (headline chart). */
+/** W-22 — quality vs time, one point per algorithm (headline chart). */
 export function W12QualityVsTime({ run }: P) {
   const { t, f, noData } = useLabels();
   const points = run.algorithms.map((a) => {
@@ -165,9 +165,9 @@ export function W12QualityVsTime({ run }: P) {
   });
   return (
     <WidgetCard
-      id="W-12"
-      title={t('w12.title')}
-      subtitle={t('w12.subtitle')}
+      id="W-22"
+      title={t('w22.title')}
+      subtitle={t('w22.subtitle')}
       logToggle
       data={{
         columns: [t('col.algorithm'), `${t('axis.medianTime')} (s)`, t('axis.meanGap')],
@@ -184,7 +184,7 @@ export function W12QualityVsTime({ run }: P) {
           xFormat={f.dur}
           yFormat={(v) => f.num(v, 2)}
           radius={6}
-          ariaLabel={t('w12.title')}
+          ariaLabel={t('w22.title')}
           noData={noData}
         />
       )}
@@ -192,7 +192,7 @@ export function W12QualityVsTime({ run }: P) {
   );
 }
 
-/** W-13 — ranking by median time. */
+/** W-23 — ranking by median time. */
 export function W13Ranking({ run }: P) {
   const { t, f, noData } = useLabels();
   const ranked = run.summary.ranking_by_median_time.filter((a) => run.algorithms.includes(a));
@@ -200,8 +200,8 @@ export function W13Ranking({ run }: P) {
   const med = (a: string) => run.summary.algorithms[a]?.median_wall_time_s ?? null;
   return (
     <WidgetCard
-      id="W-13"
-      title={t('w13.title')}
+      id="W-23"
+      title={t('w23.title')}
       logToggle
       data={{
         columns: [t('col.rank'), t('col.algorithm'), `${t('axis.medianTime')} (s)`],
@@ -218,7 +218,7 @@ export function W13Ranking({ run }: P) {
           showValues
           axisLabel={t('axis.medianTime')}
           format={f.dur}
-          ariaLabel={t('w13.title')}
+          ariaLabel={t('w23.title')}
           noData={noData}
         />
       )}
@@ -226,15 +226,15 @@ export function W13Ranking({ run }: P) {
   );
 }
 
-/** W-14 — number of instances per family. */
+/** W-24 — number of instances per family. */
 export function W14Families({ run }: P) {
   const { t, f, noData, familyCategories } = useLabels();
   const counts = countBy(run.instances, (i) => i.family);
   const cats = familyCategories(run);
   return (
     <WidgetCard
-      id="W-14"
-      title={t('w14.title')}
+      id="W-24"
+      title={t('w24.title')}
       data={{
         columns: [t('col.family'), t('axis.instances')],
         rows: cats.map((c) => [c.key, counts.get(c.key) ?? 0]),
@@ -248,20 +248,20 @@ export function W14Families({ run }: P) {
         axisLabel={t('axis.instances')}
         format={(v) => f.int(v)}
         height={240}
-        ariaLabel={t('w14.title')}
+        ariaLabel={t('w24.title')}
         noData={noData}
       />
     </WidgetCard>
   );
 }
 
-/** W-15 — distribution of the instance sizes. */
+/** W-25 — distribution of the instance sizes. */
 export function W15Sizes({ run }: P) {
   const { t, f, noData } = useLabels();
   return (
     <WidgetCard
-      id="W-15"
-      title={t('w15.title')}
+      id="W-25"
+      title={t('w25.title')}
       data={{ columns: [t('col.instance'), t('axis.items')], rows: run.instances.map((i) => [i.id, i.n]) }}
     >
       <Histogram
@@ -272,23 +272,23 @@ export function W15Sizes({ run }: P) {
         yLabel={t('axis.instances')}
         format={(v) => f.int(v)}
         height={240}
-        ariaLabel={t('w15.title')}
+        ariaLabel={t('w25.title')}
         noData={noData}
       />
     </WidgetCard>
   );
 }
 
-/** W-16 — hardness check: total weight against capacity. */
+/** W-26 — hardness check: total weight against capacity. */
 export function W16Hardness({ run }: P) {
   const { t, f, family, noData, familyLegend } = useLabels();
   const go = useNavigate();
   const trivial = trivialInstances(run).length;
   return (
     <WidgetCard
-      id="W-16"
-      title={t('w16.title')}
-      subtitle={trivial === 0 ? t('w16.noneTrivial') : t('w16.trivial', { n: trivial })}
+      id="W-26"
+      title={t('w26.title')}
+      subtitle={trivial === 0 ? t('w26.noneTrivial') : t('w26.trivial', { n: trivial })}
       data={{
         columns: [t('col.instance'), t('col.family'), t('axis.sumWeights'), t('axis.capacity')],
         rows: run.instances.map((i) => [i.id, i.family, sumWeights(i), i.capacity]),
@@ -316,7 +316,7 @@ export function W16Hardness({ run }: P) {
         diagonal
         zero
         legend={familyLegend(run)}
-        ariaLabel={t('w16.title')}
+        ariaLabel={t('w26.title')}
         noData={noData}
       />
     </WidgetCard>

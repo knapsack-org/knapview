@@ -17,7 +17,7 @@ import { Link } from '@/lib/nav';
 import { useRuns } from '@/state/RunsProvider';
 
 interface WidgetCardProps {
-  /** Widget id of the specification, e.g. "W-12"; also used in export file names. */
+  /** Widget id of the specification, e.g. "W-22"; also used in export file names. */
   id: string;
   title: ReactNode;
   subtitle?: ReactNode;
@@ -189,7 +189,7 @@ export function WidgetCard({
     list.forEach((svg, i) => void downloadPng(svg, name(i, list.length, 'png')));
   };
 
-  // W-02-matlab / W-02-python share the W-02 entry.
+  // W-14-matlab / W-14-python share the W-14 entry.
   const doc = widgetDoc(id.slice(0, 4));
   /** Plain-text title and origin written at the top of the LaTeX files. */
   const plainTitle = doc ? t(doc.title) : id;

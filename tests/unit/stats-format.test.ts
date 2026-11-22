@@ -92,8 +92,8 @@ describe('export helpers', () => {
   });
 
   it('builds file names without illegal characters (X-5)', () => {
-    expect(exportBaseName('knapsack-benchmark-python', '2026-11-14T15:08:15', 'W-12')).toBe(
-      'knapsack-benchmark-python-2026-11-14T15-08-15-W-12',
+    expect(exportBaseName('knapsack-benchmark-python', '2026-11-14T15:08:15', 'W-22')).toBe(
+      'knapsack-benchmark-python-2026-11-14T15-08-15-W-22',
     );
   });
 });
@@ -165,7 +165,7 @@ describe('colours and dictionaries', () => {
   });
 
   it('substitutes parameters', () => {
-    expect(translate('en', 'w40.shown', { shown: 3, total: 100 })).toBe('3 of 100 instances shown');
-    expect(translate('fr', 'w40.shown', { shown: 3, total: 100 })).toBe('3 instances affichées sur 100');
+    expect(translate('en', 'w50.shown', { shown: 3, total: 100 })).toBe('3 of 100 instances shown');
+    expect(translate('fr', 'w50.shown', { shown: 3, total: 100 })).toBe('3 instances affichées sur 100');
   });
 });

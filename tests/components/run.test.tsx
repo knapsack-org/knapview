@@ -69,7 +69,7 @@ describe('server UI hidden without NEXT_PUBLIC_API_BASE (plan P9)', () => {
           <SimulationView />
         </AuthProvider>,
       ),
-    ).not.toContain('id="W-03-title"');
+    ).not.toContain('id="W-10-title"');
   });
 
   it('with an API base: signed out, the dashboard stays closed; signed in, the Simulation entry shows', () => {
@@ -83,15 +83,15 @@ describe('server UI hidden without NEXT_PUBLIC_API_BASE (plan P9)', () => {
     expect(render(<Shell>dashboard</Shell>, signedIn)).toContain('href="/simulation"');
   });
 
-  it('signed in: Server runs (W-03) and the run form (W-80) on the Simulation page; signed out: neither', () => {
+  it('signed in: Server runs (W-10) and the run form (W-11) on the Simulation page; signed out: neither', () => {
     expect(render(<Shell>x</Shell>, signedIn)).toContain('Sign out');
-    expect(render(<SimulationView />, signedIn)).toContain('id="W-03-title"');
-    expect(render(<SimulationView />, { ...signedIn, user: null })).not.toContain('id="W-03-title"');
-    expect(render(<SimulationView />, { ...signedIn, user: null })).not.toContain('id="W-80-title"');
+    expect(render(<SimulationView />, signedIn)).toContain('id="W-10-title"');
+    expect(render(<SimulationView />, { ...signedIn, user: null })).not.toContain('id="W-10-title"');
+    expect(render(<SimulationView />, { ...signedIn, user: null })).not.toContain('id="W-11-title"');
   });
 });
 
-describe('W-80 with the server catalog', () => {
+describe('W-11 with the server catalog', () => {
   it('builds a valid default request; nested and text settings keep their defaults', () => {
     const { request, errors } = buildRequest(initialForm(serverCatalog), serverCatalog);
     expect(errors).toEqual([]);
@@ -117,7 +117,7 @@ describe('W-80 with the server catalog', () => {
     for (const bad of ['0', '301']) {
       form.config.ilp = { ...form.config.ilp, time_limit_s: bad };
       expect(buildRequest(form, cat).errors).toEqual([
-        { path: 'algorithm_config.ilp.time_limit_s', key: 'w80.err.gtLe', params: { min: 0, max: 300 } },
+        { path: 'algorithm_config.ilp.time_limit_s', key: 'w11.err.gtLe', params: { min: 0, max: 300 } },
       ]);
     }
   });
@@ -126,12 +126,12 @@ describe('W-80 with the server catalog', () => {
     const form = initialForm(serverCatalog);
     form.config.ilp = { repeats: '6' };
     expect(buildRequest(form, serverCatalog).errors).toEqual([
-      { path: 'algorithm_config.ilp.repeats', key: 'w80.err.range', params: { min: 1, max: 5 } },
+      { path: 'algorithm_config.ilp.repeats', key: 'w11.err.range', params: { min: 1, max: 5 } },
     ]);
   });
 });
 
-describe('W-80 run form', () => {
+describe('W-11 run form', () => {
   it('lists the union of the catalog algorithms, reference first and locked, with their settings', () => {
     const html = render(
       <W80Form catalog={catalog} onSubmit={() => undefined} busy={false} submitError={null} />,
@@ -167,7 +167,7 @@ describe('W-80 run form', () => {
     const form = initialForm(catalog);
     form.instances = { ...form.instances, min_items: '48', max_items: '48' };
     expect(buildRequest(form, catalog).errors).toEqual([
-      { path: 'instances.min_items', key: 'w80.err.minMax' },
+      { path: 'instances.min_items', key: 'w11.err.minMax' },
     ]);
   });
 
@@ -203,25 +203,25 @@ describe('W-80 run form', () => {
     const { request, errors } = buildRequest(form, catalog);
     expect(request).toBeNull();
     expect(Object.fromEntries(errors.map((e) => [e.path, e.key]))).toEqual({
-      environments: 'w80.err.environments',
-      seed: 'w80.err.integer',
-      'instances.count': 'w80.err.range',
-      'instances.min_items': 'w80.err.minMax',
-      'instances.capacity_ratio': 'w80.err.between',
-      'algorithm_config.qubo.repeats': 'w80.err.range',
-      'algorithm_config.qubo.steps_factor': 'w80.err.range',
-      'algorithm_config.qubo.penalty_scale': 'w80.err.gt', // exclusiveMinimum 0, no maximum
+      environments: 'w11.err.environments',
+      seed: 'w11.err.integer',
+      'instances.count': 'w11.err.range',
+      'instances.min_items': 'w11.err.minMax',
+      'instances.capacity_ratio': 'w11.err.between',
+      'algorithm_config.qubo.repeats': 'w11.err.range',
+      'algorithm_config.qubo.steps_factor': 'w11.err.range',
+      'algorithm_config.qubo.penalty_scale': 'w11.err.gt', // exclusiveMinimum 0, no maximum
     });
   });
 
   it('needs one algorithm besides the reference', () => {
     const form = initialForm(catalog);
     form.algorithms = [];
-    expect(buildRequest(form, catalog).errors).toEqual([{ path: 'algorithms', key: 'w80.err.algorithms' }]);
+    expect(buildRequest(form, catalog).errors).toEqual([{ path: 'algorithms', key: 'w11.err.algorithms' }]);
   });
 });
 
-describe('W-81 progress', () => {
+describe('W-12 progress', () => {
   const run = (status: RunStatus): PublicRun => ({
     runId: '01JD0000000000000000000000',
     version: 7,

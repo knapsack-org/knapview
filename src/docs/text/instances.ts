@@ -1,9 +1,9 @@
 import type { DocTexts } from '../widgets';
 
 export const INSTANCES: DocTexts = {
-  'W-40': {
+  'W-50': {
     en: {
-      goal: 'Which instances to look at? The filters narrow the matrix (W-42) and the table (W-41) below, and each choice says beforehand how many instances it would leave.',
+      goal: 'Which instances to look at? The filters narrow the matrix (W-52) and the table (W-51) below, and each choice says beforehand how many instances it would leave.',
       parameters: [
         {
           name: 'Family',
@@ -35,7 +35,7 @@ export const INSTANCES: DocTexts = {
       ],
     },
     fr: {
-      goal: 'Quelles instances regarder ? Les filtres restreignent la matrice (W-42) et le tableau (W-41) ci-dessous, et chaque choix indique d’avance combien d’instances il laisserait.',
+      goal: 'Quelles instances regarder ? Les filtres restreignent la matrice (W-52) et le tableau (W-51) ci-dessous, et chaque choix indique d’avance combien d’instances il laisserait.',
       parameters: [
         {
           name: 'Famille',
@@ -70,14 +70,14 @@ export const INSTANCES: DocTexts = {
       ],
     },
   },
-  'W-41': {
+  'W-51': {
     en: {
       goal: 'The filtered instances with the result of every algorithm, to look up, sort and open an instance.',
       parameters: [
         {
           name: 'Rows',
           value:
-            'One per instance kept by the filters (W-40), in file order; the id links to Instance detail.',
+            'One per instance kept by the filters (W-50), in file order; the id links to Instance detail.',
         },
         {
           name: 'Columns',
@@ -102,7 +102,7 @@ export const INSTANCES: DocTexts = {
         {
           name: 'Lignes',
           value:
-            'Une par instance gardée par les filtres (W-40), dans l’ordre du fichier ; l’identifiant mène au Détail d’une instance.',
+            'Une par instance gardée par les filtres (W-50), dans l’ordre du fichier ; l’identifiant mène au Détail d’une instance.',
         },
         {
           name: 'Colonnes',
@@ -126,7 +126,7 @@ export const INSTANCES: DocTexts = {
       ],
     },
   },
-  'W-42': {
+  'W-52': {
     en: {
       goal: 'Where, across all instances and algorithms, are the errors or the long times? The matrix shows every result at once so patterns stand out.',
       parameters: [

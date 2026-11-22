@@ -1,7 +1,7 @@
 import type { DocTexts } from '../widgets';
 
 export const SIMULATION: DocTexts = {
-  'W-01': {
+  'W-15': {
     en: {
       goal: 'How do run files get into the application? The drop zone reads the JSON files written by the two benchmark projects and puts each one in the slot of its project.',
       parameters: [
@@ -66,7 +66,7 @@ export const SIMULATION: DocTexts = {
       ],
     },
   },
-  'W-02': {
+  'W-14': {
     en: {
       goal: 'Which dataset do the analysis pages use, and which of its algorithms do they show? The widget gives the identity of the active run and the choice of displayed algorithms.',
       parameters: [
@@ -83,7 +83,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Algorithms',
           value:
-            'One checkbox per algorithm of the run. Unchecked algorithms leave the Algorithms, Instances and Compare pages (both runs); W-10 on the Dataset page keeps every row. The reference algorithm (`reference_algorithm`, `dp`) is always checked. The choice is remembered in this browser.',
+            'One checkbox per algorithm of the run. Unchecked algorithms leave the Algorithms, Instances and Compare pages (both runs); W-20 on the Dataset page keeps every row. The reference algorithm (`reference_algorithm`, `dp`) is always checked. The choice is remembered in this browser.',
         },
         {
           name: 'Actions',
@@ -116,7 +116,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Algorithmes',
           value:
-            'Une case par algorithme du run. Les algorithmes décochés quittent les pages Algorithmes, Instances et Comparer (les deux runs) ; W-10, sur la page Jeu de données, garde toutes ses lignes. L’algorithme de référence (`reference_algorithm`, `dp`) est toujours coché. Le choix est mémorisé dans ce navigateur.',
+            'Une case par algorithme du run. Les algorithmes décochés quittent les pages Algorithmes, Instances et Comparer (les deux runs) ; W-20, sur la page Jeu de données, garde toutes ses lignes. L’algorithme de référence (`reference_algorithm`, `dp`) est toujours coché. Le choix est mémorisé dans ce navigateur.',
         },
         {
           name: 'Actions',
@@ -136,7 +136,7 @@ export const SIMULATION: DocTexts = {
       ],
     },
   },
-  'W-03': {
+  'W-10': {
     en: {
       goal: 'Which runs has the server done, and which can I open? The table lists the server runs, newest first; it is shown only when signed in.',
       parameters: [
@@ -157,12 +157,12 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Actions',
           value:
-            '“Progress” opens the run on this page; a succeeded run can also be opened in Knapview or downloaded (as in W-82).',
+            '“Progress” opens the run on this page; a succeeded run can also be opened in Knapview or downloaded (as in W-13).',
         },
       ],
       representation: [
         'The shared sortable table keeps the habits of the Instances page; dates and durations are formatted in the interface language.',
-        'Opening a run fills the same slots as W-01, so every analysis page works on server runs without a change.',
+        'Opening a run fills the same slots as W-15, so every analysis page works on server runs without a change.',
       ],
     },
     fr: {
@@ -186,16 +186,16 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Actions',
           value:
-            '« Progression » ouvre le run sur cette page ; un run réussi peut aussi être ouvert dans Knapview ou téléchargé (comme dans W-82).',
+            '« Progression » ouvre le run sur cette page ; un run réussi peut aussi être ouvert dans Knapview ou téléchargé (comme dans W-13).',
         },
       ],
       representation: [
         'Le tableau triable partagé reprend les habitudes de la page Instances ; dates et durées sont formatées dans la langue de l’interface.',
-        'Ouvrir un run remplit les mêmes emplacements que W-01 : toutes les pages d’analyse fonctionnent sur les runs serveur sans modification.',
+        'Ouvrir un run remplit les mêmes emplacements que W-15 : toutes les pages d’analyse fonctionnent sur les runs serveur sans modification.',
       ],
     },
   },
-  'W-80': {
+  'W-11': {
     en: {
       goal: 'What should the server run? The form builds a run request from the algorithm catalog of the server and starts the run in the chosen environments.',
       parameters: [
@@ -247,7 +247,7 @@ export const SIMULATION: DocTexts = {
       ],
     },
   },
-  'W-81': {
+  'W-12': {
     en: {
       goal: 'How far has the run got, and when will it end? The card follows the run live and lets it be cancelled.',
       parameters: [
@@ -307,14 +307,14 @@ export const SIMULATION: DocTexts = {
       ],
     },
   },
-  'W-82': {
+  'W-13': {
     en: {
       goal: 'How do I look at the result? Once the run has succeeded, its files can be opened in Knapview or downloaded.',
       parameters: [
         {
           name: 'Open in Knapview',
           value:
-            'Loads the run file of each environment into its slot (MATLAB, Python), as W-01 would, then opens the Dataset page.',
+            'Loads the run file of each environment into its slot (MATLAB, Python), as W-15 would, then opens the Dataset page.',
         },
         {
           name: 'Download',
@@ -332,7 +332,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Ouvrir dans Knapview',
           value:
-            'Charge le fichier de run de chaque environnement dans son emplacement (MATLAB, Python), comme W-01, puis ouvre la page Jeu de données.',
+            'Charge le fichier de run de chaque environnement dans son emplacement (MATLAB, Python), comme W-15, puis ouvre la page Jeu de données.',
         },
         {
           name: 'Télécharger',

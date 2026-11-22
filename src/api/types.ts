@@ -114,7 +114,7 @@ export interface PublicRun {
   outputs?: { manifest: string; files: Partial<Record<Environment, string>> };
 }
 
-/** One row of `GET /api/v1/runs` (W-03). */
+/** One row of `GET /api/v1/runs` (W-10). */
 export interface RunListEntry {
   runId: string;
   createdAt: string;

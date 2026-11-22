@@ -9,7 +9,7 @@ export interface ServerRunFile {
   text: string;
 }
 
-/** Fetch the result file of each environment and join the shared instance set into it (plan §4, W-82, W-03). */
+/** Fetch the result file of each environment and join the shared instance set into it (plan §4, W-13, W-10). */
 export async function fetchRunFiles(api: Api, runId: string, envs: Environment[]): Promise<ServerRunFile[]> {
   const sets = new Map<string, Promise<InstanceSetFile>>();
   return Promise.all(

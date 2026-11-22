@@ -1,7 +1,7 @@
 import type { DocTexts } from '../widgets';
 
 export const QUBO: DocTexts = {
-  'W-60': {
+  'W-70': {
     en: {
       goal: 'Which of the two QUBO formulations gives better solutions? The verdict counts, instance by instance, which one has the smaller gap; the two columns give each variant’s key figures.',
       parameters: [
@@ -55,7 +55,7 @@ export const QUBO: DocTexts = {
       ],
     },
   },
-  'W-61': {
+  'W-71': {
     en: {
       goal: 'On which instances is one variant better than the other, and by how much? Each instance is placed by the gap of both variants.',
       parameters: [
@@ -116,7 +116,7 @@ export const QUBO: DocTexts = {
       ],
     },
   },
-  'W-62': {
+  'W-72': {
     en: {
       goal: 'How does each QUBO variant’s mean gap depend on the family?',
       parameters: [
@@ -167,7 +167,7 @@ export const QUBO: DocTexts = {
       ],
     },
   },
-  'W-63': {
+  'W-73': {
     en: {
       goal: 'How big is each QUBO model? The number of binary variables is the size of the search space, and the slack bits are what the capacity constraint adds to it.',
       parameters: [
@@ -215,7 +215,7 @@ export const QUBO: DocTexts = {
       ],
     },
   },
-  'W-64': {
+  'W-74': {
     en: {
       goal: 'Where does a QUBO run spend its time: building the model, searching it, or decoding the answer?',
       parameters: [
@@ -265,11 +265,11 @@ export const QUBO: DocTexts = {
       ],
     },
   },
-  'W-65': {
+  'W-75': {
     en: {
       goal: 'How much search does each QUBO variant do? Iterations and move evaluations measure the work of the tabu search independently of the machine.',
       parameters: [
-        { name: 'Chart type', value: 'Two box plots with strip, side by side (same construction as W-22).' },
+        { name: 'Chart type', value: 'Two box plots with strip, side by side (same construction as W-32).' },
         { name: 'Left', value: 'Tabu iterations, `details.iterations`.' },
         { name: 'Right', value: 'Operations, `cost.operations` (move evaluations).' },
         { name: 'Axes', value: 'Log scale by default, linear from the Scale menu (applies to both).' },
@@ -290,7 +290,7 @@ export const QUBO: DocTexts = {
       parameters: [
         {
           name: 'Type de graphique',
-          value: 'Deux boîtes à moustaches avec points, côte à côte (même construction que W-22).',
+          value: 'Deux boîtes à moustaches avec points, côte à côte (même construction que W-32).',
         },
         { name: 'Gauche', value: 'Itérations tabou, `details.iterations`.' },
         { name: 'Droite', value: 'Opérations, `cost.operations` (évaluations de mouvement).' },
@@ -308,7 +308,7 @@ export const QUBO: DocTexts = {
       ],
     },
   },
-  'W-66': {
+  'W-76': {
     en: {
       goal: 'Does the QUBO search land on a valid solution by itself, or does the decoding have to repair it?',
       parameters: [
@@ -327,7 +327,7 @@ export const QUBO: DocTexts = {
         },
       ],
       representation: [
-        'Parts of a fixed total per variant is a stacked bar, as in W-21.',
+        'Parts of a fixed total per variant is a stacked bar, as in W-31.',
         'The penalty weight decides this balance: too small and the search prefers overweight solutions that need repair, too large and it stops exploring. The chart checks the automatic penalty.',
         'Reading: in both reference runs the raw solution is feasible on all 100 instances for both variants; nothing is repaired and nothing is infeasible.',
       ],
@@ -350,13 +350,13 @@ export const QUBO: DocTexts = {
         },
       ],
       representation: [
-        'Les parts d’un total fixe par variante : une barre empilée, comme dans W-21.',
+        'Les parts d’un total fixe par variante : une barre empilée, comme dans W-31.',
         'Le poids de pénalité règle cet équilibre : trop faible, la recherche préfère des solutions trop lourdes à réparer ; trop fort, elle cesse d’explorer. Le graphique contrôle la pénalité automatique.',
         'Lecture : dans les deux runs de référence, la solution brute est réalisable sur les 100 instances pour les deux variantes ; rien n’est réparé et rien n’est non réalisable.',
       ],
     },
   },
-  'W-67': {
+  'W-77': {
     en: {
       goal: 'Does the QUBO model take more or less memory than the exact reference method? Each instance compares the model’s size with the working memory of the reference algorithm (`reference_algorithm`, DP).',
       parameters: [
@@ -378,7 +378,7 @@ export const QUBO: DocTexts = {
         },
       ],
       representation: [
-        'Two sizes per instance against the diagonal, as in W-61: below the diagonal the QUBO model is smaller.',
+        'Two sizes per instance against the diagonal, as in W-71: below the diagonal the QUBO model is smaller.',
         'Log-log because both sizes span an order of magnitude or more: DP’s table takes 17.7 kB to 495 kB in the Python reference run, the QUBO models 2.7 kB to 28.3 kB.',
         'Reading: all 100 points are below the diagonal: the QUBO model is always smaller than the DP table, whose size grows with n × capacity while the model grows with the square of the number of variables.',
       ],
@@ -408,13 +408,13 @@ export const QUBO: DocTexts = {
         },
       ],
       representation: [
-        'Deux tailles par instance face à la diagonale, comme dans W-61 : sous la diagonale, le modèle QUBO est plus petit.',
+        'Deux tailles par instance face à la diagonale, comme dans W-71 : sous la diagonale, le modèle QUBO est plus petit.',
         'Log-log car les deux tailles couvrent un ordre de grandeur ou plus : la table de DP prend de 17,7 ko à 495 ko dans le run Python de référence, les modèles QUBO de 2,7 ko à 28,3 ko.',
         'Lecture : les 100 points sont sous la diagonale : le modèle QUBO est toujours plus petit que la table de DP, dont la taille croît avec n × capacité alors que le modèle croît avec le carré du nombre de variables.',
       ],
     },
   },
-  'W-68': {
+  'W-78': {
     en: {
       goal: 'What does each QUBO variant cost against each exact method, for what loss of quality?',
       parameters: [

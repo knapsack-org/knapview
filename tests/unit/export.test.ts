@@ -64,7 +64,7 @@ describe('Excel export', () => {
   });
 
   it('packs a valid workbook', () => {
-    const files = unzip(toXlsx(table, 'W-20'));
+    const files = unzip(toXlsx(table, 'W-30'));
     expect([...files.keys()]).toEqual([
       '[Content_Types].xml',
       '_rels/.rels',
@@ -72,7 +72,7 @@ describe('Excel export', () => {
       'xl/_rels/workbook.xml.rels',
       'xl/worksheets/sheet1.xml',
     ]);
-    expect(files.get('xl/workbook.xml')).toContain('name="W-20"');
+    expect(files.get('xl/workbook.xml')).toContain('name="W-30"');
   });
 });
 
@@ -83,7 +83,7 @@ describe('LaTeX export', () => {
   });
 
   it('writes a booktabs table with right-aligned numeric columns', () => {
-    const doc = toTexTable(table, 'Summary per algorithm', 'W-20');
+    const doc = toTexTable(table, 'Summary per algorithm', 'W-30');
     expect(doc).toContain('\\begin{longtable}{lrl}');
     expect(doc).toContain('dp & 0.00042025 & true \\\\');
     expect(doc).toContain('a<b \\& c & 1485999 & false \\\\');

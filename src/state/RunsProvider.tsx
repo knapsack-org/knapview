@@ -13,12 +13,12 @@ interface RunsContextValue {
   ready: boolean;
   /** The loaded runs, with every algorithm. */
   runs: Runs;
-  /** The loaded runs restricted to the algorithms selected in W-02. */
+  /** The loaded runs restricted to the algorithms selected in W-14. */
   shown: Runs;
   activeSlot: Slot | null;
   /** The active run restricted to the selected algorithms: what the analysis pages show. */
   active: LoadedRun | null;
-  /** The active run with every algorithm (W-10 and W-02 list them all). */
+  /** The active run with every algorithm (W-20 and W-14 list them all). */
   activeFull: LoadedRun | null;
   /** Algorithm ids left out of the analysis pages, the same for both runs. */
   hidden: ReadonlySet<string>;

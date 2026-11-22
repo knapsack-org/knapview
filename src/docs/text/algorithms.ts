@@ -1,7 +1,7 @@
 import type { DocTexts } from '../widgets';
 
 export const ALGORITHMS: DocTexts = {
-  'W-20': {
+  'W-30': {
     en: {
       goal: 'All summary figures of every algorithm in one place, to look up an exact value or sort the algorithms by any measure.',
       parameters: [
@@ -55,7 +55,7 @@ export const ALGORITHMS: DocTexts = {
       ],
     },
   },
-  'W-21': {
+  'W-31': {
     en: {
       goal: 'How often does each algorithm return the optimum, a valid but worse solution, or an invalid one?',
       parameters: [
@@ -106,9 +106,9 @@ export const ALGORITHMS: DocTexts = {
       ],
     },
   },
-  'W-22': {
+  'W-32': {
     en: {
-      goal: 'How far from the optimum are the solutions, instance by instance? The mean gap of W-12 hides whether an algorithm is a little off everywhere or far off on a few instances.',
+      goal: 'How far from the optimum are the solutions, instance by instance? The mean gap of W-22 hides whether an algorithm is a little off everywhere or far off on a few instances.',
       parameters: [
         {
           name: 'Chart type',
@@ -139,7 +139,7 @@ export const ALGORITHMS: DocTexts = {
       ],
     },
     fr: {
-      goal: 'À quelle distance de l’optimum sont les solutions, instance par instance ? L’écart moyen de W-12 ne dit pas si un algorithme se trompe un peu partout ou beaucoup sur quelques instances.',
+      goal: 'À quelle distance de l’optimum sont les solutions, instance par instance ? L’écart moyen de W-22 ne dit pas si un algorithme se trompe un peu partout ou beaucoup sur quelques instances.',
       parameters: [
         {
           name: 'Type de graphique',
@@ -170,13 +170,13 @@ export const ALGORITHMS: DocTexts = {
       ],
     },
   },
-  'W-23': {
+  'W-33': {
     en: {
       goal: 'How much does each algorithm’s time vary from one instance to another? A median alone does not show that one method is steady while another occasionally takes seconds.',
       parameters: [
         {
           name: 'Chart type',
-          value: 'Box plot with strip, one group per algorithm (same construction as W-22).',
+          value: 'Box plot with strip, one group per algorithm (same construction as W-32).',
         },
         { name: 'Input', value: '`cost.wall_time_s` of every instance for the algorithm.' },
         {
@@ -200,7 +200,7 @@ export const ALGORITHMS: DocTexts = {
       parameters: [
         {
           name: 'Type de graphique',
-          value: 'Boîte à moustaches avec points, un groupe par algorithme (même construction que W-22).',
+          value: 'Boîte à moustaches avec points, un groupe par algorithme (même construction que W-32).',
         },
         { name: 'Entrée', value: '`cost.wall_time_s` de chaque instance pour l’algorithme.' },
         {
@@ -221,7 +221,7 @@ export const ALGORITHMS: DocTexts = {
       ],
     },
   },
-  'W-24': {
+  'W-34': {
     en: {
       goal: 'Does an algorithm do better or worse on some families of instances? Overall figures mix three families that behave very differently.',
       parameters: [
@@ -254,7 +254,7 @@ export const ALGORITHMS: DocTexts = {
         'Two measures with different units get one chart each rather than a dual axis, which would invite comparing bar heights that mean nothing together.',
         'Grouping by family puts the bars to compare (the algorithms on one family) next to each other.',
         'Reading: the QUBO mean gap grows from 0.10 % (UC) to 1.09 % (WC) and 1.91 % (SC). In time, branch and bound is the family-sensitive method: in the Octave run its mean is 5.9 ms on UC and 0.72 s on SC, pulled up by instance 96.',
-        'Means, not medians, so that a single very slow instance shows up here; the medians are in W-23.',
+        'Means, not medians, so that a single very slow instance shows up here; the medians are in W-33.',
       ],
     },
     fr: {
@@ -290,11 +290,11 @@ export const ALGORITHMS: DocTexts = {
         'Deux mesures d’unités différentes ont chacune leur graphique plutôt qu’un double axe, qui pousserait à comparer des hauteurs de barres sans rapport.',
         'Le groupement par famille place côte à côte les barres à comparer (les algorithmes sur une famille).',
         'Lecture : l’écart moyen QUBO passe de 0,10 % (UC) à 1,09 % (WC) et 1,91 % (SC). En temps, le branch and bound est la méthode sensible à la famille : dans le run Octave, sa moyenne est de 5,9 ms sur UC et 0,72 s sur SC, tirée par l’instance 96.',
-        'Des moyennes, pas des médianes, pour qu’une seule instance très lente apparaisse ici ; les médianes sont dans W-23.',
+        'Des moyennes, pas des médianes, pour qu’une seule instance très lente apparaisse ici ; les médianes sont dans W-33.',
       ],
     },
   },
-  'W-25': {
+  'W-35': {
     en: {
       goal: 'How does each algorithm’s time grow with the number of items? This is the scaling behaviour that decides which method stays usable on larger instances.',
       parameters: [
@@ -321,7 +321,7 @@ export const ALGORITHMS: DocTexts = {
       ],
       representation: [
         'A trend against an ordered variable is a line chart; lines join the classes in order and their slope reads as growth.',
-        'Classes rather than one point per instance: 100 instances with three families each would make a noisy cloud (that view is W-32 for one algorithm). The median of each class removes the outliers.',
+        'Classes rather than one point per instance: 100 instances with three families each would make a noisy cloud (that view is W-42 for one algorithm). The median of each class removes the outliers.',
         'Log scale: equal slopes mean equal growth rates. In the Python reference run DP goes from 0.12 ms (10–14) to 1.05 ms (45–48), QUBO from 81 ms to 510 ms: both grow about sixfold to ninefold, but QUBO stays several hundred times slower.',
       ],
     },
@@ -352,12 +352,12 @@ export const ALGORITHMS: DocTexts = {
       ],
       representation: [
         'Une tendance selon une variable ordonnée : des courbes. Les segments relient les classes dans l’ordre et leur pente se lit comme une croissance.',
-        'Des classes plutôt qu’un point par instance : 100 instances de trois familles feraient un nuage bruité (cette vue est W-32 pour un algorithme). La médiane de chaque classe écarte les valeurs atypiques.',
+        'Des classes plutôt qu’un point par instance : 100 instances de trois familles feraient un nuage bruité (cette vue est W-42 pour un algorithme). La médiane de chaque classe écarte les valeurs atypiques.',
         'Échelle log : des pentes égales signifient des taux de croissance égaux. Dans le run Python de référence, DP passe de 0,12 ms (10–14) à 1,05 ms (45–48), QUBO de 81 ms à 510 ms : les deux croissent d’un facteur 6 à 9 environ, mais QUBO reste plusieurs centaines de fois plus lent.',
       ],
     },
   },
-  'W-26': {
+  'W-36': {
     en: {
       goal: 'How much memory does each algorithm use, and how much work does it count? These are secondary measures, shown below the quality and time widgets.',
       parameters: [

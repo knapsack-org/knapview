@@ -28,7 +28,7 @@ type Facet = 'family' | 'n' | 'outcome' | 'search';
 const someNonOptimal = (run: Run, i: Instance) =>
   run.algorithms.some((a) => i.results[a]?.is_optimal === false);
 
-/** Instances passing every filter, or every filter but `except` (what that facet's choices count, W-40). */
+/** Instances passing every filter, or every filter but `except` (what that facet's choices count, W-50). */
 export function filterInstances(run: Run, filter: InstanceFilter, except?: Facet): Instance[] {
   const search = filter.search.trim();
   const pass: Record<Facet, (i: Instance) => boolean> = {
@@ -153,7 +153,7 @@ interface Tag {
   clear: Partial<InstanceFilter>;
 }
 
-/** W-40 — facets with counts (family, size with histogram, outcome) and id search; active filters as removable tags. */
+/** W-50 — facets with counts (family, size with histogram, outcome) and id search; active filters as removable tags. */
 function W40Filters({
   run,
   filter,
@@ -173,11 +173,11 @@ function W40Filters({
   const byOutcome = filterInstances(run, filter, 'outcome');
   const nonOpt = byOutcome.filter((i) => someNonOptimal(run, i)).length;
   const outcomeLabel: Record<Outcome, string> = {
-    all: t('w40.all'),
-    nonOptimal: t('w40.someNonOptimal'),
-    allOptimal: t('w40.allOptimal'),
+    all: t('w50.all'),
+    nonOptimal: t('w50.someNonOptimal'),
+    allOptimal: t('w50.allOptimal'),
   };
-  const range = t('w40.range', { from: filter.nMin, to: filter.nMax });
+  const range = t('w50.range', { from: filter.nMin, to: filter.nMax });
   const search = filter.search.trim();
   const tags: Tag[] = [];
   if (filter.family !== 'all')
@@ -199,15 +199,15 @@ function W40Filters({
   if (search)
     tags.push({
       key: 'search',
-      name: `${t('w40.search')} ${search}`,
-      node: `${t('w40.search')}: ${search}`,
+      name: `${t('w50.search')} ${search}`,
+      node: `${t('w50.search')}: ${search}`,
       clear: { search: '' },
     });
   return (
-    <WidgetCard id="W-40" kind="plain" title={t('w40.title')}>
+    <WidgetCard id="W-50" kind="plain" title={t('w50.title')}>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-[14rem_minmax(0,1fr)_16rem] xl:gap-8">
-        <div role="group" aria-labelledby="w40-family" className="flex flex-col gap-1">
-          <p id="w40-family" className={facetTitle}>
+        <div role="group" aria-labelledby="w50-family" className="flex flex-col gap-1">
+          <p id="w50-family" className={facetTitle}>
             {t('col.family')}
           </p>
           <Choice
@@ -215,7 +215,7 @@ function W40Filters({
             n={byFamily.length}
             onClick={() => set({ family: 'all' })}
           >
-            {t('w40.all')}
+            {t('w50.all')}
           </Choice>
           {families(run).map((fam) => (
             <Choice
@@ -228,15 +228,15 @@ function W40Filters({
             </Choice>
           ))}
         </div>
-        <div role="group" aria-labelledby="w40-n" className="flex min-w-0 flex-col gap-2">
-          <p id="w40-n" className={facetTitle}>
+        <div role="group" aria-labelledby="w50-n" className="flex min-w-0 flex-col gap-2">
+          <p id="w50-n" className={facetTitle}>
             {t('axis.items')}
           </p>
           <SizeHistogram
             run={run}
             matching={filterInstances(run, filter, 'n')}
             filter={filter}
-            label={t('w40.histogram', { min: initial.nMin, max: initial.nMax })}
+            label={t('w50.histogram', { min: initial.nMin, max: initial.nMax })}
           />
           <div className="text-muted-foreground flex justify-between text-xs tabular-nums" aria-hidden="true">
             <span>{initial.nMin}</span>
@@ -245,7 +245,7 @@ function W40Filters({
           <div className="text-muted-foreground flex items-center gap-2 text-sm">
             <input
               type="number"
-              aria-label={t('w40.nMin')}
+              aria-label={t('w50.nMin')}
               className={input}
               value={filter.nMin}
               onChange={(e) => set({ nMin: Number(e.target.value) || 0 })}
@@ -253,7 +253,7 @@ function W40Filters({
             <span aria-hidden="true">–</span>
             <input
               type="number"
-              aria-label={t('w40.nMax')}
+              aria-label={t('w50.nMax')}
               className={input}
               value={filter.nMax}
               onChange={(e) => set({ nMax: Number(e.target.value) || 0 })}
@@ -261,9 +261,9 @@ function W40Filters({
           </div>
         </div>
         <div className="flex flex-col gap-4">
-          <div role="group" aria-labelledby="w40-outcome" className="flex flex-col gap-1">
-            <p id="w40-outcome" className={facetTitle}>
-              {t('w40.outcome')}
+          <div role="group" aria-labelledby="w50-outcome" className="flex flex-col gap-1">
+            <p id="w50-outcome" className={facetTitle}>
+              {t('w50.outcome')}
             </p>
             <Choice
               pressed={filter.outcome === 'all'}
@@ -293,8 +293,8 @@ function W40Filters({
             </span>
             <input
               type="search"
-              aria-label={t('w40.search')}
-              placeholder={t('w40.search')}
+              aria-label={t('w50.search')}
+              placeholder={t('w50.search')}
               className="border-input bg-background text-foreground h-9 w-full rounded-md border pr-2 pl-8 text-sm"
               value={filter.search}
               onChange={(e) => set({ search: e.target.value })}
@@ -304,7 +304,7 @@ function W40Filters({
       </div>
       <div className="border-border mt-5 flex flex-wrap items-center gap-2 border-t pt-3">
         <span className="text-muted-foreground mr-1 text-sm">
-          {tags.length > 0 ? t('w40.active') : t('w40.noFilter')}
+          {tags.length > 0 ? t('w50.active') : t('w50.noFilter')}
         </span>
         {tags.map((tag) => (
           <span
@@ -314,7 +314,7 @@ function W40Filters({
             {tag.node}
             <button
               type="button"
-              aria-label={t('w40.remove', { name: tag.name })}
+              aria-label={t('w50.remove', { name: tag.name })}
               onClick={() => set(tag.clear)}
               className="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex size-6 items-center justify-center rounded-full"
             >
@@ -328,18 +328,18 @@ function W40Filters({
             onClick={() => onChange(initial)}
             className="text-foreground hover:bg-muted ml-1 h-7 rounded-md px-2 text-sm"
           >
-            {t('w40.clearAll')}
+            {t('w50.clearAll')}
           </button>
         )}
         <span className="text-muted-foreground ml-auto text-sm tabular-nums">
-          {t('w40.shown', { shown, total: run.instances.length })}
+          {t('w50.shown', { shown, total: run.instances.length })}
         </span>
       </div>
     </WidgetCard>
   );
 }
 
-/** W-41 — instance table. */
+/** W-51 — instance table. */
 function W41Table({ run, instances }: { run: Run; instances: Instance[] }) {
   const { t, f } = useLabels();
   const columns: Column<Instance>[] = [
@@ -404,20 +404,20 @@ function W41Table({ run, instances }: { run: Run; instances: Instance[] }) {
     },
   ];
   return (
-    <WidgetCard id="W-41" kind="table" title={t('w41.title')} data={tableData(columns, instances)}>
+    <WidgetCard id="W-51" kind="table" title={t('w51.title')} data={tableData(columns, instances)}>
       <DataTable
         columns={columns}
         rows={instances}
         rowKey={(i) => String(i.id)}
         maxHeight={460}
         sortLabel={t('common.sortBy')}
-        empty={t('w41.empty')}
+        empty={t('w51.empty')}
       />
     </WidgetCard>
   );
 }
 
-/** W-42 — instance × algorithm matrix of gap or time. */
+/** W-52 — instance × algorithm matrix of gap or time. */
 function W42Matrix({ run, instances }: { run: Run; instances: Instance[] }) {
   const { t, f, noData } = useLabels();
   const go = useNavigate();
@@ -429,9 +429,9 @@ function W42Matrix({ run, instances }: { run: Run; instances: Instance[] }) {
   const format = metric === 'gap' ? (v: number) => f.pct(v) : f.dur;
   return (
     <WidgetCard
-      id="W-42"
-      title={t('w42.title')}
-      subtitle={t('w42.subtitle')}
+      id="W-52"
+      title={t('w52.title')}
+      subtitle={t('w52.subtitle')}
       data={{
         columns: [t('col.instance'), ...run.algorithms],
         rows: instances.map((i) => [i.id, ...run.algorithms.map((a) => valueOf(a, String(i.id)))]),
@@ -439,7 +439,7 @@ function W42Matrix({ run, instances }: { run: Run; instances: Instance[] }) {
     >
       <div className="mb-2">
         <Select
-          label={t('w42.metric')}
+          label={t('w52.metric')}
           value={metric}
           options={[
             { value: 'gap', label: t('axis.gap') },
@@ -461,7 +461,7 @@ function W42Matrix({ run, instances }: { run: Run; instances: Instance[] }) {
           `${metric === 'gap' ? t('axis.gap') : t('axis.time')}: ${v === null ? f.na : format(v)}`,
         ]}
         onColumnClick={(id) => go(instanceHref(Number(id)))}
-        ariaLabel={t('w42.title')}
+        ariaLabel={t('w52.title')}
         noData={noData}
       />
     </WidgetCard>

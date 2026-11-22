@@ -127,7 +127,7 @@ export function DefTable({
 }
 
 /** Intro and page-level controls; the page title itself is the h1 of the top bar (Shell). */
-/** Widget ids in a hint ("W-20") become links to that widget, in the monospace of its header's id pill. */
+/** Widget ids in a hint ("W-30") become links to that widget, in the monospace of its header's id pill. */
 function WidgetRefs({ text }: { text: string }) {
   return text.split(/(W-\d\d)/).map((part, i) =>
     i % 2 ? (
@@ -144,7 +144,7 @@ function WidgetRefs({ text }: { text: string }) {
   );
 }
 
-/** "4 of 5 algorithms shown", on the analysis pages while W-10 hides some. */
+/** "4 of 5 algorithms shown", on the analysis pages while W-20 hides some. */
 function SelectionNote() {
   const { t } = useT();
   const { active, activeFull } = useRuns();
@@ -156,7 +156,7 @@ function SelectionNote() {
       <span className="bg-warning size-1.5 rounded-full" aria-hidden="true" />
       {t('page.selection', { shown, total })}
       <Link
-        href={`${ROUTES.simulation}#W-02-title`}
+        href={`${ROUTES.simulation}#W-14-title`}
         className="text-muted-foreground hover:text-foreground underline underline-offset-2"
       >
         {t('page.selectionChange')}
@@ -167,7 +167,7 @@ function SelectionNote() {
 
 /**
  * Page introduction: a lead sentence (the question the page answers), a hint on how to read it whose widget
- * ids link to the widgets, and on the analysis pages (`selection`) a note while W-10 hides algorithms.
+ * ids link to the widgets, and on the analysis pages (`selection`) a note while W-20 hides algorithms.
  */
 export function PageTitle({
   intro,

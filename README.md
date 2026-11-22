@@ -70,14 +70,14 @@ created by the Terraform stack `knapview` of
 
 | Page             | Route               | Widgets     | Content                                                                                                        |
 | ---------------- | ------------------- | ----------- | -------------------------------------------------------------------------------------------------------------- |
-| Load             | `/`                 | W-01, W-02  | Drop zone, one run card per project, validation errors with their JSON path                                    |
-| Benchmark        | `/benchmark`        | W-10 … W-16 | Run summary, quality vs time, ranking, instance families and sizes, hardness check, environment and parameters |
-| Algorithms       | `/algorithms`       | W-20 … W-26 | Summary table, outcome, gap and time distributions, scaling, per family, memory and operations                 |
-| Algorithm detail | `/algorithm?id=bnb` | W-30 … W-35 | Key figures, gap histogram, time vs size, method specifics, per family, hardest instances                      |
-| Instances        | `/instances`        | W-40 … W-42 | Filters, instance × algorithm matrix, instance table                                                           |
-| Instance detail  | `/instance?id=96`   | W-50 … W-56 | Items, selection matrix, capacity used, results, time, QUBO trace                                              |
-| QUBO focus       | `/qubo`             | W-60 … W-68 | `qubo` vs `qubo_chz` head-to-head, model size, time breakdown, feasibility, comparison with exact methods      |
-| Compare          | `/compare`          | W-70 … W-75 | MATLAB vs Python: comparability, result parity, differences, speed                                             |
+| Load             | `/`                 | W-15, W-14  | Drop zone, one run card per project, validation errors with their JSON path                                    |
+| Benchmark        | `/benchmark`        | W-20 … W-26 | Run summary, quality vs time, ranking, instance families and sizes, hardness check, environment and parameters |
+| Algorithms       | `/algorithms`       | W-30 … W-36 | Summary table, outcome, gap and time distributions, scaling, per family, memory and operations                 |
+| Algorithm detail | `/algorithm?id=bnb` | W-40 … W-45 | Key figures, gap histogram, time vs size, method specifics, per family, hardest instances                      |
+| Instances        | `/instances`        | W-50 … W-52 | Filters, instance × algorithm matrix, instance table                                                           |
+| Instance detail  | `/instance?id=96`   | W-60 … W-66 | Items, selection matrix, capacity used, results, time, QUBO trace                                              |
+| QUBO focus       | `/qubo`             | W-70 … W-78 | `qubo` vs `qubo_chz` head-to-head, model size, time breakdown, feasibility, comparison with exact methods      |
+| Compare          | `/compare`          | W-80 … W-85 | MATLAB vs Python: comparability, result parity, differences, speed                                             |
 | Settings         | `/settings`         | —           | Theme (5 GB Design System palettes) and interface language, saved in the browser                               |
 
 Every chart has a tooltip, a **Show data** table, and **SVG / PNG / CSV** export. Charts with a time

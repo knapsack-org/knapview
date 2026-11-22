@@ -1,7 +1,7 @@
 import type { DocTexts } from '../widgets';
 
 export const ALGORITHM: DocTexts = {
-  'W-30': {
+  'W-40': {
     en: {
       goal: 'Who is this algorithm and what is its bottom line? The headline is how often it finds the optimum; the facts beside it give the size of its errors, its time and its memory.',
       parameters: [
@@ -71,7 +71,7 @@ export const ALGORITHM: DocTexts = {
       ],
     },
   },
-  'W-31': {
+  'W-41': {
     en: {
       goal: 'How are this algorithm’s gaps to the optimum spread? Are the misses small and frequent or rare and large?',
       parameters: [
@@ -93,7 +93,7 @@ export const ALGORITHM: DocTexts = {
         },
       ],
       representation: [
-        'The distribution of one measure for one algorithm is a histogram; W-22 shows the same values as a box plot next to the other algorithms, this one shows the shape in detail.',
+        'The distribution of one measure for one algorithm is a histogram; W-32 shows the same values as a box plot next to the other algorithms, this one shows the shape in detail.',
         'Replacing the chart by a sentence for an exact method avoids a single bar at 0 that looks like a bug.',
         'Reading for QUBO: the first bar holds the 44 optimal instances and the smallest gaps; the other bars spread up to the maximum of 4.80 % (instance 90, strongly correlated).',
       ],
@@ -124,13 +124,13 @@ export const ALGORITHM: DocTexts = {
         },
       ],
       representation: [
-        'La distribution d’une mesure pour un algorithme : un histogramme ; W-22 montre les mêmes valeurs en boîte à moustaches à côté des autres algorithmes, celui-ci montre la forme en détail.',
+        'La distribution d’une mesure pour un algorithme : un histogramme ; W-32 montre les mêmes valeurs en boîte à moustaches à côté des autres algorithmes, celui-ci montre la forme en détail.',
         'Remplacer le graphique par une phrase pour une méthode exacte évite une barre unique à 0 qui ressemble à une erreur.',
         'Lecture pour QUBO : la première barre contient les 44 instances optimales et les plus petits écarts ; les autres barres s’étalent jusqu’au maximum de 4,80 % (instance 90, fortement corrélée).',
       ],
     },
   },
-  'W-32': {
+  'W-42': {
     en: {
       goal: 'How does this algorithm’s time depend on the instance size and family? Every instance is shown, so the slow ones can be found and opened.',
       parameters: [
@@ -149,7 +149,7 @@ export const ALGORITHM: DocTexts = {
         },
       ],
       representation: [
-        'Time against size per instance is a scatter plot; W-25 gives the medians per size class for all algorithms, this chart keeps every instance for one.',
+        'Time against size per instance is a scatter plot; W-35 gives the medians per size class for all algorithms, this chart keeps every instance for one.',
         'Family colours separate effects that the size alone does not explain: for branch and bound, most points sit in a narrow band, while a few strongly correlated instances sit far above (instance 96: 14.2 s under Octave, 1.7 s under Python).',
         'Log time axis so that the regular points and the outliers are both readable.',
       ],
@@ -175,13 +175,13 @@ export const ALGORITHM: DocTexts = {
         },
       ],
       representation: [
-        'Le temps selon la taille, par instance : un nuage de points ; W-25 donne les médianes par classe de taille pour tous les algorithmes, ce graphique garde chaque instance pour un seul.',
+        'Le temps selon la taille, par instance : un nuage de points ; W-35 donne les médianes par classe de taille pour tous les algorithmes, ce graphique garde chaque instance pour un seul.',
         'Les couleurs de famille séparent des effets que la taille seule n’explique pas : pour le branch and bound, la plupart des points restent dans une bande étroite, tandis que quelques instances fortement corrélées sont très au-dessus (instance 96 : 14,2 s sous Octave, 1,7 s sous Python).',
         'Axe des temps en log pour lire à la fois les points réguliers et les valeurs atypiques.',
       ],
     },
   },
-  'W-33': {
+  'W-43': {
     en: {
       goal: 'The figures of this algorithm for each family, exactly as the benchmark summarised them.',
       parameters: [
@@ -191,7 +191,7 @@ export const ALGORITHM: DocTexts = {
         { name: 'Exports', value: 'Actions menu → Export: CSV, Excel or LaTeX table.' },
       ],
       representation: [
-        'A small table because there are three rows and six measures; W-24 already draws the mean gap and mean time per family for all algorithms.',
+        'A small table because there are three rows and six measures; W-34 already draws the mean gap and mean time per family for all algorithms.',
         'Values come from the file’s summary, not recomputed, so they can be quoted as the benchmark’s own figures.',
         'Reading for QUBO: optimal on 29 / 34 uncorrelated, 8 / 33 weakly and 7 / 33 strongly correlated instances.',
       ],
@@ -208,13 +208,13 @@ export const ALGORITHM: DocTexts = {
         { name: 'Exports', value: 'Menu d’actions → Export : CSV, Excel ou tableau LaTeX.' },
       ],
       representation: [
-        'Un petit tableau car il y a trois lignes et six mesures ; W-24 dessine déjà l’écart moyen et le temps moyen par famille pour tous les algorithmes.',
+        'Un petit tableau car il y a trois lignes et six mesures ; W-34 dessine déjà l’écart moyen et le temps moyen par famille pour tous les algorithmes.',
         'Les valeurs viennent du résumé du fichier, sans recalcul : on peut les citer comme les chiffres du benchmark lui-même.',
         'Lecture pour QUBO : optimal sur 29 / 34 instances non corrélées, 8 / 33 faiblement et 7 / 33 fortement corrélées.',
       ],
     },
   },
-  'W-34': {
+  'W-44': {
     en: {
       goal: 'What does this algorithm report about its own work? Each method records different details; the widget shows the ones present in the file.',
       parameters: [
@@ -286,7 +286,7 @@ export const ALGORITHM: DocTexts = {
       ],
     },
   },
-  'W-35': {
+  'W-45': {
     en: {
       goal: 'On which instances does this algorithm struggle most? The ten worst instances, to open and inspect one by one.',
       parameters: [

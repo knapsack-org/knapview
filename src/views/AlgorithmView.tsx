@@ -29,7 +29,7 @@ interface P {
   algo: string;
 }
 
-/** W-30 — identity: the optimal count as headline, the other key figures as a fact list. */
+/** W-40 — identity: the optimal count as headline, the other key figures as a fact list. */
 export function W30Identity({ run, algo }: P) {
   const { t, f } = useLabels();
   const go = useNavigate();
@@ -46,12 +46,12 @@ export function W30Identity({ run, algo }: P) {
   );
   return (
     <WidgetCard
-      id="W-30"
+      id="W-40"
       kind="plain"
       title={
         <>
           <AlgoChip id={algo} /> {algoLabel(run, algo)}{' '}
-          <Badge>{s?.exact ? t('w30.exact') : t('w30.heuristic')}</Badge>
+          <Badge>{s?.exact ? t('w40.exact') : t('w40.heuristic')}</Badge>
         </>
       }
     >
@@ -68,11 +68,11 @@ export function W30Identity({ run, algo }: P) {
       </div>
       <div className="grid items-start gap-6 md:grid-cols-2 md:gap-8">
         <div className="flex flex-col gap-2.5">
-          <div className="text-muted-foreground text-sm">{t('w30.optimalFound')}</div>
+          <div className="text-muted-foreground text-sm">{t('w40.optimalFound')}</div>
           <div className="text-foreground text-4xl font-semibold tabular-nums">
             {f.int(s?.num_optimal)}{' '}
             <span className="text-muted-foreground text-xl font-medium">
-              {t('w30.ofInstances', { n: f.int(n) })}
+              {t('w40.ofInstances', { n: f.int(n) })}
             </span>
           </div>
           <Bar value={n > 0 ? (s?.num_optimal ?? 0) / n : 0} color={algoColor(algo)} />
@@ -81,11 +81,11 @@ export function W30Identity({ run, algo }: P) {
           </div>
         </div>
         <dl>
-          {fact(t('col.meanGap'), f.pct(s?.mean_gap_percent), `${t('w30.max')} ${f.pct(s?.max_gap_percent)}`)}
+          {fact(t('col.meanGap'), f.pct(s?.mean_gap_percent), `${t('w40.max')} ${f.pct(s?.max_gap_percent)}`)}
           {fact(
             t('col.medianTime'),
             f.dur(s?.median_wall_time_s),
-            `${t('w30.max')} ${f.dur(s?.max_wall_time_s)}`,
+            `${t('w40.max')} ${f.dur(s?.max_wall_time_s)}`,
           )}
           {fact(t('col.medianMemory'), f.bytes(s?.median_working_memory_bytes))}
         </dl>
@@ -94,7 +94,7 @@ export function W30Identity({ run, algo }: P) {
   );
 }
 
-/** W-31 — histogram of the gaps (replaced by a statement when every gap is zero). */
+/** W-41 — histogram of the gaps (replaced by a statement when every gap is zero). */
 export function W31GapHistogram({ run, algo }: P) {
   const { t, f, noData } = useLabels();
   const rs = rows(run, algo);
@@ -102,16 +102,16 @@ export function W31GapHistogram({ run, algo }: P) {
   const allZero = gaps.length > 0 && gaps.every((g) => g === 0);
   return (
     <WidgetCard
-      id="W-31"
+      id="W-41"
       kind={allZero ? 'plain' : 'chart'}
-      title={t('w31.title')}
+      title={t('w41.title')}
       data={{
         columns: [t('col.instance'), t('axis.gap')],
         rows: rs.map((r) => [r.inst.id, r.res.gap_percent]),
       }}
     >
       {allZero ? (
-        <Notice tone="good">{t('w31.allOptimal', { n: gaps.length })}</Notice>
+        <Notice tone="good">{t('w41.allOptimal', { n: gaps.length })}</Notice>
       ) : (
         <Histogram
           values={gaps}
@@ -119,7 +119,7 @@ export function W31GapHistogram({ run, algo }: P) {
           xLabel={t('axis.gap')}
           yLabel={t('axis.instances')}
           format={(v) => f.num(v, 2)}
-          ariaLabel={t('w31.title')}
+          ariaLabel={t('w41.title')}
           noData={noData}
         />
       )}
@@ -127,15 +127,15 @@ export function W31GapHistogram({ run, algo }: P) {
   );
 }
 
-/** W-32 — time against size, by family. */
+/** W-42 — time against size, by family. */
 export function W32TimeVsSize({ run, algo }: P) {
   const { t, f, family, noData, familyLegend } = useLabels();
   const go = useNavigate();
   const rs = rows(run, algo);
   return (
     <WidgetCard
-      id="W-32"
-      title={t('w32.title')}
+      id="W-42"
+      title={t('w42.title')}
       logToggle
       data={{
         columns: [t('col.instance'), t('col.family'), t('axis.items'), `${t('axis.time')} (s)`],
@@ -164,7 +164,7 @@ export function W32TimeVsSize({ run, algo }: P) {
           xFormat={(v) => f.int(v)}
           yFormat={f.dur}
           legend={familyLegend(run)}
-          ariaLabel={t('w32.title')}
+          ariaLabel={t('w42.title')}
           noData={noData}
         />
       )}
@@ -172,7 +172,7 @@ export function W32TimeVsSize({ run, algo }: P) {
   );
 }
 
-/** W-33 — per-family figures from the run summary. */
+/** W-43 — per-family figures from the run summary. */
 export function W33FamilyTable({ run, algo }: P) {
   const { t, f } = useLabels();
   const data = run.summary.algorithms[algo]?.by_family ?? [];
@@ -227,7 +227,7 @@ export function W33FamilyTable({ run, algo }: P) {
     },
   ];
   return (
-    <WidgetCard id="W-33" kind="table" title={t('w33.title')} data={tableData(columns, data)}>
+    <WidgetCard id="W-43" kind="table" title={t('w43.title')} data={tableData(columns, data)}>
       <DataTable
         columns={columns}
         rows={data}
@@ -258,7 +258,7 @@ function detailStats(rs: Row[]): DetailStat[] {
   });
 }
 
-/** W-34 — what is specific to the algorithm, driven by the keys found in `details`. */
+/** W-44 — what is specific to the algorithm, driven by the keys found in `details`. */
 export function W34Specifics({ run, algo }: P) {
   const { t, f, family, noData, familyLegend } = useLabels();
   const go = useNavigate();
@@ -320,7 +320,7 @@ export function W34Specifics({ run, algo }: P) {
       yFormat={(v) => f.int(v)}
       legend={familyLegend(run)}
       height={280}
-      ariaLabel={`${t('w34.title')} — ${yLabel}`}
+      ariaLabel={`${t('w44.title')} — ${yLabel}`}
       noData={noData}
     />
   );
@@ -332,9 +332,9 @@ export function W34Specifics({ run, algo }: P) {
 
   return (
     <WidgetCard
-      id="W-34"
+      id="W-44"
       kind={hasChart ? 'chart' : 'table'}
-      title={t('w34.title')}
+      title={t('w44.title')}
       logToggle={has('nodes')}
       data={tableData(columns, stats)}
     >
@@ -344,27 +344,27 @@ export function W34Specifics({ run, algo }: P) {
             scatter(
               (r) => r.inst.n * r.inst.capacity,
               'table_cells',
-              t('w34.nTimesCapacity'),
-              t('w34.tableCells'),
+              t('w44.nTimesCapacity'),
+              t('w44.tableCells'),
               false,
             )}
           {has('nodes') && (
             <>
-              {scatter((r) => r.inst.n, 'nodes', t('axis.items'), t('w34.nodes'), log)}
+              {scatter((r) => r.inst.n, 'nodes', t('axis.items'), t('w44.nodes'), log)}
               <Notice tone={limitReached > 0 ? 'warning' : 'good'}>
-                {limitReached > 0 ? t('w34.limitReached', { n: limitReached }) : t('w34.limitNotReached')}
+                {limitReached > 0 ? t('w44.limitReached', { n: limitReached }) : t('w44.limitNotReached')}
               </Notice>
             </>
           )}
           {(has('solver') || has('status')) && (
             <Notice>
-              {t('w34.solver')}: {solvers.join(', ') || f.na} · {t('w34.status')}:{' '}
+              {t('w44.solver')}: {solvers.join(', ') || f.na} · {t('w44.status')}:{' '}
               {statuses.map(([code, count]) => `${code || f.na} × ${count}`).join(', ')}
             </Notice>
           )}
           {isQuboLike(run, algo) && (
             <Notice>
-              {t('w34.quboHint')}{' '}
+              {t('w44.quboHint')}{' '}
               <Link href={ROUTES.compareAlgorithms} className="underline">
                 {t('page.qubo.title')}
               </Link>
@@ -375,7 +375,7 @@ export function W34Specifics({ run, algo }: P) {
             rows={stats}
             rowKey={(r) => r.key}
             sortLabel={t('common.sortBy')}
-            empty={t('w34.noDetails')}
+            empty={t('w44.noDetails')}
           />
         </div>
       )}
@@ -383,7 +383,7 @@ export function W34Specifics({ run, algo }: P) {
   );
 }
 
-/** W-35 — hardest instances: largest gap first, then longest time. */
+/** W-45 — hardest instances: largest gap first, then longest time. */
 export function W35Hardest({ run, algo }: P) {
   const { t, f } = useLabels();
   const hardest = [...rows(run, algo)]
@@ -445,7 +445,7 @@ export function W35Hardest({ run, algo }: P) {
     },
   ];
   return (
-    <WidgetCard id="W-35" kind="table" title={t('w35.title')} data={tableData(columns, hardest)}>
+    <WidgetCard id="W-45" kind="table" title={t('w45.title')} data={tableData(columns, hardest)}>
       <DataTable
         columns={columns}
         rows={hardest}

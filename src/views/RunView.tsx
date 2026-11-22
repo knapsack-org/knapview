@@ -52,7 +52,7 @@ export const apiMessage = (e: unknown): string =>
   e instanceof ApiError ? e.message : e instanceof Error ? e.message : String(e);
 
 // ---------------------------------------------------------------------------------------------------------------
-// W-80 — run form
+// W-11 — run form
 
 const INSTANCE_FIELDS = [
   'count',
@@ -136,10 +136,10 @@ export interface Bounds {
 
 /** The message that names the bounds that exist, each as inclusive or exclusive. */
 function boundKey({ min, max, exclusiveMin, exclusiveMax }: Bounds): Key {
-  if (max === Infinity) return exclusiveMin ? 'w80.err.gt' : 'w80.err.ge';
-  if (min === -Infinity) return exclusiveMax ? 'w80.err.lt' : 'w80.err.le';
-  if (exclusiveMin && exclusiveMax) return 'w80.err.between';
-  return exclusiveMin ? 'w80.err.gtLe' : exclusiveMax ? 'w80.err.geLt' : 'w80.err.range';
+  if (max === Infinity) return exclusiveMin ? 'w11.err.gt' : 'w11.err.ge';
+  if (min === -Infinity) return exclusiveMax ? 'w11.err.lt' : 'w11.err.le';
+  if (exclusiveMin && exclusiveMax) return 'w11.err.between';
+  return exclusiveMin ? 'w11.err.gtLe' : exclusiveMax ? 'w11.err.geLt' : 'w11.err.range';
 }
 
 /** A number typed in a field, checked against its bounds; null = valid input missing. */
@@ -147,7 +147,7 @@ function readNumber(text: string, path: string, errors: FormError[], bounds: Bou
   const { min, max, integer, exclusiveMin, exclusiveMax } = bounds;
   const v = text.trim() === '' ? NaN : Number(text);
   if (!Number.isFinite(v) || (integer && !Number.isInteger(v))) {
-    errors.push({ path, key: integer ? 'w80.err.integer' : 'w80.err.number' });
+    errors.push({ path, key: integer ? 'w11.err.integer' : 'w11.err.number' });
     return null;
   }
   if ((exclusiveMin ? v <= min : v < min) || (exclusiveMax ? v >= max : v > max)) {
@@ -175,7 +175,7 @@ export function buildRequest(
   catalog: AlgorithmCatalog,
 ): { request: RunRequestInput | null; errors: FormError[] } {
   const errors: FormError[] = [];
-  if (form.environments.length === 0) errors.push({ path: 'environments', key: 'w80.err.environments' });
+  if (form.environments.length === 0) errors.push({ path: 'environments', key: 'w11.err.environments' });
   const seed = readNumber(form.seed, 'seed', errors, { min: 0, max: LIMITS.maxSeed, integer: true });
   const instances: Partial<RequestInstances> = {};
   const bounds = INSTANCE_BOUNDS;
@@ -188,11 +188,11 @@ export function buildRequest(
     instances.max_items !== undefined &&
     instances.min_items >= instances.max_items
   )
-    errors.push({ path: 'instances.min_items', key: 'w80.err.minMax' });
+    errors.push({ path: 'instances.min_items', key: 'w11.err.minMax' });
 
   const algos = catalogAlgorithms(catalog);
   const selected = algos.filter((a) => a.reference || form.algorithms.includes(a.id));
-  if (!selected.some((a) => !a.reference)) errors.push({ path: 'algorithms', key: 'w80.err.algorithms' });
+  if (!selected.some((a) => !a.reference)) errors.push({ path: 'algorithms', key: 'w11.err.algorithms' });
   const algorithm_config: Record<string, Record<string, unknown>> = {};
   for (const a of selected) {
     const props = configSchema(catalog, a.id)?.properties ?? {};
@@ -401,7 +401,7 @@ export function W80Form({
   };
 
   return (
-    <WidgetCard id="W-80" kind="plain" title={t('w80.title')} subtitle={t('w80.subtitle')}>
+    <WidgetCard id="W-11" kind="plain" title={t('w11.title')} subtitle={t('w11.subtitle')}>
       <form
         noValidate
         className="space-y-5"
@@ -411,9 +411,9 @@ export function W80Form({
         }}
       >
         <fieldset className="min-w-0 space-y-3">
-          <legend className="text-foreground text-sm font-semibold">{t('w80.instances')}</legend>
+          <legend className="text-foreground text-sm font-semibold">{t('w11.instances')}</legend>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-x-6 gap-y-4">
-            <Field label={t('w80.seed')} error={errorAt('seed')}>
+            <Field label={t('w11.seed')} error={errorAt('seed')}>
               <input
                 className={input}
                 inputMode="numeric"
@@ -450,7 +450,7 @@ export function W80Form({
         </fieldset>
 
         <fieldset className="min-w-0 space-y-2">
-          <legend className="text-foreground text-sm font-semibold">{t('w80.environments')}</legend>
+          <legend className="text-foreground text-sm font-semibold">{t('w11.environments')}</legend>
           <div className="flex flex-wrap gap-4">
             {ENVIRONMENTS.map((env) => (
               <label key={env} className="text-foreground inline-flex items-center gap-2 text-sm">
@@ -471,8 +471,8 @@ export function W80Form({
         </fieldset>
 
         <fieldset className="min-w-0 space-y-2">
-          <legend className="text-foreground text-sm font-semibold">{t('w80.algorithms')}</legend>
-          <p className="text-muted-foreground text-sm">{t('w80.algorithmsHint')}</p>
+          <legend className="text-foreground text-sm font-semibold">{t('w11.algorithms')}</legend>
+          <p className="text-muted-foreground text-sm">{t('w11.algorithmsHint')}</p>
           {errorAt('algorithms') && <p className="text-destructive text-sm">{errorAt('algorithms')}</p>}
           <ul className="space-y-2">
             {algos.map((a) => {
@@ -492,12 +492,12 @@ export function W80Form({
                     />
                     <AlgoChip id={a.id} />
                     <span className="min-w-0 truncate">{a.label}</span>
-                    {a.reference && <span className="text-muted-foreground">({t('w80.reference')})</span>}
+                    {a.reference && <span className="text-muted-foreground">({t('w11.reference')})</span>}
                   </label>
                   {on && editableConfig(a).length > 0 && (
                     <details className="mt-2">
                       <summary className="text-muted-foreground cursor-pointer text-sm">
-                        {t('w80.settings')}
+                        {t('w11.settings')}
                       </summary>
                       <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-3">
                         {editableConfig(a).map(([k, def]) => {
@@ -563,7 +563,7 @@ export function W80Form({
           </ul>
         </fieldset>
 
-        {errors.length > 0 && <Notice tone="critical">{t('w80.err.summary', { n: errors.length })}</Notice>}
+        {errors.length > 0 && <Notice tone="critical">{t('w11.err.summary', { n: errors.length })}</Notice>}
         {submitError && <Notice tone="critical">{submitError}</Notice>}
         <button type="submit" className={primary} disabled={busy}>
           {busy ? (
@@ -571,7 +571,7 @@ export function W80Form({
           ) : (
             <>
               <Icon name="run" />
-              {t('w80.submit')}
+              {t('w11.submit')}
             </>
           )}
         </button>
@@ -581,7 +581,7 @@ export function W80Form({
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// W-81 — live progress
+// W-12 — live progress
 
 /** Duration of an ended phase; a running phase shows none (pure render: no clock). */
 const seconds = (span: { start: string; end: string | null }): number =>
@@ -644,7 +644,7 @@ export function W81Progress({
           ? 'warning'
           : 'info';
   return (
-    <WidgetCard id="W-81" kind="plain" title={t('w81.title')} subtitle={t('w81.subtitle', { id: run.runId })}>
+    <WidgetCard id="W-12" kind="plain" title={t('w12.title')} subtitle={t('w12.subtitle', { id: run.runId })}>
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Notice tone={tone}>
@@ -653,7 +653,7 @@ export function W81Progress({
           </Notice>
           {!terminal && (
             <button type="button" className={button} onClick={onCancel} disabled={cancelling}>
-              {cancelling ? t('common.loading') : t('w81.cancel')}
+              {cancelling ? t('common.loading') : t('w12.cancel')}
             </button>
           )}
         </div>
@@ -680,29 +680,29 @@ export function W81Progress({
                 </h3>
                 <Bar value={share} />
                 <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
-                  <dt className="text-muted-foreground">{t('w81.instances')}</dt>
+                  <dt className="text-muted-foreground">{t('w12.instances')}</dt>
                   <dd className="text-foreground tabular-nums">
                     {f.int(p?.instancesDone ?? 0)} / {f.int(p?.instancesTotal ?? run.request.instances.count)}
                   </dd>
-                  <dt className="text-muted-foreground">{t('w81.current')}</dt>
+                  <dt className="text-muted-foreground">{t('w12.current')}</dt>
                   <dd className="text-foreground">
                     {p?.currentAlgorithm ? <AlgoChip id={p.currentAlgorithm} /> : '–'}
                   </dd>
-                  <dt className="text-muted-foreground">{t('w81.eta')}</dt>
+                  <dt className="text-muted-foreground">{t('w12.eta')}</dt>
                   <dd className="text-foreground tabular-nums">
                     {p?.etaSeconds !== null && p?.etaSeconds !== undefined && !terminal
                       ? f.dur(p.etaSeconds)
                       : '–'}
                   </dd>
-                  <dt className="text-muted-foreground">{t('w81.vm')}</dt>
+                  <dt className="text-muted-foreground">{t('w12.vm')}</dt>
                   <dd className="text-foreground">
                     {p?.vm
                       ? `${p.vm.type} · ${p.vm.market}`
                       : p && ['running', 'uploading', 'done'].includes(p.state)
-                        ? t('w81.noVm')
+                        ? t('w12.noVm')
                         : '–'}
                   </dd>
-                  <dt className="text-muted-foreground">{t('w81.processes')}</dt>
+                  <dt className="text-muted-foreground">{t('w12.processes')}</dt>
                   <dd className="text-foreground tabular-nums">{p?.processes ?? '–'}</dd>
                 </dl>
               </section>
@@ -715,9 +715,9 @@ export function W81Progress({
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// W-82 — result
+// W-13 — result
 
-/** Open (load into the slots, go to Overview) or download the result files of a succeeded run; shared with W-03. */
+/** Open (load into the slots, go to Overview) or download the result files of a succeeded run; shared with W-10. */
 export function useRunResult() {
   const api = useApi();
   const { loadText } = useRuns();
@@ -759,7 +759,7 @@ function W82Result({ run }: { run: PublicRun }) {
   const result = useRunResult();
   const envs = run.request.environments.filter((env) => run.outputs?.files[env]);
   return (
-    <WidgetCard id="W-82" kind="plain" title={t('w82.title')} subtitle={t('w82.subtitle')}>
+    <WidgetCard id="W-13" kind="plain" title={t('w13.title')} subtitle={t('w13.subtitle')}>
       <div className="space-y-3">
         <div className="flex flex-wrap gap-2">
           <button
@@ -768,7 +768,7 @@ function W82Result({ run }: { run: PublicRun }) {
             disabled={result.busy}
             onClick={() => void result.open(run.runId, envs)}
           >
-            {t('w82.open')}
+            {t('w13.open')}
           </button>
           <button
             type="button"
@@ -776,7 +776,7 @@ function W82Result({ run }: { run: PublicRun }) {
             disabled={result.busy}
             onClick={() => void result.download(run.runId, envs)}
           >
-            {t('w82.download')}
+            {t('w13.download')}
           </button>
         </div>
         {result.error && <Notice tone="critical">{result.error}</Notice>}
