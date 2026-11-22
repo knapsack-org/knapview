@@ -1,7 +1,7 @@
 import type { DocTexts } from '../widgets';
 
 export const QUBO: DocTexts = {
-  'W-70': {
+  'W-80': {
     en: {
       goal: 'Which of the two QUBO formulations gives better solutions? The verdict counts, instance by instance, which one has the smaller gap; the two columns give each variant’s key figures.',
       parameters: [
@@ -55,7 +55,7 @@ export const QUBO: DocTexts = {
       ],
     },
   },
-  'W-71': {
+  'W-81': {
     en: {
       goal: 'On which instances is one variant better than the other, and by how much? Each instance is placed by the gap of both variants.',
       parameters: [
@@ -116,7 +116,7 @@ export const QUBO: DocTexts = {
       ],
     },
   },
-  'W-72': {
+  'W-82': {
     en: {
       goal: 'How does each QUBO variant’s mean gap depend on the family?',
       parameters: [
@@ -167,7 +167,7 @@ export const QUBO: DocTexts = {
       ],
     },
   },
-  'W-73': {
+  'W-83': {
     en: {
       goal: 'How big is each QUBO model? The number of binary variables is the size of the search space, and the slack bits are what the capacity constraint adds to it.',
       parameters: [
@@ -215,7 +215,7 @@ export const QUBO: DocTexts = {
       ],
     },
   },
-  'W-74': {
+  'W-84': {
     en: {
       goal: 'Where does a QUBO run spend its time: building the model, searching it, or decoding the answer?',
       parameters: [
@@ -265,11 +265,11 @@ export const QUBO: DocTexts = {
       ],
     },
   },
-  'W-75': {
+  'W-85': {
     en: {
       goal: 'How many tabu iterations does each QUBO variant need? Iterations measure the work of the search independently of the machine.',
       parameters: [
-        { name: 'Chart type', value: 'Box plot with strip (same construction as W-32).' },
+        { name: 'Chart type', value: 'Box plot with strip (same construction as W-34).' },
         { name: 'Values', value: '`details.iterations` per instance, one box per QUBO variant.' },
         { name: 'Axis', value: 'Log scale by default, linear from the Scale menu.' },
         {
@@ -287,7 +287,7 @@ export const QUBO: DocTexts = {
     fr: {
       goal: 'Combien d’itérations tabou chaque variante QUBO demande-t-elle ? Les itérations mesurent le travail de la recherche indépendamment de la machine.',
       parameters: [
-        { name: 'Type de graphique', value: 'Boîte à moustaches avec points (même construction que W-32).' },
+        { name: 'Type de graphique', value: 'Boîte à moustaches avec points (même construction que W-34).' },
         { name: 'Valeurs', value: '`details.iterations` par instance, une boîte par variante QUBO.' },
         { name: 'Axe', value: 'Échelle log par défaut, linéaire depuis le menu Échelle.' },
         {
@@ -303,11 +303,11 @@ export const QUBO: DocTexts = {
       ],
     },
   },
-  'W-76': {
+  'W-86': {
     en: {
-      goal: 'How many move evaluations does each QUBO variant make? Operations measure the work of the search independently of the machine; W-75 counts the iterations behind them.',
+      goal: 'How many move evaluations does each QUBO variant make? Operations measure the work of the search independently of the machine; W-85 counts the iterations behind them.',
       parameters: [
-        { name: 'Chart type', value: 'Box plot with strip (same construction as W-32).' },
+        { name: 'Chart type', value: 'Box plot with strip (same construction as W-34).' },
         {
           name: 'Values',
           value: '`cost.operations` (move evaluations) per instance, one box per QUBO variant.',
@@ -320,15 +320,15 @@ export const QUBO: DocTexts = {
         },
       ],
       representation: [
-        'A count like W-75, so it is the same under Octave and Python and compares formulations, not machines.',
-        'Box plot and dots as in W-75, on their own axis because operations are about 28 times the iterations.',
+        'A count like W-85, so it is the same under Octave and Python and compares formulations, not machines.',
+        'Box plot and dots as in W-85, on their own axis because operations are about 28 times the iterations.',
         'Reading: move evaluations have a median of 405 870 and a maximum of 1 485 999. Both variants are identical today.',
       ],
     },
     fr: {
-      goal: 'Combien d’évaluations de mouvement chaque variante QUBO fait-elle ? Les opérations mesurent le travail de la recherche indépendamment de la machine ; W-75 compte les itérations qui les produisent.',
+      goal: 'Combien d’évaluations de mouvement chaque variante QUBO fait-elle ? Les opérations mesurent le travail de la recherche indépendamment de la machine ; W-85 compte les itérations qui les produisent.',
       parameters: [
-        { name: 'Type de graphique', value: 'Boîte à moustaches avec points (même construction que W-32).' },
+        { name: 'Type de graphique', value: 'Boîte à moustaches avec points (même construction que W-34).' },
         {
           name: 'Valeurs',
           value: '`cost.operations` (évaluations de mouvement) par instance, une boîte par variante QUBO.',
@@ -341,13 +341,13 @@ export const QUBO: DocTexts = {
         },
       ],
       representation: [
-        'Un compte comme W-75 : identique sous Octave et Python, il compare des formulations, pas des machines.',
-        'Boîte et points comme dans W-75, sur leur propre axe car les opérations valent environ 28 fois les itérations.',
+        'Un compte comme W-85 : identique sous Octave et Python, il compare des formulations, pas des machines.',
+        'Boîte et points comme dans W-85, sur leur propre axe car les opérations valent environ 28 fois les itérations.',
         'Lecture : les évaluations de mouvement ont une médiane de 405 870 et un maximum de 1 485 999. Les deux variantes sont identiques aujourd’hui.',
       ],
     },
   },
-  'W-77': {
+  'W-87': {
     en: {
       goal: 'Does the QUBO search land on a valid solution by itself, or does the decoding have to repair it?',
       parameters: [
@@ -366,7 +366,7 @@ export const QUBO: DocTexts = {
         },
       ],
       representation: [
-        'Parts of a fixed total per variant is a stacked bar, as in W-31.',
+        'Parts of a fixed total per variant is a stacked bar, as in W-33.',
         'The penalty weight decides this balance: too small and the search prefers overweight solutions that need repair, too large and it stops exploring. The chart checks the automatic penalty.',
         'Reading: in both reference runs the raw solution is feasible on all 100 instances for both variants; nothing is repaired and nothing is infeasible.',
       ],
@@ -389,13 +389,13 @@ export const QUBO: DocTexts = {
         },
       ],
       representation: [
-        'Les parts d’un total fixe par variante : une barre empilée, comme dans W-31.',
+        'Les parts d’un total fixe par variante : une barre empilée, comme dans W-33.',
         'Le poids de pénalité règle cet équilibre : trop faible, la recherche préfère des solutions trop lourdes à réparer ; trop fort, elle cesse d’explorer. Le graphique contrôle la pénalité automatique.',
         'Lecture : dans les deux runs de référence, la solution brute est réalisable sur les 100 instances pour les deux variantes ; rien n’est réparé et rien n’est non réalisable.',
       ],
     },
   },
-  'W-78': {
+  'W-88': {
     en: {
       goal: 'Does the QUBO model take more or less memory than the exact reference method? Each instance compares the model’s size with the working memory of the reference algorithm (`reference_algorithm`, DP).',
       parameters: [
@@ -417,7 +417,7 @@ export const QUBO: DocTexts = {
         },
       ],
       representation: [
-        'Two sizes per instance against the diagonal, as in W-71: below the diagonal the QUBO model is smaller.',
+        'Two sizes per instance against the diagonal, as in W-81: below the diagonal the QUBO model is smaller.',
         'Log-log because both sizes span an order of magnitude or more: DP’s table takes 17.7 kB to 495 kB in the Python reference run, the QUBO models 2.7 kB to 28.3 kB.',
         'Reading: all 100 points are below the diagonal: the QUBO model is always smaller than the DP table, whose size grows with n × capacity while the model grows with the square of the number of variables.',
       ],
@@ -447,13 +447,13 @@ export const QUBO: DocTexts = {
         },
       ],
       representation: [
-        'Deux tailles par instance face à la diagonale, comme dans W-71 : sous la diagonale, le modèle QUBO est plus petit.',
+        'Deux tailles par instance face à la diagonale, comme dans W-81 : sous la diagonale, le modèle QUBO est plus petit.',
         'Log-log car les deux tailles couvrent un ordre de grandeur ou plus : la table de DP prend de 17,7 ko à 495 ko dans le run Python de référence, les modèles QUBO de 2,7 ko à 28,3 ko.',
         'Lecture : les 100 points sont sous la diagonale : le modèle QUBO est toujours plus petit que la table de DP, dont la taille croît avec n × capacité alors que le modèle croît avec le carré du nombre de variables.',
       ],
     },
   },
-  'W-79': {
+  'W-89': {
     en: {
       goal: 'What does each QUBO variant cost against each exact method, for what loss of quality?',
       parameters: [

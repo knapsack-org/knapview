@@ -1,17 +1,31 @@
 'use client';
 
 import { useMemo, useState, type ReactNode } from 'react';
+import { BarChart } from '@/charts/BarChart';
 import { Heatmap } from '@/charts/Heatmap';
-import { AlgoChip, EmptyState, FamilyChip, PageTitle, Select } from '@/components/bits';
+import { ScatterChart } from '@/charts/ScatterChart';
+import { AlgoChip, EmptyState, FamilyChip, Grid, PageTitle, Select } from '@/components/bits';
 import { Icon } from '@/components/Icon';
 import { DataTable, tableData, type Column } from '@/components/DataTable';
 import { WidgetCard } from '@/components/WidgetCard';
 import type { Instance, Run } from '@/data/schema';
-import { algoShort } from '@/domain/colors';
-import { families, instanceById, slowestAlgo, wallTime } from '@/domain/selectors';
+import { algoColor, algoShort, familyColor, familyShape } from '@/domain/colors';
+import {
+  families,
+  instanceById,
+  slowestAlgo,
+  sumWeights,
+  trivialInstances,
+  wallTime,
+} from '@/domain/selectors';
+import { countBy } from '@/domain/stats';
 import { Link, instanceHref, useNavigate } from '@/lib/nav';
 import { useRuns } from '@/state/RunsProvider';
 import { algoChipLabel, useLabels } from './common';
+
+interface P {
+  run: Run;
+}
 
 export type Outcome = 'all' | 'nonOptimal' | 'allOptimal';
 
@@ -28,7 +42,7 @@ type Facet = 'family' | 'n' | 'outcome' | 'search';
 const someNonOptimal = (run: Run, i: Instance) =>
   run.algorithms.some((a) => i.results[a]?.is_optimal === false);
 
-/** Instances passing every filter, or every filter but `except` (what that facet's choices count, W-50). */
+/** Instances passing every filter, or every filter but `except` (what that facet's choices count, W-62). */
 export function filterInstances(run: Run, filter: InstanceFilter, except?: Facet): Instance[] {
   const search = filter.search.trim();
   const pass: Record<Facet, (i: Instance) => boolean> = {
@@ -153,7 +167,7 @@ interface Tag {
   clear: Partial<InstanceFilter>;
 }
 
-/** W-50 — facets with counts (family, size with histogram, outcome) and id search; active filters as removable tags. */
+/** W-62 — facets with counts (family, size with histogram, outcome) and id search; active filters as removable tags. */
 function W40Filters({
   run,
   filter,
@@ -173,11 +187,11 @@ function W40Filters({
   const byOutcome = filterInstances(run, filter, 'outcome');
   const nonOpt = byOutcome.filter((i) => someNonOptimal(run, i)).length;
   const outcomeLabel: Record<Outcome, string> = {
-    all: t('w50.all'),
-    nonOptimal: t('w50.someNonOptimal'),
-    allOptimal: t('w50.allOptimal'),
+    all: t('w62.all'),
+    nonOptimal: t('w62.someNonOptimal'),
+    allOptimal: t('w62.allOptimal'),
   };
-  const range = t('w50.range', { from: filter.nMin, to: filter.nMax });
+  const range = t('w62.range', { from: filter.nMin, to: filter.nMax });
   const search = filter.search.trim();
   const tags: Tag[] = [];
   if (filter.family !== 'all')
@@ -199,15 +213,15 @@ function W40Filters({
   if (search)
     tags.push({
       key: 'search',
-      name: `${t('w50.search')} ${search}`,
-      node: `${t('w50.search')}: ${search}`,
+      name: `${t('w62.search')} ${search}`,
+      node: `${t('w62.search')}: ${search}`,
       clear: { search: '' },
     });
   return (
-    <WidgetCard id="W-50" kind="plain" title={t('w50.title')}>
+    <WidgetCard id="W-62" kind="plain" title={t('w62.title')}>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-[14rem_minmax(0,1fr)_16rem] xl:gap-8">
-        <div role="group" aria-labelledby="w50-family" className="flex flex-col gap-1">
-          <p id="w50-family" className={facetTitle}>
+        <div role="group" aria-labelledby="w62-family" className="flex flex-col gap-1">
+          <p id="w62-family" className={facetTitle}>
             {t('col.family')}
           </p>
           <Choice
@@ -215,7 +229,7 @@ function W40Filters({
             n={byFamily.length}
             onClick={() => set({ family: 'all' })}
           >
-            {t('w50.all')}
+            {t('w62.all')}
           </Choice>
           {families(run).map((fam) => (
             <Choice
@@ -228,15 +242,15 @@ function W40Filters({
             </Choice>
           ))}
         </div>
-        <div role="group" aria-labelledby="w50-n" className="flex min-w-0 flex-col gap-2">
-          <p id="w50-n" className={facetTitle}>
+        <div role="group" aria-labelledby="w62-n" className="flex min-w-0 flex-col gap-2">
+          <p id="w62-n" className={facetTitle}>
             {t('axis.items')}
           </p>
           <SizeHistogram
             run={run}
             matching={filterInstances(run, filter, 'n')}
             filter={filter}
-            label={t('w50.histogram', { min: initial.nMin, max: initial.nMax })}
+            label={t('w62.histogram', { min: initial.nMin, max: initial.nMax })}
           />
           <div className="text-muted-foreground flex justify-between text-xs tabular-nums" aria-hidden="true">
             <span>{initial.nMin}</span>
@@ -245,7 +259,7 @@ function W40Filters({
           <div className="text-muted-foreground flex items-center gap-2 text-sm">
             <input
               type="number"
-              aria-label={t('w50.nMin')}
+              aria-label={t('w62.nMin')}
               className={input}
               value={filter.nMin}
               onChange={(e) => set({ nMin: Number(e.target.value) || 0 })}
@@ -253,7 +267,7 @@ function W40Filters({
             <span aria-hidden="true">–</span>
             <input
               type="number"
-              aria-label={t('w50.nMax')}
+              aria-label={t('w62.nMax')}
               className={input}
               value={filter.nMax}
               onChange={(e) => set({ nMax: Number(e.target.value) || 0 })}
@@ -261,9 +275,9 @@ function W40Filters({
           </div>
         </div>
         <div className="flex flex-col gap-4">
-          <div role="group" aria-labelledby="w50-outcome" className="flex flex-col gap-1">
-            <p id="w50-outcome" className={facetTitle}>
-              {t('w50.outcome')}
+          <div role="group" aria-labelledby="w62-outcome" className="flex flex-col gap-1">
+            <p id="w62-outcome" className={facetTitle}>
+              {t('w62.outcome')}
             </p>
             <Choice
               pressed={filter.outcome === 'all'}
@@ -293,8 +307,8 @@ function W40Filters({
             </span>
             <input
               type="search"
-              aria-label={t('w50.search')}
-              placeholder={t('w50.search')}
+              aria-label={t('w62.search')}
+              placeholder={t('w62.search')}
               className="border-input bg-background text-foreground h-9 w-full rounded-md border pr-2 pl-8 text-sm"
               value={filter.search}
               onChange={(e) => set({ search: e.target.value })}
@@ -304,7 +318,7 @@ function W40Filters({
       </div>
       <div className="border-border mt-5 flex flex-wrap items-center gap-2 border-t pt-3">
         <span className="text-muted-foreground mr-1 text-sm">
-          {tags.length > 0 ? t('w50.active') : t('w50.noFilter')}
+          {tags.length > 0 ? t('w62.active') : t('w62.noFilter')}
         </span>
         {tags.map((tag) => (
           <span
@@ -314,7 +328,7 @@ function W40Filters({
             {tag.node}
             <button
               type="button"
-              aria-label={t('w50.remove', { name: tag.name })}
+              aria-label={t('w62.remove', { name: tag.name })}
               onClick={() => set(tag.clear)}
               className="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex size-6 items-center justify-center rounded-full"
             >
@@ -328,18 +342,18 @@ function W40Filters({
             onClick={() => onChange(initial)}
             className="text-foreground hover:bg-muted ml-1 h-7 rounded-md px-2 text-sm"
           >
-            {t('w50.clearAll')}
+            {t('w62.clearAll')}
           </button>
         )}
         <span className="text-muted-foreground ml-auto text-sm tabular-nums">
-          {t('w50.shown', { shown, total: run.instances.length })}
+          {t('w62.shown', { shown, total: run.instances.length })}
         </span>
       </div>
     </WidgetCard>
   );
 }
 
-/** W-51 — instance table. */
+/** W-63 — instance table. */
 function W41Table({ run, instances }: { run: Run; instances: Instance[] }) {
   const { t, f } = useLabels();
   const columns: Column<Instance>[] = [
@@ -404,20 +418,20 @@ function W41Table({ run, instances }: { run: Run; instances: Instance[] }) {
     },
   ];
   return (
-    <WidgetCard id="W-51" kind="table" title={t('w51.title')} data={tableData(columns, instances)}>
+    <WidgetCard id="W-63" kind="table" title={t('w63.title')} data={tableData(columns, instances)}>
       <DataTable
         columns={columns}
         rows={instances}
         rowKey={(i) => String(i.id)}
         maxHeight={460}
         sortLabel={t('common.sortBy')}
-        empty={t('w51.empty')}
+        empty={t('w63.empty')}
       />
     </WidgetCard>
   );
 }
 
-/** W-52 — instance × algorithm matrix of gap or time. */
+/** W-64 — instance × algorithm matrix of gap or time. */
 function W42Matrix({ run, instances }: { run: Run; instances: Instance[] }) {
   const { t, f, noData } = useLabels();
   const go = useNavigate();
@@ -429,9 +443,9 @@ function W42Matrix({ run, instances }: { run: Run; instances: Instance[] }) {
   const format = metric === 'gap' ? (v: number) => f.pct(v) : f.dur;
   return (
     <WidgetCard
-      id="W-52"
-      title={t('w52.title')}
-      subtitle={t('w52.subtitle')}
+      id="W-64"
+      title={t('w64.title')}
+      subtitle={t('w64.subtitle')}
       data={{
         columns: [t('col.instance'), ...run.algorithms],
         rows: instances.map((i) => [i.id, ...run.algorithms.map((a) => valueOf(a, String(i.id)))]),
@@ -439,7 +453,7 @@ function W42Matrix({ run, instances }: { run: Run; instances: Instance[] }) {
     >
       <div className="mb-2">
         <Select
-          label={t('w52.metric')}
+          label={t('w64.metric')}
           value={metric}
           options={[
             { value: 'gap', label: t('axis.gap') },
@@ -461,7 +475,80 @@ function W42Matrix({ run, instances }: { run: Run; instances: Instance[] }) {
           `${metric === 'gap' ? t('axis.gap') : t('axis.time')}: ${v === null ? f.na : format(v)}`,
         ]}
         onColumnClick={(id) => go(instanceHref(Number(id)))}
-        ariaLabel={t('w52.title')}
+        ariaLabel={t('w64.title')}
+        noData={noData}
+      />
+    </WidgetCard>
+  );
+}
+
+/** W-60 — number of instances per family. */
+export function W14Families({ run }: P) {
+  const { t, f, noData, familyCategories } = useLabels();
+  const counts = countBy(run.instances, (i) => i.family);
+  const cats = familyCategories(run);
+  return (
+    <WidgetCard
+      id="W-60"
+      title={t('w60.title')}
+      data={{
+        columns: [t('col.family'), t('axis.instances')],
+        rows: cats.map((c) => [c.key, counts.get(c.key) ?? 0]),
+      }}
+    >
+      <BarChart
+        categories={cats}
+        series={[{ key: 'count', label: t('axis.instances'), color: algoColor('') }]}
+        value={(fam) => counts.get(fam) ?? 0}
+        showValues
+        axisLabel={t('axis.instances')}
+        format={(v) => f.int(v)}
+        height={240}
+        ariaLabel={t('w60.title')}
+        noData={noData}
+      />
+    </WidgetCard>
+  );
+}
+
+/** W-61 — hardness check: total weight against capacity. */
+export function W16Hardness({ run }: P) {
+  const { t, f, family, noData, familyLegend } = useLabels();
+  const go = useNavigate();
+  const trivial = trivialInstances(run).length;
+  return (
+    <WidgetCard
+      id="W-61"
+      title={t('w61.title')}
+      subtitle={trivial === 0 ? t('w61.noneTrivial') : t('w61.trivial', { n: trivial })}
+      data={{
+        columns: [t('col.instance'), t('col.family'), t('axis.sumWeights'), t('axis.capacity')],
+        rows: run.instances.map((i) => [i.id, i.family, sumWeights(i), i.capacity]),
+      }}
+    >
+      <ScatterChart
+        points={run.instances.map((i) => ({
+          key: String(i.id),
+          x: sumWeights(i),
+          y: i.capacity,
+          color: familyColor(i.family),
+          shape: familyShape(i.family),
+          tip: [
+            `${t('col.instance')} ${i.id}`,
+            family(i.family),
+            `${t('axis.sumWeights')}: ${f.int(sumWeights(i))}`,
+            `${t('axis.capacity')}: ${f.int(i.capacity)}`,
+          ],
+          onClick: () => go(instanceHref(i.id)),
+        }))}
+        xLabel={t('axis.sumWeights')}
+        yLabel={t('axis.capacity')}
+        xFormat={(v) => f.int(v)}
+        yFormat={(v) => f.int(v)}
+        diagonal
+        zero
+        legend={familyLegend(run)}
+        ariaLabel={t('w61.title')}
         noData={noData}
       />
     </WidgetCard>
@@ -486,6 +573,10 @@ function Loaded({ run }: { run: Run }) {
   return (
     <div className="space-y-6">
       <PageTitle intro={t('page.instances.intro')} hint={t('page.instances.hint')} selection />
+      <Grid>
+        <W14Families run={run} />
+        <W16Hardness run={run} />
+      </Grid>
       <W40Filters run={run} filter={filter} initial={initial} onChange={setFilter} shown={instances.length} />
       <W42Matrix run={run} instances={instances} />
       <W41Table run={run} instances={instances} />

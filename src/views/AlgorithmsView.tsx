@@ -3,7 +3,8 @@
 import { BarChart } from '@/charts/BarChart';
 import { BoxPlot } from '@/charts/BoxPlot';
 import { LineChart } from '@/charts/LineChart';
-import { AlgoChip, EmptyState, Grid, PageTitle } from '@/components/bits';
+import { ScatterChart } from '@/charts/ScatterChart';
+import { AlgoChip, DefTable, EmptyState, Grid, PageTitle } from '@/components/bits';
 import { DataTable, tableData, type Column } from '@/components/DataTable';
 import { WidgetCard } from '@/components/WidgetCard';
 import type { Run } from '@/data/schema';
@@ -127,7 +128,7 @@ export function W20SummaryTable({ run }: P) {
   );
 }
 
-/** W-31 — outcome per algorithm: optimal / feasible but not optimal / infeasible. */
+/** W-33 — outcome per algorithm: optimal / feasible but not optimal / infeasible. */
 export function W21Outcome({ run }: P) {
   const { t, f, noData } = useLabels();
   const series = [
@@ -138,8 +139,8 @@ export function W21Outcome({ run }: P) {
   const o = Object.fromEntries(run.algorithms.map((a) => [a, outcome(run, a)]));
   return (
     <WidgetCard
-      id="W-31"
-      title={t('w31.title')}
+      id="W-33"
+      title={t('w33.title')}
       data={{
         columns: [t('col.algorithm'), ...series.map((s) => s.label)],
         rows: run.algorithms.map((a) => [a, o[a].optimal, o[a].feasibleNotOptimal, o[a].infeasible]),
@@ -152,20 +153,20 @@ export function W21Outcome({ run }: P) {
         mode="stacked"
         axisLabel={t('axis.instances')}
         format={(v) => f.int(v)}
-        ariaLabel={t('w31.title')}
+        ariaLabel={t('w33.title')}
         noData={noData}
       />
     </WidgetCard>
   );
 }
 
-/** W-32 — gap distribution per algorithm. */
+/** W-34 — gap distribution per algorithm. */
 export function W22GapDistribution({ run }: P) {
   const { t, f, noData, statLabels } = useLabels();
   return (
     <WidgetCard
-      id="W-32"
-      title={t('w32.title')}
+      id="W-34"
+      title={t('w34.title')}
       data={{
         columns: [t('col.instance'), ...run.algorithms],
         rows: run.instances.map((i) => [
@@ -183,7 +184,7 @@ export function W22GapDistribution({ run }: P) {
         }))}
         axisLabel={t('axis.gap')}
         format={(v) => f.num(v, 2)}
-        ariaLabel={t('w32.title')}
+        ariaLabel={t('w34.title')}
         noData={noData}
         statLabels={statLabels}
       />
@@ -191,13 +192,13 @@ export function W22GapDistribution({ run }: P) {
   );
 }
 
-/** W-33 — wall-time distribution per algorithm. */
+/** W-35 — wall-time distribution per algorithm. */
 export function W23TimeDistribution({ run }: P) {
   const { t, f, noData, statLabels } = useLabels();
   return (
     <WidgetCard
-      id="W-33"
-      title={t('w33.title')}
+      id="W-35"
+      title={t('w35.title')}
       logToggle
       data={{
         columns: [t('col.instance'), ...run.algorithms.map((a) => `${a} (s)`)],
@@ -215,7 +216,7 @@ export function W23TimeDistribution({ run }: P) {
           log={log}
           axisLabel={t('axis.time')}
           format={f.dur}
-          ariaLabel={t('w33.title')}
+          ariaLabel={t('w35.title')}
           noData={noData}
           statLabels={statLabels}
         />
@@ -224,7 +225,7 @@ export function W23TimeDistribution({ run }: P) {
   );
 }
 
-/** Mean gap and mean time per family and algorithm: the shared inputs of W-34 and W-35. */
+/** Mean gap and mean time per family and algorithm: the shared inputs of W-37 and W-38. */
 function useFamilyStats(run: Run) {
   const { familyCategories } = useLabels();
   const stats = Object.fromEntries(run.algorithms.map((a) => [a, familyStats(run, a)]));
@@ -232,14 +233,14 @@ function useFamilyStats(run: Run) {
   return { cats: familyCategories(run), get };
 }
 
-/** W-34 — mean gap per family and algorithm. */
+/** W-37 — mean gap per family and algorithm. */
 export function W34MeanGapPerFamily({ run }: P) {
   const { t, f, noData } = useLabels();
   const { cats, get } = useFamilyStats(run);
   return (
     <WidgetCard
-      id="W-34"
-      title={t('w34.title')}
+      id="W-37"
+      title={t('w37.title')}
       data={{
         columns: [t('col.family'), t('col.algorithm'), t('axis.meanGap')],
         rows: cats.flatMap((c) => run.algorithms.map((a) => [c.key, a, get(c.key, a)?.meanGap ?? null])),
@@ -251,21 +252,21 @@ export function W34MeanGapPerFamily({ run }: P) {
         value={(fam, a) => get(fam, a)?.meanGap ?? null}
         axisLabel={t('axis.meanGap')}
         format={(v) => f.num(v, 2)}
-        ariaLabel={t('w34.title')}
+        ariaLabel={t('w37.title')}
         noData={noData}
       />
     </WidgetCard>
   );
 }
 
-/** W-35 — mean wall time per family and algorithm. */
+/** W-38 — mean wall time per family and algorithm. */
 export function W35MeanTimePerFamily({ run }: P) {
   const { t, f, noData } = useLabels();
   const { cats, get } = useFamilyStats(run);
   return (
     <WidgetCard
-      id="W-35"
-      title={t('w35.title')}
+      id="W-38"
+      title={t('w38.title')}
       logToggle
       data={{
         columns: [t('col.family'), t('col.algorithm'), `${t('axis.meanTime')} (s)`],
@@ -280,7 +281,7 @@ export function W35MeanTimePerFamily({ run }: P) {
           log={log}
           axisLabel={t('axis.meanTime')}
           format={f.dur}
-          ariaLabel={t('w35.title')}
+          ariaLabel={t('w38.title')}
           noData={noData}
         />
       )}
@@ -335,14 +336,14 @@ export function W25Scaling({ run }: P) {
   );
 }
 
-/** W-37 — median working memory per algorithm. */
+/** W-39 — median working memory per algorithm. */
 export function W37MedianMemory({ run }: P) {
   const { t, f, noData } = useLabels();
   const s = (a: string) => run.summary.algorithms[a];
   return (
     <WidgetCard
-      id="W-37"
-      title={t('w37.title')}
+      id="W-39"
+      title={t('w39.title')}
       logToggle
       data={{
         columns: [t('col.algorithm'), t('col.medianMemory')],
@@ -359,7 +360,7 @@ export function W37MedianMemory({ run }: P) {
           showValues
           axisLabel={t('col.medianMemory')}
           format={f.bytes}
-          ariaLabel={t('w37.title')}
+          ariaLabel={t('w39.title')}
           noData={noData}
         />
       )}
@@ -367,7 +368,7 @@ export function W37MedianMemory({ run }: P) {
   );
 }
 
-/** W-38 — operation counts per algorithm. */
+/** W-40 — operation counts per algorithm. */
 export function W38Operations({ run }: P) {
   const { t, f } = useLabels();
   const s = (a: string) => run.summary.algorithms[a];
@@ -405,9 +406,9 @@ export function W38Operations({ run }: P) {
   ];
   return (
     <WidgetCard
-      id="W-38"
+      id="W-40"
       kind="plain"
-      title={t('w38.title')}
+      title={t('w40.title')}
       data={{
         columns: [t('col.algorithm'), t('col.meanOperations'), t('col.maxOperations'), t('col.unit')],
         rows: run.algorithms.map((a) => [
@@ -429,6 +430,109 @@ export function W38Operations({ run }: P) {
   );
 }
 
+/** Keys of the per-algorithm settings blocks of `parameters`: every algorithm block has `repeats`. */
+const algorithmBlocks = (parameters: Record<string, unknown>): string[] =>
+  Object.keys(parameters).filter((k) => {
+    const v = parameters[k];
+    return v !== null && typeof v === 'object' && !Array.isArray(v) && 'repeats' in v;
+  });
+
+/** W-41 — one settings block per algorithm (the seed and the instance settings are in W-21). */
+export function W23AlgorithmsConfig({ run }: P) {
+  const { t } = useLabels();
+  const { seed, instances, ...rest } = run.parameters;
+  void seed;
+  void instances;
+  return (
+    <WidgetCard id="W-41" kind="plain" title={t('w41.title')}>
+      <DefTable value={rest} chipKeys={algorithmBlocks(rest)} />
+    </WidgetCard>
+  );
+}
+
+/** W-31 — quality vs time, one point per algorithm (headline chart). */
+export function W12QualityVsTime({ run }: P) {
+  const { t, f, noData } = useLabels();
+  const points = run.algorithms.map((a) => {
+    const s = run.summary.algorithms[a];
+    return {
+      key: a,
+      x: s?.median_wall_time_s ?? null,
+      y: s?.mean_gap_percent ?? null,
+      color: algoColor(a),
+      shape: algoShape(a),
+      label: algoChipLabel(a).label,
+      labelChip: algoChipLabel(a).chip,
+      tip: [
+        algoLabel(run, a),
+        `${t('axis.medianTime')}: ${f.dur(s?.median_wall_time_s)}`,
+        `${t('axis.meanGap')}: ${f.pct(s?.mean_gap_percent)}`,
+      ],
+    };
+  });
+  return (
+    <WidgetCard
+      id="W-31"
+      title={t('w31.title')}
+      subtitle={t('w31.subtitle')}
+      logToggle
+      data={{
+        columns: [t('col.algorithm'), `${t('axis.medianTime')} (s)`, t('axis.meanGap')],
+        rows: points.map((p) => [p.key, p.x, p.y]),
+      }}
+    >
+      {({ log }) => (
+        <ScatterChart
+          points={points}
+          xLabel={t('axis.medianTime')}
+          yLabel={t('axis.meanGap')}
+          xLog={log}
+          zero
+          xFormat={f.dur}
+          yFormat={(v) => f.num(v, 2)}
+          radius={6}
+          ariaLabel={t('w31.title')}
+          noData={noData}
+        />
+      )}
+    </WidgetCard>
+  );
+}
+
+/** W-32 — ranking by median time. */
+export function W13Ranking({ run }: P) {
+  const { t, f, noData } = useLabels();
+  const ranked = run.summary.ranking_by_median_time.filter((a) => run.algorithms.includes(a));
+  const order = [...ranked, ...run.algorithms.filter((a) => !ranked.includes(a))];
+  const med = (a: string) => run.summary.algorithms[a]?.median_wall_time_s ?? null;
+  return (
+    <WidgetCard
+      id="W-32"
+      title={t('w32.title')}
+      logToggle
+      data={{
+        columns: [t('col.rank'), t('col.algorithm'), `${t('axis.medianTime')} (s)`],
+        rows: order.map((a, i) => [i + 1, a, med(a)]),
+      }}
+    >
+      {({ log }) => (
+        <BarChart
+          categories={algoCategories(run, order)}
+          series={[{ key: 'time', label: t('axis.medianTime'), color: algoColor('') }]}
+          value={(a) => med(a)}
+          horizontal
+          log={log}
+          showValues
+          axisLabel={t('axis.medianTime')}
+          format={f.dur}
+          ariaLabel={t('w32.title')}
+          noData={noData}
+        />
+      )}
+    </WidgetCard>
+  );
+}
+
 export function AlgorithmsView() {
   const { t } = useLabels();
   const { active } = useRuns();
@@ -438,6 +542,10 @@ export function AlgorithmsView() {
     <div className="space-y-6">
       <PageTitle intro={t('page.algorithms.intro')} hint={t('page.algorithms.hint')} selection />
       <W20SummaryTable run={run} />
+      <Grid>
+        <W12QualityVsTime run={run} />
+        <W13Ranking run={run} />
+      </Grid>
       <Grid>
         <W21Outcome run={run} />
         <W22GapDistribution run={run} />
@@ -454,6 +562,7 @@ export function AlgorithmsView() {
         <W37MedianMemory run={run} />
         <W38Operations run={run} />
       </Grid>
+      <W23AlgorithmsConfig run={run} />
     </div>
   );
 }

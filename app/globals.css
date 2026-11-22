@@ -72,7 +72,7 @@ summary {
  *   filled buttons        soft halo          (Portfolio: .btn-primary / .icon-btn-filled)
  *   outlined controls     firmer outline     (Portfolio: .btn-secondary / .icon-btn-outline)
  *   text links            accent underline   (Knapview addition: its links are the table's way in)
- *   clickable chart points accent outline (not the W-52 heatmap cells: an outline there breaks the matrix)
+ *   clickable chart points accent outline (not the W-64 heatmap cells: an outline there breaks the matrix)
  * Algorithm and family chips are names, not controls: no cue, also on a link that is only a chip.
  * Timing: the Portfolio's slow token (500 ms) with ease-out-expo. Pointer devices only. Header buttons
  * go from muted to full colour (WidgetCard).

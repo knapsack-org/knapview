@@ -53,9 +53,9 @@ const widgetIds = (html: string): string[] =>
 const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => `W-${from + i}`);
 
 describe('pages show their widgets for the active run (FR-05)', () => {
-  it('Dataset: W-20 to W-28', () => {
+  it('Dataset: W-20 to W-22', () => {
     const html = render(<BenchmarkView />, [python]);
-    expect(widgetIds(html).sort()).toEqual(range(20, 28));
+    expect(widgetIds(html).sort()).toEqual(range(20, 22));
     expect(html).toContain('44 / 100'); // QUBO optimal count
     expect(html).toContain('Summary consistent');
     expect(html).toMatch(/>100<\/span> instances/); // run facts in the header line
@@ -74,25 +74,25 @@ describe('pages show their widgets for the active run (FR-05)', () => {
     expect(html).not.toContain('algorithms shown.'); // nothing hidden: no selection note
   });
 
-  it('Algorithms: W-30 to W-38', () => {
-    expect(widgetIds(render(<AlgorithmsView />, [python])).sort()).toEqual(range(30, 38));
+  it('Algorithms: W-30 to W-41', () => {
+    expect(widgetIds(render(<AlgorithmsView />, [python])).sort()).toEqual(range(30, 41));
   });
 
-  it('Algorithm detail: W-40 to W-45, for the algorithm named in the query string', () => {
+  it('Algorithm detail: W-50 to W-55, for the algorithm named in the query string', () => {
     const html = render(<AlgorithmView />, [python], 'en', 'id=bnb');
-    expect(widgetIds(html)).toEqual(range(40, 45));
+    expect(widgetIds(html)).toEqual(range(50, 55));
     expect(html).toContain('Branch and Bound');
     expect(html).toContain('Exact depth-first search over take/skip decisions'); // the run's description
     expect(html).toContain('The node limit was never reached');
   });
 
-  it('Algorithm detail: W-40 leads with the optimal count, the type as a badge', () => {
+  it('Algorithm detail: W-50 leads with the optimal count, the type as a badge', () => {
     const html = render(<AlgorithmView />, [python], 'en', 'id=qubo');
     expect(html).toContain('Optimal solutions found');
     expect(html).toContain('/ 100 instances');
     expect(html).toContain('>Heuristic</span>');
     expect(html).toContain('max 4.80');
-    expect(html).toMatch(/id="W-40-title"[\s\S]*?<select/); // the algorithm selector sits in W-40
+    expect(html).toMatch(/id="W-50-title"[\s\S]*?<select/); // the algorithm selector sits in W-50
   });
 
   it('Algorithm detail: an exact method states that every gap is zero', () => {
@@ -103,13 +103,13 @@ describe('pages show their widgets for the active run (FR-05)', () => {
     expect(render(<AlgorithmView />, [python], 'en', 'id=nope')).toContain('is not in this run');
   });
 
-  it('Instances: W-50 to W-52', () => {
-    expect(widgetIds(render(<InstancesView />, [python]))).toEqual(range(50, 52));
+  it('Instances: W-60 to W-64', () => {
+    expect(widgetIds(render(<InstancesView />, [python])).sort()).toEqual(range(60, 64));
   });
 
-  it('Instance detail: W-60 to W-66, for the instance named in the query string', () => {
+  it('Instance detail: W-70 to W-76, for the instance named in the query string', () => {
     const html = render(<InstanceView />, [python], 'en', 'id=96');
-    expect(widgetIds(html)).toEqual(range(60, 66));
+    expect(widgetIds(html)).toEqual(range(70, 76));
     expect(html).toContain('Instance 96');
     expect(html).toContain('of 2,609 total weight');
     expect(html).toMatch(
@@ -117,15 +117,15 @@ describe('pages show their widgets for the active run (FR-05)', () => {
     ); // selector, previous / next beside the facts
   });
 
-  it('Compare Algorithms: W-70 to W-79', () => {
+  it('Compare Algorithms: W-80 to W-89', () => {
     const html = render(<QuboView />, [python]);
-    expect(widgetIds(html)).toEqual(range(70, 79));
+    expect(widgetIds(html)).toEqual(range(80, 89));
     expect(html).toContain('Same gap on all 100 instances');
   });
 
-  it('Compare: W-80 to W-85 when both runs are loaded (FR-06)', () => {
+  it('Compare: W-90 to W-95 when both runs are loaded (FR-06)', () => {
     const html = render(<CompareView />, [matlab, python]);
-    expect(widgetIds(html)).toEqual(range(80, 85));
+    expect(widgetIds(html)).toEqual(range(90, 95));
     expect(html).toContain('Differences (30)');
     expect(html).toContain('Both runs find the same value');
   });
@@ -159,8 +159,8 @@ describe('empty states and active run (FR-04)', () => {
   });
 
   it('pages follow the active run (the first one given)', () => {
-    expect(render(<BenchmarkView />, [matlab, python])).toContain('GNU Octave');
-    expect(render(<BenchmarkView />, [python, matlab])).toContain('Windows-11');
+    expect(render(<SimulationView />, [matlab, python])).toContain('GNU Octave');
+    expect(render(<SimulationView />, [python, matlab])).toContain('Python 3.14.5');
   });
 });
 
@@ -173,7 +173,7 @@ describe('language (FR-07)', () => {
   });
 });
 
-describe('instance filters (W-50)', () => {
+describe('instance filters (W-62)', () => {
   const { run } = python;
   const all: InstanceFilter = { family: 'all', nMin: 0, nMax: 1000, outcome: 'all', search: '' };
 
@@ -204,7 +204,7 @@ describe('instance filters (W-50)', () => {
     expect(filterInstances(run, f, 'outcome')).toHaveLength(16); // every large SC instance has a non-optimal result
   });
 
-  it('W-50 shows counts per choice, the size histogram and no active filter at first', () => {
+  it('W-62 shows counts per choice, the size histogram and no active filter at first', () => {
     const html = render(<InstancesView />, [python]);
     expect(html).toMatch(/aria-pressed="true"[^>]*>.*?>All<.*?>100</);
     expect(html).toContain('No filter');
@@ -263,7 +263,7 @@ describe('themes', () => {
 
 describe('algorithm chips', () => {
   it('shows algorithms as chips with short names in tiles, charts and tables', () => {
-    const html = render(<BenchmarkView />, [python]);
+    const html = render(<AlgorithmsView />, [python]) + render(<InstancesView />, [python]);
     expect(html).toMatch(
       /<span data-chip="" title="Branch and Bound \(Dantzig Bound, Depth-First\)"[^>]*>BnB<\/span>/,
     ); // W-20 tile chip, full name on hover
@@ -283,8 +283,8 @@ describe('widget documentation', () => {
   const docLinks = (html: string) => [...html.matchAll(/href="\/docs#(W-\d\d)"/g)].map((m) => m[1]);
 
   it('every widget links to its entry from its info button', () => {
-    expect(docLinks(render(<BenchmarkView />, [python])).sort()).toEqual(range(20, 28));
-    expect(docLinks(render(<AlgorithmsView />, [python])).sort()).toEqual(range(30, 38));
+    expect(docLinks(render(<BenchmarkView />, [python])).sort()).toEqual(range(20, 22));
+    expect(docLinks(render(<AlgorithmsView />, [python])).sort()).toEqual(range(30, 41));
     expect(docLinks(render(<SimulationView />, [matlab]))).toEqual(['W-14', 'W-15']); // page order
   });
 
@@ -303,9 +303,12 @@ describe('widget documentation', () => {
 
   it('each entry has goal, parameters, representation and a link back to its widget; scaffolds say so', () => {
     const html = render(<DocsView />, []);
-    for (const id of ['W-25', 'W-27']) {
+    for (const [id, route] of [
+      ['W-32', '/algorithms'],
+      ['W-22', '/dataset'],
+    ]) {
       expect(html).toContain(`id="${id}"`);
-      expect(html).toContain(`href="/dataset#${id}-title"`);
+      expect(html).toContain(`href="${route}#${id}-title"`);
     }
     for (const label of ['Main goal', 'Chart parameters', 'Why this representation'])
       expect(html.split(label).length - 1).toBe(WIDGET_DOCS.length);
@@ -330,12 +333,12 @@ describe('widget documentation', () => {
 
 describe('widget card', () => {
   it('header: title and id on the left, info button and one actions button on the right', () => {
-    const html = render(<BenchmarkView />, [python]);
+    const html = render(<AlgorithmsView />, [python]);
     expect(html).toMatch(
-      /<h2 id="W-25-title"[^>]*><span[^>]*>Ranking by median time<\/span><span[^>]*>W-25<\/span><\/h2>/,
+      /<h2 id="W-32-title"[^>]*><span[^>]*>Ranking by median time<\/span><span[^>]*>W-32<\/span><\/h2>/,
     );
-    expect(html).toContain('href="/docs#W-25"'); // info button (the next/link mock drops aria-label)
-    expect(html).toContain('aria-label="Actions for W-25" title="Actions for W-25" aria-expanded="false"');
+    expect(html).toContain('href="/docs#W-32"'); // info button (the next/link mock drops aria-label)
+    expect(html).toContain('aria-label="Actions for W-32" title="Actions for W-32" aria-expanded="false"');
     expect(html).not.toContain('>SVG<'); // exports live in the closed menu
     expect(html).toContain('class="widget-body');
   });
@@ -345,7 +348,7 @@ describe('widget card', () => {
   });
 
   it('clickable chart marks are flagged for the hover cue', () => {
-    expect(render(<InstancesView />, [python])).toContain('data-clickable'); // W-52 heatmap columns open the instance
+    expect(render(<InstancesView />, [python])).toContain('data-clickable'); // W-64 heatmap columns open the instance
   });
 });
 
@@ -353,7 +356,7 @@ describe('family chips', () => {
   it('shows instance families as UC / WC / SC chips with the full name as tooltip', () => {
     const html = render(<InstancesView />, [python]);
     expect(html).toMatch(/<span data-chip="" title="Strongly correlated"[^>]*>SC<\/span>/);
-    expect(render(<BenchmarkView />, [python])).toContain('>WC</text>'); // W-26 axis chip
+    expect(html).toContain('>WC</text>'); // W-60 axis chip
   });
 });
 

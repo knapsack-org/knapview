@@ -55,7 +55,7 @@ export const ALGORITHMS: DocTexts = {
       ],
     },
   },
-  'W-31': {
+  'W-33': {
     en: {
       goal: 'How often does each algorithm return the optimum, a valid but worse solution, or an invalid one?',
       parameters: [
@@ -106,9 +106,9 @@ export const ALGORITHMS: DocTexts = {
       ],
     },
   },
-  'W-32': {
+  'W-34': {
     en: {
-      goal: 'How far from the optimum are the solutions, instance by instance? The mean gap of W-24 hides whether an algorithm is a little off everywhere or far off on a few instances.',
+      goal: 'How far from the optimum are the solutions, instance by instance? The mean gap of W-31 hides whether an algorithm is a little off everywhere or far off on a few instances.',
       parameters: [
         {
           name: 'Chart type',
@@ -139,7 +139,7 @@ export const ALGORITHMS: DocTexts = {
       ],
     },
     fr: {
-      goal: 'À quelle distance de l’optimum sont les solutions, instance par instance ? L’écart moyen de W-24 ne dit pas si un algorithme se trompe un peu partout ou beaucoup sur quelques instances.',
+      goal: 'À quelle distance de l’optimum sont les solutions, instance par instance ? L’écart moyen de W-31 ne dit pas si un algorithme se trompe un peu partout ou beaucoup sur quelques instances.',
       parameters: [
         {
           name: 'Type de graphique',
@@ -170,13 +170,13 @@ export const ALGORITHMS: DocTexts = {
       ],
     },
   },
-  'W-33': {
+  'W-35': {
     en: {
       goal: 'How much does each algorithm’s time vary from one instance to another? A median alone does not show that one method is steady while another occasionally takes seconds.',
       parameters: [
         {
           name: 'Chart type',
-          value: 'Box plot with strip, one group per algorithm (same construction as W-32).',
+          value: 'Box plot with strip, one group per algorithm (same construction as W-34).',
         },
         { name: 'Input', value: '`cost.wall_time_s` of every instance for the algorithm.' },
         {
@@ -200,7 +200,7 @@ export const ALGORITHMS: DocTexts = {
       parameters: [
         {
           name: 'Type de graphique',
-          value: 'Boîte à moustaches avec points, un groupe par algorithme (même construction que W-32).',
+          value: 'Boîte à moustaches avec points, un groupe par algorithme (même construction que W-34).',
         },
         { name: 'Entrée', value: '`cost.wall_time_s` de chaque instance pour l’algorithme.' },
         {
@@ -221,7 +221,7 @@ export const ALGORITHMS: DocTexts = {
       ],
     },
   },
-  'W-34': {
+  'W-37': {
     en: {
       goal: 'Does an algorithm do better or worse on some families of instances? Overall figures mix three families that behave very differently; this widget shows the quality side.',
       parameters: [
@@ -243,7 +243,7 @@ export const ALGORITHMS: DocTexts = {
         },
       ],
       representation: [
-        'Gap and time have different units, so each has its own widget (W-35 for time) rather than a dual axis, which would invite comparing bar heights that mean nothing together.',
+        'Gap and time have different units, so each has its own widget (W-38 for time) rather than a dual axis, which would invite comparing bar heights that mean nothing together.',
         'Grouping by family puts the bars to compare (the algorithms on one family) next to each other.',
         'Reading: the QUBO mean gap grows from 0.10 % (UC) to 1.09 % (WC) and 1.91 % (SC).',
       ],
@@ -269,15 +269,15 @@ export const ALGORITHMS: DocTexts = {
         },
       ],
       representation: [
-        'L’écart et le temps ont des unités différentes : chacun a son widget (W-35 pour le temps) plutôt qu’un double axe, qui pousserait à comparer des hauteurs de barres sans rapport.',
+        'L’écart et le temps ont des unités différentes : chacun a son widget (W-38 pour le temps) plutôt qu’un double axe, qui pousserait à comparer des hauteurs de barres sans rapport.',
         'Le groupement par famille place côte à côte les barres à comparer (les algorithmes sur une famille).',
         'Lecture : l’écart moyen QUBO passe de 0,10 % (UC) à 1,09 % (WC) et 1,91 % (SC).',
       ],
     },
   },
-  'W-35': {
+  'W-38': {
     en: {
-      goal: 'Does an algorithm get slower on some families of instances? This widget shows the time side of W-34.',
+      goal: 'Does an algorithm get slower on some families of instances? This widget shows the time side of W-37.',
       parameters: [
         { name: 'Chart type', value: 'Grouped bar chart.' },
         {
@@ -300,11 +300,11 @@ export const ALGORITHMS: DocTexts = {
       representation: [
         'Log scale because the means span orders of magnitude between algorithms.',
         'Reading: branch and bound is the family-sensitive method: in the Octave run its mean is 5.9 ms on UC and 0.72 s on SC, pulled up by instance 96.',
-        'Means, not medians, so that a single very slow instance shows up here; the medians are in W-33.',
+        'Means, not medians, so that a single very slow instance shows up here; the medians are in W-35.',
       ],
     },
     fr: {
-      goal: 'Un algorithme devient-il plus lent sur certaines familles d’instances ? Ce widget montre le côté temps de W-34.',
+      goal: 'Un algorithme devient-il plus lent sur certaines familles d’instances ? Ce widget montre le côté temps de W-37.',
       parameters: [
         { name: 'Type de graphique', value: 'Diagramme en barres groupées.' },
         {
@@ -327,7 +327,7 @@ export const ALGORITHMS: DocTexts = {
       representation: [
         'Échelle log car les moyennes couvrent plusieurs ordres de grandeur d’un algorithme à l’autre.',
         'Lecture : le branch and bound est la méthode sensible à la famille : dans le run Octave, sa moyenne est de 5,9 ms sur UC et 0,72 s sur SC, tirée par l’instance 96.',
-        'Des moyennes, pas des médianes, pour qu’une seule instance très lente apparaisse ici ; les médianes sont dans W-33.',
+        'Des moyennes, pas des médianes, pour qu’une seule instance très lente apparaisse ici ; les médianes sont dans W-35.',
       ],
     },
   },
@@ -358,7 +358,7 @@ export const ALGORITHMS: DocTexts = {
       ],
       representation: [
         'A trend against an ordered variable is a line chart; lines join the classes in order and their slope reads as growth.',
-        'Classes rather than one point per instance: 100 instances with three families each would make a noisy cloud (that view is W-42 for one algorithm). The median of each class removes the outliers.',
+        'Classes rather than one point per instance: 100 instances with three families each would make a noisy cloud (that view is W-52 for one algorithm). The median of each class removes the outliers.',
         'Log scale: equal slopes mean equal growth rates. In the Python reference run DP goes from 0.12 ms (10–14) to 1.05 ms (45–48), QUBO from 81 ms to 510 ms: both grow about sixfold to ninefold, but QUBO stays several hundred times slower.',
       ],
     },
@@ -389,12 +389,12 @@ export const ALGORITHMS: DocTexts = {
       ],
       representation: [
         'Une tendance selon une variable ordonnée : des courbes. Les segments relient les classes dans l’ordre et leur pente se lit comme une croissance.',
-        'Des classes plutôt qu’un point par instance : 100 instances de trois familles feraient un nuage bruité (cette vue est W-42 pour un algorithme). La médiane de chaque classe écarte les valeurs atypiques.',
+        'Des classes plutôt qu’un point par instance : 100 instances de trois familles feraient un nuage bruité (cette vue est W-52 pour un algorithme). La médiane de chaque classe écarte les valeurs atypiques.',
         'Échelle log : des pentes égales signifient des taux de croissance égaux. Dans le run Python de référence, DP passe de 0,12 ms (10–14) à 1,05 ms (45–48), QUBO de 81 ms à 510 ms : les deux croissent d’un facteur 6 à 9 environ, mais QUBO reste plusieurs centaines de fois plus lent.',
       ],
     },
   },
-  'W-37': {
+  'W-39': {
     en: {
       goal: 'How much memory does each algorithm use? A secondary measure, shown below the quality and time widgets.',
       parameters: [
@@ -436,9 +436,9 @@ export const ALGORITHMS: DocTexts = {
       ],
     },
   },
-  'W-38': {
+  'W-40': {
     en: {
-      goal: 'How much work does each algorithm count? A secondary measure, next to the memory in W-37.',
+      goal: 'How much work does each algorithm count? A secondary measure, next to the memory in W-39.',
       parameters: [
         {
           name: 'Table',
@@ -457,7 +457,7 @@ export const ALGORITHMS: DocTexts = {
       ],
     },
     fr: {
-      goal: 'Combien de travail chaque algorithme compte-t-il ? Une mesure secondaire, à côté de la mémoire de W-37.',
+      goal: 'Combien de travail chaque algorithme compte-t-il ? Une mesure secondaire, à côté de la mémoire de W-39.',
       parameters: [
         {
           name: 'Tableau',
@@ -473,6 +473,180 @@ export const ALGORITHMS: DocTexts = {
       representation: [
         'Les opérations n’ont pas d’unité commune (DP compte des cellules de table, BnB et ILP des nœuds, QUBO des évaluations de mouvement) : elles ont un tableau et pas d’axe commun.',
         'En dernier sur la page car ces chiffres expliquent le coût, ils ne classent pas les méthodes.',
+      ],
+    },
+  },
+  'W-41': {
+    en: {
+      goal: 'With which settings did each algorithm run? Repeats, node limits, tabu or annealing settings change both times and results.',
+      parameters: [
+        {
+          name: 'Content',
+          value:
+            '`parameters` without the seed and the instance settings: the algorithm list, one block per algorithm (every block has `repeats`) and `timing`. Algorithm blocks are titled with the algorithm chip; nested groups are collapsed.',
+        },
+      ],
+      representation: [
+        'A definition table is the plain form for settings: there is nothing to compare, only values to look up.',
+        'Algorithm blocks carry their chip so a setting is tied to its algorithm by colour, as everywhere else.',
+      ],
+    },
+    fr: {
+      goal: 'Avec quels réglages chaque algorithme a-t-il tourné ? Les répétitions, les limites de nœuds, les réglages du tabou ou du recuit changent les temps comme les résultats.',
+      parameters: [
+        {
+          name: 'Contenu',
+          value:
+            '`parameters` sans la graine et les réglages des instances : la liste des algorithmes, un bloc par algorithme (chaque bloc a `repeats`) et `timing`. Les blocs d’algorithme ont pour titre la puce de l’algorithme ; les groupes imbriqués sont repliés.',
+        },
+      ],
+      representation: [
+        'Un tableau de définitions est la forme simple pour des réglages : rien à comparer, seulement des valeurs à consulter.',
+        'Les blocs d’algorithme portent leur puce : un réglage est rattaché à son algorithme par la couleur, comme partout ailleurs.',
+      ],
+    },
+  },
+  'W-31': {
+    en: {
+      goal: 'What does each algorithm trade between solution quality and speed? This is the headline chart of the run: the best algorithms sit in the bottom-left corner.',
+      parameters: [
+        { name: 'Chart type', value: 'Scatter plot, one labelled point per algorithm.' },
+        {
+          name: 'x axis',
+          value:
+            'Median wall time `summary.algorithms.<id>.median_wall_time_s`. Log scale by default, linear from the Scale menu.',
+        },
+        { name: 'y axis', value: 'Mean gap to the optimum `mean_gap_percent`, linear from 0.' },
+        {
+          name: 'Marks',
+          value:
+            'Algorithm colour and shape; the chip is written next to the point and moves aside to avoid overlaps. Tooltip: full name, median time, mean gap.',
+        },
+        {
+          name: 'Data and exports',
+          value:
+            'Actions menu → Data table: algorithm, median time (s), mean gap. Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots).',
+        },
+      ],
+      representation: [
+        'Two measures per algorithm and a trade-off between them is a scatter plot: each axis keeps its own unit and the position shows both at once.',
+        'Log time axis: in the Python reference run the medians go from 0.56 ms (DP) to 0.30 s (QUBO CHZ), a factor above 500. On a linear axis the three exact methods would sit on top of each other.',
+        'Reading: the exact methods lie on the 0 % line; the two QUBO variants sit at 1.02 % and far to the right. Today they overlap because their results are identical.',
+        'Median and mean are summaries: the spread behind each point is in W-34 (gaps) and W-35 (times).',
+      ],
+    },
+    fr: {
+      goal: 'Quel compromis chaque algorithme fait-il entre qualité de solution et rapidité ? C’est le graphique principal du run : les meilleurs algorithmes sont dans le coin en bas à gauche.',
+      parameters: [
+        { name: 'Type de graphique', value: 'Nuage de points, un point étiqueté par algorithme.' },
+        {
+          name: 'Axe x',
+          value:
+            'Temps médian `summary.algorithms.<id>.median_wall_time_s`. Échelle log par défaut, linéaire depuis le menu Échelle.',
+        },
+        { name: 'Axe y', value: 'Écart moyen à l’optimum `mean_gap_percent`, linéaire depuis 0.' },
+        {
+          name: 'Marques',
+          value:
+            'Couleur et forme de l’algorithme ; la puce est écrite à côté du point et se décale pour éviter les chevauchements. Infobulle : nom complet, temps médian, écart moyen.',
+        },
+        {
+          name: 'Données et exports',
+          value:
+            'Menu d’actions → Tableau des données : algorithme, temps médian (s), écart moyen. Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots).',
+        },
+      ],
+      representation: [
+        'Deux mesures par algorithme et un compromis entre elles : un nuage de points. Chaque axe garde son unité et la position montre les deux à la fois.',
+        'Axe des temps en log : dans le run Python de référence, les médianes vont de 0,56 ms (DP) à 0,30 s (QUBO CHZ), un facteur supérieur à 500. Sur un axe linéaire, les trois méthodes exactes se superposeraient.',
+        'Lecture : les méthodes exactes sont sur la ligne 0 % ; les deux variantes QUBO sont à 1,02 % et loin à droite. Elles se superposent aujourd’hui car leurs résultats sont identiques.',
+        'Médiane et moyenne résument : la dispersion derrière chaque point est dans W-34 (écarts) et W-35 (temps).',
+      ],
+    },
+  },
+  'W-32': {
+    en: {
+      goal: 'Which algorithm is fastest on a typical instance of this run, and by how much? The algorithms are ordered from fastest to slowest by their median wall time over all instances.',
+      parameters: [
+        { name: 'Chart type', value: 'Horizontal bar chart, one bar per algorithm.' },
+        {
+          name: 'Order',
+          value:
+            '`summary.ranking_by_median_time` from the file, fastest at the top. An algorithm missing from that list is added at the bottom.',
+        },
+        {
+          name: 'Bar length',
+          value:
+            '`summary.algorithms.<id>.median_wall_time_s`: the median, over the instances, of each instance’s wall time (itself the median of the timing repeats).',
+        },
+        {
+          name: 'Value axis',
+          value:
+            'Median wall time. Log scale by default, linear from the Scale menu. Durations shown in µs, ms or s. On the log scale the axis starts at half the smallest value.',
+        },
+        {
+          name: 'Labels',
+          value: 'Algorithm chip in front of each bar; the value is printed at the end of the bar.',
+        },
+        {
+          name: 'Colour',
+          value:
+            'Each bar has its algorithm’s colour, the same in every chart of the application, so an algorithm is recognised from page to page. Order and length carry the message.',
+        },
+        {
+          name: 'Data and exports',
+          value:
+            'Actions menu → Data table: rank, algorithm, median time (s). Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots).',
+        },
+      ],
+      representation: [
+        'One measure compared across a handful of categories is a bar chart: length along a common axis is the most precisely compared visual encoding, and bars sorted by length read as a ranking at once.',
+        'Horizontal bars keep the algorithm names readable and turn the top-to-bottom order into the ranking.',
+        'Log scale by default: median times span several orders of magnitude (≈ 0.6 ms for DP to ≈ 0.3 s for QUBO in the Python reference run; up to ≈ 0.9 s in Octave). On a linear axis the fast algorithms would shrink to nothing. Switch to linear to compare absolute differences.',
+        'Median rather than mean: a few very slow instances do not move it. In the Octave reference run, branch and bound takes 14 s on instance 96 while its median is 7.9 ms.',
+        'Wall times depend on the machine and the interpreter: compare the algorithms within one run, not the absolute values between runs.',
+      ],
+    },
+    fr: {
+      goal: 'Quel algorithme est le plus rapide sur une instance typique de ce run, et de combien ? Les algorithmes sont classés du plus rapide au plus lent selon leur temps médian sur l’ensemble des instances.',
+      parameters: [
+        { name: 'Type de graphique', value: 'Barres horizontales, une barre par algorithme.' },
+        {
+          name: 'Ordre',
+          value:
+            '`summary.ranking_by_median_time` du fichier, le plus rapide en haut. Un algorithme absent de cette liste est ajouté en bas.',
+        },
+        {
+          name: 'Longueur des barres',
+          value:
+            '`summary.algorithms.<id>.median_wall_time_s` : la médiane, sur les instances, du temps de chaque instance (lui-même la médiane des répétitions de mesure).',
+        },
+        {
+          name: 'Axe des valeurs',
+          value:
+            'Temps médian. Échelle logarithmique par défaut, linéaire depuis le menu Échelle. Durées affichées en µs, ms ou s. En échelle log, l’axe commence à la moitié de la plus petite valeur.',
+        },
+        {
+          name: 'Étiquettes',
+          value: 'Puce de l’algorithme devant chaque barre ; la valeur est écrite au bout de la barre.',
+        },
+        {
+          name: 'Couleur',
+          value:
+            'Chaque barre a la couleur de son algorithme, la même dans tous les graphiques de l’application, pour reconnaître un algorithme d’une page à l’autre. L’ordre et la longueur portent le message.',
+        },
+        {
+          name: 'Données et exports',
+          value:
+            'Menu d’actions → Tableau des données : rang, algorithme, temps médian (s). Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots).',
+        },
+      ],
+      representation: [
+        'Une seule mesure comparée entre quelques catégories : un diagramme en barres. La longueur le long d’un axe commun est l’encodage visuel que l’œil compare le plus précisément, et des barres triées se lisent immédiatement comme un classement.',
+        'Les barres horizontales gardent les noms d’algorithmes lisibles et font de l’ordre de haut en bas le classement.',
+        'Échelle log par défaut : les temps médians couvrent plusieurs ordres de grandeur (≈ 0,6 ms pour DP à ≈ 0,3 s pour QUBO dans le run Python de référence ; jusqu’à ≈ 0,9 s sous Octave). Sur un axe linéaire, les algorithmes rapides deviendraient invisibles. Passer en linéaire pour comparer des écarts absolus.',
+        'Médiane plutôt que moyenne : quelques instances très lentes ne la déplacent pas. Dans le run Octave de référence, le branch and bound prend 14 s sur l’instance 96 alors que sa médiane est de 7,9 ms.',
+        'Les temps dépendent de la machine et de l’interpréteur : comparer les algorithmes au sein d’un même run, pas les valeurs absolues entre runs.',
       ],
     },
   },

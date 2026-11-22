@@ -8,8 +8,8 @@
  *
  *   0–9   algorithms         dp, bnb, ilp, qubo, qubo_chz, fptas, ga, greedy, ising, sa
  *  10–12  instance families  uncorrelated, weakly correlated, strongly correlated
- *  13–15  W-74 time breakdown (build, solve, decode)
- *  16–18  W-77 feasibility    (feasible without repair, repaired, infeasible)
+ *  13–15  W-84 time breakdown (build, solve, decode)
+ *  16–18  W-87 feasibility    (feasible without repair, repaired, infeasible)
  *  19     instance representation
  *
  * The optimum solution is a darker shade of the instance colour (OPTIMUM), so a selection reads
@@ -64,10 +64,10 @@ const FAMILIES = [
   '#7a4a0f', // strongly_correlated — brown
 ];
 
-/** Slots 13–15: W-74 execution-time breakdown (build / solve / decode). */
+/** Slots 13–15: W-84 execution-time breakdown (build / solve / decode). */
 export const TIME_BREAKDOWN = ['#5b67d6', '#2a9d8f', '#d1587c'] as const;
 
-/** Slots 16–18: W-77 feasibility (feasible without repair / repaired / infeasible). */
+/** Slots 16–18: W-87 feasibility (feasible without repair / repaired / infeasible). */
 export const FEASIBILITY = ['#1b9e77', '#d97706', '#c0392b'] as const;
 
 /** Slot 19: instance representation. */

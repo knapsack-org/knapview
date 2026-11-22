@@ -24,7 +24,7 @@ interface P {
   parity: Parity;
 }
 
-/** W-80 — are the two runs comparable? */
+/** W-90 — are the two runs comparable? */
 export function W70Comparability({ parity }: P) {
   const { t } = useLabels();
   const columns: Column<ParamDiff>[] = [
@@ -38,7 +38,7 @@ export function W70Comparability({ parity }: P) {
     { key: 'b', header: B, value: (r) => r.b },
     {
       key: 'equal',
-      header: t('w80.same'),
+      header: t('w90.same'),
       value: (r) => r.equal,
       cell: (r) => (r.equal ? `✓ ${t('common.yes')}` : `✕ ${t('common.no')}`),
     },
@@ -46,34 +46,34 @@ export function W70Comparability({ parity }: P) {
   const differing = parity.parameters.filter((p) => !p.equal);
   return (
     <WidgetCard
-      id="W-80"
+      id="W-90"
       kind="table"
       exportProject={PROJECT}
-      title={t('w80.title')}
+      title={t('w90.title')}
       data={tableData(columns, parity.parameters)}
     >
       <div className="mb-3 space-y-2">
         <Notice tone={parity.parametersEqual ? 'good' : 'critical'}>
           {parity.parametersEqual
-            ? t('w80.paramsEqual', { n: parity.parameters.length })
-            : t('w80.paramsDiffer', { n: differing.length })}
+            ? t('w90.paramsEqual', { n: parity.parameters.length })
+            : t('w90.paramsDiffer', { n: differing.length })}
         </Notice>
         <Notice tone={parity.instancesEqual ? 'good' : 'critical'}>
           {parity.instancesEqual
-            ? t('w80.instancesEqual', { n: parity.instanceCountA })
-            : t('w80.instancesDiffer', {
+            ? t('w90.instancesEqual', { n: parity.instanceCountA })
+            : t('w90.instancesDiffer', {
                 n: parity.differingInstances.length,
                 ids: parity.differingInstances.slice(0, 12).join(', '),
               })}
         </Notice>
         {(parity.onlyInA.length > 0 || parity.onlyInB.length > 0) && (
           <Notice tone="warning">
-            <ChipText template={t('w80.algorithmsDiffer')} algos={{ a: parity.onlyInA, b: parity.onlyInB }} />
+            <ChipText template={t('w90.algorithmsDiffer')} algos={{ a: parity.onlyInA, b: parity.onlyInB }} />
           </Notice>
         )}
       </div>
       <details open={!parity.parametersEqual}>
-        <summary className="text-muted-foreground cursor-pointer text-sm">{t('w80.showParameters')}</summary>
+        <summary className="text-muted-foreground cursor-pointer text-sm">{t('w90.showParameters')}</summary>
         <div className="mt-2">
           <DataTable
             columns={columns}
@@ -89,35 +89,35 @@ export function W70Comparability({ parity }: P) {
   );
 }
 
-/** W-81 — result parity per algorithm. */
+/** W-91 — result parity per algorithm. */
 export function W71Parity({ parity }: P) {
   const { t, f } = useLabels();
   const columns: Column<AlgoParity>[] = [
     { key: 'algo', header: t('col.algorithm'), value: (r) => r.algo, cell: (r) => <AlgoChip id={r.algo} /> },
     {
       key: 'total',
-      header: t('w81.compared'),
+      header: t('w91.compared'),
       align: 'right',
       value: (r) => r.total,
       cell: (r) => f.int(r.total),
     },
     {
       key: 'identical',
-      header: t('w81.identical'),
+      header: t('w91.identical'),
       align: 'right',
       value: (r) => r.identical,
       cell: (r) => f.int(r.identical),
     },
     {
       key: 'items',
-      header: t('w81.sameValue'),
+      header: t('w91.sameValue'),
       align: 'right',
       value: (r) => r.sameValueDifferentItems,
       cell: (r) => f.int(r.sameValueDifferentItems),
     },
     {
       key: 'value',
-      header: t('w81.differentValue'),
+      header: t('w91.differentValue'),
       align: 'right',
       value: (r) => r.differentValue,
       cell: (r) => f.int(r.differentValue),
@@ -126,16 +126,16 @@ export function W71Parity({ parity }: P) {
   const valueDiffs = parity.perAlgo.reduce((n, p) => n + p.differentValue, 0);
   return (
     <WidgetCard
-      id="W-81"
+      id="W-91"
       kind="table"
       exportProject={PROJECT}
-      title={t('w81.title')}
-      subtitle={t('w81.subtitle')}
+      title={t('w91.title')}
+      subtitle={t('w91.subtitle')}
       data={tableData(columns, parity.perAlgo)}
     >
       <div className="mb-3">
         <Notice tone={valueDiffs === 0 ? 'good' : 'critical'}>
-          {valueDiffs === 0 ? t('w81.allValuesEqual') : t('w81.valuesDiffer', { n: valueDiffs })}
+          {valueDiffs === 0 ? t('w91.allValuesEqual') : t('w91.valuesDiffer', { n: valueDiffs })}
         </Notice>
       </div>
       <DataTable
@@ -149,7 +149,7 @@ export function W71Parity({ parity }: P) {
   );
 }
 
-/** W-82 — list of the differences. */
+/** W-92 — list of the differences. */
 export function W72Mismatches({ parity }: P) {
   const { t, f } = useLabels();
   const columns: Column<Mismatch>[] = [
@@ -157,9 +157,9 @@ export function W72Mismatches({ parity }: P) {
     { key: 'algo', header: t('col.algorithm'), value: (r) => r.algo, cell: (r) => <AlgoChip id={r.algo} /> },
     {
       key: 'kind',
-      header: t('w82.kind'),
+      header: t('w92.kind'),
       value: (r) => r.kind,
-      cell: (r) => (r.kind === 'value' ? t('w81.differentValue') : t('w81.sameValue')),
+      cell: (r) => (r.kind === 'value' ? t('w91.differentValue') : t('w91.sameValue')),
     },
     {
       key: 'va',
@@ -180,10 +180,10 @@ export function W72Mismatches({ parity }: P) {
   ];
   return (
     <WidgetCard
-      id="W-82"
+      id="W-92"
       kind="table"
       exportProject={PROJECT}
-      title={t('w82.title', { n: parity.mismatches.length })}
+      title={t('w92.title', { n: parity.mismatches.length })}
       data={tableData(columns, parity.mismatches)}
     >
       <DataTable
@@ -192,22 +192,22 @@ export function W72Mismatches({ parity }: P) {
         rowKey={(r) => `${r.instanceId}|${r.algo}`}
         maxHeight={360}
         sortLabel={t('common.sortBy')}
-        empty={t('w82.none')}
+        empty={t('w92.none')}
       />
     </WidgetCard>
   );
 }
 
-/** W-83 — speed ratio per algorithm (median time of A divided by median time of B). */
+/** W-93 — speed ratio per algorithm (median time of A divided by median time of B). */
 export function W73SpeedRatio({ a, parity }: P) {
   const { t, f, noData } = useLabels();
   const ratio = (algo: string) => parity.speed.find((s) => s.algo === algo)?.ratio ?? null;
   return (
     <WidgetCard
-      id="W-83"
+      id="W-93"
       exportProject={PROJECT}
-      title={t('w83.title', { a: A, b: B })}
-      subtitle={t('w83.subtitle', { a: A, b: B })}
+      title={t('w93.title', { a: A, b: B })}
+      subtitle={t('w93.subtitle', { a: A, b: B })}
       logToggle
       data={{
         columns: [t('col.algorithm'), `${A} (s)`, `${B} (s)`, `${A} / ${B}`],
@@ -223,9 +223,9 @@ export function W73SpeedRatio({ a, parity }: P) {
           log={log}
           baseline={1}
           showValues
-          axisLabel={t('w83.axis', { a: A, b: B })}
+          axisLabel={t('w93.axis', { a: A, b: B })}
           format={(v) => f.num(v, 2)}
-          ariaLabel={t('w83.title', { a: A, b: B })}
+          ariaLabel={t('w93.title', { a: A, b: B })}
           noData={noData}
         />
       )}
@@ -233,7 +233,7 @@ export function W73SpeedRatio({ a, parity }: P) {
   );
 }
 
-/** W-84 — time of each instance in one run against the other. */
+/** W-94 — time of each instance in one run against the other. */
 export function W74TimeVsTime({ a, b, parity }: P) {
   const { t, f, noData } = useLabels();
   const byId = useMemo(() => new Map(b.instances.map((i) => [i.id, i])), [b]);
@@ -257,10 +257,10 @@ export function W74TimeVsTime({ a, b, parity }: P) {
   );
   return (
     <WidgetCard
-      id="W-84"
+      id="W-94"
       exportProject={PROJECT}
-      title={t('w84.title')}
-      subtitle={t('w84.subtitle', { a: A, b: B })}
+      title={t('w94.title')}
+      subtitle={t('w94.subtitle', { a: A, b: B })}
       logToggle
       data={{
         columns: [t('col.instance'), t('col.algorithm'), `${A} (s)`, `${B} (s)`],
@@ -280,7 +280,7 @@ export function W74TimeVsTime({ a, b, parity }: P) {
           radius={3.5}
           height={380}
           legend={algoLegend(parity.algorithms)}
-          ariaLabel={t('w84.title')}
+          ariaLabel={t('w94.title')}
           noData={noData}
         />
       )}
@@ -294,7 +294,7 @@ interface EnvRow {
   b: string;
 }
 
-/** W-85 — environments side by side. */
+/** W-95 — environments side by side. */
 export function W75Environment({ a, b }: P) {
   const { t } = useLabels();
   const fa = flatten(a.environment);
@@ -329,10 +329,10 @@ export function W75Environment({ a, b }: P) {
   ];
   return (
     <WidgetCard
-      id="W-85"
+      id="W-95"
       kind="table"
       exportProject={PROJECT}
-      title={t('w85.title')}
+      title={t('w95.title')}
       data={tableData(columns, data)}
     >
       <DataTable

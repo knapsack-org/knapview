@@ -17,7 +17,7 @@ import { Link } from '@/lib/nav';
 import { useRuns } from '@/state/RunsProvider';
 
 interface WidgetCardProps {
-  /** Widget id of the specification, e.g. "W-24"; also used in export file names. */
+  /** Widget id of the specification, e.g. "W-31"; also used in export file names. */
   id: string;
   title: ReactNode;
   subtitle?: ReactNode;

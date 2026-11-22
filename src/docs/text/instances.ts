@@ -1,9 +1,9 @@
 import type { DocTexts } from '../widgets';
 
 export const INSTANCES: DocTexts = {
-  'W-50': {
+  'W-62': {
     en: {
-      goal: 'Which instances to look at? The filters narrow the matrix (W-52) and the table (W-51) below, and each choice says beforehand how many instances it would leave.',
+      goal: 'Which instances to look at? The filters narrow the matrix (W-64) and the table (W-63) below, and each choice says beforehand how many instances it would leave.',
       parameters: [
         {
           name: 'Family',
@@ -35,7 +35,7 @@ export const INSTANCES: DocTexts = {
       ],
     },
     fr: {
-      goal: 'Quelles instances regarder ? Les filtres restreignent la matrice (W-52) et le tableau (W-51) ci-dessous, et chaque choix indique d’avance combien d’instances il laisserait.',
+      goal: 'Quelles instances regarder ? Les filtres restreignent la matrice (W-64) et le tableau (W-63) ci-dessous, et chaque choix indique d’avance combien d’instances il laisserait.',
       parameters: [
         {
           name: 'Famille',
@@ -70,14 +70,14 @@ export const INSTANCES: DocTexts = {
       ],
     },
   },
-  'W-51': {
+  'W-63': {
     en: {
       goal: 'The filtered instances with the result of every algorithm, to look up, sort and open an instance.',
       parameters: [
         {
           name: 'Rows',
           value:
-            'One per instance kept by the filters (W-50), in file order; the id links to Instance detail.',
+            'One per instance kept by the filters (W-62), in file order; the id links to Instance detail.',
         },
         {
           name: 'Columns',
@@ -102,7 +102,7 @@ export const INSTANCES: DocTexts = {
         {
           name: 'Lignes',
           value:
-            'Une par instance gardée par les filtres (W-50), dans l’ordre du fichier ; l’identifiant mène au Détail d’une instance.',
+            'Une par instance gardée par les filtres (W-62), dans l’ordre du fichier ; l’identifiant mène au Détail d’une instance.',
         },
         {
           name: 'Colonnes',
@@ -126,7 +126,7 @@ export const INSTANCES: DocTexts = {
       ],
     },
   },
-  'W-52': {
+  'W-64': {
     en: {
       goal: 'Where, across all instances and algorithms, are the errors or the long times? The matrix shows every result at once so patterns stand out.',
       parameters: [
@@ -192,6 +192,123 @@ export const INSTANCES: DocTexts = {
         'Des centaines de valeurs sur deux axes de catégories : une carte de chaleur. La couleur loge une valeur dans chaque cellule, et lignes et colonnes restent alignées pour comparer.',
         'Une rampe à une teinte car les valeurs sont des grandeurs sans point milieu ; plus foncé signifie toujours pire (écart plus grand ou temps plus long).',
         'Lecture sur l’écart : les trois lignes exactes sont uniformément claires (écart 0), les deux lignes QUBO sont identiques et leurs cellules foncées se regroupent sur les instances fortement corrélées. Sur le temps, avec son échelle log, les lignes QUBO sont foncées partout et le branch and bound a quelques cellules foncées.',
+      ],
+    },
+  },
+  'W-60': {
+    en: {
+      goal: 'How are the instances split between the three generator families? Results differ a lot by family, so the split tells how much each family weighs in every overall figure.',
+      parameters: [
+        { name: 'Chart type', value: 'Vertical bar chart, one bar per family.' },
+        { name: 'Bar height', value: 'Number of instances of `instances[]` with that `family`.' },
+        {
+          name: 'Order',
+          value:
+            'Uncorrelated, weakly correlated, strongly correlated, then any other family found in the file.',
+        },
+        {
+          name: 'Labels',
+          value: 'Family chips (UC, WC, SC) under the bars; the count is printed on each bar.',
+        },
+        { name: 'Colour', value: 'A single colour: the family is already named by the axis.' },
+        {
+          name: 'Data and exports',
+          value:
+            'Actions menu → Data table: family, instances. Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots).',
+        },
+      ],
+      representation: [
+        'Counts of a few categories are a bar chart; a pie would make 34 against 33 hard to tell apart.',
+        'Reading: both reference runs have 34 uncorrelated, 33 weakly and 33 strongly correlated instances. The generator cycles through the families, so the split is even by design; an uneven split would point to a change in the generator.',
+        'Strongly correlated instances are the hard ones for the QUBO variants (7 / 33 optimal, see W-37 and W-82), so their share drives the overall optimal count.',
+      ],
+    },
+    fr: {
+      goal: 'Comment les instances se répartissent-elles entre les trois familles du générateur ? Les résultats varient beaucoup selon la famille : la répartition dit combien chaque famille pèse dans chaque chiffre global.',
+      parameters: [
+        { name: 'Type de graphique', value: 'Barres verticales, une barre par famille.' },
+        { name: 'Hauteur des barres', value: 'Nombre d’instances de `instances[]` ayant cette `family`.' },
+        {
+          name: 'Ordre',
+          value:
+            'Non corrélée, faiblement corrélée, fortement corrélée, puis toute autre famille trouvée dans le fichier.',
+        },
+        {
+          name: 'Étiquettes',
+          value: 'Puces des familles (UC, WC, SC) sous les barres ; l’effectif est écrit sur chaque barre.',
+        },
+        { name: 'Couleur', value: 'Une seule couleur : la famille est déjà nommée par l’axe.' },
+        {
+          name: 'Données et exports',
+          value:
+            'Menu d’actions → Tableau des données : famille, instances. Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots).',
+        },
+      ],
+      representation: [
+        'Des effectifs pour quelques catégories : un diagramme en barres ; un camembert rendrait 34 contre 33 difficiles à distinguer.',
+        'Lecture : les deux runs de référence ont 34 instances non corrélées, 33 faiblement et 33 fortement corrélées. Le générateur alterne les familles : la répartition est égale par construction ; une répartition inégale signalerait un changement du générateur.',
+        'Les instances fortement corrélées sont les difficiles pour les variantes QUBO (7 / 33 optimales, voir W-37 et W-82) : leur part pèse sur le nombre global d’optimaux.',
+      ],
+    },
+  },
+  'W-61': {
+    en: {
+      goal: 'Is every instance a real knapsack problem? If the items’ total weight fits in the capacity, the answer is “take everything” and the instance says nothing about the algorithms. The chart puts each instance against that limit.',
+      parameters: [
+        { name: 'Chart type', value: 'Scatter plot, one point per instance, with the diagonal y = x.' },
+        { name: 'x axis', value: 'Sum of the item weights, linear from 0.' },
+        { name: 'y axis', value: '`capacity`, linear from 0.' },
+        {
+          name: 'Subtitle',
+          value:
+            'Number of trivial instances (sum of weights ≤ capacity), or a statement that there is none.',
+        },
+        {
+          name: 'Marks',
+          value:
+            'Family colour and shape. Tooltip: instance, family, sum of weights, capacity. Click a point to open the instance.',
+        },
+        {
+          name: 'Data and exports',
+          value:
+            'Actions menu → Data table: instance, family, sum of weights, capacity. Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots).',
+        },
+      ],
+      representation: [
+        'The test is a comparison of two numbers per instance, so the two numbers are the axes and the diagonal is the limit: a point on or above it is trivial.',
+        'Reading: in both reference runs every capacity is 0.499 to 0.500 of the total weight (`capacity_ratio` = 0.5), so the points form a straight line with half the slope of the diagonal, well below it. No instance is trivial.',
+        'Family colours show that all three families follow the same rule; a family off the line would point to a generator change.',
+      ],
+    },
+    fr: {
+      goal: 'Chaque instance est-elle un vrai problème de sac à dos ? Si le poids total des objets tient dans la capacité, la réponse est « tout prendre » et l’instance ne dit rien des algorithmes. Le graphique place chaque instance face à cette limite.',
+      parameters: [
+        {
+          name: 'Type de graphique',
+          value: 'Nuage de points, un point par instance, avec la diagonale y = x.',
+        },
+        { name: 'Axe x', value: 'Somme des poids des objets, linéaire depuis 0.' },
+        { name: 'Axe y', value: '`capacity`, linéaire depuis 0.' },
+        {
+          name: 'Sous-titre',
+          value:
+            'Nombre d’instances triviales (somme des poids ≤ capacité), ou mention qu’il n’y en a aucune.',
+        },
+        {
+          name: 'Marques',
+          value:
+            'Couleur et forme de la famille. Infobulle : instance, famille, somme des poids, capacité. Cliquer sur un point ouvre l’instance.',
+        },
+        {
+          name: 'Données et exports',
+          value:
+            'Menu d’actions → Tableau des données : instance, famille, somme des poids, capacité. Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots).',
+        },
+      ],
+      representation: [
+        'Le test compare deux nombres par instance : ces deux nombres sont les axes et la diagonale est la limite. Un point sur ou au-dessus de la diagonale est trivial.',
+        'Lecture : dans les deux runs de référence, chaque capacité vaut 0,499 à 0,500 du poids total (`capacity_ratio` = 0,5) : les points forment une droite de pente moitié de la diagonale, bien en dessous. Aucune instance n’est triviale.',
+        'Les couleurs de famille montrent que les trois familles suivent la même règle ; une famille hors de la droite signalerait un changement du générateur.',
       ],
     },
   },
