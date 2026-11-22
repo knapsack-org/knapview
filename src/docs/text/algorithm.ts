@@ -149,7 +149,7 @@ export const ALGORITHM: DocTexts = {
         },
       ],
       representation: [
-        'Time against size per instance is a scatter plot; W-35 gives the medians per size class for all algorithms, this chart keeps every instance for one.',
+        'Time against size per instance is a scatter plot; W-36 gives the medians per size class for all algorithms, this chart keeps every instance for one.',
         'Family colours separate effects that the size alone does not explain: for branch and bound, most points sit in a narrow band, while a few strongly correlated instances sit far above (instance 96: 14.2 s under Octave, 1.7 s under Python).',
         'Log time axis so that the regular points and the outliers are both readable.',
       ],
@@ -175,7 +175,7 @@ export const ALGORITHM: DocTexts = {
         },
       ],
       representation: [
-        'Le temps selon la taille, par instance : un nuage de points ; W-35 donne les médianes par classe de taille pour tous les algorithmes, ce graphique garde chaque instance pour un seul.',
+        'Le temps selon la taille, par instance : un nuage de points ; W-36 donne les médianes par classe de taille pour tous les algorithmes, ce graphique garde chaque instance pour un seul.',
         'Les couleurs de famille séparent des effets que la taille seule n’explique pas : pour le branch and bound, la plupart des points restent dans une bande étroite, tandis que quelques instances fortement corrélées sont très au-dessus (instance 96 : 14,2 s sous Octave, 1,7 s sous Python).',
         'Axe des temps en log pour lire à la fois les points réguliers et les valeurs atypiques.',
       ],
@@ -191,7 +191,7 @@ export const ALGORITHM: DocTexts = {
         { name: 'Exports', value: 'Actions menu → Export: CSV, Excel or LaTeX table.' },
       ],
       representation: [
-        'A small table because there are three rows and six measures; W-34 already draws the mean gap and mean time per family for all algorithms.',
+        'A small table because there are three rows and six measures; W-34 and W-35 already draw the mean gap and the mean time per family for all algorithms.',
         'Values come from the file’s summary, not recomputed, so they can be quoted as the benchmark’s own figures.',
         'Reading for QUBO: optimal on 29 / 34 uncorrelated, 8 / 33 weakly and 7 / 33 strongly correlated instances.',
       ],
@@ -208,7 +208,7 @@ export const ALGORITHM: DocTexts = {
         { name: 'Exports', value: 'Menu d’actions → Export : CSV, Excel ou tableau LaTeX.' },
       ],
       representation: [
-        'Un petit tableau car il y a trois lignes et six mesures ; W-34 dessine déjà l’écart moyen et le temps moyen par famille pour tous les algorithmes.',
+        'Un petit tableau car il y a trois lignes et six mesures ; W-34 et W-35 dessinent déjà l’écart moyen et le temps moyen par famille pour tous les algorithmes.',
         'Les valeurs viennent du résumé du fichier, sans recalcul : on peut les citer comme les chiffres du benchmark lui-même.',
         'Lecture pour QUBO : optimal sur 29 / 34 instances non corrélées, 8 / 33 faiblement et 7 / 33 fortement corrélées.',
       ],

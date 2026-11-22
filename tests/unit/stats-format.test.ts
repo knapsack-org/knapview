@@ -92,8 +92,8 @@ describe('export helpers', () => {
   });
 
   it('builds file names without illegal characters (X-5)', () => {
-    expect(exportBaseName('knapsack-benchmark-python', '2026-11-14T15:08:15', 'W-22')).toBe(
-      'knapsack-benchmark-python-2026-11-14T15-08-15-W-22',
+    expect(exportBaseName('knapsack-benchmark-python', '2026-11-14T15:08:15', 'W-24')).toBe(
+      'knapsack-benchmark-python-2026-11-14T15-08-15-W-24',
     );
   });
 });

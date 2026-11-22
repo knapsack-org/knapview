@@ -267,48 +267,87 @@ export const QUBO: DocTexts = {
   },
   'W-75': {
     en: {
-      goal: 'How much search does each QUBO variant do? Iterations and move evaluations measure the work of the tabu search independently of the machine.',
+      goal: 'How many tabu iterations does each QUBO variant need? Iterations measure the work of the search independently of the machine.',
       parameters: [
-        { name: 'Chart type', value: 'Two box plots with strip, side by side (same construction as W-32).' },
-        { name: 'Left', value: 'Tabu iterations, `details.iterations`.' },
-        { name: 'Right', value: 'Operations, `cost.operations` (move evaluations).' },
-        { name: 'Axes', value: 'Log scale by default, linear from the Scale menu (applies to both).' },
+        { name: 'Chart type', value: 'Box plot with strip (same construction as W-32).' },
+        { name: 'Values', value: '`details.iterations` per instance, one box per QUBO variant.' },
+        { name: 'Axis', value: 'Log scale by default, linear from the Scale menu.' },
         {
           name: 'Data and exports',
           value:
-            'Actions menu → Data table: instance, and iterations and operations of each variant. Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots); one image or LaTeX chart file per chart.',
+            'Actions menu → Data table: instance and iterations of each variant. Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots).',
         },
       ],
       representation: [
         'Counts, unlike times, do not depend on the interpreter: the reference runs report the same values under Octave and Python, so this chart compares formulations, not machines.',
-        'Box plots show the spread over the instances; the dots show every instance.',
-        'Reading: iterations go from 4 122 to 31 617 (median 14 508); move evaluations have a median of 405 870 and a maximum of 1 485 999. Both variants are identical today.',
+        'The box shows the spread over the instances; the dots show every instance.',
+        'Reading: iterations go from 4 122 to 31 617 (median 14 508). Both variants are identical today.',
       ],
     },
     fr: {
-      goal: 'Quelle quantité de recherche chaque variante QUBO fait-elle ? Les itérations et les évaluations de mouvement mesurent le travail de la recherche tabou indépendamment de la machine.',
+      goal: 'Combien d’itérations tabou chaque variante QUBO demande-t-elle ? Les itérations mesurent le travail de la recherche indépendamment de la machine.',
       parameters: [
-        {
-          name: 'Type de graphique',
-          value: 'Deux boîtes à moustaches avec points, côte à côte (même construction que W-32).',
-        },
-        { name: 'Gauche', value: 'Itérations tabou, `details.iterations`.' },
-        { name: 'Droite', value: 'Opérations, `cost.operations` (évaluations de mouvement).' },
-        { name: 'Axes', value: 'Échelle log par défaut, linéaire depuis le menu Échelle (pour les deux).' },
+        { name: 'Type de graphique', value: 'Boîte à moustaches avec points (même construction que W-32).' },
+        { name: 'Valeurs', value: '`details.iterations` par instance, une boîte par variante QUBO.' },
+        { name: 'Axe', value: 'Échelle log par défaut, linéaire depuis le menu Échelle.' },
         {
           name: 'Données et exports',
           value:
-            'Menu d’actions → Tableau des données : instance, et itérations et opérations de chaque variante. Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots) ; un fichier image ou graphique LaTeX par graphique.',
+            'Menu d’actions → Tableau des données : instance et itérations de chaque variante. Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots).',
         },
       ],
       representation: [
         'Les comptes, contrairement aux temps, ne dépendent pas de l’interpréteur : les runs de référence donnent les mêmes valeurs sous Octave et Python, ce graphique compare donc des formulations, pas des machines.',
-        'Les boîtes montrent la dispersion sur les instances ; les points montrent chaque instance.',
-        'Lecture : les itérations vont de 4 122 à 31 617 (médiane 14 508) ; les évaluations de mouvement ont une médiane de 405 870 et un maximum de 1 485 999. Les deux variantes sont identiques aujourd’hui.',
+        'La boîte montre la dispersion sur les instances ; les points montrent chaque instance.',
+        'Lecture : les itérations vont de 4 122 à 31 617 (médiane 14 508). Les deux variantes sont identiques aujourd’hui.',
       ],
     },
   },
   'W-76': {
+    en: {
+      goal: 'How many move evaluations does each QUBO variant make? Operations measure the work of the search independently of the machine; W-75 counts the iterations behind them.',
+      parameters: [
+        { name: 'Chart type', value: 'Box plot with strip (same construction as W-32).' },
+        {
+          name: 'Values',
+          value: '`cost.operations` (move evaluations) per instance, one box per QUBO variant.',
+        },
+        { name: 'Axis', value: 'Log scale by default, linear from the Scale menu.' },
+        {
+          name: 'Data and exports',
+          value:
+            'Actions menu → Data table: instance and operations of each variant. Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots).',
+        },
+      ],
+      representation: [
+        'A count like W-75, so it is the same under Octave and Python and compares formulations, not machines.',
+        'Box plot and dots as in W-75, on their own axis because operations are about 28 times the iterations.',
+        'Reading: move evaluations have a median of 405 870 and a maximum of 1 485 999. Both variants are identical today.',
+      ],
+    },
+    fr: {
+      goal: 'Combien d’évaluations de mouvement chaque variante QUBO fait-elle ? Les opérations mesurent le travail de la recherche indépendamment de la machine ; W-75 compte les itérations qui les produisent.',
+      parameters: [
+        { name: 'Type de graphique', value: 'Boîte à moustaches avec points (même construction que W-32).' },
+        {
+          name: 'Valeurs',
+          value: '`cost.operations` (évaluations de mouvement) par instance, une boîte par variante QUBO.',
+        },
+        { name: 'Axe', value: 'Échelle log par défaut, linéaire depuis le menu Échelle.' },
+        {
+          name: 'Données et exports',
+          value:
+            'Menu d’actions → Tableau des données : instance et opérations de chaque variante. Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots).',
+        },
+      ],
+      representation: [
+        'Un compte comme W-75 : identique sous Octave et Python, il compare des formulations, pas des machines.',
+        'Boîte et points comme dans W-75, sur leur propre axe car les opérations valent environ 28 fois les itérations.',
+        'Lecture : les évaluations de mouvement ont une médiane de 405 870 et un maximum de 1 485 999. Les deux variantes sont identiques aujourd’hui.',
+      ],
+    },
+  },
+  'W-77': {
     en: {
       goal: 'Does the QUBO search land on a valid solution by itself, or does the decoding have to repair it?',
       parameters: [
@@ -356,7 +395,7 @@ export const QUBO: DocTexts = {
       ],
     },
   },
-  'W-77': {
+  'W-78': {
     en: {
       goal: 'Does the QUBO model take more or less memory than the exact reference method? Each instance compares the model’s size with the working memory of the reference algorithm (`reference_algorithm`, DP).',
       parameters: [
@@ -414,7 +453,7 @@ export const QUBO: DocTexts = {
       ],
     },
   },
-  'W-78': {
+  'W-79': {
     en: {
       goal: 'What does each QUBO variant cost against each exact method, for what loss of quality?',
       parameters: [

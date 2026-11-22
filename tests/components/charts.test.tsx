@@ -153,7 +153,7 @@ describe('chart components (React renders the SVG)', () => {
     expect(count(html, 'fill="transparent"')).toBe(2); // enlarged hit targets
   });
 
-  it('ScatterChart: direct labels of coinciding points get distinct rows inside the plot (W-22)', () => {
+  it('ScatterChart: direct labels of coinciding points get distinct rows inside the plot (W-24)', () => {
     const html = renderToStaticMarkup(
       <ScatterChart
         points={['A', 'B', 'C'].map((label, i) => ({

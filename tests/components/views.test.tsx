@@ -53,9 +53,9 @@ const widgetIds = (html: string): string[] =>
 const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => `W-${from + i}`);
 
 describe('pages show their widgets for the active run (FR-05)', () => {
-  it('Overview: W-20 to W-26', () => {
+  it('Dataset: W-20 to W-28', () => {
     const html = render(<BenchmarkView />, [python]);
-    expect(widgetIds(html)).toEqual(range(20, 26));
+    expect(widgetIds(html).sort()).toEqual(range(20, 28));
     expect(html).toContain('44 / 100'); // QUBO optimal count
     expect(html).toContain('Summary consistent');
     expect(html).toMatch(/>100<\/span> instances/); // run facts in the header line
@@ -74,8 +74,8 @@ describe('pages show their widgets for the active run (FR-05)', () => {
     expect(html).not.toContain('algorithms shown.'); // nothing hidden: no selection note
   });
 
-  it('Algorithms: W-30 to W-36', () => {
-    expect(widgetIds(render(<AlgorithmsView />, [python]))).toEqual(range(30, 36));
+  it('Algorithms: W-30 to W-38', () => {
+    expect(widgetIds(render(<AlgorithmsView />, [python])).sort()).toEqual(range(30, 38));
   });
 
   it('Algorithm detail: W-40 to W-45, for the algorithm named in the query string', () => {
@@ -117,9 +117,9 @@ describe('pages show their widgets for the active run (FR-05)', () => {
     ); // selector, previous / next beside the facts
   });
 
-  it('Compare Algorithms: W-70 to W-78', () => {
+  it('Compare Algorithms: W-70 to W-79', () => {
     const html = render(<QuboView />, [python]);
-    expect(widgetIds(html)).toEqual(range(70, 78));
+    expect(widgetIds(html)).toEqual(range(70, 79));
     expect(html).toContain('Same gap on all 100 instances');
   });
 
@@ -283,8 +283,8 @@ describe('widget documentation', () => {
   const docLinks = (html: string) => [...html.matchAll(/href="\/docs#(W-\d\d)"/g)].map((m) => m[1]);
 
   it('every widget links to its entry from its info button', () => {
-    expect(docLinks(render(<BenchmarkView />, [python])).sort()).toEqual(range(20, 26));
-    expect(docLinks(render(<AlgorithmsView />, [python])).sort()).toEqual(range(30, 36));
+    expect(docLinks(render(<BenchmarkView />, [python])).sort()).toEqual(range(20, 28));
+    expect(docLinks(render(<AlgorithmsView />, [python])).sort()).toEqual(range(30, 38));
     expect(docLinks(render(<SimulationView />, [matlab]))).toEqual(['W-14', 'W-15']); // page order
   });
 
@@ -303,7 +303,7 @@ describe('widget documentation', () => {
 
   it('each entry has goal, parameters, representation and a link back to its widget; scaffolds say so', () => {
     const html = render(<DocsView />, []);
-    for (const id of ['W-23', 'W-25']) {
+    for (const id of ['W-25', 'W-27']) {
       expect(html).toContain(`id="${id}"`);
       expect(html).toContain(`href="/dataset#${id}-title"`);
     }
@@ -332,10 +332,10 @@ describe('widget card', () => {
   it('header: title and id on the left, info button and one actions button on the right', () => {
     const html = render(<BenchmarkView />, [python]);
     expect(html).toMatch(
-      /<h2 id="W-23-title"[^>]*><span[^>]*>Ranking by median time<\/span><span[^>]*>W-23<\/span><\/h2>/,
+      /<h2 id="W-25-title"[^>]*><span[^>]*>Ranking by median time<\/span><span[^>]*>W-25<\/span><\/h2>/,
     );
-    expect(html).toContain('href="/docs#W-23"'); // info button (the next/link mock drops aria-label)
-    expect(html).toContain('aria-label="Actions for W-23" title="Actions for W-23" aria-expanded="false"');
+    expect(html).toContain('href="/docs#W-25"'); // info button (the next/link mock drops aria-label)
+    expect(html).toContain('aria-label="Actions for W-25" title="Actions for W-25" aria-expanded="false"');
     expect(html).not.toContain('>SVG<'); // exports live in the closed menu
     expect(html).toContain('class="widget-body');
   });
@@ -353,7 +353,7 @@ describe('family chips', () => {
   it('shows instance families as UC / WC / SC chips with the full name as tooltip', () => {
     const html = render(<InstancesView />, [python]);
     expect(html).toMatch(/<span data-chip="" title="Strongly correlated"[^>]*>SC<\/span>/);
-    expect(render(<BenchmarkView />, [python])).toContain('>WC</text>'); // W-24 axis chip
+    expect(render(<BenchmarkView />, [python])).toContain('>WC</text>'); // W-26 axis chip
   });
 });
 

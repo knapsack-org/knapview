@@ -264,53 +264,71 @@ export function W64TimeBreakdown({ run, ids }: Many) {
   );
 }
 
-/** W-75 — search effort: tabu iterations and move evaluations. */
-export function W65SearchEffort({ run, ids }: Many) {
+/** Box plots of one per-instance count of each variant (W-75, W-76). */
+const countGroups = (run: Run, ids: string[], of: (r: ReturnType<typeof rows>[number]) => number | null) =>
+  ids.map((id) => ({
+    key: id,
+    ...algoGroupLabel(id),
+    color: algoColor(id),
+    values: finite(rows(run, id).map(of)),
+  }));
+
+/** W-75 — tabu iterations per instance. */
+export function W75TabuIterations({ run, ids }: Many) {
   const { t, f, noData, statLabels } = useLabels();
-  const group = (of: (id: string) => (number | null)[]) =>
-    ids.map((id) => ({ key: id, ...algoGroupLabel(id), color: algoColor(id), values: finite(of(id)) }));
   return (
     <WidgetCard
       id="W-75"
       title={t('w75.title')}
       logToggle
       data={{
-        columns: [
-          t('col.instance'),
-          ...ids.flatMap((id) => [`${id} ${t('w75.iterations')}`, `${id} ${t('col.operations')}`]),
-        ],
+        columns: [t('col.instance'), ...ids.map((id) => `${id} ${t('w75.title')}`)],
         rows: run.instances.map((i) => [
           i.id,
-          ...ids.flatMap((id) => [
-            detailNum(i.results[id]?.details ?? {}, 'iterations'),
-            i.results[id]?.cost.operations ?? null,
-          ]),
+          ...ids.map((id) => detailNum(i.results[id]?.details ?? {}, 'iterations')),
         ]),
       }}
     >
       {({ log }) => (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <BoxPlot
-            groups={group((id) => rows(run, id).map((r) => detailNum(r.res.details, 'iterations')))}
-            log={log}
-            axisLabel={t('w75.iterations')}
-            format={(v) => f.int(v)}
-            height={260}
-            ariaLabel={t('w75.iterations')}
-            noData={noData}
-            statLabels={statLabels}
-          />
-          <BoxPlot
-            groups={group((id) => rows(run, id).map((r) => r.res.cost.operations))}
-            log={log}
-            axisLabel={t('col.operations')}
-            format={(v) => f.int(v)}
-            height={260}
-            ariaLabel={t('col.operations')}
-            noData={noData}
-            statLabels={statLabels}
-          />
-        </div>
+        <BoxPlot
+          groups={countGroups(run, ids, (r) => detailNum(r.res.details, 'iterations'))}
+          log={log}
+          axisLabel={t('w75.title')}
+          format={(v) => f.int(v)}
+          height={260}
+          ariaLabel={t('w75.title')}
+          noData={noData}
+          statLabels={statLabels}
+        />
+      )}
+    </WidgetCard>
+  );
+}
+
+/** W-76 — operations (move evaluations) per instance. */
+export function W76Operations({ run, ids }: Many) {
+  const { t, f, noData, statLabels } = useLabels();
+  return (
+    <WidgetCard
+      id="W-76"
+      title={t('w76.title')}
+      logToggle
+      data={{
+        columns: [t('col.instance'), ...ids.map((id) => `${id} ${t('col.operations')}`)],
+        rows: run.instances.map((i) => [i.id, ...ids.map((id) => i.results[id]?.cost.operations ?? null)]),
+      }}
+    >
+      {({ log }) => (
+        <BoxPlot
+          groups={countGroups(run, ids, (r) => r.res.cost.operations)}
+          log={log}
+          axisLabel={t('col.operations')}
+          format={(v) => f.int(v)}
+          height={260}
+          ariaLabel={t('col.operations')}
+          noData={noData}
+          statLabels={statLabels}
+        />
       )}
     </WidgetCard>
   );
@@ -330,19 +348,19 @@ function feasibility(run: Run, id: string) {
   return out;
 }
 
-/** W-76 — feasibility of the raw QUBO solution. */
+/** W-77 — feasibility of the raw QUBO solution. */
 export function W66Feasibility({ run, ids }: Many) {
   const { t, f, noData } = useLabels();
   const series = [
-    { key: 'direct', label: t('w76.direct'), color: FEASIBILITY[0] },
-    { key: 'repaired', label: t('w76.repaired'), color: FEASIBILITY[1] },
+    { key: 'direct', label: t('w77.direct'), color: FEASIBILITY[0] },
+    { key: 'repaired', label: t('w77.repaired'), color: FEASIBILITY[1] },
     { key: 'infeasible', label: t('status.infeasible'), color: FEASIBILITY[2] },
   ];
   const data = Object.fromEntries(ids.map((id) => [id, feasibility(run, id)]));
   return (
     <WidgetCard
-      id="W-76"
-      title={t('w76.title')}
+      id="W-77"
+      title={t('w77.title')}
       data={{
         columns: [t('col.algorithm'), ...series.map((s) => s.label)],
         rows: ids.map((id) => [id, data[id].direct, data[id].repaired, data[id].infeasible]),
@@ -356,14 +374,14 @@ export function W66Feasibility({ run, ids }: Many) {
         horizontal
         axisLabel={t('axis.instances')}
         format={(v) => f.int(v)}
-        ariaLabel={t('w76.title')}
+        ariaLabel={t('w77.title')}
         noData={noData}
       />
     </WidgetCard>
   );
 }
 
-/** W-77 — memory of the QUBO model against the working memory of the reference algorithm. */
+/** W-78 — memory of the QUBO model against the working memory of the reference algorithm. */
 export function W67Memory({ run, ids }: Many) {
   const { t, f, noData } = useLabels();
   const ref = run.reference_algorithm;
@@ -371,9 +389,9 @@ export function W67Memory({ run, ids }: Many) {
     run.instances.find((i) => i.id === id)?.results[ref]?.cost.working_memory_bytes ?? null;
   return (
     <WidgetCard
-      id="W-77"
-      title={<ChipText template={t('w77.title')} algos={{ ref }} />}
-      subtitle={t('w77.subtitle')}
+      id="W-78"
+      title={<ChipText template={t('w78.title')} algos={{ ref }} />}
+      subtitle={t('w78.subtitle')}
       logToggle
       data={{
         columns: [t('col.instance'), `${ref} (B)`, ...ids.map((id) => `${id} (B)`)],
@@ -395,19 +413,19 @@ export function W67Memory({ run, ids }: Many) {
               tip: [
                 `${t('col.instance')} ${r.inst.id} · ${algoShort(id)}`,
                 `${ref}: ${f.bytes(refMem(r.inst.id))}`,
-                `${t('w77.model')}: ${f.bytes(detailNum(r.res.details, 'model_memory_bytes'))}`,
+                `${t('w78.model')}: ${f.bytes(detailNum(r.res.details, 'model_memory_bytes'))}`,
               ],
             })),
           )}
-          xLabel={t('w77.refMemory', { ref: algoShort(ref) })}
-          yLabel={t('w77.model')}
+          xLabel={t('w78.refMemory', { ref: algoShort(ref) })}
+          yLabel={t('w78.model')}
           xLog={log}
           yLog={log}
           xFormat={f.bytes}
           yFormat={f.bytes}
           diagonal
           legend={ids.length > 1 ? ids.map((id) => algoLegendItem(id, '', { shape: 'circle' })) : undefined}
-          ariaLabel={t('w77.title', { ref: algoShort(ref) })}
+          ariaLabel={t('w78.title', { ref: algoShort(ref) })}
           noData={noData}
         />
       )}
@@ -425,7 +443,7 @@ interface VsExact {
   ratio: number | null;
 }
 
-/** W-78 — each QUBO variant against each exact method. */
+/** W-79 — each QUBO variant against each exact method. */
 export function W68VsExact({ run, ids }: Many) {
   const { t, f } = useLabels();
   const data: VsExact[] = ids.flatMap((variant) =>
@@ -442,11 +460,11 @@ export function W68VsExact({ run, ids }: Many) {
   const columns: Column<VsExact>[] = [
     {
       key: 'variant',
-      header: t('w78.variant'),
+      header: t('w79.variant'),
       value: (r) => r.variant,
       cell: (r) => <AlgoChip id={r.variant} />,
     },
-    { key: 'exact', header: t('w78.exact'), value: (r) => r.exact, cell: (r) => <AlgoChip id={r.exact} /> },
+    { key: 'exact', header: t('w79.exact'), value: (r) => r.exact, cell: (r) => <AlgoChip id={r.exact} /> },
     {
       key: 'gap',
       header: t('col.meanGap'),
@@ -463,21 +481,21 @@ export function W68VsExact({ run, ids }: Many) {
     },
     {
       key: 'vt',
-      header: t('w78.variantTime'),
+      header: t('w79.variantTime'),
       align: 'right',
       value: (r) => r.variantTime,
       cell: (r) => f.dur(r.variantTime),
     },
     {
       key: 'et',
-      header: t('w78.exactTime'),
+      header: t('w79.exactTime'),
       align: 'right',
       value: (r) => r.exactTime,
       cell: (r) => f.dur(r.exactTime),
     },
     {
       key: 'ratio',
-      header: t('w78.ratio'),
+      header: t('w79.ratio'),
       align: 'right',
       value: (r) => r.ratio,
       cell: (r) => f.ratio(r.ratio),
@@ -485,10 +503,10 @@ export function W68VsExact({ run, ids }: Many) {
   ];
   return (
     <WidgetCard
-      id="W-78"
+      id="W-79"
       kind="table"
-      title={t('w78.title')}
-      subtitle={t('w78.subtitle')}
+      title={t('w79.title')}
+      subtitle={t('w79.subtitle')}
       data={tableData(columns, data)}
     >
       <DataTable
@@ -557,7 +575,10 @@ function Loaded({ run }: { run: Run }) {
         <W64TimeBreakdown run={run} ids={ids} />
         <W66Feasibility run={run} ids={ids} />
       </Grid>
-      <W65SearchEffort run={run} ids={ids} />
+      <Grid>
+        <W75TabuIterations run={run} ids={ids} />
+        <W76Operations run={run} ids={ids} />
+      </Grid>
       <W68VsExact run={run} ids={ids} />
     </div>
   );

@@ -263,9 +263,9 @@ export const INSTANCE: DocTexts = {
         },
       ],
       representation: [
-        'Same chart as the ranking W-23, for one instance instead of the median.',
+        'Same chart as the ranking W-25, for one instance instead of the median.',
         'Log scale because the times differ by orders of magnitude on one instance: on instance 96 under Octave, DP takes 6.5 ms and branch and bound 14.2 s.',
-        'Comparing this chart with W-23 shows whether the instance is typical: on instance 96 under Octave branch and bound moves from third place to last.',
+        'Comparing this chart with W-25 shows whether the instance is typical: on instance 96 under Octave branch and bound moves from third place to last.',
       ],
     },
     fr: {
@@ -288,9 +288,9 @@ export const INSTANCE: DocTexts = {
         },
       ],
       representation: [
-        'Même graphique que le classement W-23, pour une instance au lieu de la médiane.',
+        'Même graphique que le classement W-25, pour une instance au lieu de la médiane.',
         'Échelle log car les temps diffèrent de plusieurs ordres de grandeur sur une même instance : sur l’instance 96 sous Octave, DP met 6,5 ms et le branch and bound 14,2 s.',
-        'Comparer ce graphique à W-23 montre si l’instance est typique : sur l’instance 96 sous Octave, le branch and bound passe de la troisième place à la dernière.',
+        'Comparer ce graphique à W-25 montre si l’instance est typique : sur l’instance 96 sous Octave, le branch and bound passe de la troisième place à la dernière.',
       ],
     },
   },

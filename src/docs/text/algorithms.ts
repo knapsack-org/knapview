@@ -108,7 +108,7 @@ export const ALGORITHMS: DocTexts = {
   },
   'W-32': {
     en: {
-      goal: 'How far from the optimum are the solutions, instance by instance? The mean gap of W-22 hides whether an algorithm is a little off everywhere or far off on a few instances.',
+      goal: 'How far from the optimum are the solutions, instance by instance? The mean gap of W-24 hides whether an algorithm is a little off everywhere or far off on a few instances.',
       parameters: [
         {
           name: 'Chart type',
@@ -139,7 +139,7 @@ export const ALGORITHMS: DocTexts = {
       ],
     },
     fr: {
-      goal: 'À quelle distance de l’optimum sont les solutions, instance par instance ? L’écart moyen de W-22 ne dit pas si un algorithme se trompe un peu partout ou beaucoup sur quelques instances.',
+      goal: 'À quelle distance de l’optimum sont les solutions, instance par instance ? L’écart moyen de W-24 ne dit pas si un algorithme se trompe un peu partout ou beaucoup sur quelques instances.',
       parameters: [
         {
           name: 'Type de graphique',
@@ -223,12 +223,63 @@ export const ALGORITHMS: DocTexts = {
   },
   'W-34': {
     en: {
-      goal: 'Does an algorithm do better or worse on some families of instances? Overall figures mix three families that behave very differently.',
+      goal: 'Does an algorithm do better or worse on some families of instances? Overall figures mix three families that behave very differently; this widget shows the quality side.',
       parameters: [
+        { name: 'Chart type', value: 'Grouped bar chart.' },
         {
-          name: 'Chart type',
-          value: 'Two grouped bar charts side by side: mean gap (left) and mean wall time (right).',
+          name: 'Groups',
+          value: 'One group per family (UC, WC, SC), one bar per algorithm inside each group.',
         },
+        {
+          name: 'Bar height',
+          value: 'Mean over the instances of the family of `gap_percent`, recomputed from `instances[]`.',
+        },
+        { name: 'Axis', value: 'Linear from 0.' },
+        { name: 'Colour', value: 'Algorithm colours, with a legend.' },
+        {
+          name: 'Data and exports',
+          value:
+            'Actions menu → Data table: family, algorithm, mean gap. Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots).',
+        },
+      ],
+      representation: [
+        'Gap and time have different units, so each has its own widget (W-35 for time) rather than a dual axis, which would invite comparing bar heights that mean nothing together.',
+        'Grouping by family puts the bars to compare (the algorithms on one family) next to each other.',
+        'Reading: the QUBO mean gap grows from 0.10 % (UC) to 1.09 % (WC) and 1.91 % (SC).',
+      ],
+    },
+    fr: {
+      goal: 'Un algorithme fait-il mieux ou moins bien sur certaines familles d’instances ? Les chiffres globaux mélangent trois familles au comportement très différent ; ce widget montre le côté qualité.',
+      parameters: [
+        { name: 'Type de graphique', value: 'Diagramme en barres groupées.' },
+        {
+          name: 'Groupes',
+          value: 'Un groupe par famille (UC, WC, SC), une barre par algorithme dans chaque groupe.',
+        },
+        {
+          name: 'Hauteur des barres',
+          value: 'Moyenne sur les instances de la famille de `gap_percent`, recalculée depuis `instances[]`.',
+        },
+        { name: 'Axe', value: 'Linéaire depuis 0.' },
+        { name: 'Couleur', value: 'Couleurs des algorithmes, avec une légende.' },
+        {
+          name: 'Données et exports',
+          value:
+            'Menu d’actions → Tableau des données : famille, algorithme, écart moyen. Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots).',
+        },
+      ],
+      representation: [
+        'L’écart et le temps ont des unités différentes : chacun a son widget (W-35 pour le temps) plutôt qu’un double axe, qui pousserait à comparer des hauteurs de barres sans rapport.',
+        'Le groupement par famille place côte à côte les barres à comparer (les algorithmes sur une famille).',
+        'Lecture : l’écart moyen QUBO passe de 0,10 % (UC) à 1,09 % (WC) et 1,91 % (SC).',
+      ],
+    },
+  },
+  'W-35': {
+    en: {
+      goal: 'Does an algorithm get slower on some families of instances? This widget shows the time side of W-34.',
+      parameters: [
+        { name: 'Chart type', value: 'Grouped bar chart.' },
         {
           name: 'Groups',
           value: 'One group per family (UC, WC, SC), one bar per algorithm inside each group.',
@@ -236,35 +287,26 @@ export const ALGORITHMS: DocTexts = {
         {
           name: 'Bar height',
           value:
-            'Mean over the instances of the family of `gap_percent` (left) and of `cost.wall_time_s` (right), recomputed from `instances[]`.',
+            'Mean over the instances of the family of `cost.wall_time_s`, recomputed from `instances[]`.',
         },
-        {
-          name: 'Axes',
-          value:
-            'Gap linear from 0; time log by default, linear from the Scale menu (applies to the time chart only).',
-        },
+        { name: 'Axis', value: 'Log by default, linear from the Scale menu.' },
         { name: 'Colour', value: 'Algorithm colours, with a legend.' },
         {
           name: 'Data and exports',
           value:
-            'Actions menu → Data table: family, algorithm, mean gap, mean time (s). Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots); one image or LaTeX chart file per chart.',
+            'Actions menu → Data table: family, algorithm, mean time (s). Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots).',
         },
       ],
       representation: [
-        'Two measures with different units get one chart each rather than a dual axis, which would invite comparing bar heights that mean nothing together.',
-        'Grouping by family puts the bars to compare (the algorithms on one family) next to each other.',
-        'Reading: the QUBO mean gap grows from 0.10 % (UC) to 1.09 % (WC) and 1.91 % (SC). In time, branch and bound is the family-sensitive method: in the Octave run its mean is 5.9 ms on UC and 0.72 s on SC, pulled up by instance 96.',
+        'Log scale because the means span orders of magnitude between algorithms.',
+        'Reading: branch and bound is the family-sensitive method: in the Octave run its mean is 5.9 ms on UC and 0.72 s on SC, pulled up by instance 96.',
         'Means, not medians, so that a single very slow instance shows up here; the medians are in W-33.',
       ],
     },
     fr: {
-      goal: 'Un algorithme fait-il mieux ou moins bien sur certaines familles d’instances ? Les chiffres globaux mélangent trois familles au comportement très différent.',
+      goal: 'Un algorithme devient-il plus lent sur certaines familles d’instances ? Ce widget montre le côté temps de W-34.',
       parameters: [
-        {
-          name: 'Type de graphique',
-          value:
-            'Deux diagrammes en barres groupées côte à côte : écart moyen (à gauche) et temps moyen (à droite).',
-        },
+        { name: 'Type de graphique', value: 'Diagramme en barres groupées.' },
         {
           name: 'Groupes',
           value: 'Un groupe par famille (UC, WC, SC), une barre par algorithme dans chaque groupe.',
@@ -272,29 +314,24 @@ export const ALGORITHMS: DocTexts = {
         {
           name: 'Hauteur des barres',
           value:
-            'Moyenne sur les instances de la famille de `gap_percent` (gauche) et de `cost.wall_time_s` (droite), recalculée depuis `instances[]`.',
+            'Moyenne sur les instances de la famille de `cost.wall_time_s`, recalculée depuis `instances[]`.',
         },
-        {
-          name: 'Axes',
-          value:
-            'Écart linéaire depuis 0 ; temps en log par défaut, linéaire depuis le menu Échelle (pour le graphique des temps seulement).',
-        },
+        { name: 'Axe', value: 'Log par défaut, linéaire depuis le menu Échelle.' },
         { name: 'Couleur', value: 'Couleurs des algorithmes, avec une légende.' },
         {
           name: 'Données et exports',
           value:
-            'Menu d’actions → Tableau des données : famille, algorithme, écart moyen, temps moyen (s). Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots) ; un fichier image ou graphique LaTeX par graphique.',
+            'Menu d’actions → Tableau des données : famille, algorithme, temps moyen (s). Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots).',
         },
       ],
       representation: [
-        'Deux mesures d’unités différentes ont chacune leur graphique plutôt qu’un double axe, qui pousserait à comparer des hauteurs de barres sans rapport.',
-        'Le groupement par famille place côte à côte les barres à comparer (les algorithmes sur une famille).',
-        'Lecture : l’écart moyen QUBO passe de 0,10 % (UC) à 1,09 % (WC) et 1,91 % (SC). En temps, le branch and bound est la méthode sensible à la famille : dans le run Octave, sa moyenne est de 5,9 ms sur UC et 0,72 s sur SC, tirée par l’instance 96.',
+        'Échelle log car les moyennes couvrent plusieurs ordres de grandeur d’un algorithme à l’autre.',
+        'Lecture : le branch and bound est la méthode sensible à la famille : dans le run Octave, sa moyenne est de 5,9 ms sur UC et 0,72 s sur SC, tirée par l’instance 96.',
         'Des moyennes, pas des médianes, pour qu’une seule instance très lente apparaisse ici ; les médianes sont dans W-33.',
       ],
     },
   },
-  'W-35': {
+  'W-36': {
     en: {
       goal: 'How does each algorithm’s time grow with the number of items? This is the scaling behaviour that decides which method stays usable on larger instances.',
       parameters: [
@@ -357,16 +394,52 @@ export const ALGORITHMS: DocTexts = {
       ],
     },
   },
-  'W-36': {
+  'W-37': {
     en: {
-      goal: 'How much memory does each algorithm use, and how much work does it count? These are secondary measures, shown below the quality and time widgets.',
+      goal: 'How much memory does each algorithm use? A secondary measure, shown below the quality and time widgets.',
       parameters: [
-        { name: 'Layout', value: 'Chart and table side by side, stacked on narrow screens.' },
         {
           name: 'Chart',
           value:
             'Horizontal bars of `median_working_memory_bytes` per algorithm, log scale by default, linear from the Scale menu.',
         },
+        {
+          name: 'Data and exports',
+          value:
+            'Actions menu → Data table: algorithm, median memory. Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots).',
+        },
+      ],
+      representation: [
+        'Memory has one unit for every algorithm, so a bar chart compares them directly.',
+        'Log scale: in the Python reference run the medians go from 928 B (ILP) to 175 kB (DP, whose table grows with n × capacity).',
+        'Last on the page because the study questions are quality and time; these figures explain the cost, they do not rank the methods.',
+      ],
+    },
+    fr: {
+      goal: 'Combien de mémoire chaque algorithme utilise-t-il ? Une mesure secondaire, affichée sous les widgets de qualité et de temps.',
+      parameters: [
+        {
+          name: 'Graphique',
+          value:
+            'Barres horizontales de `median_working_memory_bytes` par algorithme, échelle log par défaut, linéaire depuis le menu Échelle.',
+        },
+        {
+          name: 'Données et exports',
+          value:
+            'Menu d’actions → Tableau des données : algorithme, mémoire médiane. Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots).',
+        },
+      ],
+      representation: [
+        'La mémoire a la même unité pour tous les algorithmes : un diagramme en barres les compare directement.',
+        'Échelle log : dans le run Python de référence, les médianes vont de 928 o (ILP) à 175 ko (DP, dont la table croît avec n × capacité).',
+        'En dernier sur la page car les questions de l’étude sont la qualité et le temps ; ces chiffres expliquent le coût, ils ne classent pas les méthodes.',
+      ],
+    },
+  },
+  'W-38': {
+    en: {
+      goal: 'How much work does each algorithm count? A secondary measure, next to the memory in W-37.',
+      parameters: [
         {
           name: 'Table',
           value:
@@ -375,27 +448,17 @@ export const ALGORITHMS: DocTexts = {
         {
           name: 'Data and exports',
           value:
-            'Actions menu → Data table: algorithm, median memory, mean and max operations, unit. Export: CSV, Excel, LaTeX table, SVG, PNG, LaTeX chart (pgfplots).',
+            'Actions menu → Data table: algorithm, mean and max operations, unit. Export: CSV, Excel, LaTeX table.',
         },
       ],
       representation: [
-        'Memory has one unit for every algorithm, so it gets a bar chart; operations do not (DP counts table cells, BnB and ILP nodes, QUBO move evaluations), so they get a table and no common axis.',
-        'Log scale for memory: in the Python reference run the medians go from 928 B (ILP) to 175 kB (DP, whose table grows with n × capacity).',
-        'Last on the page because the study questions are quality and time; these figures explain the cost, they do not rank the methods.',
+        'Operations do not share a unit (DP counts table cells, BnB and ILP nodes, QUBO move evaluations), so they get a table and no common axis.',
+        'Last on the page because these figures explain the cost, they do not rank the methods.',
       ],
     },
     fr: {
-      goal: 'Combien de mémoire chaque algorithme utilise-t-il, et combien de travail compte-t-il ? Ce sont des mesures secondaires, affichées sous les widgets de qualité et de temps.',
+      goal: 'Combien de travail chaque algorithme compte-t-il ? Une mesure secondaire, à côté de la mémoire de W-37.',
       parameters: [
-        {
-          name: 'Disposition',
-          value: 'Graphique et tableau côte à côte, empilés sur écran étroit.',
-        },
-        {
-          name: 'Graphique',
-          value:
-            'Barres horizontales de `median_working_memory_bytes` par algorithme, échelle log par défaut, linéaire depuis le menu Échelle.',
-        },
         {
           name: 'Tableau',
           value:
@@ -404,13 +467,12 @@ export const ALGORITHMS: DocTexts = {
         {
           name: 'Données et exports',
           value:
-            'Menu d’actions → Tableau des données : algorithme, mémoire médiane, opérations moyennes et max, unité. Export : CSV, Excel, tableau LaTeX, SVG, PNG, graphique LaTeX (pgfplots).',
+            'Menu d’actions → Tableau des données : algorithme, opérations moyennes et max, unité. Export : CSV, Excel, tableau LaTeX.',
         },
       ],
       representation: [
-        'La mémoire a la même unité pour tous les algorithmes : elle a un diagramme en barres ; pas les opérations (DP compte des cellules de table, BnB et ILP des nœuds, QUBO des évaluations de mouvement) : elles ont un tableau et pas d’axe commun.',
-        'Échelle log pour la mémoire : dans le run Python de référence, les médianes vont de 928 o (ILP) à 175 ko (DP, dont la table croît avec n × capacité).',
-        'En dernier sur la page car les questions de l’étude sont la qualité et le temps ; ces chiffres expliquent le coût, ils ne classent pas les méthodes.',
+        'Les opérations n’ont pas d’unité commune (DP compte des cellules de table, BnB et ILP des nœuds, QUBO des évaluations de mouvement) : elles ont un tableau et pas d’axe commun.',
+        'En dernier sur la page car ces chiffres expliquent le coût, ils ne classent pas les méthodes.',
       ],
     },
   },

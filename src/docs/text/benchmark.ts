@@ -76,47 +76,95 @@ export const BENCHMARK: DocTexts = {
   },
   'W-21': {
     en: {
-      goal: 'On which machine and with which settings was the run made? Times and some results depend on them, so they are needed to interpret or reproduce the run.',
+      goal: 'On which machine and with which software was the run made? Times depend on it, so it is needed to interpret or reproduce the run.',
       parameters: [
         {
-          name: 'Environment',
+          name: 'Content',
           value:
-            '`environment`: interpreter and version, computer, ILP solver, whether process memory could be measured; Python runs add `numpy` and `scipy`.',
-        },
-        {
-          name: 'Parameters',
-          value:
-            '`parameters`: seed, instance generator settings, and one block per algorithm (every block has `repeats`). Algorithm blocks are titled with the algorithm chip; nested groups such as `tabu` are indented.',
+            '`environment`: interpreter and version, computer, ILP solver, whether process memory could be measured; Python runs add `numpy` and `scipy`. Nested groups are collapsed.',
         },
       ],
       representation: [
         'A definition table (name → value) is the plain form for configuration: there is nothing to compare, only values to look up.',
-        'The ILP solver line matters when reading results: the reference runs use GLPK under Octave and HiGHS under Python, which explains why ILP returns other optimal item sets on 30 instances (see W-81).',
-        'Algorithm blocks carry their chip so a setting is tied to its algorithm by colour, as everywhere else.',
+        'The ILP solver line matters when reading results: the reference runs use GLPK under Octave and HiGHS under Python, which explains why ILP returns other optimal item sets on 30 instances.',
       ],
     },
     fr: {
-      goal: 'Sur quelle machine et avec quels réglages le run a-t-il été fait ? Les temps et certains résultats en dépendent : il faut les connaître pour interpréter ou reproduire le run.',
+      goal: 'Sur quelle machine et avec quels logiciels le run a-t-il été fait ? Les temps en dépendent : il faut les connaître pour interpréter ou reproduire le run.',
       parameters: [
         {
-          name: 'Environnement',
+          name: 'Contenu',
           value:
-            '`environment` : interpréteur et version, ordinateur, solveur ILP, mesure possible de la mémoire du processus ; les runs Python ajoutent `numpy` et `scipy`.',
-        },
-        {
-          name: 'Paramètres',
-          value:
-            '`parameters` : graine, réglages du générateur d’instances et un bloc par algorithme (chaque bloc a `repeats`). Les blocs d’algorithme ont pour titre la puce de l’algorithme ; les groupes imbriqués comme `tabu` sont indentés.',
+            '`environment` : interpréteur et version, ordinateur, solveur ILP, mesure possible de la mémoire du processus ; les runs Python ajoutent `numpy` et `scipy`. Les groupes imbriqués sont repliés.',
         },
       ],
       representation: [
         'Un tableau de définitions (nom → valeur) est la forme simple pour une configuration : rien à comparer, seulement des valeurs à consulter.',
-        'La ligne du solveur ILP compte pour lire les résultats : les runs de référence utilisent GLPK sous Octave et HiGHS sous Python, ce qui explique que l’ILP rende d’autres ensembles d’objets optimaux sur 30 instances (voir W-81).',
-        'Les blocs d’algorithme portent leur puce : un réglage est rattaché à son algorithme par la couleur, comme partout ailleurs.',
+        'La ligne du solveur ILP compte pour lire les résultats : les runs de référence utilisent GLPK sous Octave et HiGHS sous Python, ce qui explique que l’ILP rende d’autres ensembles d’objets optimaux sur 30 instances.',
       ],
     },
   },
   'W-22': {
+    en: {
+      goal: 'Which instances did the run solve? The generator settings, with the seed, define the instance set: the same values give the same instances in both environments.',
+      parameters: [
+        {
+          name: 'Content',
+          value:
+            '`instance_config`: `seed`, `count`, `min_items`, `max_items`, `max_coefficient` and `capacity_ratio`.',
+        },
+      ],
+      representation: [
+        'A definition table is enough: six values to look up, nothing to compare.',
+        'Kept apart from the algorithm settings (W-23) because it describes the data, not the methods; the instance charts of W-26 to W-28 and the Instances pages read against it.',
+      ],
+    },
+    fr: {
+      goal: 'Quelles instances le run a-t-il résolues ? Les réglages du générateur, avec la graine, définissent le jeu d’instances : les mêmes valeurs donnent les mêmes instances dans les deux environnements.',
+      parameters: [
+        {
+          name: 'Contenu',
+          value:
+            '`instance_config` : `seed`, `count`, `min_items`, `max_items`, `max_coefficient` et `capacity_ratio`.',
+        },
+      ],
+      representation: [
+        'Un tableau de définitions suffit : six valeurs à consulter, rien à comparer.',
+        'Séparé des réglages des algorithmes (W-23) car il décrit les données, pas les méthodes ; les graphiques d’instances de W-26 à W-28 et les pages Instances se lisent avec lui.',
+      ],
+    },
+  },
+  'W-23': {
+    en: {
+      goal: 'With which settings did each algorithm run? Repeats, node limits, tabu or annealing settings change both times and results.',
+      parameters: [
+        {
+          name: 'Content',
+          value:
+            '`parameters` without the seed and the instance settings: the algorithm list, one block per algorithm (every block has `repeats`) and `timing`. Algorithm blocks are titled with the algorithm chip; nested groups are collapsed.',
+        },
+      ],
+      representation: [
+        'A definition table is the plain form for settings: there is nothing to compare, only values to look up.',
+        'Algorithm blocks carry their chip so a setting is tied to its algorithm by colour, as everywhere else.',
+      ],
+    },
+    fr: {
+      goal: 'Avec quels réglages chaque algorithme a-t-il tourné ? Les répétitions, les limites de nœuds, les réglages du tabou ou du recuit changent les temps comme les résultats.',
+      parameters: [
+        {
+          name: 'Contenu',
+          value:
+            '`parameters` sans la graine et les réglages des instances : la liste des algorithmes, un bloc par algorithme (chaque bloc a `repeats`) et `timing`. Les blocs d’algorithme ont pour titre la puce de l’algorithme ; les groupes imbriqués sont repliés.',
+        },
+      ],
+      representation: [
+        'Un tableau de définitions est la forme simple pour des réglages : rien à comparer, seulement des valeurs à consulter.',
+        'Les blocs d’algorithme portent leur puce : un réglage est rattaché à son algorithme par la couleur, comme partout ailleurs.',
+      ],
+    },
+  },
+  'W-24': {
     en: {
       goal: 'What does each algorithm trade between solution quality and speed? This is the headline chart of the run: the best algorithms sit in the bottom-left corner.',
       parameters: [
@@ -174,7 +222,7 @@ export const BENCHMARK: DocTexts = {
       ],
     },
   },
-  'W-23': {
+  'W-25': {
     en: {
       goal: 'Which algorithm is fastest on a typical instance of this run, and by how much? The algorithms are ordered from fastest to slowest by their median wall time over all instances.',
       parameters: [
@@ -260,7 +308,7 @@ export const BENCHMARK: DocTexts = {
       ],
     },
   },
-  'W-24': {
+  'W-26': {
     en: {
       goal: 'How are the instances split between the three generator families? Results differ a lot by family, so the split tells how much each family weighs in every overall figure.',
       parameters: [
@@ -316,7 +364,7 @@ export const BENCHMARK: DocTexts = {
       ],
     },
   },
-  'W-25': {
+  'W-27': {
     en: {
       goal: 'Which instance sizes does the run cover? The histogram shows how the number of items n is spread over the instances, so every other result can be read knowing the sizes behind it. The generator grows n linearly from `min_items` to `max_items`, so the expected profile is flat.',
       parameters: [
@@ -341,7 +389,7 @@ export const BENCHMARK: DocTexts = {
         'One numeric variable over many observations (100 instances) is a histogram: it shows the shape of the distribution (flat, skewed, gaps) at a glance. One bar per instance would be 100 thin bars; a box plot would hide the flat shape.',
         'Linear axes: n spans a narrow range and counts start at zero, so bar heights compare directly.',
         'Reading: with the default parameters every bin holds 12 or 13 instances (10 in the last, which is cut at 48), which confirms the linear growth of n. A missing bar would show sizes the run does not cover.',
-        'The split by family is in W-24 and the weight/capacity check in W-26, so this chart stays one-dimensional.',
+        'The split by family is in W-26 and the weight/capacity check in W-28, so this chart stays one-dimensional.',
       ],
     },
     fr: {
@@ -374,11 +422,11 @@ export const BENCHMARK: DocTexts = {
         'Une variable numérique sur de nombreuses observations (100 instances) : un histogramme. Il montre d’un coup d’œil la forme de la distribution (plate, asymétrique, trous). Une barre par instance ferait 100 barres fines ; une boîte à moustaches cacherait la forme plate.',
         'Axes linéaires : n varie sur une plage étroite et les effectifs partent de zéro, donc les hauteurs se comparent directement.',
         'Lecture : avec les paramètres par défaut, chaque classe contient 12 ou 13 instances (10 dans la dernière, coupée à 48), ce qui confirme la croissance linéaire de n. Une barre manquante signalerait des tailles non couvertes.',
-        'La répartition par famille est dans W-24 et le contrôle poids/capacité dans W-26 : ce graphique reste à une dimension.',
+        'La répartition par famille est dans W-26 et le contrôle poids/capacité dans W-28 : ce graphique reste à une dimension.',
       ],
     },
   },
-  'W-26': {
+  'W-28': {
     en: {
       goal: 'Is every instance a real knapsack problem? If the items’ total weight fits in the capacity, the answer is “take everything” and the instance says nothing about the algorithms. The chart puts each instance against that limit.',
       parameters: [
