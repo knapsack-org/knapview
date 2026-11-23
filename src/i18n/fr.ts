@@ -78,7 +78,6 @@ export const fr: Record<Key, string> = {
   'page.active.intro': 'Quel jeu de données les pages d’analyse utilisent-elles, et sur quelles instances ?',
   'page.active.hint':
     'W-14 montre le jeu de données actif comme W-11 montre un nouveau run : les réglages des instances, l’environnement utilisé par les pages d’analyse et les algorithmes qu’elles affichent. W-22 donne les tailles des instances.',
-  'w14.notLoaded': 'Aucun jeu de données chargé',
   'w14.envHint':
     'Les pages d’analyse utilisent l’environnement choisi. Chargez un run de l’autre sur la page Choisir pour changer ou comparer.',
   'cfg.env.file': 'Fichier',
@@ -285,6 +284,8 @@ export const fr: Record<Key, string> = {
   'page.compare.hint':
     "Vérifiez d'abord que les deux runs sont comparables (W-90) et ont trouvé les mêmes résultats (W-91, différences dans W-92) ; comparez ensuite leur vitesse (W-93, W-94) et leurs environnements (W-95).",
   'page.compare.needBoth': 'Cette page demande un run MATLAB et un run Python.',
+  'page.compare.notSameRun':
+    'Les runs MATLAB et Python chargés ne sont pas le même jeu de données. Ouvrez un run fait dans les deux environnements pour les comparer.',
 
   'err.title': "{file} n'a pas pu être chargé",
   'err.json': "le fichier n'est pas un JSON valide",
@@ -502,7 +503,8 @@ export const fr: Record<Key, string> = {
   'w10.hideEnded': 'Masquer les runs en échec et annulés',
   'w10.hidden': '{n} masqués',
   'w10.details': 'Progression',
-  'w10.empty': 'Aucun run pour l’instant : lancez-en un sur la page Créer, ou chargez un fichier de run avec le bouton ci-dessus.',
+  'w10.empty':
+    'Aucun run pour l’instant : lancez-en un sur la page Créer, ou chargez un fichier de run avec le bouton ci-dessus.',
   'w10.more': 'Charger les runs plus anciens',
   'w10.source': 'Source',
   'w10.source.simulation': 'Simulation',
@@ -556,6 +558,8 @@ export const fr: Record<Key, string> = {
   'cfg.env.unavailable': 'Non proposé par le serveur',
   'cfg.env.logo': 'Logo {name}',
   'cfg.env.libraries': 'Bibliothèques',
+  'cfg.env.interpreter': 'Interpréteur',
+  'cfg.env.column': 'Environnement',
   'cfg.env.noLibraries': 'Aucune bibliothèque indiquée',
   'cfg.env.locked': 'L’image du worker fixe ces attributs ; vous choisissez les environnements qui tournent.',
   'cfg.algo.selected': '{n} sur {total} choisis',

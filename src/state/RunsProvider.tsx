@@ -20,6 +20,10 @@ interface RunsContextValue {
   active: LoadedRun | null;
   /** The active run with every algorithm (W-20 and W-14 list them all). */
   activeFull: LoadedRun | null;
+  /** Slots holding the active dataset: the same server run as the active slot (CLI files, without one, count as one). */
+  datasetSlots: Slot[];
+  /** Every environment holds the active dataset, so Compare Environments has two runs of it to compare. */
+  comparable: boolean;
   /** Algorithm ids left out of the analysis pages, the same for both runs. */
   hidden: ReadonlySet<string>;
   setShown: (algo: string, shown: boolean) => void;
@@ -60,6 +64,9 @@ const writeHidden = (hidden: Set<string>) => {
     /* ignore */
   }
 };
+
+/** The dataset a loaded run belongs to: the server run it came from; a CLI file has none (null). */
+const datasetOf = (r: LoadedRun | undefined) => r?.run.server?.run_id ?? null;
 
 /** The run without the hidden algorithms; the reference algorithm always stays. */
 export function showOnly(run: Run, hidden: ReadonlySet<string>): Run {
@@ -161,6 +168,12 @@ export function RunsProvider({ children, initial }: { children: ReactNode; initi
     [runs, hidden],
   );
 
+  const datasetSlots = useMemo(() => {
+    const active = activeSlot ? runs[activeSlot] : undefined;
+    if (!active) return [];
+    return SLOTS.filter((s) => runs[s] && datasetOf(runs[s]) === datasetOf(active));
+  }, [runs, activeSlot]);
+
   const value = useMemo<RunsContextValue>(
     () => ({
       ready,
@@ -169,13 +182,15 @@ export function RunsProvider({ children, initial }: { children: ReactNode; initi
       activeSlot,
       active: activeSlot ? (shown[activeSlot] ?? null) : null,
       activeFull: activeSlot ? (runs[activeSlot] ?? null) : null,
+      datasetSlots,
+      comparable: datasetSlots.length === SLOTS.length,
       hidden,
       setShown,
       setActive,
       loadText,
       remove,
     }),
-    [ready, runs, shown, activeSlot, hidden, setShown, setActive, loadText, remove],
+    [ready, runs, shown, activeSlot, datasetSlots, hidden, setShown, setActive, loadText, remove],
   );
 
   return <RunsContext.Provider value={value}>{children}</RunsContext.Provider>;

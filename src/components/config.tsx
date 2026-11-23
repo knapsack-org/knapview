@@ -405,160 +405,99 @@ export function useDate() {
   };
 }
 
-function EnvTile({
-  info,
-  mode,
-  on,
-  onToggle,
-  radio,
-  missing,
-  minimal,
-}: {
-  info: EnvInfo;
-  /** Interpreter logo and name only: no version, libraries or attribute rows. */
-  minimal: boolean;
-  mode: 'select' | 'read_only';
-  on: boolean;
-  onToggle?: (on: boolean) => void;
-  /** Group name when only one environment can be chosen (radio buttons). */
-  radio?: string;
-  missing?: string;
-}) {
-  const { t, f } = useT();
+interface EnvRow {
+  label: string;
+  node: ReactNode;
+  mono?: boolean;
+  /** Chips that wrap instead of one truncated line. */
+  wrap?: boolean;
+}
+
+/** What one environment shows: its header (logo, names) and the attribute rows of the Advanced view. */
+function useEnvColumn() {
+  const { t } = useT();
   const when = useDate();
-  const e = info.environment ?? {};
-  const available = info.environment !== undefined;
-  const interpreter = typeof e.interpreter === 'string' ? e.interpreter : ENV_LABEL[info.env];
-  const logo = LOGOS.find((l) => l.test.test(interpreter));
-  const libraries = Object.entries(e).filter(
-    (kv): kv is [string, string] => !ENV_KNOWN.has(kv[0]) && typeof kv[1] === 'string',
-  );
-  const others = Object.entries(e).filter(([k, v]) => !ENV_KNOWN.has(k) && typeof v !== 'string');
-  const algoRows = Object.entries((e.algorithms ?? {}) as Record<string, unknown>).flatMap(([id, block]) =>
-    block && typeof block === 'object'
-      ? Object.entries(block as Record<string, unknown>).map(
-          ([k, v]) => [`${algoShort(id)} ${k}`, show(v)] as const,
-        )
-      : [],
-  );
-  const created = info.created ? when(info.created) : null;
-  const rows: [string, ReactNode, boolean?][] = [
-    ...(created
+  return (info: EnvInfo) => {
+    const e = info.environment ?? {};
+    const available = info.environment !== undefined;
+    const name = ENV_LABEL[info.env];
+    const interpreter = typeof e.interpreter === 'string' ? e.interpreter : name;
+    // The interpreter is named only where it differs from the environment (MATLAB runs on GNU Octave).
+    const otherName = interpreter.toLowerCase() === name.toLowerCase() ? null : interpreter;
+    const logo = LOGOS.find((l) => l.test.test(interpreter));
+    const version = typeof e.version === 'string' ? e.version : null;
+    const libraries = Object.entries(e).filter(
+      (kv): kv is [string, string] => !ENV_KNOWN.has(kv[0]) && typeof kv[1] === 'string',
+    );
+    const others = Object.entries(e).filter(([k, v]) => !ENV_KNOWN.has(k) && typeof v !== 'string');
+    const algoRows = Object.entries((e.algorithms ?? {}) as Record<string, unknown>).flatMap(([id, block]) =>
+      block && typeof block === 'object'
+        ? Object.entries(block as Record<string, unknown>).map(
+            ([k, v]) => [`${algoShort(id)} ${k}`, show(v)] as const,
+          )
+        : [],
+    );
+    const created = info.created ? when(info.created) : null;
+    const rows: EnvRow[] = available
       ? [
-          [
-            t(info.activeDate ? 'cfg.env.active' : 'cfg.env.created'),
-            <>
-              <span className="tabular-nums">{created.date}</span>{' '}
-              <span className="text-muted-foreground">{created.ago}</span>
-            </>,
-          ] as [string, ReactNode],
+          ...(otherName || version
+            ? [{ label: t('cfg.env.interpreter'), node: [otherName, version].filter(Boolean).join(' ') }]
+            : []),
+          {
+            label: t('cfg.env.libraries'),
+            wrap: true,
+            node:
+              libraries.length > 0 ? (
+                <ul className="flex flex-wrap gap-1.5" aria-label={t('cfg.env.libraries')}>
+                  {libraries.map(([lib, v]) => (
+                    <li
+                      key={lib}
+                      className="border-border bg-card text-muted-foreground inline-flex h-6 items-center gap-1.5 rounded-md border px-2 font-mono text-[13px]"
+                    >
+                      <span className="text-foreground font-medium">{lib}</span>
+                      {v}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <span className="text-muted-foreground">{t('cfg.env.noLibraries')}</span>
+              ),
+          },
+          ...(created
+            ? [
+                {
+                  label: t(info.activeDate ? 'cfg.env.active' : 'cfg.env.created'),
+                  node: (
+                    <>
+                      <span className="tabular-nums">{created.date}</span>{' '}
+                      <span className="text-muted-foreground">{created.ago}</span>
+                    </>
+                  ),
+                },
+              ]
+            : []),
+          ...(info.project ? [{ label: t('cfg.env.project'), node: info.project, mono: true }] : []),
+          ...(info.file ? [{ label: t('cfg.env.file'), node: info.file, mono: true }] : []),
+          ...(info.schemaVersion !== undefined
+            ? [{ label: t('cfg.env.schema'), node: String(info.schemaVersion) }]
+            : []),
+          ...algoRows.map(([k, v]) => ({ label: k, node: v, mono: true })),
+          ...(typeof e.computer === 'string'
+            ? [{ label: t('cfg.env.computer'), node: e.computer, mono: true }]
+            : []),
+          ...(typeof e.process_memory_available === 'boolean'
+            ? [
+                {
+                  label: t('cfg.env.memory'),
+                  node: t(e.process_memory_available ? 'cfg.env.measured' : 'cfg.env.notMeasured'),
+                },
+              ]
+            : []),
+          ...others.map(([k, v]) => ({ label: k, node: show(v), mono: true })),
         ]
-      : []),
-    ...(info.project ? [[t('cfg.env.project'), info.project, true] as [string, ReactNode, boolean]] : []),
-    ...(info.file ? [[t('cfg.env.file'), info.file, true] as [string, ReactNode, boolean]] : []),
-    ...(info.schemaVersion !== undefined
-      ? [[t('cfg.env.schema'), String(info.schemaVersion)] as [string, ReactNode]]
-      : []),
-    ...algoRows.map(([k, v]) => [k, v, true] as [string, ReactNode, boolean]),
-    ...(typeof e.computer === 'string'
-      ? [[t('cfg.env.computer'), e.computer, true] as [string, ReactNode, boolean]]
-      : []),
-    ...(typeof e.process_memory_available === 'boolean'
-      ? [
-          [
-            t('cfg.env.memory'),
-            t(e.process_memory_available ? 'cfg.env.measured' : 'cfg.env.notMeasured'),
-          ] as [string, ReactNode],
-        ]
-      : []),
-    ...others.map(([k, v]) => [k, show(v), true] as [string, ReactNode, boolean]),
-  ];
-  const dim = mode === 'select' && !on;
-  return (
-    <div
-      data-env={info.env}
-      className={`flex min-w-0 flex-col gap-3 rounded-xl border p-4 ${mode === 'select' ? (on ? tileOn : `border-border ${tileOff}`) : 'border-border bg-card'}`}
-    >
-      <div className="flex items-center justify-between gap-3">
-        {mode === 'select' ? (
-          <label className="inline-flex items-center gap-2.5">
-            <input
-              type={radio ? 'radio' : 'checkbox'}
-              name={radio}
-              className={checkbox}
-              aria-label={ENV_LABEL[info.env]}
-              checked={on}
-              disabled={!available}
-              onChange={(ev) => onToggle?.(ev.target.checked)}
-            />
-            <span className="text-foreground text-base font-semibold">{ENV_LABEL[info.env]}</span>
-          </label>
-        ) : (
-          <span className="text-foreground text-base font-semibold">{ENV_LABEL[info.env]}</span>
-        )}
-        {available && info.totalSeconds != null && (
-          <span className="text-muted-foreground text-sm tabular-nums">
-            {t('cfg.env.total', { time: f.dur(info.totalSeconds) })}
-          </span>
-        )}
-        {!available && (
-          <span className="text-muted-foreground text-sm">{missing ?? t('cfg.env.unavailable')}</span>
-        )}
-      </div>
-      {available && (
-        <>
-          <div className="bg-muted grid grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1.5 rounded-lg p-3">
-            {logo ? (
-              <svg
-                viewBox="0 0 24 24"
-                role="img"
-                aria-label={t('cfg.env.logo', { name: logo.name })}
-                className={`${minimal ? '' : 'row-span-2'} size-8 justify-self-center ${dim ? 'opacity-55' : ''}`}
-              >
-                <path fill={logo.color} d={logo.path} />
-              </svg>
-            ) : (
-              <span className={minimal ? '' : 'row-span-2'} aria-hidden="true" />
-            )}
-            <span className={dim ? 'text-muted-foreground' : 'text-foreground'}>
-              <span className="font-semibold">{interpreter}</span>{' '}
-              {!minimal && typeof e.version === 'string' && <span className="tabular-nums">{e.version}</span>}
-            </span>
-            {minimal ? null : libraries.length > 0 ? (
-              <ul className="flex flex-wrap gap-1.5" aria-label={t('cfg.env.libraries')}>
-                {libraries.map(([name, version]) => (
-                  <li
-                    key={name}
-                    className="border-border bg-card text-muted-foreground inline-flex h-6 items-center gap-1.5 rounded-md border px-2 font-mono text-[13px]"
-                  >
-                    <span className="text-foreground font-medium">{name}</span>
-                    {version}
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <span className="text-muted-foreground text-sm">{t('cfg.env.noLibraries')}</span>
-            )}
-          </div>
-          {!minimal && (
-            <dl className="grid grid-cols-[minmax(7rem,max-content)_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-sm">
-              {rows.map(([k, v, mono]) => (
-                <div key={k} className="contents">
-                  <dt className="text-muted-foreground">{k}</dt>
-                  <dd
-                    className={`truncate ${mono ? 'font-mono text-[13px]' : ''} ${dim ? 'text-muted-foreground' : 'text-foreground'}`}
-                    title={typeof v === 'string' ? v : undefined}
-                  >
-                    {v}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          )}
-        </>
-      )}
-    </div>
-  );
+      : [];
+    return { available, name, otherName, logo, rows };
+  };
 }
 
 type EnvironmentsConfigProps = { envs: EnvInfo[]; defaultView?: View } & (
@@ -569,36 +508,139 @@ type EnvironmentsConfigProps = { envs: EnvInfo[]; defaultView?: View } & (
       onToggle: (env: Environment, on: boolean) => void;
       /** Only one environment at a time (radio buttons): the active dataset of W-14. */
       single?: boolean;
-      /** Shown on a tile without data (default: not offered by the server). */
-      missing?: string;
       hint?: string;
       error?: string;
     }
 );
 
-/** One tile per environment: the interpreter block (logo, version, libraries), then the other attributes. */
+/**
+ * One table for all environments: a column each, its name once in the column header (with the logo, the
+ * choice and the total time), the attributes read across for comparison; the chosen column is tinted.
+ */
 export function EnvironmentsConfig(props: EnvironmentsConfigProps) {
+  const { t, f } = useT();
   const group = useId();
   const [view, setView] = useState<View>(props.defaultView ?? 'minimal');
   const select = props.mode === 'select' ? props : null;
+  const column = useEnvColumn();
+  const cols = props.envs.map((info) => ({
+    info,
+    on: !!select?.selected.includes(info.env),
+    ...column(info),
+  }));
+  const labels = [...new Set(cols.flatMap((c) => c.rows.map((r) => r.label)))];
+  const minimal = view === 'minimal';
+  const chosen = (on: boolean) => (select && on ? 'bg-muted' : '');
   return (
-    <div className="@container space-y-2">
+    <div className="space-y-2">
       <div className="flex justify-end">
         <ViewToggle view={view} onChange={setView} />
       </div>
-      <div className="grid grid-cols-1 gap-3 @2xl:grid-cols-2">
-        {props.envs.map((info) => (
-          <EnvTile
-            key={info.env}
-            info={info}
-            minimal={view === 'minimal'}
-            mode={props.mode}
-            on={props.mode === 'select' && props.selected.includes(info.env)}
-            onToggle={select ? (on) => select.onToggle(info.env, on) : undefined}
-            radio={select?.single ? group : undefined}
-            missing={select?.missing}
-          />
-        ))}
+      <div className="border-border overflow-x-auto rounded-xl border">
+        <table className="w-full min-w-[32rem] table-fixed border-collapse text-sm">
+          <colgroup>
+            <col className="w-36" />
+            {cols.map((c) => (
+              <col key={c.info.env} />
+            ))}
+          </colgroup>
+          <thead>
+            <tr className={minimal ? '' : 'border-border border-b'}>
+              <th scope="col" className="text-muted-foreground px-4 py-3 text-left text-[13px] font-medium">
+                {t('cfg.env.column')}
+              </th>
+              {cols.map((c) => {
+                const logo = c.logo && (
+                  <svg
+                    viewBox="0 0 24 24"
+                    role="img"
+                    aria-label={t('cfg.env.logo', { name: c.logo.name })}
+                    className="size-[22px] shrink-0"
+                  >
+                    <path fill={c.logo.color} d={c.logo.path} />
+                  </svg>
+                );
+                const names = (
+                  <>
+                    {logo}
+                    <span className="text-foreground text-base font-semibold">{c.name}</span>
+                    {minimal && c.otherName && (
+                      <span className="text-muted-foreground font-normal whitespace-nowrap">
+                        {c.otherName}
+                      </span>
+                    )}
+                  </>
+                );
+                return (
+                  <th
+                    key={c.info.env}
+                    scope="col"
+                    data-env={c.info.env}
+                    className={`border-border border-l px-4 py-3 text-left font-normal ${select && c.on ? 'bg-accent shadow-[inset_0_-2px_0_var(--color-primary)]' : ''}`}
+                  >
+                    {/* A narrow column wraps the total under the names rather than hiding a name. */}
+                    <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
+                      {select ? (
+                        <label className="inline-flex items-center gap-2.5">
+                          <input
+                            type={select.single ? 'radio' : 'checkbox'}
+                            name={select.single ? group : undefined}
+                            className={checkbox}
+                            aria-label={c.name}
+                            checked={c.on}
+                            disabled={!c.available}
+                            onChange={(ev) => select.onToggle(c.info.env, ev.target.checked)}
+                          />
+                          {names}
+                        </label>
+                      ) : (
+                        names
+                      )}
+                      {c.available ? (
+                        c.info.totalSeconds != null && (
+                          <span className="text-muted-foreground ml-auto whitespace-nowrap tabular-nums">
+                            {t('cfg.env.total', { time: f.dur(c.info.totalSeconds) })}
+                          </span>
+                        )
+                      ) : (
+                        <span className="text-muted-foreground ml-auto">{t('cfg.env.unavailable')}</span>
+                      )}
+                    </div>
+                  </th>
+                );
+              })}
+            </tr>
+          </thead>
+          {!minimal && labels.length > 0 && (
+            <tbody className="[&>tr:first-child>*]:pt-3 [&>tr:last-child>*]:pb-3">
+              {labels.map((label) => (
+                <tr key={label}>
+                  <th scope="row" className="text-muted-foreground px-4 py-1 text-left align-top font-normal">
+                    {label}
+                  </th>
+                  {cols.map((c) => {
+                    const row = c.rows.find((r) => r.label === label);
+                    return (
+                      <td
+                        key={c.info.env}
+                        className={`border-border text-foreground border-l px-4 py-1 align-top ${chosen(c.on)}`}
+                      >
+                        {row && (
+                          <div
+                            className={`${row.wrap ? '' : 'truncate'} ${row.mono ? 'font-mono text-[13px]' : ''}`}
+                            title={typeof row.node === 'string' ? row.node : undefined}
+                          >
+                            {row.node}
+                          </div>
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          )}
+        </table>
       </div>
       {select?.error && <p className="text-destructive text-sm">{select.error}</p>}
       {select?.hint && <p className="text-muted-foreground text-sm">{select.hint}</p>}

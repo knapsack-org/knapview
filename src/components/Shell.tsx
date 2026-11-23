@@ -6,6 +6,7 @@ import { useAuth } from '@/auth/AuthProvider';
 import type { Key } from '@/i18n/en';
 import { useT } from '@/i18n/useT';
 import { Link, ROUTES, usePathname } from '@/lib/nav';
+import { useRuns } from '@/state/RunsProvider';
 import { Icon, type IconName } from './Icon';
 
 interface NavItem {
@@ -83,6 +84,7 @@ const iconButton =
 export function Shell({ children }: { children: ReactNode }) {
   const { t } = useT();
   const auth = useAuth();
+  const { comparable } = useRuns();
   const path = clean(usePathname() ?? '/');
   const [collapsed, setCollapsed] = useState(false);
   const [open, setOpen] = useState(false);
@@ -178,8 +180,12 @@ export function Shell({ children }: { children: ReactNode }) {
               >
                 {t(g.label)}
               </p>
-              {/* Runs are started on the server: without it, Create has nothing to offer. */}
-              {g.items.filter((item) => auth.enabled || item.href !== ROUTES.create).map(navLink)}
+              {/* Runs are started on the server: without it, Create has nothing to offer. Compare
+                  Environments needs the active dataset in both environments. */}
+              {g.items
+                .filter((item) => auth.enabled || item.href !== ROUTES.create)
+                .filter((item) => comparable || item.href !== ROUTES.compareEnvironments)
+                .map(navLink)}
             </div>
           ))}
         </nav>

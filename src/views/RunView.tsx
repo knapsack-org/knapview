@@ -292,7 +292,8 @@ export function W80Form({
         </fieldset>
 
         <fieldset className="min-w-0 space-y-3">
-          <legend className="text-foreground mb-3 text-sm font-semibold">{t('w11.environments')}</legend>
+          {/* The table's first cell names the group; the legend stays for screen readers. */}
+          <legend className="sr-only">{t('w11.environments')}</legend>
           <EnvironmentsConfig
             mode="select"
             envs={ENVIRONMENTS.map((env) => ({

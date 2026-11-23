@@ -142,10 +142,10 @@ describe('pages show their widgets for the active run (FR-05)', () => {
     for (const text of ['Instances', 'Environments', 'Algorithms', '10 to 48', 'Seed 2026'])
       expect(w14).toContain(text);
     const radios = w14.match(/<input type="radio"[^>]*>/g) ?? [];
-    expect(radios).toHaveLength(2); // MATLAB loaded and chosen, Python not loaded
-    expect(radios.filter((r) => r.includes('checked=""'))).toHaveLength(1);
-    expect(radios.filter((r) => r.includes('disabled=""'))).toHaveLength(1);
-    expect(w14).toContain('No dataset loaded');
+    expect(radios).toHaveLength(1); // only the loaded environment (MATLAB), chosen; Python has no column
+    expect(radios[0]).toContain('checked=""');
+    expect(w14).not.toContain('data-env="python"');
+    expect(w14).toMatch(/<h3 class="sr-only">Environments<\/h3>/); // the table's first cell names it on screen
     const boxes = w14.match(/<input type="checkbox"[^>]*>/g) ?? [];
     expect(boxes).toHaveLength(matlab.run.algorithms.length);
     expect(boxes.filter((b) => b.includes('disabled=""'))).toHaveLength(1); // dp
@@ -391,6 +391,25 @@ describe('configuration components (W-14, W-41, W-95)', () => {
   const between = (html: string, from: string, to: string) =>
     html.slice(html.indexOf(from), html.indexOf(to));
 
+  it('W-14 and Compare Environments follow the active dataset: a slot from another server run is left out', () => {
+    const fromRun = (r: LoadedRun, runId: string): LoadedRun => ({
+      ...r,
+      run: { ...r.run, server: { run_id: runId } as LoadedRun['run']['server'] },
+    });
+    const pythonOnly = fromRun(python, 'run-python-only'); // first: the active slot
+    const older = fromRun(matlab, 'run-older');
+    const w14 = render(<ActiveView />, [pythonOnly, older]);
+    expect(w14).toContain('data-env="python"');
+    expect(w14).not.toContain('data-env="matlab"');
+    expect(render(<CompareView />, [pythonOnly, older])).toContain('not the same dataset');
+    expect(render(<Shell>x</Shell>, [pythonOnly, older])).not.toContain('href="/compare/environments"');
+    // One server run in both environments, or two CLI files: both columns, and the page is offered.
+    const both = [fromRun(python, 'run-both'), fromRun(matlab, 'run-both')];
+    expect(render(<ActiveView />, both).match(/data-env="/g)).toHaveLength(2);
+    expect(render(<Shell>x</Shell>, both)).toContain('href="/compare/environments"');
+    expect(render(<Shell>x</Shell>, [matlab, python])).toContain('href="/compare/environments"');
+  });
+
   it('W-14: the instance settings in one read-only strip, with the seed under it', () => {
     const w21 = between(render(<ActiveView />, [python]), 'id="W-14-title"', '>Environments</h3>');
     for (const text of [
@@ -421,7 +440,7 @@ describe('configuration components (W-14, W-41, W-95)', () => {
     expect(adv).not.toContain('type="checkbox"');
   });
 
-  it('W-95: an interpreter block per environment (logo and name); Advanced adds the version, libraries, creation date and attributes', () => {
+  it('W-95: a column per environment (logo and name); Advanced adds the version, libraries, creation date and attributes', () => {
     const html = render(<CompareView />, [matlab, python]);
     const w95 = html.slice(html.indexOf('id="W-95-title"'));
     expect(w95).toContain('aria-label="GNU Octave logo"');
@@ -441,5 +460,10 @@ describe('configuration components (W-14, W-41, W-95)', () => {
     expect(adv).toContain('18 Nov 2026');
     expect(adv).toContain('ILP solver');
     expect(adv).toContain('knapsack-benchmark-python');
+    // Each environment is named once: the interpreter row repeats a name only where it differs.
+    expect(adv).toContain('>GNU Octave 11.3.0<');
+    expect(adv).toContain('>3.14.5<');
+    expect(adv).not.toContain('>Python 3.14.5<');
+    expect(adv.match(/<th scope="col"/g)).toHaveLength(3); // label column + one per environment
   });
 });

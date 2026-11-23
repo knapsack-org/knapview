@@ -343,10 +343,12 @@ export function W75Environment({ a, b }: P) {
 
 export function CompareView() {
   const { t } = useLabels();
-  const { shown: runs } = useRuns();
+  const { shown: runs, comparable } = useRuns();
   const a = runs.matlab?.run;
   const b = runs.python?.run;
-  const parity = useMemo(() => (a && b ? compareRuns(a, b) : null), [a, b]);
+  const parity = useMemo(() => (a && b && comparable ? compareRuns(a, b) : null), [a, b, comparable]);
+  // Reached by a URL while the menu hides the page: the two runs are not the same dataset.
+  if (a && b && !comparable) return <EmptyState message={t('page.compare.notSameRun')} />;
   if (!a || !b || !parity) return <EmptyState message={t('page.compare.needBoth')} />;
   const props = { a, b, parity };
   return (

@@ -78,7 +78,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Environments',
           value:
-            'Select, one at a time: one table with a column per loaded project (MATLAB, Python; a project without a loaded run has no column), headed by a radio button, the interpreter logo, the name and `summary.total_time_seconds`. Minimal view (the default) is the header row only, with the interpreter name where it differs (GNU Octave); Advanced adds rows read across: interpreter and version, libraries, `created`, `project`, the file name, `schema_version`, the ILP solver, the computer and process memory. The chosen column (tinted) is the run the analysis pages use.',
+            'Select, one at a time: one table with a column per project of the active dataset (MATLAB, Python): those loaded from the same server run as the active one (two CLI files count as one dataset); a project with no run loaded, or loaded from another server run, has no column. Compare Environments is offered only when both columns are there, headed by a radio button, the interpreter logo, the name and `summary.total_time_seconds`. Minimal view (the default) is the header row only, with the interpreter name where it differs (GNU Octave); Advanced adds rows read across: interpreter and version, libraries, `created`, `project`, the file name, `schema_version`, the ILP solver, the computer and process memory. The chosen column (tinted) is the run the analysis pages use.',
         },
         {
           name: 'Algorithms',
@@ -107,7 +107,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Environnements',
           value:
-            'Choix d’un seul : un tableau avec une colonne par projet chargé (MATLAB, Python ; un projet sans run chargé n’a pas de colonne), en tête un bouton radio, le logo de l’interpréteur, le nom et `summary.total_time_seconds`. L’affichage minimal (par défaut) n’a que la ligne d’en-tête, avec le nom de l’interpréteur quand il diffère (GNU Octave) ; l’affichage avancé ajoute des lignes lues en travers : interpréteur et version, bibliothèques, `created`, `project`, le nom du fichier, `schema_version`, le solveur ILP, la machine et la mémoire du processus. La colonne choisie (teintée) est le run utilisé par les pages d’analyse.',
+            'Choix d’un seul : un tableau avec une colonne par projet du jeu de données actif (MATLAB, Python) : ceux chargés depuis le même run serveur que le run actif (deux fichiers CLI comptent comme un seul jeu) ; un projet sans run chargé, ou chargé depuis un autre run serveur, n’a pas de colonne. Comparer les environnements n’est proposé que quand les deux colonnes sont là, en tête un bouton radio, le logo de l’interpréteur, le nom et `summary.total_time_seconds`. L’affichage minimal (par défaut) n’a que la ligne d’en-tête, avec le nom de l’interpréteur quand il diffère (GNU Octave) ; l’affichage avancé ajoute des lignes lues en travers : interpréteur et version, bibliothèques, `created`, `project`, le nom du fichier, `schema_version`, le solveur ILP, la machine et la mémoire du processus. La colonne choisie (teintée) est le run utilisé par les pages d’analyse.',
         },
         {
           name: 'Algorithmes',

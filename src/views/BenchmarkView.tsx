@@ -12,7 +12,6 @@ import {
 import { DataTable, type Column } from '@/components/DataTable';
 import { Icon } from '@/components/Icon';
 import { WidgetCard } from '@/components/WidgetCard';
-import { SLOTS } from '@/data/normalize';
 import type { Run } from '@/data/schema';
 import { INSTANCE, algoColor } from '@/domain/colors';
 import { consistency } from '@/domain/selectors';
@@ -134,7 +133,7 @@ export function W10RunSummary({ run }: P) {
  */
 export function W02ActiveDataset() {
   const { t } = useLabels();
-  const { runs, activeSlot, activeFull, setActive, setShown, hidden } = useRuns();
+  const { runs, activeSlot, activeFull, datasetSlots, setActive, setShown, hidden } = useRuns();
   const run = activeFull?.run;
   if (!run)
     return (
@@ -155,17 +154,17 @@ export function W02ActiveDataset() {
           />
         </section>
         <section>
-          <h3 className={section}>{t('w11.environments')}</h3>
+          {/* The table's first cell names the section; the heading stays for screen readers. */}
+          <h3 className="sr-only">{t('w11.environments')}</h3>
           <EnvironmentsConfig
             mode="select"
             single
-            envs={SLOTS.map((slot) => {
+            envs={datasetSlots.flatMap((slot) => {
               const loaded = runs[slot];
-              return loaded ? envInfoOfRun(slot, loaded.run, loaded.fileName) : { env: slot };
+              return loaded ? [envInfoOfRun(slot, loaded.run, loaded.fileName)] : [];
             })}
             selected={activeSlot ? [activeSlot] : []}
             onToggle={(slot, on) => on && setActive(slot)}
-            missing={t('w14.notLoaded')}
             hint={t('w14.envHint')}
           />
         </section>

@@ -75,7 +75,6 @@ export const en = {
   'page.active.intro': 'Which dataset do the analysis pages use, and on which instances?',
   'page.active.hint':
     'W-14 shows the active dataset as W-11 shows a new run: its instance settings, the environment the analysis pages use and the algorithms they show. W-22 gives the instance sizes.',
-  'w14.notLoaded': 'No dataset loaded',
   'w14.envHint':
     'The analysis pages use the chosen environment. Load a run of the other one on the Select page to switch or compare.',
   'cfg.env.file': 'File',
@@ -278,6 +277,8 @@ export const en = {
   'page.compare.hint':
     'First check that the two runs are comparable (W-90) and found the same results (W-91, differences in W-92); then compare their speed (W-93, W-94) and their environments (W-95).',
   'page.compare.needBoth': 'This page needs both a MATLAB run and a Python run.',
+  'page.compare.notSameRun':
+    'The MATLAB and Python runs loaded are not the same dataset. Open a run made in both environments to compare them.',
 
   'err.title': '{file} could not be loaded',
   'err.json': 'the file is not valid JSON',
@@ -544,6 +545,8 @@ export const en = {
   'cfg.env.unavailable': 'Not offered by the server',
   'cfg.env.logo': '{name} logo',
   'cfg.env.libraries': 'Libraries',
+  'cfg.env.interpreter': 'Interpreter',
+  'cfg.env.column': 'Environment',
   'cfg.env.noLibraries': 'No library reported',
   'cfg.env.locked': 'The worker image sets these attributes; you choose which environments run.',
   'cfg.algo.selected': '{n} of {total} selected',

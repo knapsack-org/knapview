@@ -276,14 +276,14 @@ export const COMPARE: DocTexts = {
       goal: 'What differs between the two environments? Interpreter, solver and machine explain the speed differences of W-93 and W-94.',
       parameters: [
         {
-          name: 'Tiles',
+          name: 'Table',
           value:
-            'One tile per run: the interpreter block (Minimal view, the default: logo and name only; Advanced: also version and libraries), then the creation date (and how long ago), `project`, `schema_version`, the ILP solver, the computer and process memory; `summary.total_time_seconds` at the top right.',
+            'One column per run, headed by the interpreter logo, the name and `summary.total_time_seconds`. Minimal view (the default) is the header row only, with the interpreter name where it differs (GNU Octave); Advanced adds rows read across: interpreter and version, libraries, the creation date (and how long ago), `project`, `schema_version`, the ILP solver, the computer and process memory.',
         },
         { name: 'Exports', value: 'Actions menu → Export: CSV, Excel or LaTeX table.' },
       ],
       representation: [
-        'Two tiles side by side, the Environments part of W-11 shown read-only: the eye compares the interpreter blocks first, where the differences are.',
+        'The Environments part of W-11 shown read-only, as a table: each attribute sits on one row, so the two values to compare are side by side and each environment is named once.',
         'Reading: GNU Octave 11.3.0 with GLPK against Python 3.14.5 with SciPy’s `milp` (HiGHS); `numpy` and `scipy` exist only on the Python side. Total time: 214.1 s against 68.0 s.',
       ],
     },
@@ -291,14 +291,14 @@ export const COMPARE: DocTexts = {
       goal: 'Qu’est-ce qui diffère entre les deux environnements ? L’interpréteur, le solveur et la machine expliquent les écarts de vitesse de W-93 et W-94.',
       parameters: [
         {
-          name: 'Tuiles',
+          name: 'Tableau',
           value:
-            'Une tuile par run : le bloc interpréteur (affichage minimal, par défaut : logo et nom seuls ; avancé : aussi version et bibliothèques), puis la date de création (et il y a combien de temps), `project`, `schema_version`, le solveur ILP, la machine et la mémoire du processus ; `summary.total_time_seconds` en haut à droite.',
+            'Une colonne par run, en tête le logo de l’interpréteur, le nom et `summary.total_time_seconds`. L’affichage minimal (par défaut) n’a que la ligne d’en-tête, avec le nom de l’interpréteur quand il diffère (GNU Octave) ; l’affichage avancé ajoute des lignes lues en travers : interpréteur et version, bibliothèques, la date de création (et il y a combien de temps), `project`, `schema_version`, le solveur ILP, la machine et la mémoire du processus.',
         },
         { name: 'Exports', value: 'Menu d’actions → Export : CSV, Excel ou tableau LaTeX.' },
       ],
       representation: [
-        'Deux tuiles côte à côte, la partie Environnements de W-11 en lecture seule : l’œil compare d’abord les blocs interpréteur, là où sont les différences.',
+        'La partie Environnements de W-11 en lecture seule, en tableau : chaque attribut tient sur une ligne, donc les deux valeurs à comparer sont côte à côte et chaque environnement n’est nommé qu’une fois.',
         'Lecture : GNU Octave 11.3.0 avec GLPK contre Python 3.14.5 avec `milp` de SciPy (HiGHS) ; `numpy` et `scipy` n’existent que côté Python. Temps total : 214,1 s contre 68,0 s.',
       ],
     },
