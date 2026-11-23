@@ -325,7 +325,7 @@ export function W76Operations({ run, ids }: Many) {
           axisLabel={t('col.operations')}
           format={(v) => f.int(v)}
           height={260}
-          ariaLabel={t('col.operations')}
+          ariaLabel={t('w86.title')}
           noData={noData}
           statLabels={statLabels}
         />

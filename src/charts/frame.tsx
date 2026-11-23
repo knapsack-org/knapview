@@ -60,8 +60,17 @@ export interface LegendItem {
 /* Chip labels (algorithm names): one background for all, coloured text. Widths are estimates. */
 const CHIP_H = 20;
 const CHIP_PAD = 6;
-export const textWidth = (s: string): number => s.length * 14 * 0.55;
-export const chipWidth = (s: string): number => s.length * 14 * 0.62 + 2 * CHIP_PAD;
+export const textWidth = (s: string, fs = 14): number => s.length * fs * 0.55;
+export const chipWidth = (s: string, fs = 14): number => s.length * fs * 0.62 + 2 * CHIP_PAD;
+
+/** Legend text is smaller and muted so it stays in the background. */
+const LEGEND_FS = 12;
+
+/** Left margin and axis-title offset that keep a y-axis title clear of its tick labels. */
+export function yAxisFit(tickLabels: string[]): { left: number; offset: number } {
+  const widest = Math.ceil(Math.max(0, ...tickLabels.map((l) => textWidth(l))));
+  return { left: Math.max(60, widest + 38), offset: Math.max(46, widest + 18) };
+}
 
 /** Full names shown on hover over chart chips, keyed by chip text; the app provides it (charts stay generic). */
 export const ChipTitles = createContext<ReadonlyMap<string, string>>(new Map());
@@ -73,21 +82,32 @@ export function SvgChip({
   text,
   color,
   anchor = 'start',
+  fs = 14,
 }: {
   x: number;
   y: number;
   text: string;
   color: string;
   anchor?: 'start' | 'middle' | 'end';
+  fs?: number;
 }) {
-  const w = chipWidth(text);
+  const w = chipWidth(text, fs);
+  const ch = (CHIP_H * fs) / 14;
   const left = anchor === 'start' ? x : anchor === 'middle' ? x - w / 2 : x - w;
   const title = useContext(ChipTitles).get(text);
   return (
     <g>
       {title && <title>{title}</title>}
-      <rect x={left} y={y - CHIP_H / 2} width={w} height={CHIP_H} rx={4} fill={CHIP_BG} />
-      <text x={left + w / 2} y={y + 5} textAnchor="middle" {...TEXT} fontWeight={500} fill={color}>
+      <rect x={left} y={y - ch / 2} width={w} height={ch} rx={4} fill={CHIP_BG} />
+      <text
+        x={left + w / 2}
+        y={y + fs * 0.36}
+        textAnchor="middle"
+        {...TEXT}
+        fontSize={fs}
+        fontWeight={500}
+        fill={color}
+      >
         {text}
       </text>
     </g>
@@ -229,15 +249,16 @@ function layoutLegend(items: LegendItem[], width: number): LegendLayout {
   let y = 0;
   for (const item of items) {
     const [before, after] = legendParts(item);
-    const w = 20 + textWidth(before + after) + (item.chip ? chipWidth(item.chip.text) : 0) + 14;
+    const w =
+      15 + textWidth(before + after, LEGEND_FS) + (item.chip ? chipWidth(item.chip.text, LEGEND_FS) : 0) + 10;
     if (x > 0 && x + w > width) {
       x = 0;
-      y += 24;
+      y += 20;
     }
     out.push({ item, x, y });
     x += w;
   }
-  return { height: items.length ? y + 28 : 0, items: out };
+  return { height: items.length ? y + 26 : 0, items: out };
 }
 
 export interface FrameContext {
@@ -309,29 +330,32 @@ export function ChartFrame({
           <g transform={`translate(${m.left},${m.top})`}>
             {lg.items.map(({ item, x, y }) => {
               const [before, after] = legendParts(item);
-              const chipX = 18 + textWidth(before);
+              const chipX = 14 + textWidth(before, LEGEND_FS);
+              const chipW = item.chip ? chipWidth(item.chip.text, LEGEND_FS) : 0;
               return (
-                <g key={`${item.chip?.text ?? ''}${item.label}`} transform={`translate(${x},${y + 10})`}>
+                <g key={`${item.chip?.text ?? ''}${item.label}`} transform={`translate(${x},${y + 8})`}>
                   <Mark
-                    x={6}
+                    x={5}
                     y={0}
-                    r={5}
+                    r={3.5}
                     color={item.color}
                     shape={item.shape ?? 'square'}
                     hollow={item.hollow}
                   />
                   {before && (
-                    <text x={18} y={5} {...TEXT} fill={INK}>
+                    <text x={14} y={4} {...TEXT} fontSize={LEGEND_FS}>
                       {before}
                     </text>
                   )}
-                  {item.chip && <SvgChip x={chipX} y={0} text={item.chip.text} color={item.chip.color} />}
+                  {item.chip && (
+                    <SvgChip x={chipX} y={0} text={item.chip.text} color={item.chip.color} fs={LEGEND_FS} />
+                  )}
                   {after && (
                     <text
-                      x={chipX + (item.chip ? chipWidth(item.chip.text) : 0)}
-                      y={5}
+                      x={chipX + chipW}
+                      y={4}
                       {...TEXT}
-                      fill={INK}
+                      fontSize={LEGEND_FS}
                       style={{ whiteSpace: 'pre' }}
                     >
                       {after}
@@ -399,6 +423,10 @@ export function extent(values: number[], log = false): [number, number] {
   return [Math.min(...v), Math.max(...v)];
 }
 
+/** Height taken below the axis line by tick labels turned 35°: the longest label's rise plus its own height. */
+export const slantSpace = (labels: string[]): number =>
+  Math.ceil(Math.max(0, ...labels.map((l) => textWidth(l))) * Math.sin((35 * Math.PI) / 180)) + 14;
+
 export function AxisBottom({
   scale,
   ticks,
@@ -407,6 +435,7 @@ export function AxisBottom({
   label,
   format,
   grid = false,
+  slant = false,
 }: {
   scale: NumScale;
   ticks: number[];
@@ -415,7 +444,10 @@ export function AxisBottom({
   label?: string;
   format: (v: number) => string;
   grid?: boolean;
+  /** Tick labels turned 35° (reading up to the right), ending at their tick; the title moves below them. */
+  slant?: boolean;
 }) {
+  const labelY = slant ? slantSpace(ticks.map(format)) + 20 : 36;
   return (
     <g transform={`translate(0,${h})`}>
       {grid &&
@@ -423,13 +455,26 @@ export function AxisBottom({
           <line key={`g${t}`} x1={scale(t)} x2={scale(t)} y1={0} y2={-h} stroke={GRID} strokeWidth={1} />
         ))}
       <line x1={0} x2={w} stroke={AXIS} strokeWidth={1} />
-      {ticks.map((t) => (
-        <text key={t} x={scale(t)} y={16} textAnchor="middle" {...TEXT}>
-          {format(t)}
-        </text>
-      ))}
+      {ticks.map((t) =>
+        slant ? (
+          <text
+            key={t}
+            transform={`translate(${scale(t)},10) rotate(-35)`}
+            x={4}
+            y={4}
+            textAnchor="end"
+            {...TEXT}
+          >
+            {format(t)}
+          </text>
+        ) : (
+          <text key={t} x={scale(t)} y={16} textAnchor="middle" {...TEXT}>
+            {format(t)}
+          </text>
+        ),
+      )}
       {label && (
-        <text x={w / 2} y={36} textAnchor="middle" {...TEXT} fill={INK}>
+        <text x={w / 2} y={labelY} textAnchor="middle" {...TEXT} fill={INK}>
           {label}
         </text>
       )}
@@ -486,6 +531,13 @@ export function AxisLeft({
 export const verticalLabelSpace = (labels: { label: string; chip?: string }[]): number =>
   Math.max(0, ...labels.map((l) => (l.chip ? chipWidth(l.label) : textWidth(l.label)))) + 12;
 
+/** Height taken below the axis line by band labels turned 35° (chips included). */
+export const slantBandSpace = (labels: { label: string; chip?: string }[]): number =>
+  Math.ceil(
+    Math.max(0, ...labels.map((l) => (l.chip ? chipWidth(l.label) : textWidth(l.label)))) *
+      Math.sin((35 * Math.PI) / 180),
+  ) + 18;
+
 export function BandAxisBottom({
   scale,
   labels,
@@ -494,6 +546,7 @@ export function BandAxisBottom({
   w,
   label,
   vertical = false,
+  slant = false,
 }: {
   scale: ScaleBand<string>;
   labels: (key: string) => string;
@@ -504,9 +557,12 @@ export function BandAxisBottom({
   label?: string;
   /** Labels turned a quarter turn, reading bottom to top, hanging below the axis (algorithm names). */
   vertical?: boolean;
+  /** Horizontal labels turned 35° (reading up to the right) and ending at their band; ignored when `vertical`. */
+  slant?: boolean;
 }) {
   const keys = scale.domain();
-  const space = vertical ? verticalLabelSpace(keys.map((k) => ({ label: labels(k), chip: chips?.(k) }))) : 0;
+  const list = keys.map((k) => ({ label: labels(k), chip: chips?.(k) }));
+  const space = vertical ? verticalLabelSpace(list) : slant ? slantBandSpace(list) : 0;
   return (
     <g transform={`translate(0,${h})`}>
       <line x1={0} x2={w} stroke={AXIS} strokeWidth={1} />
@@ -525,6 +581,18 @@ export function BandAxisBottom({
               )}
             </g>
           );
+        if (slant)
+          return (
+            <g key={key} transform={`translate(${x},8) rotate(-35)`}>
+              {chip ? (
+                <SvgChip x={4} y={6} text={labels(key)} color={chip} anchor="end" />
+              ) : (
+                <text x={4} y={8} textAnchor="end" {...TEXT} fill={INK}>
+                  {labels(key)}
+                </text>
+              )}
+            </g>
+          );
         return chip ? (
           <SvgChip key={key} x={x} y={15} text={labels(key)} color={chip} anchor="middle" />
         ) : (
@@ -534,7 +602,7 @@ export function BandAxisBottom({
         );
       })}
       {label && (
-        <text x={w / 2} y={vertical ? space + 18 : 36} textAnchor="middle" {...TEXT} fill={INK}>
+        <text x={w / 2} y={vertical || slant ? space + 18 : 36} textAnchor="middle" {...TEXT} fill={INK}>
           {label}
         </text>
       )}

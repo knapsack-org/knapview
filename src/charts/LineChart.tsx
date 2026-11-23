@@ -3,7 +3,18 @@
 import { line } from 'd3-shape';
 import type { Shape } from '@/domain/colors';
 import type { PlotSpec } from '@/export/tex';
-import { AxisBottom, AxisLeft, ChartFrame, Mark, NoData, axisTicks, extent, numScale } from './frame';
+import {
+  AxisBottom,
+  AxisLeft,
+  ChartFrame,
+  Mark,
+  NoData,
+  axisTicks,
+  extent,
+  numScale,
+  slantSpace,
+  yAxisFit,
+} from './frame';
 
 export interface LinePoint {
   x: number;
@@ -73,17 +84,29 @@ export function LineChart({
     y: { label: yLabel, log: yLog, format: yFormat },
   };
 
+  const [lo, hi] = extent(
+    all.map((p) => p.y),
+    yLog,
+  );
+  const yDomain: [number, number] = [yLog ? lo : Math.min(0, lo), hi];
+  // Room for the widest y tick label and, when the x ticks are named classes, their slanted text.
+  const fit = yAxisFit(axisTicks(numScale(yDomain, [0, 1], yLog), yLog).map(yFormat));
+  const slant = !!xTicks;
+  const bottom = slant ? 30 + slantSpace(xTicks.map((t) => t.label)) : 44;
+
   return (
-    <ChartFrame height={height} legend={legend} ariaLabel={ariaLabel} plot={plot}>
+    <ChartFrame
+      height={height + bottom - 44}
+      margin={{ left: fit.left, bottom }}
+      legend={legend}
+      ariaLabel={ariaLabel}
+      plot={plot}
+    >
       {({ w, h, tip }) => {
         if (all.length === 0) return <NoData w={w} h={h} text={noData} />;
         const xs = series.flatMap((s) => s.points.map((p) => p.x));
         const x = numScale(extent(xs), [0, w], false);
-        const [lo, hi] = extent(
-          all.map((p) => p.y),
-          yLog,
-        );
-        const y = numScale([yLog ? lo : Math.min(0, lo), hi], [h, 0], yLog);
+        const y = numScale(yDomain, [h, 0], yLog);
         const path = line<LinePoint>()
           .defined(ok)
           .x((p) => x(p.x))
@@ -97,7 +120,7 @@ export function LineChart({
               w={w}
               label={yLabel}
               format={yFormat}
-              offset={48}
+              offset={fit.offset}
             />
             <AxisBottom
               scale={x}
@@ -106,6 +129,7 @@ export function LineChart({
               w={w}
               label={xLabel}
               format={(v) => tickLabel.get(v) ?? xFormat(v)}
+              slant={slant}
             />
             {series.map((s) => (
               <path

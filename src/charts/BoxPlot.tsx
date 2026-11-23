@@ -12,6 +12,8 @@ import {
   axisTicks,
   extent,
   numScale,
+  yAxisFit,
+  slantBandSpace,
   verticalLabelSpace,
 } from './frame';
 
@@ -64,14 +66,22 @@ export function BoxPlot({
 
   // Vertical group labels: the chart grows by their room so the plotting area keeps its height.
   const vertical = groups.some((g) => g.vertical);
-  const bottom = vertical ? verticalLabelSpace(groups) + 4 : 30;
+  const bottom = vertical ? verticalLabelSpace(groups) + 4 : Math.max(30, slantBandSpace(groups) + 8);
+
+  const [lo, hi] = extent(all, log);
+  const yDomain: [number, number] = [log ? lo : Math.min(0, lo), hi];
+  const fit = yAxisFit(axisTicks(numScale(yDomain, [0, 1], log), log).map(format));
 
   return (
-    <ChartFrame height={height + bottom - 30} margin={{ left: 64, bottom }} ariaLabel={ariaLabel} plot={plot}>
+    <ChartFrame
+      height={height + bottom - 30}
+      margin={{ left: fit.left, bottom }}
+      ariaLabel={ariaLabel}
+      plot={plot}
+    >
       {({ w, h, tip }) => {
         if (all.length === 0) return <NoData w={w} h={h} text={noData} />;
-        const [lo, hi] = extent(all, log);
-        const y = numScale([log ? lo : Math.min(0, lo), hi], [h, 0], log);
+        const y = numScale(yDomain, [h, 0], log);
         const x = scaleBand<string>()
           .domain(clean.map((g) => g.key))
           .range([0, w])
@@ -80,7 +90,15 @@ export function BoxPlot({
         const ticks = axisTicks(y, log);
         return (
           <g>
-            <AxisLeft scale={y} ticks={ticks} h={h} w={w} label={axisLabel} format={format} offset={50} />
+            <AxisLeft
+              scale={y}
+              ticks={ticks}
+              h={h}
+              w={w}
+              label={axisLabel}
+              format={format}
+              offset={fit.offset}
+            />
             <BandAxisBottom
               scale={x}
               labels={(k) => clean.find((g) => g.key === k)?.label ?? k}
@@ -88,6 +106,7 @@ export function BoxPlot({
               h={h}
               w={w}
               vertical={vertical}
+              slant={!vertical}
             />
             {clean.map((g) => {
               const s = boxStats(g.values);

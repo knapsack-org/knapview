@@ -16,6 +16,7 @@ import {
   legendText,
   numScale,
   textWidth,
+  yAxisFit,
   type LegendItem,
 } from './frame';
 
@@ -80,6 +81,22 @@ export function ScatterChart({
       (!yLog || p.y > 0),
   );
   const hasLabels = usable.some((p) => p.label);
+  let xd = extent(
+    usable.map((p) => p.x),
+    xLog,
+  );
+  let yd = extent(
+    usable.map((p) => p.y),
+    yLog,
+  );
+  if (diagonal) {
+    const both: [number, number] = [Math.min(xd[0], yd[0]), Math.max(xd[1], yd[1])];
+    xd = both;
+    yd = both;
+  }
+  if (zero && !xLog) xd = [Math.min(0, xd[0]), xd[1]];
+  if (zero && !yLog) yd = [Math.min(0, yd[0]), yd[1]];
+  const fit = yAxisFit(axisTicks(numScale(yd, [0, 1], yLog), yLog).map(yFormat));
   const plot: PlotSpec = {
     kind: 'scatter',
     points: usable.map((p) => ({
@@ -106,27 +123,12 @@ export function ScatterChart({
     <ChartFrame
       height={height}
       legend={legend}
-      margin={{ right: hasLabels ? 100 : 18 }}
+      margin={{ left: fit.left, right: hasLabels ? 100 : 18 }}
       ariaLabel={ariaLabel}
       plot={plot}
     >
       {({ w, h, tip }) => {
         if (usable.length === 0) return <NoData w={w} h={h} text={noData} />;
-        let xd = extent(
-          usable.map((p) => p.x),
-          xLog,
-        );
-        let yd = extent(
-          usable.map((p) => p.y),
-          yLog,
-        );
-        if (diagonal) {
-          const both: [number, number] = [Math.min(xd[0], yd[0]), Math.max(xd[1], yd[1])];
-          xd = both;
-          yd = both;
-        }
-        if (zero && !xLog) xd = [Math.min(0, xd[0]), xd[1]];
-        if (zero && !yLog) yd = [Math.min(0, yd[0]), yd[1]];
         // Inset the data area so marks at the extremes (a 0 % gap, the fastest run) and their labels stay off the axes.
         const inset = Math.max(radius + 2, 14);
         const x = numScale(xd, [inset, w - inset], xLog);
@@ -164,7 +166,7 @@ export function ScatterChart({
               w={w}
               label={yLabel}
               format={yFormat}
-              offset={48}
+              offset={fit.offset}
             />
             <AxisBottom
               scale={x}

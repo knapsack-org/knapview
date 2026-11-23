@@ -14,7 +14,9 @@ import {
   axisTicks,
   barPath,
   extent,
+  yAxisFit,
   numScale,
+  slantBandSpace,
   verticalLabelSpace,
 } from './frame';
 
@@ -76,7 +78,11 @@ export function BarChart({
   const rowHeight = Math.max(30, perBand * 18 + 12);
   // Vertical category labels: the chart grows by their room so the plotting area keeps its height.
   const vertical = !horizontal && categories.some((c) => c.vertical);
-  const bottom = vertical ? verticalLabelSpace(categories) + 8 : 44;
+  const bottom = vertical
+    ? verticalLabelSpace(categories) + 8
+    : horizontal
+      ? 44
+      : Math.max(44, slantBandSpace(categories) + 14);
   const chartHeight = horizontal ? categories.length * rowHeight + 54 : (height ?? 280) + bottom - 44;
   const longest = Math.max(0, ...categories.map((c) => c.label.length));
   const margin = horizontal
@@ -113,24 +119,32 @@ export function BarChart({
     value: { label: axisLabel, log, format },
   };
 
+  const values = usable.map((x) => x.v as number);
+  let [lo, hi] = stacked ? [0, Math.max(...totals)] : extent(values, log);
+  if (baseline !== undefined) {
+    lo = Math.min(lo, baseline);
+    hi = Math.max(hi, baseline);
+    if (log) {
+      lo /= 1.5;
+      hi *= 1.5;
+    }
+  } else if (log) {
+    lo /= 2;
+  } else {
+    lo = Math.min(0, lo);
+  }
+  const fit = yAxisFit(horizontal ? [] : axisTicks(numScale([lo, hi], [0, 1], log), log).map(format));
+
   return (
-    <ChartFrame height={chartHeight} margin={margin} legend={legend} ariaLabel={ariaLabel} plot={plot}>
+    <ChartFrame
+      height={chartHeight}
+      margin={horizontal ? margin : { left: fit.left, bottom }}
+      legend={legend}
+      ariaLabel={ariaLabel}
+      plot={plot}
+    >
       {({ w, h, tip }) => {
         if (usable.length === 0) return <NoData w={w} h={h} text={noData} />;
-        const values = usable.map((x) => x.v as number);
-        let [lo, hi] = stacked ? [0, Math.max(...totals)] : extent(values, log);
-        if (baseline !== undefined) {
-          lo = Math.min(lo, baseline);
-          hi = Math.max(hi, baseline);
-          if (log) {
-            lo /= 1.5;
-            hi *= 1.5;
-          }
-        } else if (log) {
-          lo /= 2;
-        } else {
-          lo = Math.min(0, lo);
-        }
         const num = numScale([lo, hi], horizontal ? [0, w] : [h, 0], log);
         const origin = baseline ?? num.domain()[0];
         const band = scaleBand<string>()
@@ -224,7 +238,7 @@ export function BarChart({
                   w={w}
                   label={axisLabel}
                   format={format}
-                  offset={50}
+                  offset={fit.offset}
                 />
                 <BandAxisBottom
                   scale={band}
@@ -233,6 +247,7 @@ export function BarChart({
                   h={h}
                   w={w}
                   vertical={vertical}
+                  slant={!vertical}
                 />
               </>
             )}
