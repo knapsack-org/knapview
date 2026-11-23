@@ -7,10 +7,12 @@ import { Icon } from '@/components/Icon';
 import { WidgetCard } from '@/components/WidgetCard';
 import type { Run } from '@/data/schema';
 import { INSTANCE, algoColor } from '@/domain/colors';
-import { consistency, families } from '@/domain/selectors';
+import { consistency } from '@/domain/selectors';
+import { useAuth } from '@/auth/AuthProvider';
 import { Link, ROUTES, algorithmHref } from '@/lib/nav';
 import { useRuns } from '@/state/RunsProvider';
 import { useLabels } from './common';
+import { W02ActiveDataset, W03ServerRuns } from './SimulationView';
 
 interface P {
   run: Run;
@@ -18,7 +20,7 @@ interface P {
 
 /**
  * W-20 — run facts and consistency in the header, then a scoreboard with one row per algorithm (FR-10).
- * `run` holds every algorithm; the ones the analysis pages show are chosen in W-14 on the Simulation page.
+ * `run` holds every algorithm; the ones the analysis pages show are chosen in W-14 on the Dataset page.
  */
 export function W10RunSummary({ run }: P) {
   const { t, f } = useLabels();
@@ -82,7 +84,7 @@ export function W10RunSummary({ run }: P) {
         {fact(f.int(run.algorithms.length), t('w20.unitAlgorithms'))}
         {active && active.run.algorithms.length < run.algorithms.length && (
           <Link
-            href={`${ROUTES.simulation}#W-14-title`}
+            href={`${ROUTES.dataset}#W-14-title`}
             className="hover:text-foreground underline underline-offset-2"
           >
             {t('w20.hiddenCount', { n: run.algorithms.length - active.run.algorithms.length })}
@@ -154,23 +156,23 @@ export function W15Sizes({ run }: P) {
   );
 }
 
+/** Dataset: the account's runs (W-10, signed in), the active dataset (W-14), then its instances (W-21, W-22). */
 export function BenchmarkView() {
   const { t } = useLabels();
-  const { active, activeFull } = useRuns();
-  if (!active || !activeFull) return <EmptyState />;
-  const { run } = active;
+  const { active, ready } = useRuns();
+  const auth = useAuth();
+  const server = auth.enabled && auth.user;
   return (
     <div className="space-y-6">
-      <PageTitle
-        intro={t('page.benchmark.intro')}
-        hint={t('page.benchmark.hint', { instances: run.instances.length, families: families(run).length })}
-        selection
-      />
-      <W10RunSummary run={activeFull.run} />
-      <Grid>
-        <W22InstancesConfig run={run} />
-        <W15Sizes run={run} />
-      </Grid>
+      <PageTitle intro={t('page.benchmark.intro')} hint={t('page.benchmark.hint')} />
+      {server && <W03ServerRuns />}
+      {ready ? <W02ActiveDataset /> : <EmptyState />}
+      {active && (
+        <Grid>
+          <W22InstancesConfig run={active.run} />
+          <W15Sizes run={active.run} />
+        </Grid>
+      )}
     </div>
   );
 }

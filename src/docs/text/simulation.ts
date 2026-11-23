@@ -83,11 +83,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Algorithms',
           value:
-            'One checkbox per algorithm of the run. Unchecked algorithms leave the Algorithms, Instances and Compare pages (both runs); W-20 on the Dataset page keeps every row. The reference algorithm (`reference_algorithm`, `dp`) is always checked. The choice is remembered in this browser.',
-        },
-        {
-          name: 'Actions',
-          value: '“Open the Dataset page” shows the run’s summary. “Remove” empties the active run’s slot.',
+            'One checkbox per algorithm of the run. Unchecked algorithms leave the Algorithms, Instances and Compare pages (both runs); W-20 on the Algorithms page keeps every row. The reference algorithm (`reference_algorithm`, `dp`) is always checked. The choice is remembered in this browser.',
         },
         {
           name: 'Empty',
@@ -116,12 +112,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Algorithmes',
           value:
-            'Une case par algorithme du run. Les algorithmes décochés quittent les pages Algorithmes, Instances et Comparer (les deux runs) ; W-20, sur la page Jeu de données, garde toutes ses lignes. L’algorithme de référence (`reference_algorithm`, `dp`) est toujours coché. Le choix est mémorisé dans ce navigateur.',
-        },
-        {
-          name: 'Actions',
-          value:
-            '« Ouvrir la page Jeu de données » montre le résumé du run. « Retirer » vide l’emplacement du run actif.',
+            'Une case par algorithme du run. Les algorithmes décochés quittent les pages Algorithmes, Instances et Comparer (les deux runs) ; W-20, sur la page Algorithmes, garde toutes ses lignes. L’algorithme de référence (`reference_algorithm`, `dp`) est toujours coché. Le choix est mémorisé dans ce navigateur.',
         },
         {
           name: 'Vide',

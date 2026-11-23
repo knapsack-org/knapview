@@ -66,6 +66,7 @@ export const fr: Record<Key, string> = {
   'nav.group.compare': 'Comparer',
   'nav.algorithms': 'Algorithmes',
   'nav.instances': 'Instances',
+  'nav.correlation': 'Corrélation',
   'nav.settings': 'Paramètres',
   'nav.docs': 'Documentation',
 
@@ -221,28 +222,34 @@ export const fr: Record<Key, string> = {
   'page.selection': '{shown} algorithmes affichés sur {total}.',
   'page.selectionChange': 'Modifier dans W-14',
   'page.simulation.title': 'Simulation',
-  'page.simulation.intro': 'Que voulez-vous exécuter, et quel jeu de données voulez-vous examiner ?',
+  'page.simulation.intro': 'Que voulez-vous lancer ?',
   'page.simulation.hint':
-    "W-10 liste les runs de votre compte. W-11 en lance un nouveau, W-12 le suit en direct et W-13 ouvre ou télécharge son résultat. W-14 montre le jeu de données actif de chaque projet, utilisé par les pages d'analyse, et W-15 charge un fichier de résultats depuis votre ordinateur (les fichiers restent dans ce navigateur).",
+    'W-11 lance un nouveau run, W-12 le suit en direct et W-13 ouvre ou télécharge son résultat. W-15 charge un fichier de résultats depuis votre ordinateur (les fichiers restent dans ce navigateur). Vos runs et le jeu de données actif sont sur la page Jeu de données.',
   'page.benchmark.title': 'Jeu de données',
-  'page.benchmark.intro': 'Qu’est-ce qui a été exécuté, et sur quelles instances ?',
+  'page.benchmark.intro':
+    "Quel jeu de données les pages d'analyse utilisent-elles, et sur quelles instances ?",
   'page.benchmark.hint':
-    "W-20 résume le run (les algorithmes affichés par les autres pages se choisissent dans W-14, sur la page Simulation) ; W-21 donne les réglages du générateur d'instances et W-22 les tailles des {instances} instances ({families} familles).",
+    "W-10 liste les runs de votre compte. W-14 montre le jeu de données actif de chaque projet et choisit les algorithmes affichés par les pages d'analyse ; W-21 donne les réglages du générateur d'instances et W-22 les tailles des instances.",
   'page.algorithms.title': 'Algorithmes',
   'page.algorithms.intro': 'Comment les algorithmes se comparent-ils en qualité et en temps ?',
   'page.algorithms.hint':
-    "W-30 résume chaque algorithme, W-31 place la qualité face au temps et W-32 classe par vitesse. Puis les issues (W-33), la dispersion de l'écart (W-34), le temps (W-35), le passage à l'échelle selon la taille (W-36), la vue par famille (W-37 pour l'écart, W-38 pour le temps), la mémoire (W-39) et les opérations (W-40). W-41 donne les réglages avec lesquels chaque algorithme a tourné. Cliquez sur la puce d'un algorithme pour ouvrir son détail.",
+    "W-20 résume le run, tous les algorithmes compris. W-30 résume chaque algorithme, W-31 place la qualité face au temps et W-32 classe par vitesse. Puis les issues (W-33), la dispersion de l'écart (W-34), le temps (W-35), le passage à l'échelle selon la taille (W-36), la vue par famille (W-37 pour l'écart, W-38 pour le temps), la mémoire (W-39) et les opérations (W-40). W-41 donne les réglages avec lesquels chaque algorithme a tourné. Cliquez sur la puce d'un algorithme pour ouvrir son détail.",
   'page.algorithm.title': "Détail d'un algorithme",
   'page.algorithm.intro': "Comment un algorithme se comporte-t-il d'une instance à l'autre ?",
   'page.algorithm.hint':
     "Choisissez l'algorithme dans W-50. Ses écarts (W-51), son temps selon la taille (W-52) et ses résultats par famille (W-53) viennent d'abord ; W-54 montre ce qui est propre à la méthode et W-55 les instances qui lui ont été les plus difficiles.",
   'page.algorithm.hidden':
-    "L'algorithme « {id} » est masqué (voir W-14 sur la page Simulation) ; le premier affiché est montré.",
+    "L'algorithme « {id} » est masqué (voir W-14 sur la page Jeu de données) ; le premier affiché est montré.",
   'page.algorithm.unknown': "L'algorithme « {id} » n'est pas dans ce run ; le premier est affiché.",
   'page.instances.title': 'Instances',
   'page.instances.intro': 'Sur quelles instances les algorithmes réussissent-ils ou peinent-ils ?',
   'page.instances.hint':
-    "Les familles (W-60) et la difficulté des instances (W-61) d'abord. Puis réduisez l'ensemble avec les filtres (W-62) ; la matrice instance × algorithme (W-64) et le tableau (W-63) suivent. Cliquez sur une instance pour ouvrir son détail.",
+    "Réduisez l'ensemble avec les filtres (W-62) ; la matrice instance × algorithme (W-64) et le tableau (W-63) suivent. Les familles et le contrôle de difficulté sont sur la page Corrélation. Cliquez sur une instance pour ouvrir son détail.",
+  'page.correlation.title': 'Corrélation',
+  'page.correlation.intro':
+    'Comment les instances sont-elles construites, et leur capacité est-elle serrée ?',
+  'page.correlation.hint':
+    "W-60 compte les instances par famille et W-61 place leur poids total face à la capacité. Cliquez sur un point pour ouvrir l'instance.",
   'page.instance.title': "Détail d'une instance",
   'page.instance.intro': "Qu'a fait chaque algorithme sur une instance ?",
   'page.instance.hint':
@@ -284,7 +291,7 @@ export const fr: Record<Key, string> = {
   'w15.privacy': "Les fichiers sont lus uniquement dans votre navigateur ; rien n'est envoyé.",
 
   'w14.empty':
-    'Pas encore de jeu de données. Ouvrez un run depuis l’historique ou chargez un fichier de résultats ci-dessous.',
+    'Pas encore de jeu de données. Ouvrez un run depuis l’historique ou chargez un fichier de résultats sur la page Simulation.',
   'w14.project': 'Projet',
   'w14.algorithmsHint': 'Les pages d’analyse montrent les algorithmes cochés.',
   'w14.showAlgo': 'Afficher {id} dans les pages d’analyse',
@@ -297,8 +304,6 @@ export const fr: Record<Key, string> = {
   'w14.totalTime': 'Temps total',
   'w14.schema': 'Version du schéma',
   'w14.algorithms': 'Algorithmes',
-  'w14.open': 'Ouvrir la page Jeu de données',
-  'w14.remove': 'Retirer',
 
   'w20.title': 'Synthèse du run',
   'w20.unitInstances': 'instances',

@@ -68,17 +68,19 @@ created by the Terraform stack `knapview` of
 
 ## Pages
 
-| Page             | Route               | Widgets     | Content                                                                                                        |
-| ---------------- | ------------------- | ----------- | -------------------------------------------------------------------------------------------------------------- |
-| Load             | `/`                 | W-15, W-14  | Drop zone, one run card per project, validation errors with their JSON path                                    |
-| Benchmark        | `/benchmark`        | W-20 … W-61 | Run summary, quality vs time, ranking, instance families and sizes, hardness check, environment and parameters |
-| Algorithms       | `/algorithms`       | W-30 … W-36 | Summary table, outcome, gap and time distributions, scaling, per family, memory and operations                 |
-| Algorithm detail | `/algorithm?id=bnb` | W-50 … W-55 | Key figures, gap histogram, time vs size, method specifics, per family, hardest instances                      |
-| Instances        | `/instances`        | W-62 … W-64 | Filters, instance × algorithm matrix, instance table                                                           |
-| Instance detail  | `/instance?id=96`   | W-70 … W-76 | Items, selection matrix, capacity used, results, time, QUBO trace                                              |
-| QUBO focus       | `/qubo`             | W-80 … W-89 | `qubo` vs `qubo_chz` head-to-head, model size, time breakdown, feasibility, comparison with exact methods      |
-| Compare          | `/compare`          | W-90 … W-95 | MATLAB vs Python: comparability, result parity, differences, speed                                             |
-| Settings         | `/settings`         | —           | Theme (5 GB Design System palettes) and interface language, saved in the browser                               |
+| Page                   | Route                        | Widgets                | Content                                                                                      |
+| ---------------------- | ---------------------------- | ---------------------- | -------------------------------------------------------------------------------------------- |
+| Simulation             | `/simulation`                | W-11 … W-13, W-15      | New run, live progress, result; load a result file                                           |
+| Dataset                | `/dataset`                   | W-10, W-14, W-21, W-22 | Server runs (signed in), active dataset and algorithm selection, instance settings and sizes |
+| Algorithms, Overview   | `/algorithms`                | W-20, W-30 … W-41      | Run summary, summary table, quality vs time, distributions, scaling, per family              |
+| Algorithms, Details    | `/algorithms/details?id=bnb` | W-50 … W-55            | One algorithm across the instances                                                           |
+| Instances, Overview    | `/instances`                 | W-62 … W-64            | Filters, instance × algorithm matrix, instance table                                         |
+| Instances, Details     | `/instances/details?id=96`   | W-70 … W-76            | One instance: items, selections, results                                                     |
+| Instances, Correlation | `/instances/correlation`     | W-60, W-61             | Instance families, hardness check (total weight vs capacity)                                 |
+| Compare, Algorithms    | `/compare/algorithms`        | W-80 … W-89            | Head-to-head of the algorithms                                                               |
+| Compare, Environments  | `/compare/environments`      | W-90 … W-95            | MATLAB vs Python: parity, differences, speed                                                 |
+| Documentation          | `/docs`                      | —                      | One entry per widget                                                                         |
+| Settings               | `/settings`                  | —                      | Palette and interface language; Sign out is the menu entry below it                          |
 
 Every chart has a tooltip, a **Show data** table, and **SVG / PNG / CSV** export. Charts with a time
 axis have a **Log scale / Linear scale** toggle. The interface is available in English and French (choose on the **Settings** page). Navigation is a

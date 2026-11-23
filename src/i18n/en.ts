@@ -63,6 +63,7 @@ export const en = {
   'nav.group.compare': 'Compare',
   'nav.algorithms': 'Algorithms',
   'nav.instances': 'Instances',
+  'nav.correlation': 'Correlation',
   'nav.settings': 'Settings',
   'nav.docs': 'Documentation',
 
@@ -216,28 +217,32 @@ export const en = {
   'page.selection': '{shown} of {total} algorithms shown.',
   'page.selectionChange': 'Change in W-14',
   'page.simulation.title': 'Simulation',
-  'page.simulation.intro': 'What do you want to run, and which dataset do you want to look at?',
+  'page.simulation.intro': 'What do you want to run?',
   'page.simulation.hint':
-    'W-10 lists the runs of your account. W-11 starts a new one, W-12 follows it live and W-13 opens or downloads its result. W-14 shows the active dataset of each project that the analysis pages use, and W-15 loads a result file from your computer (files stay in this browser).',
+    'W-11 starts a new run, W-12 follows it live and W-13 opens or downloads its result. W-15 loads a result file from your computer (files stay in this browser). Your runs and the active dataset are on the Dataset page.',
   'page.benchmark.title': 'Dataset',
-  'page.benchmark.intro': 'What was run, and on which instances?',
+  'page.benchmark.intro': 'Which dataset do the analysis pages use, and on which instances?',
   'page.benchmark.hint':
-    'W-20 sums up the run (the algorithms the other pages show are chosen in W-14 on the Simulation page); W-21 gives the instance generator settings and W-22 the sizes of the {instances} instances ({families} families).',
+    'W-10 lists the runs of your account. W-14 shows the active dataset of each project and chooses the algorithms the analysis pages show; W-21 gives the instance generator settings and W-22 the instance sizes.',
   'page.algorithms.title': 'Algorithms',
   'page.algorithms.intro': 'How do the algorithms compare on quality and on time?',
   'page.algorithms.hint':
-    'W-30 sums up each algorithm, W-31 plots quality against time and W-32 ranks by speed. Then the outcomes (W-33), the spread of the gap (W-34), the time (W-35), scaling with instance size (W-36), the per-family view (W-37 for the gap, W-38 for the time), memory (W-39) and operations (W-40). W-41 gives the settings each algorithm ran with. Click an algorithm chip to open its detail.',
+    'W-20 sums up the run, every algorithm included. W-30 sums up each algorithm, W-31 plots quality against time and W-32 ranks by speed. Then the outcomes (W-33), the spread of the gap (W-34), the time (W-35), scaling with instance size (W-36), the per-family view (W-37 for the gap, W-38 for the time), memory (W-39) and operations (W-40). W-41 gives the settings each algorithm ran with. Click an algorithm chip to open its detail.',
   'page.algorithm.title': 'Algorithm detail',
   'page.algorithm.intro': 'How does one algorithm behave across the instances?',
   'page.algorithm.hint':
     'Pick the algorithm in W-50. Its gaps (W-51), its time against instance size (W-52) and its results per family (W-53) come first; W-54 shows what is specific to the method and W-55 the instances it found hardest.',
   'page.algorithm.hidden':
-    'Algorithm "{id}" is hidden (see W-14 on the Simulation page); showing the first shown one.',
+    'Algorithm "{id}" is hidden (see W-14 on the Dataset page); showing the first shown one.',
   'page.algorithm.unknown': 'Algorithm "{id}" is not in this run; showing the first one.',
   'page.instances.title': 'Instances',
   'page.instances.intro': 'On which instances do the algorithms succeed or struggle?',
   'page.instances.hint':
-    'The families (W-60) and the hardness of the instances (W-61) come first. Then narrow the set with the filters (W-62); the instance × algorithm matrix (W-64) and the table (W-63) follow. Click an instance to open its detail.',
+    'Narrow the set with the filters (W-62); the instance × algorithm matrix (W-64) and the table (W-63) follow. The families and the hardness check are on the Correlation page. Click an instance to open its detail.',
+  'page.correlation.title': 'Correlation',
+  'page.correlation.intro': 'How are the instances built, and how tight is their capacity?',
+  'page.correlation.hint':
+    'W-60 counts the instances per family and W-61 plots their total weight against the capacity. Click a point to open the instance.',
   'page.instance.title': 'Instance detail',
   'page.instance.intro': 'What did each algorithm do on one instance?',
   'page.instance.hint':
@@ -276,7 +281,7 @@ export const en = {
   'w15.choose': 'Choose files…',
   'w15.privacy': 'Files are read in your browser only; nothing is uploaded.',
 
-  'w14.empty': 'No dataset yet. Open a run from History, or load a result file below.',
+  'w14.empty': 'No dataset yet. Open a run from History, or load a result file on the Simulation page.',
   'w14.project': 'Project',
   'w14.algorithmsHint': 'The analysis pages show the checked algorithms.',
   'w14.showAlgo': 'Show {id} in the analysis pages',
@@ -289,8 +294,6 @@ export const en = {
   'w14.totalTime': 'Total time',
   'w14.schema': 'Schema version',
   'w14.algorithms': 'Algorithms',
-  'w14.open': 'Open the Dataset page',
-  'w14.remove': 'Remove',
 
   'w20.title': 'Run summary',
   'w20.unitInstances': 'instances',

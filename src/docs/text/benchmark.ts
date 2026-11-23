@@ -22,7 +22,7 @@ export const BENCHMARK: DocTexts = {
         {
           name: 'Hidden algorithms',
           value:
-            'W-20 keeps every row and counts the algorithms hidden from the analysis pages in its header; the count links to W-14 on the Simulation page, where they are chosen.',
+            'W-20 keeps every row and counts the algorithms hidden from the analysis pages in its header; the count links to W-14 on the Dataset page, where they are chosen.',
         },
         { name: 'Sorting', value: 'Click a column header; click again to reverse.' },
         {
@@ -58,7 +58,7 @@ export const BENCHMARK: DocTexts = {
         {
           name: 'Algorithmes masqués',
           value:
-            'W-20 garde toutes ses lignes et compte dans son en-tête les algorithmes masqués des pages d’analyse ; le compte renvoie à W-14, sur la page Simulation, où ils se choisissent.',
+            'W-20 garde toutes ses lignes et compte dans son en-tête les algorithmes masqués des pages d’analyse ; le compte renvoie à W-14, sur la page Jeu de données, où ils se choisissent.',
         },
         { name: 'Tri', value: 'Cliquer sur un en-tête de colonne ; cliquer à nouveau pour inverser.' },
         {
@@ -129,7 +129,7 @@ export const BENCHMARK: DocTexts = {
         'One numeric variable over many observations (100 instances) is a histogram: it shows the shape of the distribution (flat, skewed, gaps) at a glance. One bar per instance would be 100 thin bars; a box plot would hide the flat shape.',
         'Linear axes: n spans a narrow range and counts start at zero, so bar heights compare directly.',
         'Reading: with the default parameters every bin holds 12 or 13 instances (10 in the last, which is cut at 48), which confirms the linear growth of n. A missing bar would show sizes the run does not cover.',
-        'The split by family is in W-60 and the weight/capacity check in W-61, both on the Instances page, so this chart stays one-dimensional.',
+        'The split by family is in W-60 and the weight/capacity check in W-61, both on the Instances, Correlation page, so this chart stays one-dimensional.',
       ],
     },
     fr: {
@@ -162,7 +162,7 @@ export const BENCHMARK: DocTexts = {
         'Une variable numérique sur de nombreuses observations (100 instances) : un histogramme. Il montre d’un coup d’œil la forme de la distribution (plate, asymétrique, trous). Une barre par instance ferait 100 barres fines ; une boîte à moustaches cacherait la forme plate.',
         'Axes linéaires : n varie sur une plage étroite et les effectifs partent de zéro, donc les hauteurs se comparent directement.',
         'Lecture : avec les paramètres par défaut, chaque classe contient 12 ou 13 instances (10 dans la dernière, coupée à 48), ce qui confirme la croissance linéaire de n. Une barre manquante signalerait des tailles non couvertes.',
-        'La répartition par famille est dans W-60 et le contrôle poids/capacité dans W-61, sur la page Instances : ce graphique reste à une dimension.',
+        'La répartition par famille est dans W-60 et le contrôle poids/capacité dans W-61, sur la page Instances, Corrélation : ce graphique reste à une dimension.',
       ],
     },
   },

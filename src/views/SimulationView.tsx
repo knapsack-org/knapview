@@ -94,12 +94,10 @@ function W01DropZone({ onFailures }: { onFailures: (failures: Failure[]) => void
 }
 
 /** W-14 — the dataset the analysis pages use: its facts, and which of its algorithms they show. */
-function W02ActiveDataset() {
+export function W02ActiveDataset() {
   const { t, f } = useLabels();
-  const { runs, activeSlot, activeFull, setActive, remove, setShown, hidden } = useRuns();
+  const { runs, activeSlot, activeFull, setActive, setShown, hidden } = useRuns();
   const run = activeFull?.run;
-  const button =
-    'inline-flex h-9 items-center rounded-md border border-border bg-background px-3.5 text-sm font-medium text-foreground hover:bg-accent';
   const facts: [Key, string][] =
     activeFull && run
       ? [
@@ -175,14 +173,6 @@ function W02ActiveDataset() {
               </ul>
             </fieldset>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Link href={ROUTES.dataset} className={button}>
-              {t('w14.open')}
-            </Link>
-            <button type="button" className={button} onClick={() => remove(activeSlot!)}>
-              {t('w14.remove')}
-            </button>
-          </div>
         </div>
       )}
     </WidgetCard>
@@ -193,7 +183,7 @@ function W02ActiveDataset() {
 const W03_PAGE = 50;
 
 /** W-10 — runs of the knapsack-server (signed-in users only, plan P9); "Load more" follows `nextCursor`. */
-function W03ServerRuns() {
+export function W03ServerRuns() {
   const { t, f } = useLabels();
   const api = useApi();
   const result = useRunResult();
@@ -342,19 +332,16 @@ const ISSUE_KEY: Record<LoadIssue['code'], Key> = {
   instance_set: 'err.instanceSet',
 };
 
-/** Simulation: the account's runs (W-10), a new run (W-11 to W-13), the active dataset (W-14), then a local file (W-15). */
+/** Simulation: a new run (W-11 to W-13), then a local file (W-15). The runs (W-10) and the active dataset (W-14) are on the Dataset page. */
 export function SimulationView() {
   const { t } = useLabels();
-  const { ready } = useRuns();
   const auth = useAuth();
   const [failures, setFailures] = useState<Failure[]>([]);
   const server = auth.enabled && auth.user;
   return (
     <div className="space-y-6">
       <PageTitle intro={t('page.simulation.intro')} hint={t('page.simulation.hint')} />
-      {server && <W03ServerRuns />}
       {server && <RunPanels />}
-      {ready && <W02ActiveDataset />}
       <W01DropZone onFailures={setFailures} />
       {failures.map((failure) => (
         <div key={failure.fileName} role="alert" className="border-destructive bg-card rounded-lg border p-4">

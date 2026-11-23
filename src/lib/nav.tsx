@@ -28,6 +28,7 @@ export const ROUTES = {
   algorithm: '/algorithms/details',
   instances: '/instances',
   instance: '/instances/details',
+  correlation: '/instances/correlation',
   compareAlgorithms: '/compare/algorithms',
   compareEnvironments: '/compare/environments',
   settings: '/settings',

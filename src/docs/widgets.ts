@@ -43,6 +43,7 @@ const PAGE_ROUTE = {
   algorithm: ROUTES.algorithm,
   instances: ROUTES.instances,
   instance: ROUTES.instance,
+  correlation: ROUTES.correlation,
   qubo: ROUTES.compareAlgorithms,
   compare: ROUTES.compareEnvironments,
 } as const;
@@ -77,17 +78,18 @@ const titled = (page: Page, ...nums: number[]): WidgetDoc[] =>
  * `./text/<page>.ts` (both languages); an id without text there is shown as "not written yet".
  */
 export const WIDGET_DOCS: WidgetDoc[] = [
-  entry('W-10', 'simulation', 'w10.title'),
   ...titled('simulation', 11, 12, 13),
-  entry('W-14', 'simulation', 'w14.name'),
   entry('W-15', 'simulation', 'w15.title'),
-  ...titled('benchmark', 20, 21, 22),
-  ...titled('algorithms', 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41),
+  entry('W-10', 'benchmark', 'w10.title'),
+  entry('W-14', 'benchmark', 'w14.name'),
+  ...titled('benchmark', 21, 22),
+  ...titled('algorithms', 20, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41),
   entry('W-50', 'algorithm', 'w50.name'),
   ...titled('algorithm', 51, 52, 53, 54, 55),
-  ...titled('instances', 60, 61, 62, 63, 64),
+  ...titled('instances', 62, 63, 64),
   entry('W-70', 'instance', 'w70.name'),
   ...titled('instance', 71, 72, 73, 74, 75, 76),
+  ...titled('correlation', 60, 61),
   entry('W-80', 'qubo', 'w80.name'),
   ...titled('qubo', 81, 82, 83, 84, 85, 86, 87),
   entry('W-88', 'qubo', 'w88.name'),

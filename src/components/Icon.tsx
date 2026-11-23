@@ -66,6 +66,8 @@ const ICONS = {
     </>
   ),
   run: <path d="M6 3l14 9-14 9V3z" />,
+  correlation: <path d="M3 3v18h18M8 16h.01M11 13h.01M14 10h.01M17 7h.01M12 16h.01M17 12h.01" />,
+  logout: <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />,
   user: (
     <>
       <circle cx="12" cy="8" r="4" />

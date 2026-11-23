@@ -3,11 +3,9 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useAuth } from '@/auth/AuthProvider';
-import { SLOTS, type Slot } from '@/data/normalize';
 import type { Key } from '@/i18n/en';
 import { useT } from '@/i18n/useT';
 import { Link, ROUTES, usePathname } from '@/lib/nav';
-import { useRuns } from '@/state/RunsProvider';
 import { Icon, type IconName } from './Icon';
 
 interface NavItem {
@@ -47,6 +45,12 @@ const GROUPS: NavGroup[] = [
     items: [
       { href: ROUTES.instances, key: 'nav.overview', title: 'page.instances.title', icon: 'instances' },
       { href: ROUTES.instance, key: 'nav.details', title: 'page.instance.title', icon: 'instance' },
+      {
+        href: ROUTES.correlation,
+        key: 'nav.correlation',
+        title: 'page.correlation.title',
+        icon: 'correlation',
+      },
     ],
   },
   {
@@ -70,8 +74,6 @@ const SETTINGS: NavItem = {
   icon: 'settings',
 };
 
-const SLOT_LABEL: Record<Slot, string> = { matlab: 'MATLAB', python: 'Python' };
-
 const clean = (path: string): string => (path.length > 1 ? path.replace(/\/+$/, '') : path);
 
 // No display class here: each button sets its own, so `hidden` never competes with `inline-flex`.
@@ -79,12 +81,11 @@ const iconButton =
   'size-10 shrink-0 items-center justify-center rounded-md text-sidebar-foreground hover:bg-sidebar-accent';
 
 /**
- * X-1: application shell. Collapsible side menu (a drawer below the md breakpoint), sticky top bar with
- * the page title and the active run, which is always named.
+ * X-1: application shell. Collapsible side menu (a drawer below the md breakpoint, Sign out under
+ * Settings when signed in), sticky top bar with the page title. The active run is chosen in W-14.
  */
 export function Shell({ children }: { children: ReactNode }) {
-  const { t, f } = useT();
-  const { runs, active, activeSlot, setActive } = useRuns();
+  const { t } = useT();
   const auth = useAuth();
   const top = [SIMULATION, DATASET];
   const path = clean(usePathname() ?? '/');
@@ -195,6 +196,19 @@ export function Shell({ children }: { children: ReactNode }) {
         >
           {navLink(DOCS)}
           {navLink(SETTINGS)}
+          {auth.enabled && auth.user && (
+            <button
+              type="button"
+              onClick={auth.signOut}
+              title={t('auth.signedIn', {
+                name: String(auth.user.profile.email ?? auth.user.profile.sub),
+              })}
+              className={`text-sidebar-foreground hover:bg-sidebar-accent [&>svg]:text-muted-foreground flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium whitespace-nowrap md:min-h-10 ${collapsed ? 'md:justify-center md:px-0' : ''}`}
+            >
+              <Icon name="logout" />
+              <span className={collapsed ? 'md:sr-only' : ''}>{t('auth.signOut')}</span>
+            </button>
+          )}
         </nav>
       </aside>
       {open && (
@@ -219,57 +233,6 @@ export function Shell({ children }: { children: ReactNode }) {
           <h1 className="text-foreground min-w-0 flex-1 text-xl font-semibold tracking-tight md:text-2xl">
             {t(current?.title ?? 'app.title')}
           </h1>
-          <div className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-2 md:w-auto md:justify-start">
-            <span className="text-muted-foreground text-sm" aria-live="polite">
-              {active ? (
-                <>
-                  {t('switch.active')}:{' '}
-                  <strong className="text-foreground font-semibold">{active.run.project}</strong> ·{' '}
-                  {f.date(active.run.created)}
-                </>
-              ) : (
-                t('switch.none')
-              )}
-            </span>
-            <div
-              role="group"
-              aria-label={t('switch.label')}
-              className="border-input flex gap-0.5 rounded-md border p-0.5"
-            >
-              {SLOTS.map((slot) => {
-                const loaded = Boolean(runs[slot]);
-                const isActive = activeSlot === slot;
-                return (
-                  <button
-                    key={slot}
-                    type="button"
-                    disabled={!loaded}
-                    aria-pressed={isActive}
-                    title={loaded ? runs[slot]?.fileName : t('switch.missing')}
-                    onClick={() => setActive(slot)}
-                    className={`h-8 rounded-sm px-3 text-sm ${isActive ? 'bg-accent text-foreground font-semibold' : loaded ? 'text-foreground hover:bg-accent font-medium' : 'text-muted-foreground cursor-not-allowed font-medium'}`}
-                  >
-                    {SLOT_LABEL[slot]}
-                  </button>
-                );
-              })}
-            </div>
-            {auth.enabled && auth.ready && (
-              <button
-                type="button"
-                onClick={auth.user ? auth.signOut : () => auth.signIn()}
-                title={
-                  auth.user
-                    ? t('auth.signedIn', { name: String(auth.user.profile.email ?? auth.user.profile.sub) })
-                    : undefined
-                }
-                className="border-border bg-background text-foreground hover:bg-accent inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm font-medium"
-              >
-                <Icon name="user" />
-                {auth.user ? t('auth.signOut') : t('auth.signIn')}
-              </button>
-            )}
-          </div>
         </header>
         <main className="mx-auto w-full max-w-screen-xl px-4 pt-6 pb-12 md:px-6 md:pt-8 md:pb-16">
           {children}

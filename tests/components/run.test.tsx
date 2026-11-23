@@ -10,6 +10,7 @@ import { Shell } from '@/components/Shell';
 import { LanguageProvider } from '@/i18n/useT';
 import { RunsProvider } from '@/state/RunsProvider';
 import { buildRequest, initialForm, W80Form, W81Progress } from '@/views/RunView';
+import { BenchmarkView } from '@/views/BenchmarkView';
 import { SimulationView } from '@/views/SimulationView';
 
 vi.mock('next/link', () => ({
@@ -83,10 +84,11 @@ describe('server UI hidden without NEXT_PUBLIC_API_BASE (plan P9)', () => {
     expect(render(<Shell>dashboard</Shell>, signedIn)).toContain('href="/simulation"');
   });
 
-  it('signed in: Server runs (W-10) and the run form (W-11) on the Simulation page; signed out: neither', () => {
-    expect(render(<Shell>x</Shell>, signedIn)).toContain('Sign out');
-    expect(render(<SimulationView />, signedIn)).toContain('id="W-10-title"');
-    expect(render(<SimulationView />, { ...signedIn, user: null })).not.toContain('id="W-10-title"');
+  it('signed in: Server runs (W-10) on the Dataset page, the run form (W-11) on Simulation; signed out: neither', () => {
+    expect(render(<Shell>x</Shell>, signedIn)).toMatch(/<button[^>]*>.*Sign out<\/span><\/button>/s); // menu entry
+    expect(render(<BenchmarkView />, signedIn)).toContain('id="W-10-title"');
+    expect(render(<SimulationView />, signedIn)).not.toContain('id="W-10-title"');
+    expect(render(<BenchmarkView />, { ...signedIn, user: null })).not.toContain('id="W-10-title"');
     expect(render(<SimulationView />, { ...signedIn, user: null })).not.toContain('id="W-11-title"');
   });
 });

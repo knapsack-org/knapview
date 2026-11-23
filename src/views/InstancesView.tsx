@@ -573,10 +573,6 @@ function Loaded({ run }: { run: Run }) {
   return (
     <div className="space-y-6">
       <PageTitle intro={t('page.instances.intro')} hint={t('page.instances.hint')} selection />
-      <Grid>
-        <W14Families run={run} />
-        <W16Hardness run={run} />
-      </Grid>
       <W40Filters run={run} filter={filter} initial={initial} onChange={setFilter} shown={instances.length} />
       <W42Matrix run={run} instances={instances} />
       <W41Table run={run} instances={instances} />
@@ -589,4 +585,20 @@ export function InstancesView() {
   if (!active) return <EmptyState />;
   // The key resets the filters when the active run changes.
   return <Loaded key={`${active.slot}-${active.run.created}`} run={active.run} />;
+}
+
+/** Instances, Correlation: the families (W-60) and the weight/capacity check (W-61). */
+export function CorrelationView() {
+  const { t } = useLabels();
+  const { active } = useRuns();
+  if (!active) return <EmptyState />;
+  return (
+    <div className="space-y-6">
+      <PageTitle intro={t('page.correlation.intro')} hint={t('page.correlation.hint')} />
+      <Grid>
+        <W14Families run={active.run} />
+        <W16Hardness run={active.run} />
+      </Grid>
+    </div>
+  );
 }
