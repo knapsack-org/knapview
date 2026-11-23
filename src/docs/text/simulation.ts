@@ -3,7 +3,7 @@ import type { DocTexts } from '../widgets';
 export const SIMULATION: DocTexts = {
   'W-15': {
     en: {
-      goal: 'How do run files get into the application? The drop zone reads the JSON files written by the two benchmark projects and puts each one in the slot of its project.',
+      goal: 'How do run files get into a Knapview built without the server? The drop zone reads the JSON files written by the two benchmark projects and puts each one in the slot of its project. With the server, W-10 loads files instead and stores them on the server.',
       parameters: [
         {
           name: 'Input',
@@ -32,7 +32,7 @@ export const SIMULATION: DocTexts = {
       ],
     },
     fr: {
-      goal: 'Comment les fichiers de run entrent-ils dans l’application ? La zone de dépôt lit les fichiers JSON écrits par les deux projets de benchmark et place chacun dans l’emplacement de son projet.',
+      goal: 'Comment les fichiers de run entrent-ils dans un Knapview construit sans le serveur ? La zone de dépôt lit les fichiers JSON écrits par les deux projets de benchmark et place chacun dans l’emplacement de son projet. Avec le serveur, W-10 charge les fichiers à sa place et les enregistre sur le serveur.',
       parameters: [
         {
           name: 'Entrée',
@@ -78,7 +78,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Environments',
           value:
-            'Select, one at a time: a tile per project (MATLAB, Python) with the interpreter block (Minimal view, the default: logo and name only; Advanced: also version and libraries), then `created`, `project`, the file name, `schema_version`, the ILP solver, the computer and process memory; `summary.total_time_seconds` at the top right. The chosen tile is the run the analysis pages use; a project with no loaded run says so and cannot be chosen.',
+            'Select, one at a time: one table with a column per loaded project (MATLAB, Python; a project without a loaded run has no column), headed by a radio button, the interpreter logo, the name and `summary.total_time_seconds`. Minimal view (the default) is the header row only, with the interpreter name where it differs (GNU Octave); Advanced adds rows read across: interpreter and version, libraries, `created`, `project`, the file name, `schema_version`, the ILP solver, the computer and process memory. The chosen column (tinted) is the run the analysis pages use.',
         },
         {
           name: 'Algorithms',
@@ -107,7 +107,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Environnements',
           value:
-            'Choix d’un seul : une tuile par projet (MATLAB, Python) avec le bloc interpréteur (affichage minimal, par défaut : logo et nom seuls ; avancé : aussi version et bibliothèques), puis `created`, `project`, le nom du fichier, `schema_version`, le solveur ILP, la machine et la mémoire du processus ; `summary.total_time_seconds` en haut à droite. La tuile choisie est le run utilisé par les pages d’analyse ; un projet sans run chargé l’indique et ne peut pas être choisi.',
+            'Choix d’un seul : un tableau avec une colonne par projet chargé (MATLAB, Python ; un projet sans run chargé n’a pas de colonne), en tête un bouton radio, le logo de l’interpréteur, le nom et `summary.total_time_seconds`. L’affichage minimal (par défaut) n’a que la ligne d’en-tête, avec le nom de l’interpréteur quand il diffère (GNU Octave) ; l’affichage avancé ajoute des lignes lues en travers : interpréteur et version, bibliothèques, `created`, `project`, le nom du fichier, `schema_version`, le solveur ILP, la machine et la mémoire du processus. La colonne choisie (teintée) est le run utilisé par les pages d’analyse.',
         },
         {
           name: 'Algorithmes',
@@ -128,12 +128,17 @@ export const SIMULATION: DocTexts = {
   },
   'W-10': {
     en: {
-      goal: 'Which runs has the server done, and which can I open? The table lists the server runs, newest first; it is shown only when signed in.',
+      goal: 'Which datasets do I have, and which can I open? The table lists the simulations run on the server and the run files loaded from this computer, newest first; it is shown only when signed in.',
       parameters: [
         {
           name: 'Columns',
           value:
-            'Status (icon and word: succeeded, failed, cancelled; every unfinished status shows the running icon), created (date and how many days ago), environments as interpreter logos (GNU Octave for MATLAB, Python; the name on hover), number of instances, actions. The run open as the active dataset has the selected-row surface and bold text.',
+            'Status (icon and word: succeeded, failed, cancelled; every unfinished status shows the running icon), source (Simulation with the play icon, or Uploaded with the load icon and the file name), created (date and how many days ago), environments as interpreter logos (GNU Octave for MATLAB, Python; the name on hover), number of instances, actions. The run open as the active dataset has the selected-row surface and bold text.',
+        },
+        {
+          name: 'Load',
+          value:
+            'The load icon button above the table picks one or more `.json` run files. Each is checked here as in W-15 (`schema_version` 4, every field typed; problems listed with their JSON path), then stored on the server (`POST /runs/uploads`) as a succeeded run with a new id; the list reloads. The file must hold its instances (a file that still points at a server instance set is refused). It is not opened: use play on its row.',
         },
         {
           name: 'Sorting',
@@ -157,16 +162,22 @@ export const SIMULATION: DocTexts = {
       ],
       representation: [
         'The shared sortable table keeps the habits of the Instances page; dates are formatted in the interface language. Algorithms and phase times are left out to keep one short line per run.',
-        'Opening a run fills the same slots as W-15, so every analysis page works on server runs without a change.',
+        'Opening a run fills the same slots as W-15, so every analysis page works on server runs and uploaded files without a change.',
+        'Uploaded files sit in the same table as simulations, so one list holds every dataset; the Source column tells them apart and sorts them together.',
       ],
     },
     fr: {
-      goal: 'Quels runs le serveur a-t-il faits, et lesquels puis-je ouvrir ? Le tableau liste les runs serveur, du plus récent au plus ancien ; il n’est affiché qu’une fois connecté.',
+      goal: 'Quels jeux de données ai-je, et lesquels puis-je ouvrir ? Le tableau liste les simulations lancées sur le serveur et les fichiers de run chargés depuis cet ordinateur, du plus récent au plus ancien ; il n’est affiché qu’une fois connecté.',
       parameters: [
         {
           name: 'Colonnes',
           value:
-            'Statut (icône et mot : réussi, en échec, annulé ; tout statut non terminé a l’icône « en cours »), créé (date et il y a combien de jours), environnements en logos d’interpréteur (GNU Octave pour MATLAB, Python ; le nom au survol), nombre d’instances, actions. Le run ouvert comme jeu de données actif a le fond de ligne sélectionnée et un texte en gras.',
+            'Statut (icône et mot : réussi, en échec, annulé ; tout statut non terminé a l’icône « en cours »), source (Simulation avec l’icône lecture, ou Importé avec l’icône de chargement et le nom du fichier), créé (date et il y a combien de jours), environnements en logos d’interpréteur (GNU Octave pour MATLAB, Python ; le nom au survol), nombre d’instances, actions. Le run ouvert comme jeu de données actif a le fond de ligne sélectionnée et un texte en gras.',
+        },
+        {
+          name: 'Chargement',
+          value:
+            'Le bouton icône de chargement au-dessus du tableau choisit un ou plusieurs fichiers de run `.json`. Chacun est vérifié ici comme dans W-15 (`schema_version` 4, chaque champ typé ; problèmes listés avec leur chemin JSON), puis enregistré sur le serveur (`POST /runs/uploads`) comme run réussi avec un nouvel identifiant ; la liste se recharge. Le fichier doit contenir ses instances (un fichier qui renvoie encore à un jeu d’instances du serveur est refusé). Il n’est pas ouvert : utilisez lecture sur sa ligne.',
         },
         {
           name: 'Tri',
@@ -191,7 +202,8 @@ export const SIMULATION: DocTexts = {
       ],
       representation: [
         'Le tableau triable partagé reprend les habitudes de la page Instances ; les dates sont formatées dans la langue de l’interface. Algorithmes et durées des phases sont laissés de côté pour garder une ligne courte par run.',
-        'Ouvrir un run remplit les mêmes emplacements que W-15 : toutes les pages d’analyse fonctionnent sur les runs serveur sans modification.',
+        'Ouvrir un run remplit les mêmes emplacements que W-15 : toutes les pages d’analyse fonctionnent sur les runs serveur et les fichiers importés sans modification.',
+        'Les fichiers importés sont dans le même tableau que les simulations, une seule liste pour tous les jeux de données ; la colonne Source les distingue et les trie ensemble.',
       ],
     },
   },
@@ -207,7 +219,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Environments',
           value:
-            'One tile per environment of the catalog, checked to run it (at least one): the interpreter block (Minimal view, the default: logo and name only; Advanced: also version and libraries such as `numpy` and `scipy`), then the ILP solver, the computer and the date of the active dataset of that environment. The worker image sets these attributes; only the choice is yours.',
+            'One table with a column per environment of the catalog, checked in its header to run it (at least one); the header has the interpreter logo and the name. Minimal view (the default) is the header row only, with the interpreter name where it differs (GNU Octave); Advanced adds rows read across: interpreter and version, libraries such as `numpy` and `scipy`, the date of the active dataset of that environment, the ILP solver and the computer. Checked columns are tinted. The worker image sets these attributes; only the choice is yours.',
         },
         {
           name: 'Algorithms',
@@ -237,7 +249,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Environnements',
           value:
-            'Une tuile par environnement du catalogue, cochée pour l’exécuter (au moins un) : le bloc interpréteur (affichage minimal, par défaut : logo et nom seuls ; avancé : aussi version et bibliothèques comme `numpy` et `scipy`), puis le solveur ILP, la machine et la date du jeu de données actif de cet environnement. L’image du worker fixe ces attributs ; seul le choix vous revient.',
+            'Un tableau avec une colonne par environnement du catalogue, cochée dans son en-tête pour l’exécuter (au moins un) ; l’en-tête porte le logo de l’interpréteur et le nom. L’affichage minimal (par défaut) n’a que la ligne d’en-tête, avec le nom de l’interpréteur quand il diffère (GNU Octave) ; l’affichage avancé ajoute des lignes lues en travers : interpréteur et version, bibliothèques comme `numpy` et `scipy`, la date du jeu de données actif de cet environnement, le solveur ILP et la machine. Les colonnes cochées sont teintées. L’image du worker fixe ces attributs ; seul le choix vous revient.',
         },
         {
           name: 'Algorithmes',

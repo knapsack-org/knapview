@@ -8,7 +8,7 @@ import { LOGOS, useDate } from '@/components/config';
 import { DataTable, type Column } from '@/components/DataTable';
 import { Icon, type IconName } from '@/components/Icon';
 import { WidgetCard } from '@/components/WidgetCard';
-import type { LoadIssue } from '@/data/load';
+import { parseRun, type LoadedRun, type LoadIssue } from '@/data/load';
 import type { Key } from '@/i18n/en';
 import { Link, ROUTES } from '@/lib/nav';
 import { useRuns } from '@/state/RunsProvider';
@@ -20,7 +20,10 @@ interface Failure {
   issues: LoadIssue[];
 }
 
-/** W-15 — drop zone and file picker; the project named in the file decides the slot (FR-01 to FR-03). */
+/**
+ * W-15 — drop zone and file picker, for a Knapview built without the server (plan P9): the file stays in this browser
+ * and the project named in it decides the slot (FR-01 to FR-03). With the server, W-10 loads files instead (ADR 0022).
+ */
 function W01DropZone({ onFailures }: { onFailures: (failures: Failure[]) => void }) {
   const { t } = useLabels();
   const { loadText } = useRuns();
@@ -107,7 +110,45 @@ const STATUS_LOOK: Partial<Record<RunStatus, { icon: IconName; color: string }>>
 /** Rows per request of W-10 (the API allows 1–100). */
 const W03_PAGE = 50;
 
-/** W-10 — runs of the knapsack-server (signed-in users only, plan P9); "Load more" follows `nextCursor`. */
+/** Server run id in the name `fetchRunFiles` gives an opened run (`run-<id>-<env>.json`). */
+const OPENED_ID = /^run-([0-9A-HJKMNP-TV-Z]{26})-/;
+
+/**
+ * The W-10 row of the active dataset: an opened run is named after its row (uploads included); a file loaded in W-15
+ * falls back to its own server block.
+ */
+export const activeRunId = (loaded: LoadedRun | null): string | undefined =>
+  loaded ? (OPENED_ID.exec(loaded.fileName)?.[1] ?? loaded.run.server?.run_id) : undefined;
+
+/** W-10 Source cell: a simulation of the server, or an uploaded file (with its name), ADR 0022. */
+export function SourceCell({ entry }: { entry: Pick<RunListEntry, 'source' | 'fileName'> }) {
+  const { t } = useLabels();
+  // The file name goes under the label, cut to 18 characters (full name on hover), so the table keeps its width.
+  return entry.source === 'upload' ? (
+    <span className="inline-flex flex-col" title={entry.fileName}>
+      <span className="inline-flex items-center gap-1.5">
+        <Icon name="load" size={16} />
+        {t('w10.source.upload')}
+      </span>
+      {entry.fileName && (
+        <span className="text-muted-foreground block max-w-[18ch] truncate font-mono text-xs font-normal">
+          {entry.fileName}
+        </span>
+      )}
+    </span>
+  ) : (
+    <span className="inline-flex items-center gap-1.5">
+      <Icon name="run" size={16} />
+      {t('w10.source.simulation')}
+    </span>
+  );
+}
+
+/**
+ * W-10 — runs of the knapsack-server (signed-in users only, plan P9): simulations and uploaded run files (ADR 0022).
+ * The load button checks each file here first (same rules as W-15), then stores it on the server as a new run.
+ * "Load more" follows `nextCursor`.
+ */
 export function W03ServerRuns() {
   const { t, f } = useLabels();
   const api = useApi();
@@ -118,6 +159,9 @@ export function W03ServerRuns() {
   const [cursor, setCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [failures, setFailures] = useState<Failure[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const picker = useRef<HTMLInputElement>(null);
   /** One page of the list (newest first), appended to the rows already shown. */
   const page = (after?: string) => {
     setLoading(true);
@@ -141,7 +185,31 @@ export function W03ServerRuns() {
       (e: unknown) => setError(apiMessage(e)),
     );
   }, [api]);
-  const activeId = activeFull?.run.server?.run_id;
+  /**
+   * Checked here (same messages as W-15), then stored on the server; the list reloads so the new rows show.
+   * A file the server refuses (e.g. one that still points at a server instance set) shows its message instead.
+   */
+  const upload = async (files: File[]) => {
+    setUploading(true);
+    setError(null);
+    const failed: Failure[] = [];
+    const refused: string[] = [];
+    for (const file of files) {
+      try {
+        const text = await file.text();
+        const checked = parseRun(text, file.name);
+        if (!checked.ok) failed.push({ fileName: checked.fileName, issues: checked.issues });
+        else await api.uploadRun(file.name, JSON.parse(text));
+      } catch (e) {
+        refused.push(`${file.name}: ${apiMessage(e)}`);
+      }
+    }
+    setFailures(failed);
+    if (refused.length) setError(refused.join(' '));
+    await page();
+    setUploading(false);
+  };
+  const activeId = activeRunId(activeFull);
   const [hideEnded, setHideEnded] = useState(false);
   const ended = (r: RunListEntry) => r.status === 'failed' || r.status === 'cancelled';
   const shown = rows && hideEnded ? rows.filter((r) => !ended(r)) : rows;
@@ -162,6 +230,12 @@ export function W03ServerRuns() {
           </span>
         );
       },
+    },
+    {
+      key: 'source',
+      header: t('w10.source'),
+      value: (r) => r.source ?? 'simulation',
+      cell: (r) => <SourceCell entry={r} />,
     },
     {
       key: 'created',
@@ -263,7 +337,32 @@ export function W03ServerRuns() {
     <WidgetCard id="W-10" kind="plain" title={t('w10.title')}>
       <div className="space-y-3">
         {(error ?? result.error) && <Notice tone="critical">{error ?? result.error}</Notice>}
+        <LoadFailures failures={failures} />
         <div className="flex flex-wrap items-center justify-end gap-3 text-sm">
+          <span className="mr-auto inline-flex items-center gap-2">
+            <button
+              type="button"
+              aria-label={t('w10.upload')}
+              title={t('w10.upload')}
+              disabled={uploading}
+              onClick={() => picker.current?.click()}
+              className={`${iconButton} text-foreground ring-input ring-1 ring-inset`}
+            >
+              <Icon name={uploading ? 'pending' : 'load'} size={16} />
+            </button>
+            {uploading && <span className="text-muted-foreground">{t('w10.uploading')}</span>}
+          </span>
+          <input
+            ref={picker}
+            type="file"
+            accept=".json,application/json"
+            multiple
+            hidden
+            onChange={(e) => {
+              void upload(Array.from(e.target.files ?? []));
+              e.target.value = '';
+            }}
+          />
           {hideEnded && hiddenCount > 0 && (
             <span className="text-muted-foreground">{t('w10.hidden', { n: f.int(hiddenCount) })}</span>
           )}
@@ -317,6 +416,27 @@ const ISSUE_KEY: Record<LoadIssue['code'], Key> = {
   instance_set: 'err.instanceSet',
 };
 
+/** Why each file could not be loaded (W-10 and W-15): the checks of `parseRun`, one alert per file. */
+function LoadFailures({ failures }: { failures: Failure[] }) {
+  const { t } = useLabels();
+  return failures.map((failure) => (
+    <div key={failure.fileName} role="alert" className="border-destructive bg-card rounded-lg border p-4">
+      <h2 className="text-foreground text-sm font-semibold">
+        ✕ {t('err.title', { file: failure.fileName })}
+      </h2>
+      <ul className="text-muted-foreground mt-2 space-y-1 text-sm">
+        {failure.issues.map((issue, i) => (
+          <li key={i}>
+            <span className="text-foreground font-mono">{issue.path || '$'}</span> —{' '}
+            {t(ISSUE_KEY[issue.code])}
+            {issue.detail ? ` (${issue.detail})` : ''}
+          </li>
+        ))}
+      </ul>
+    </div>
+  ));
+}
+
 /** Create: a new run (W-11), followed live (W-12), and its result (W-13). */
 export function CreateView() {
   const { t } = useLabels();
@@ -330,7 +450,10 @@ export function CreateView() {
   );
 }
 
-/** Select: the runs of the account (W-10, signed in), then a result file from this computer (W-15). */
+/**
+ * Select: with the server, the runs of the account and the files loaded from this computer (W-10, ADR 0022);
+ * without it, a result file from this computer kept in this browser (W-15).
+ */
 export function SelectView() {
   const { t } = useLabels();
   const auth = useAuth();
@@ -339,24 +462,16 @@ export function SelectView() {
   return (
     <div className="space-y-6">
       <PageTitle intro={t('page.select.intro')} hint={t('page.select.hint')} />
-      {server && <W03ServerRuns />}
-      <W01DropZone onFailures={setFailures} />
-      {failures.map((failure) => (
-        <div key={failure.fileName} role="alert" className="border-destructive bg-card rounded-lg border p-4">
-          <h2 className="text-foreground text-sm font-semibold">
-            ✕ {t('err.title', { file: failure.fileName })}
-          </h2>
-          <ul className="text-muted-foreground mt-2 space-y-1 text-sm">
-            {failure.issues.map((issue, i) => (
-              <li key={i}>
-                <span className="text-foreground font-mono">{issue.path || '$'}</span> —{' '}
-                {t(ISSUE_KEY[issue.code])}
-                {issue.detail ? ` (${issue.detail})` : ''}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+      {server ? (
+        <W03ServerRuns />
+      ) : (
+        !auth.enabled && (
+          <>
+            <W01DropZone onFailures={setFailures} />
+            <LoadFailures failures={failures} />
+          </>
+        )
+      )}
     </div>
   );
 }

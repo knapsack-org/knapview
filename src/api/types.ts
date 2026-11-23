@@ -122,6 +122,10 @@ export interface RunListEntry {
   instanceCount: number;
   algorithms: string[];
   phasesSeconds: Partial<Record<Phase, number>>;
+  /** Absent on runs from before uploads: a simulation (ADR 0022). */
+  source?: 'simulation' | 'upload';
+  /** Uploads only: the name of the uploaded file. */
+  fileName?: string;
 }
 
 export interface RunList {

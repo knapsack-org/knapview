@@ -6,13 +6,14 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RUN_STATUSES, type AlgorithmCatalog, type PublicRun, type RunStatus } from '@/api/types';
 import { AuthContext, AuthProvider, type AuthValue } from '@/auth/AuthProvider';
+import type { LoadedRun } from '@/data/load';
 import { DataTable } from '@/components/DataTable';
 import { Shell } from '@/components/Shell';
 import { LanguageProvider } from '@/i18n/useT';
 import { RunsProvider } from '@/state/RunsProvider';
 import { buildRequest, initialForm, W80Form, W81Progress } from '@/views/RunView';
 import { ActiveView } from '@/views/BenchmarkView';
-import { CreateView, SelectView, showsProgress } from '@/views/SimulationView';
+import { activeRunId, CreateView, SelectView, showsProgress, SourceCell } from '@/views/SimulationView';
 
 vi.mock('next/link', () => ({
   default: (props: { href: string; className?: string; children?: ReactNode }) =>
@@ -243,7 +244,7 @@ describe('W-11 run form', () => {
     });
   });
 
-  it('environments are tiles with their interpreter; algorithms and environments open in the Minimal view; the button comes last', () => {
+  it('environments are table columns with their interpreter; algorithms and environments open in the Minimal view; the button comes last', () => {
     const html = render(
       <W80Form catalog={serverCatalog} onSubmit={() => undefined} busy={false} submitError={null} />,
     );
@@ -290,6 +291,41 @@ describe('W-10 history', () => {
     );
     expect(html.match(/aria-current="true"/g)).toHaveLength(1);
     expect(html).toMatch(/<tr aria-current="true" class="bg-accent font-semibold"><td[^>]*>b</);
+  });
+});
+
+describe('W-10 run files from this computer (ADR 0022)', () => {
+  it('signed in: the load button sits in W-10 and W-15 is gone; without the server, W-15 stays', () => {
+    const select = render(<SelectView />, signedIn);
+    expect(select).toContain('aria-label="Load run files from this computer"');
+    expect(select).toMatch(/type="file" accept=".json,application\/json" multiple=""/);
+    expect(select).not.toContain('id="W-15-title"');
+    expect(render(<SelectView />)).toContain('id="W-15-title"'); // no AuthProvider: server features off
+    expect(render(<SelectView />, { ...signedIn, user: null })).not.toContain('id="W-15-title"'); // sign-in gate
+  });
+
+  it('Source tells a simulation from an uploaded file, with its name', () => {
+    const cell = (entry: { source?: 'simulation' | 'upload'; fileName?: string }) =>
+      render(<SourceCell entry={entry} />);
+    expect(cell({})).toContain('Simulation');
+    expect(cell({ source: 'simulation' })).toContain('Simulation');
+    const upload = cell({ source: 'upload', fileName: 'run-18-11-26-19-32.json' });
+    expect(upload).toContain('Uploaded');
+    expect(upload).toContain('title="run-18-11-26-19-32.json"');
+  });
+
+  it('marks the row of the active dataset: opened file name first, then the server block of the file', () => {
+    const id = '01KAA0000000000000000000ZZ';
+    const loaded = (fileName: string, runId?: string) =>
+      ({
+        slot: 'python',
+        fileName,
+        run: { server: runId ? { run_id: runId } : undefined },
+      }) as unknown as LoadedRun;
+    expect(activeRunId(loaded(`run-${id}-python.json`, 'OTHER'))).toBe(id); // an upload that came from a server run
+    expect(activeRunId(loaded('local.json', id))).toBe(id);
+    expect(activeRunId(loaded('local.json'))).toBeUndefined();
+    expect(activeRunId(null)).toBeUndefined();
   });
 });
 

@@ -34,6 +34,8 @@ export interface Api {
   algorithms: () => Promise<AlgorithmCatalog>;
   createRun: (request: RunRequestInput) => Promise<CreateRunResponse>;
   listRuns: (limit?: number, cursor?: string) => Promise<RunList>;
+  /** Store a run file from this computer on the server as a new run of source `upload` (ADR 0022). */
+  uploadRun: (fileName: string, run: unknown) => Promise<CreateRunResponse>;
   getRun: (runId: string) => Promise<PublicRun>;
   cancelRun: (runId: string) => Promise<void>;
   /** A result file (`<env>.json.gz`, `instances.json.gz`): the browser undoes the gzip Content-Encoding. */
@@ -81,6 +83,8 @@ export function makeApi(
     algorithms: () => request('/algorithms'),
     createRun: (body) => request('/runs', { method: 'POST', body: JSON.stringify(body) }),
     listRuns: (limit = 20, cursor) => request(`/runs?limit=${limit}${cursor ? `&cursor=${id(cursor)}` : ''}`),
+    uploadRun: (fileName, run) =>
+      request('/runs/uploads', { method: 'POST', body: JSON.stringify({ fileName, run }) }),
     getRun: (runId) => request(`/runs/${id(runId)}`),
     cancelRun: (runId) => request(`/runs/${id(runId)}/cancel`, { method: 'POST' }),
     file: (runId, name) => request(`/runs/${id(runId)}/files/${id(name)}`),

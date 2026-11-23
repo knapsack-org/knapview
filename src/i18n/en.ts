@@ -70,7 +70,7 @@ export const en = {
   'page.select.title': 'Select a dataset',
   'page.select.intro': 'Which run do you want to analyse?',
   'page.select.hint':
-    'W-10 lists the runs of your account; open a succeeded one in Knapview. W-15 loads a result file from your computer (files stay in this browser).',
+    'W-10 lists the simulations run on the server and the run files loaded from your computer; open a succeeded one in Knapview.',
   'page.active.title': 'Active dataset',
   'page.active.intro': 'Which dataset do the analysis pages use, and on which instances?',
   'page.active.hint':
@@ -491,8 +491,13 @@ export const en = {
   'w10.hideEnded': 'Hide failed and cancelled runs',
   'w10.hidden': '{n} hidden',
   'w10.details': 'Progress',
-  'w10.empty': 'No run has been started on the server yet.',
+  'w10.empty': 'No run yet: start one on the Create page, or load a run file with the button above.',
   'w10.more': 'Load older runs',
+  'w10.source': 'Source',
+  'w10.source.simulation': 'Simulation',
+  'w10.source.upload': 'Uploaded',
+  'w10.upload': 'Load run files from this computer',
+  'w10.uploading': 'Uploading…',
   'w11.title': 'New run',
   'w11.subtitle':
     'Settings left as they are keep the defaults of the benchmark projects. The reference algorithm always runs.',

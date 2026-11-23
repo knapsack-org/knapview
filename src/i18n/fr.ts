@@ -73,7 +73,7 @@ export const fr: Record<Key, string> = {
   'page.select.title': 'Choisir un jeu de données',
   'page.select.intro': 'Quel run voulez-vous analyser ?',
   'page.select.hint':
-    'W-10 liste les runs de votre compte ; ouvrez-en un réussi dans Knapview. W-15 charge un fichier de résultats depuis votre ordinateur (les fichiers restent dans ce navigateur).',
+    'W-10 liste les simulations lancées sur le serveur et les fichiers de run chargés depuis votre ordinateur ; ouvrez-en un réussi dans Knapview.',
   'page.active.title': 'Jeu de données actif',
   'page.active.intro': 'Quel jeu de données les pages d’analyse utilisent-elles, et sur quelles instances ?',
   'page.active.hint':
@@ -502,8 +502,13 @@ export const fr: Record<Key, string> = {
   'w10.hideEnded': 'Masquer les runs en échec et annulés',
   'w10.hidden': '{n} masqués',
   'w10.details': 'Progression',
-  'w10.empty': 'Aucun run n’a encore été lancé sur le serveur.',
+  'w10.empty': 'Aucun run pour l’instant : lancez-en un sur la page Créer, ou chargez un fichier de run avec le bouton ci-dessus.',
   'w10.more': 'Charger les runs plus anciens',
+  'w10.source': 'Source',
+  'w10.source.simulation': 'Simulation',
+  'w10.source.upload': 'Importé',
+  'w10.upload': 'Charger des fichiers de run depuis cet ordinateur',
+  'w10.uploading': 'Envoi…',
   'w11.title': 'Nouveau run',
   'w11.subtitle':
     'Les réglages laissés tels quels gardent les valeurs par défaut des projets de benchmark. L’algorithme de référence tourne toujours.',
