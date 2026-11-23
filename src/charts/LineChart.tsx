@@ -12,7 +12,7 @@ import {
   axisTicks,
   extent,
   numScale,
-  slantSpace,
+  slantMargin,
   yAxisFit,
 } from './frame';
 
@@ -91,8 +91,11 @@ export function LineChart({
   const yDomain: [number, number] = [yLog ? lo : Math.min(0, lo), hi];
   // Room for the widest y tick label and, when the x ticks are named classes, their slanted text.
   const fit = yAxisFit(axisTicks(numScale(yDomain, [0, 1], yLog), yLog).map(yFormat));
-  const slant = !!xTicks;
-  const bottom = slant ? 30 + slantSpace(xTicks.map((t) => t.label)) : 44;
+  const xs = series.flatMap((s) => s.points.map((p) => p.x));
+  const xLabels = xTicks
+    ? xTicks.map((t) => t.label)
+    : axisTicks(numScale(extent(xs), [0, 1], false), false, 8).map(xFormat);
+  const bottom = slantMargin(xLabels);
 
   return (
     <ChartFrame
@@ -104,7 +107,6 @@ export function LineChart({
     >
       {({ w, h, tip }) => {
         if (all.length === 0) return <NoData w={w} h={h} text={noData} />;
-        const xs = series.flatMap((s) => s.points.map((p) => p.x));
         const x = numScale(extent(xs), [0, w], false);
         const y = numScale(yDomain, [h, 0], yLog);
         const path = line<LinePoint>()
@@ -129,7 +131,6 @@ export function LineChart({
               w={w}
               label={xLabel}
               format={(v) => tickLabel.get(v) ?? xFormat(v)}
-              slant={slant}
             />
             {series.map((s) => (
               <path

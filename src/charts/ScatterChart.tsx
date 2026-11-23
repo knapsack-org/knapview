@@ -16,6 +16,7 @@ import {
   legendText,
   numScale,
   textWidth,
+  slantMargin,
   yAxisFit,
   type LegendItem,
 } from './frame';
@@ -96,6 +97,7 @@ export function ScatterChart({
   }
   if (zero && !xLog) xd = [Math.min(0, xd[0]), xd[1]];
   if (zero && !yLog) yd = [Math.min(0, yd[0]), yd[1]];
+  const bottom = slantMargin(axisTicks(numScale(xd, [0, 1], xLog), xLog, 8).map(xFormat));
   const fit = yAxisFit(axisTicks(numScale(yd, [0, 1], yLog), yLog).map(yFormat));
   const plot: PlotSpec = {
     kind: 'scatter',
@@ -121,9 +123,9 @@ export function ScatterChart({
 
   return (
     <ChartFrame
-      height={height}
+      height={height + bottom - 44}
       legend={legend}
-      margin={{ left: fit.left, right: hasLabels ? 100 : 18 }}
+      margin={{ left: fit.left, bottom, right: hasLabels ? 100 : 18 }}
       ariaLabel={ariaLabel}
       plot={plot}
     >

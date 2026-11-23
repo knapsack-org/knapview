@@ -16,9 +16,9 @@ import {
 import { families } from '@/domain/selectors';
 import { useT } from '@/i18n/useT';
 
-/** Algorithms as bar categories; their names stand vertical on a bottom axis. */
+/** Algorithms as bar categories; their names are slanted on a bottom axis. */
 export const algoCategories = (run: Run, ids: string[] = run.algorithms): BarCategory[] =>
-  ids.map((a) => ({ key: a, label: algoShort(a), color: algoColor(a), chip: algoInk(a), vertical: true }));
+  ids.map((a) => ({ key: a, label: algoShort(a), color: algoColor(a), chip: algoInk(a) }));
 
 export const algoSeries = (ids: string[]) =>
   ids.map((a) => ({ key: a, label: algoShort(a), color: algoColor(a), chip: algoInk(a) }));
@@ -37,8 +37,8 @@ export const algoLegend = (ids: string[]): LegendItem[] => ids.map((a) => algoLe
 /** Chip fields for a chart label naming an algorithm (box plots, heatmap rows, scatter labels). */
 export const algoChipLabel = (a: string) => ({ label: algoShort(a), chip: algoInk(a) });
 
-/** Box-plot group label for an algorithm: a chip standing vertical on the bottom axis. */
-export const algoGroupLabel = (a: string) => ({ ...algoChipLabel(a), vertical: true });
+/** Box-plot group label for an algorithm: a chip slanted on the bottom axis. */
+export const algoGroupLabel = (a: string) => ({ ...algoChipLabel(a) });
 
 /** Translated helpers shared by the widgets. */
 export function useLabels() {

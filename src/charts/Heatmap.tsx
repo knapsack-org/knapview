@@ -3,7 +3,7 @@
 import { scaleLinear, scaleLog } from 'd3-scale';
 import { EMPTY_CELL, INK, SEQUENTIAL, SURFACE } from '@/domain/colors';
 import type { PlotSpec } from '@/export/tex';
-import { ChartFrame, NoData, SvgChip, TEXT } from './frame';
+import { ChartFrame, NoData, SvgChip, TEXT, slantSpace } from './frame';
 
 export interface HeatmapProps {
   /** Few rows (e.g. algorithms). */
@@ -45,7 +45,9 @@ export function Heatmap({
       if (v !== null && Number.isFinite(v) && (!log || v > 0)) values.push(v);
     }
   }
-  const height = rows.length * ROW_HEIGHT + 86;
+  // Slanted column labels push the axis title and the colour legend down.
+  const shift = Math.max(0, slantSpace(columns.map((c) => c.label)) - 20);
+  const height = rows.length * ROW_HEIGHT + 86 + shift;
   const plot: PlotSpec = {
     kind: 'heatmap',
     rows: rows.map((r) => r.label),
@@ -62,7 +64,7 @@ export function Heatmap({
       height={height}
       margin={{
         left: 16 + longest * TEXT.fontSize * 0.6 + (rows.some((r) => r.chip) ? 16 : 0),
-        bottom: 76,
+        bottom: 76 + shift,
         top: 6,
       }}
       ariaLabel={ariaLabel}
@@ -121,15 +123,22 @@ export function Heatmap({
             <g transform={`translate(0,${rows.length * ROW_HEIGHT})`}>
               {columns.map((c, ci) =>
                 ci % step === 0 ? (
-                  <text key={c.key} x={ci * cw + cw / 2} y={14} textAnchor="middle" {...TEXT}>
+                  <text
+                    key={c.key}
+                    transform={`translate(${ci * cw + cw / 2 + 4},8) rotate(-35)`}
+                    x={4}
+                    y={4}
+                    textAnchor="end"
+                    {...TEXT}
+                  >
                     {c.label}
                   </text>
                 ) : null,
               )}
-              <text x={w / 2} y={32} textAnchor="middle" {...TEXT} fill={INK}>
+              <text x={w / 2} y={32 + shift} textAnchor="middle" {...TEXT} fill={INK}>
                 {columnAxisLabel}
               </text>
-              <g transform="translate(0,44)">
+              <g transform={`translate(0,${44 + shift})`}>
                 {Array.from({ length: 24 }, (_, i) => {
                   const t = i / 23;
                   const v = log && lo > 0 && hi > lo ? lo * (hi / lo) ** t : lo + (hi - lo) * t;

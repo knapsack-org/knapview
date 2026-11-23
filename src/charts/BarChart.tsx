@@ -17,7 +17,7 @@ import {
   yAxisFit,
   numScale,
   slantBandSpace,
-  verticalLabelSpace,
+  slantMargin,
 } from './frame';
 
 export interface BarCategory {
@@ -27,8 +27,6 @@ export interface BarCategory {
   color?: string;
   /** Draw the label as a chip with this text colour (an algorithm). */
   chip?: string;
-  /** Turn the label vertical on a bottom axis (algorithm names). */
-  vertical?: boolean;
 }
 
 export interface BarSeries {
@@ -76,19 +74,12 @@ export function BarChart({
   const stacked = mode === 'stacked';
   const perBand = stacked ? 1 : series.length;
   const rowHeight = Math.max(30, perBand * 18 + 12);
-  // Vertical category labels: the chart grows by their room so the plotting area keeps its height.
-  const vertical = !horizontal && categories.some((c) => c.vertical);
-  const bottom = vertical
-    ? verticalLabelSpace(categories) + 8
-    : horizontal
-      ? 44
-      : Math.max(44, slantBandSpace(categories) + 14);
-  const chartHeight = horizontal ? categories.length * rowHeight + 54 : (height ?? 280) + bottom - 44;
+  // Slanted category labels: the chart grows by their room so the plotting area keeps its height.
+  const bottom = horizontal ? 44 : slantBandSpace(categories) + 14;
   const longest = Math.max(0, ...categories.map((c) => c.label.length));
   const margin = horizontal
     ? {
         left: Math.min(240, 16 + longest * TEXT.fontSize * 0.6 + (categories.some((c) => c.chip) ? 16 : 0)),
-        bottom: 44,
         right: showValues ? 72 : 18,
       }
     : { left: 64, bottom };
@@ -133,12 +124,15 @@ export function BarChart({
   } else {
     lo = Math.min(0, lo);
   }
-  const fit = yAxisFit(horizontal ? [] : axisTicks(numScale([lo, hi], [0, 1], log), log).map(format));
+  const valueLabels = axisTicks(numScale([lo, hi], [0, 1], log), log, horizontal ? 6 : 5).map(format);
+  const fit = yAxisFit(horizontal ? [] : valueLabels);
+  // A horizontal chart slants the value labels on its bottom axis.
+  const hBottom = slantMargin(valueLabels);
 
   return (
     <ChartFrame
-      height={chartHeight}
-      margin={horizontal ? margin : { left: fit.left, bottom }}
+      height={horizontal ? categories.length * rowHeight + 10 + hBottom : (height ?? 280) + bottom - 44}
+      margin={horizontal ? { ...margin, bottom: hBottom } : { left: fit.left, bottom }}
       legend={legend}
       ariaLabel={ariaLabel}
       plot={plot}
@@ -240,15 +234,7 @@ export function BarChart({
                   format={format}
                   offset={fit.offset}
                 />
-                <BandAxisBottom
-                  scale={band}
-                  labels={labelOf}
-                  chips={chipOf}
-                  h={h}
-                  w={w}
-                  vertical={vertical}
-                  slant={!vertical}
-                />
+                <BandAxisBottom scale={band} labels={labelOf} chips={chipOf} h={h} w={w} />
               </>
             )}
             {bars}

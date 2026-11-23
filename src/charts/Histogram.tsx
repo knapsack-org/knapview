@@ -2,7 +2,7 @@
 
 import { histogram } from '@/domain/stats';
 import type { PlotSpec } from '@/export/tex';
-import { AxisBottom, AxisLeft, ChartFrame, NoData, axisTicks, barPath, numScale } from './frame';
+import { AxisBottom, AxisLeft, ChartFrame, NoData, axisTicks, barPath, numScale, slantMargin } from './frame';
 
 export interface HistogramProps {
   values: number[];
@@ -35,8 +35,13 @@ export function Histogram({
     x: { label: xLabel, format },
     y: { label: yLabel, format: String },
   };
+  const bottom = slantMargin(
+    bins.length
+      ? axisTicks(numScale([bins[0].x0, bins[bins.length - 1].x1], [0, 1], false), false, 8).map(format)
+      : [],
+  );
   return (
-    <ChartFrame height={height} ariaLabel={ariaLabel} plot={plot}>
+    <ChartFrame height={height + bottom - 44} margin={{ bottom }} ariaLabel={ariaLabel} plot={plot}>
       {({ w, h, tip }) => {
         if (bins.length === 0) return <NoData w={w} h={h} text={noData} />;
         const x = numScale([bins[0].x0, bins[bins.length - 1].x1], [0, w], false);

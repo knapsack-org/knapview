@@ -14,7 +14,6 @@ import {
   numScale,
   yAxisFit,
   slantBandSpace,
-  verticalLabelSpace,
 } from './frame';
 
 export interface BoxGroup {
@@ -23,8 +22,6 @@ export interface BoxGroup {
   color: string;
   /** Draw the label as a chip with this text colour (an algorithm). */
   chip?: string;
-  /** Turn the label vertical on the bottom axis (algorithm names). */
-  vertical?: boolean;
   values: number[];
 }
 
@@ -64,9 +61,8 @@ export function BoxPlot({
     value: { label: axisLabel, log, format },
   };
 
-  // Vertical group labels: the chart grows by their room so the plotting area keeps its height.
-  const vertical = groups.some((g) => g.vertical);
-  const bottom = vertical ? verticalLabelSpace(groups) + 4 : Math.max(30, slantBandSpace(groups) + 8);
+  // Slanted group labels: the chart grows by their room so the plotting area keeps its height.
+  const bottom = slantBandSpace(groups) + 8;
 
   const [lo, hi] = extent(all, log);
   const yDomain: [number, number] = [log ? lo : Math.min(0, lo), hi];
@@ -105,8 +101,6 @@ export function BoxPlot({
               chips={(k) => clean.find((g) => g.key === k)?.chip}
               h={h}
               w={w}
-              vertical={vertical}
-              slant={!vertical}
             />
             {clean.map((g) => {
               const s = boxStats(g.values);

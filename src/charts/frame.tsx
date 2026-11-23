@@ -423,6 +423,9 @@ export function extent(values: number[], log = false): [number, number] {
   return [Math.min(...v), Math.max(...v)];
 }
 
+/** Bottom margin for an axis whose tick labels are turned 35° (title included). */
+export const slantMargin = (labels: string[]): number => slantSpace(labels) + 30;
+
 /** Height taken below the axis line by tick labels turned 35°: the longest label's rise plus its own height. */
 export const slantSpace = (labels: string[]): number =>
   Math.ceil(Math.max(0, ...labels.map((l) => textWidth(l))) * Math.sin((35 * Math.PI) / 180)) + 14;
@@ -435,7 +438,6 @@ export function AxisBottom({
   label,
   format,
   grid = false,
-  slant = false,
 }: {
   scale: NumScale;
   ticks: number[];
@@ -444,10 +446,8 @@ export function AxisBottom({
   label?: string;
   format: (v: number) => string;
   grid?: boolean;
-  /** Tick labels turned 35° (reading up to the right), ending at their tick; the title moves below them. */
-  slant?: boolean;
 }) {
-  const labelY = slant ? slantSpace(ticks.map(format)) + 20 : 36;
+  const labelY = slantSpace(ticks.map(format)) + 20;
   return (
     <g transform={`translate(0,${h})`}>
       {grid &&
@@ -455,24 +455,18 @@ export function AxisBottom({
           <line key={`g${t}`} x1={scale(t)} x2={scale(t)} y1={0} y2={-h} stroke={GRID} strokeWidth={1} />
         ))}
       <line x1={0} x2={w} stroke={AXIS} strokeWidth={1} />
-      {ticks.map((t) =>
-        slant ? (
-          <text
-            key={t}
-            transform={`translate(${scale(t)},10) rotate(-35)`}
-            x={4}
-            y={4}
-            textAnchor="end"
-            {...TEXT}
-          >
-            {format(t)}
-          </text>
-        ) : (
-          <text key={t} x={scale(t)} y={16} textAnchor="middle" {...TEXT}>
-            {format(t)}
-          </text>
-        ),
-      )}
+      {ticks.map((t) => (
+        <text
+          key={t}
+          transform={`translate(${scale(t)},10) rotate(-35)`}
+          x={4}
+          y={4}
+          textAnchor="end"
+          {...TEXT}
+        >
+          {format(t)}
+        </text>
+      ))}
       {label && (
         <text x={w / 2} y={labelY} textAnchor="middle" {...TEXT} fill={INK}>
           {label}
@@ -527,10 +521,6 @@ export function AxisLeft({
   );
 }
 
-/** Room below the axis line taken by band labels drawn vertically: the longest label plus a gap. */
-export const verticalLabelSpace = (labels: { label: string; chip?: string }[]): number =>
-  Math.max(0, ...labels.map((l) => (l.chip ? chipWidth(l.label) : textWidth(l.label)))) + 12;
-
 /** Height taken below the axis line by band labels turned 35° (chips included). */
 export const slantBandSpace = (labels: { label: string; chip?: string }[]): number =>
   Math.ceil(
@@ -545,8 +535,6 @@ export function BandAxisBottom({
   h,
   w,
   label,
-  vertical = false,
-  slant = false,
 }: {
   scale: ScaleBand<string>;
   labels: (key: string) => string;
@@ -555,54 +543,30 @@ export function BandAxisBottom({
   h: number;
   w: number;
   label?: string;
-  /** Labels turned a quarter turn, reading bottom to top, hanging below the axis (algorithm names). */
-  vertical?: boolean;
-  /** Horizontal labels turned 35° (reading up to the right) and ending at their band; ignored when `vertical`. */
-  slant?: boolean;
 }) {
   const keys = scale.domain();
   const list = keys.map((k) => ({ label: labels(k), chip: chips?.(k) }));
-  const space = vertical ? verticalLabelSpace(list) : slant ? slantBandSpace(list) : 0;
+  const space = slantBandSpace(list);
   return (
     <g transform={`translate(0,${h})`}>
       <line x1={0} x2={w} stroke={AXIS} strokeWidth={1} />
       {keys.map((key) => {
         const x = (scale(key) ?? 0) + scale.bandwidth() / 2;
         const chip = chips?.(key);
-        if (vertical)
-          return (
-            <g key={key} transform={`translate(${x},6) rotate(-90)`}>
-              {chip ? (
-                <SvgChip x={0} y={0} text={labels(key)} color={chip} anchor="end" />
-              ) : (
-                <text x={0} y={0} textAnchor="end" dominantBaseline="central" {...TEXT} fill={INK}>
-                  {labels(key)}
-                </text>
-              )}
-            </g>
-          );
-        if (slant)
-          return (
-            <g key={key} transform={`translate(${x},8) rotate(-35)`}>
-              {chip ? (
-                <SvgChip x={4} y={6} text={labels(key)} color={chip} anchor="end" />
-              ) : (
-                <text x={4} y={8} textAnchor="end" {...TEXT} fill={INK}>
-                  {labels(key)}
-                </text>
-              )}
-            </g>
-          );
-        return chip ? (
-          <SvgChip key={key} x={x} y={15} text={labels(key)} color={chip} anchor="middle" />
-        ) : (
-          <text key={key} x={x} y={16} textAnchor="middle" {...TEXT} fill={INK}>
-            {labels(key)}
-          </text>
+        return (
+          <g key={key} transform={`translate(${x},8) rotate(-35)`}>
+            {chip ? (
+              <SvgChip x={4} y={6} text={labels(key)} color={chip} anchor="end" />
+            ) : (
+              <text x={4} y={8} textAnchor="end" {...TEXT} fill={INK}>
+                {labels(key)}
+              </text>
+            )}
+          </g>
         );
       })}
       {label && (
-        <text x={w / 2} y={vertical || slant ? space + 18 : 36} textAnchor="middle" {...TEXT} fill={INK}>
+        <text x={w / 2} y={space + 18} textAnchor="middle" {...TEXT} fill={INK}>
           {label}
         </text>
       )}
