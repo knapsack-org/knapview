@@ -43,6 +43,10 @@ export const fr: Record<Key, string> = {
   'landing.signIn.newPassword': 'Nouveau mot de passe',
   'landing.signIn.newPasswordHint':
     'Première connexion : choisissez votre mot de passe, au moins 12 caractères avec majuscules, minuscules et un chiffre.',
+  'landing.signIn.showPassword': 'Afficher le mot de passe',
+  'landing.signIn.hidePassword': 'Masquer le mot de passe',
+  'landing.signIn.remember': 'Se souvenir de moi sur cet ordinateur',
+  'landing.signIn.rememberHint': 'Rester connecté jusqu’à 30 jours. Ne cochez pas sur un ordinateur partagé.',
   'landing.signIn.setPassword': 'Enregistrer le mot de passe et se connecter',
   'landing.signIn.submitting': 'Connexion…',
   'landing.signIn.errorTitle': 'Connexion impossible',

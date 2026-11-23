@@ -1,11 +1,27 @@
 'use client';
 
-import { User, UserManager } from 'oidc-client-ts';
+import { User, UserManager, type StateStore } from 'oidc-client-ts';
 import { useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { serverEnabled } from '@/api/client';
-import { CognitoError, cognitoPool, signInWithPassword, type CognitoTokens } from '@/auth/cognito';
+import {
+  CognitoError,
+  cognitoPool,
+  refreshSession,
+  revokeToken,
+  signInWithPassword,
+  type CognitoTokens,
+} from '@/auth/cognito';
 import { ROUTES } from '@/lib/nav';
+
+export interface PasswordSignInOptions {
+  /** Answer to Cognito's new-password challenge (admin-created users). */
+  newPassword?: string;
+  /** Keep the session in localStorage and renew it from the refresh token, across browser restarts (ADR 0021). */
+  remember?: boolean;
+  /** Page to open once signed in (default: the Create page, the callback URL). */
+  returnTo?: string;
+}
 
 export interface AuthValue {
   /** False when NEXT_PUBLIC_API_BASE is unset: every server feature renders nothing (plan P9). */
@@ -13,7 +29,7 @@ export interface AuthValue {
   /** False until the stored session (or the login callback) has been read. */
   ready: boolean;
   user: User | null;
-  /** Bearer token for the API, null when signed out or expired (silent renew is off: sign in again). */
+  /** Bearer token for the API, null when signed out or expired (only a remembered session renews itself). */
   token: () => string | null;
   /** Sign in, then open `returnTo` (a path; default: the Run page, the callback URL). */
   signIn: (returnTo?: string) => void;
@@ -23,18 +39,36 @@ export interface AuthValue {
    * Cognito issuer: SRP; any other issuer (local mock OIDC): the password grant. Null when sign-in is off.
    */
   passwordSignIn:
-    | ((
-        email: string,
-        password: string,
-        newPassword?: string,
-        returnTo?: string,
-      ) => Promise<'newPassword' | void>)
+    | ((email: string, password: string, options?: PasswordSignInOptions) => Promise<'newPassword' | void>)
     | null;
   /** Sign out (ends the provider session too), then the landing page. */
   signOut: () => void;
 }
 
 export const AuthContext = createContext<AuthValue | null>(null);
+
+export const REMEMBER_KEY = 'kbv.remember';
+const remembered = () => localStorage.getItem(REMEMBER_KEY) === '1';
+
+/**
+ * Where oidc-client-ts keeps the signed-in user: sessionStorage (plan §9), or localStorage when "remember me" was
+ * ticked (ADR 0021). Reads both; a write clears the other one, so an older remembered session cannot come back.
+ */
+export const userStore: StateStore = {
+  set: async (key, value) => {
+    const [to, other] = remembered() ? [localStorage, sessionStorage] : [sessionStorage, localStorage];
+    to.setItem(key, value);
+    other.removeItem(key);
+  },
+  get: async (key) => sessionStorage.getItem(key) ?? localStorage.getItem(key),
+  remove: async (key) => {
+    const value = sessionStorage.getItem(key) ?? localStorage.getItem(key);
+    sessionStorage.removeItem(key);
+    localStorage.removeItem(key);
+    return value;
+  },
+  getAllKeys: async () => [...new Set([...Object.keys(sessionStorage), ...Object.keys(localStorage)])],
+};
 
 /** Code + PKCE against NEXT_PUBLIC_OIDC_ISSUER (mock-oauth2-server locally, Cognito managed login on AWS, plan §9). */
 function makeManager(): UserManager {
@@ -47,24 +81,23 @@ function makeManager(): UserManager {
     response_type: 'code',
     scope: 'openid',
     automaticSilentRenew: false,
-    // userStore: the default WebStorageStateStore on sessionStorage (never localStorage, plan §9).
+    userStore,
   });
 }
 
 /**
- * Local stack only (a non-Cognito issuer, mock-oauth2-server): the form signs in with the OAuth password grant, so the
- * landing page has the same form locally as on AWS. A refused login reads as wrong credentials.
+ * Local stack only (a non-Cognito issuer, mock-oauth2-server): the form signs in with the OAuth password grant (and
+ * renews with the refresh-token grant), so the landing page has the same form locally as on AWS. A refused login
+ * reads as wrong credentials.
  */
-async function passwordGrant(email: string, password: string): Promise<CognitoTokens> {
+async function mockGrant(params: Record<string, string>): Promise<CognitoTokens> {
   const issuer = (process.env.NEXT_PUBLIC_OIDC_ISSUER ?? '').replace(/\/$/, '');
   const meta = await fetch(`${issuer}/.well-known/openid-configuration`).then((r) => r.json());
   const res = await fetch(meta.token_endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
-      grant_type: 'password',
-      username: email,
-      password,
+      ...params,
       client_id: process.env.NEXT_PUBLIC_OIDC_CLIENT_ID ?? '',
       scope: 'openid',
     }),
@@ -79,9 +112,23 @@ async function passwordGrant(email: string, password: string): Promise<CognitoTo
   return {
     AccessToken: t.access_token,
     IdToken: t.id_token ?? t.access_token,
-    RefreshToken: t.refresh_token,
+    RefreshToken: t.refresh_token ?? params.refresh_token,
     ExpiresIn: t.expires_in ?? 3600,
   };
+}
+
+/** An oidc-client-ts User from API tokens, stored like a redirect sign-in, so token(), expiry and sign-out work unchanged. */
+function userFromTokens(tokens: CognitoTokens): User {
+  const payload = atob(tokens.IdToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'));
+  const claims = JSON.parse(new TextDecoder().decode(Uint8Array.from(payload, (c) => c.charCodeAt(0))));
+  return new User({
+    id_token: tokens.IdToken,
+    access_token: tokens.AccessToken,
+    refresh_token: tokens.RefreshToken,
+    token_type: 'Bearer',
+    profile: claims,
+    expires_at: Math.floor(Date.now() / 1000) + tokens.ExpiresIn,
+  });
 }
 
 // One exchange per page load: a code is single-use, and React StrictMode (dev) runs the effect twice.
@@ -93,9 +140,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [manager] = useState<UserManager | null>(() =>
     enabled && typeof window !== 'undefined' ? makeManager() : null,
   );
+  const [pool] = useState(() =>
+    enabled
+      ? cognitoPool(process.env.NEXT_PUBLIC_OIDC_ISSUER ?? '', process.env.NEXT_PUBLIC_OIDC_CLIENT_ID ?? '')
+      : null,
+  );
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(!enabled);
   const router = useRouter();
+
+  /** Fresh tokens for a remembered session; on failure (refresh token expired or revoked) the session is forgotten. */
+  const renew = useCallback(
+    async (u: User): Promise<User | null> => {
+      if (!manager || !u.refresh_token) return null;
+      try {
+        const tokens = pool
+          ? await refreshSession(pool, u.refresh_token)
+          : await mockGrant({ grant_type: 'refresh_token', refresh_token: u.refresh_token });
+        const next = userFromTokens(tokens);
+        await manager.storeUser(next);
+        return next;
+      } catch {
+        localStorage.removeItem(REMEMBER_KEY);
+        await manager.removeUser();
+        return null;
+      }
+    },
+    [manager, pool],
+  );
 
   useEffect(() => {
     if (!manager) return;
@@ -108,8 +180,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           .finally(() => window.history.replaceState(null, '', url.pathname)))
       : mgr.getUser();
     restore
-      .then((u) => {
-        setUser(u && !u.expired ? u : null);
+      .then(async (u) => {
+        // A remembered session outlives its 60-minute tokens: renew them on the next visit.
+        const current = u?.expired && remembered() ? await renew(u) : u;
+        setUser(current && !current.expired ? current : null);
         // The page the sign-in started from asked to go on to another one (landing → dashboard).
         if (isCallback && u && typeof u.state === 'string' && u.state.startsWith('/'))
           router.replace(u.state);
@@ -119,7 +193,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const onUnload = () => setUser(null);
     mgr.events.addUserUnloaded(onUnload);
     return () => mgr.events.removeUserUnloaded(onUnload);
-  }, [manager, router]);
+  }, [manager, router, renew]);
+
+  // While a remembered session is open, renew its tokens a minute before they expire.
+  useEffect(() => {
+    if (!user?.refresh_token || user.expires_in === undefined || !remembered()) return;
+    const id = setTimeout(() => void renew(user).then(setUser), Math.max(0, user.expires_in - 60) * 1000);
+    return () => clearTimeout(id);
+  }, [user, renew]);
 
   const signIn = useCallback(
     // Buttons pass their click event: only a path is a return target.
@@ -129,7 +210,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
   const signOut = useCallback(() => {
     if (!manager) return;
+    const refresh = user?.refresh_token;
     setUser(null);
+    localStorage.removeItem(REMEMBER_KEY);
+    // A refresh token stays valid for days: revoke it, so a copy left in the browser cannot sign in again.
+    const revoked = pool && refresh ? revokeToken(pool, refresh).catch(() => undefined) : Promise.resolve();
     const home = `${window.location.origin}/`;
     const logout = process.env.NEXT_PUBLIC_OIDC_LOGOUT_URL;
     if (logout) {
@@ -138,40 +223,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         client_id: process.env.NEXT_PUBLIC_OIDC_CLIENT_ID ?? '',
         logout_uri: home,
       });
-      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- external Cognito URL
-      void manager.removeUser().finally(() => (window.location.href = `${logout}?${query}`));
+      void revoked
+        .then(() => manager.removeUser())
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- external Cognito URL
+        .finally(() => (window.location.href = `${logout}?${query}`));
       return;
     }
     // The provider's end-session endpoint returns to post_logout_redirect_uri (home); without one, forget the
     // local session and go home.
-    manager.signoutRedirect().catch(() => manager.removeUser().finally(() => router.replace('/')));
-  }, [manager, router]);
+    void revoked.then(() =>
+      manager.signoutRedirect().catch(() => manager.removeUser().finally(() => router.replace('/'))),
+    );
+  }, [manager, router, user, pool]);
   const token = useCallback(() => (user && !user.expired ? user.access_token : null), [user]);
 
-  const [pool] = useState(() =>
-    enabled
-      ? cognitoPool(process.env.NEXT_PUBLIC_OIDC_ISSUER ?? '', process.env.NEXT_PUBLIC_OIDC_CLIENT_ID ?? '')
-      : null,
-  );
   const passwordSignIn = useMemo<AuthValue['passwordSignIn']>(
     () =>
       manager &&
-      (async (email, password, newPassword, returnTo = ROUTES.create) => {
+      (async (email, password, { newPassword, remember = false, returnTo = ROUTES.create } = {}) => {
         const tokens = pool
           ? await signInWithPassword(pool, email, password, newPassword)
-          : await passwordGrant(email, password);
+          : await mockGrant({ grant_type: 'password', username: email, password });
         if (tokens === 'newPassword') return tokens;
-        // Stored like a redirect sign-in (same sessionStorage key), so token(), expiry and sign-out work unchanged.
-        const payload = atob(tokens.IdToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'));
-        const claims = JSON.parse(new TextDecoder().decode(Uint8Array.from(payload, (c) => c.charCodeAt(0))));
-        const u = new User({
-          id_token: tokens.IdToken,
-          access_token: tokens.AccessToken,
-          refresh_token: tokens.RefreshToken,
-          token_type: 'Bearer',
-          profile: claims,
-          expires_at: Math.floor(Date.now() / 1000) + tokens.ExpiresIn,
-        });
+        // Set before storeUser: userStore picks the storage from it.
+        if (remember) localStorage.setItem(REMEMBER_KEY, '1');
+        else localStorage.removeItem(REMEMBER_KEY);
+        const u = userFromTokens(tokens);
         await manager.storeUser(u);
         setUser(u);
         router.push(returnTo);

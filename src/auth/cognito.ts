@@ -205,3 +205,18 @@ export async function signInWithPassword(
     throw new CognitoError(`Unsupported challenge ${String(step.ChallengeName)}`);
   return step.AuthenticationResult as CognitoTokens;
 }
+
+/** Revoke a refresh token (sign-out), so a copy of it can no longer renew the session. */
+export async function revokeToken(pool: CognitoPool, refreshToken: string): Promise<void> {
+  await call(pool, 'RevokeToken', { ClientId: pool.clientId, Token: refreshToken });
+}
+
+/** New access and id tokens from a refresh token (Cognito returns no new refresh token: keep the old one). */
+export async function refreshSession(pool: CognitoPool, refreshToken: string): Promise<CognitoTokens> {
+  const res = await call(pool, 'InitiateAuth', {
+    AuthFlow: 'REFRESH_TOKEN_AUTH',
+    ClientId: pool.clientId,
+    AuthParameters: { REFRESH_TOKEN: refreshToken },
+  });
+  return { RefreshToken: refreshToken, ...(res.AuthenticationResult as CognitoTokens) };
+}

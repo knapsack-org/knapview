@@ -59,6 +59,18 @@ describe('landing page', () => {
     expect(html).toMatch(/<button type="submit" disabled=""/);
   });
 
+  it('sign-in form: show-password toggle, remember me, names the password manager recognises', () => {
+    const html = render(auth(true, false));
+    expect(html).toContain(
+      'aria-label="Show password" aria-pressed="false" aria-controls="sign-in-password"',
+    );
+    expect(html).toContain('name="email"');
+    expect(html).toMatch(/id="sign-in-password" type="password"[^>]*name="password"/);
+    expect(html).toMatch(/type="checkbox"[^>]*name="remember"/);
+    expect(html).toContain('Remember me on this computer');
+    expect(render(auth(true, false), 'fr')).toContain('Se souvenir de moi sur cet ordinateur');
+  });
+
   it('the form is there before the provider is ready (static prerender), as on every stack', () => {
     const html = render(auth(true, false, false));
     expect(html).toContain('id="sign-in-email"');

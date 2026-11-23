@@ -41,6 +41,10 @@ export const en = {
   'landing.signIn.newPassword': 'New password',
   'landing.signIn.newPasswordHint':
     'First sign-in: choose your own password, at least 12 characters with upper- and lower-case letters and a number.',
+  'landing.signIn.showPassword': 'Show password',
+  'landing.signIn.hidePassword': 'Hide password',
+  'landing.signIn.remember': 'Remember me on this computer',
+  'landing.signIn.rememberHint': 'Stay signed in for up to 30 days. Leave it unticked on a shared computer.',
   'landing.signIn.setPassword': 'Set password and sign in',
   'landing.signIn.submitting': 'Signing in…',
   'landing.signIn.errorTitle': 'Could not sign in',

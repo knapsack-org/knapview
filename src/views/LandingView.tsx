@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useAuth } from '@/auth/AuthProvider';
+import { saveLogin, savedLogin } from '@/auth/savedLogin';
 import { Icon } from '@/components/Icon';
 import type { Key } from '@/i18n/en';
 import { useT } from '@/i18n/useT';
@@ -147,9 +148,52 @@ const pill =
 // Sign-in form in the style of the Portfolio contact form (portfolio-org/frontend Contact.tsx): centred heading,
 // one raised card, small uppercase mono labels above the inputs, a full-width submit locked until the fields are valid.
 const label = 'block font-mono text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase';
-const input =
-  'mt-1.5 w-full rounded-md border border-input bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-highlight focus:ring-1 focus:ring-highlight focus:outline-none';
+const field =
+  'w-full rounded-md border border-input bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-highlight focus:ring-1 focus:ring-highlight focus:outline-none';
+const input = `mt-1.5 ${field}`;
 const EMAIL = /^\S+@\S+\.\S+$/;
+
+/** Password input with a show / hide button inside its right edge (one `shown` state for every password field). */
+function PasswordField(props: {
+  id: string;
+  name: string;
+  autoComplete: 'current-password' | 'new-password';
+  value: string;
+  onChange: (value: string) => void;
+  shown: boolean;
+  onToggle: () => void;
+  autoFocus?: boolean;
+  describedBy?: string;
+}) {
+  const { t } = useT();
+  return (
+    <div className="relative mt-1.5">
+      <input
+        id={props.id}
+        name={props.name}
+        type={props.shown ? 'text' : 'password'}
+        autoComplete={props.autoComplete}
+        required
+        autoFocus={props.autoFocus}
+        aria-describedby={props.describedBy}
+        value={props.value}
+        onChange={(e) => props.onChange(e.target.value)}
+        className={`${field} pr-11`}
+      />
+      <button
+        type="button"
+        onClick={props.onToggle}
+        aria-label={t('landing.signIn.showPassword')}
+        aria-pressed={props.shown}
+        aria-controls={props.id}
+        title={t(props.shown ? 'landing.signIn.hidePassword' : 'landing.signIn.showPassword')}
+        className="text-muted-foreground hover:text-foreground focus-visible:ring-highlight absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-md focus-visible:ring-2 focus-visible:outline-none"
+      >
+        <Icon name={props.shown ? 'eyeOff' : 'eye'} />
+      </button>
+    </div>
+  );
+}
 
 const ERRORS: Record<string, Key> = {
   NotAuthorizedException: 'landing.signIn.err.credentials',
@@ -166,8 +210,23 @@ function SignInForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [newPassword, setNewPassword] = useState<string | null>(null); // set once Cognito asks for one
+  const [shown, setShown] = useState(false);
+  const [remember, setRemember] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Key | null>(null);
+  const askedFor = useRef<string | null>(null);
+
+  // A valid email typed by hand (not picked from the browser's autofill list, which fills the password itself):
+  // ask the browser once for the saved login. Chromium only; it may show its account chooser.
+  const offerSavedLogin = async () => {
+    const value = email.trim().toLowerCase();
+    if (!EMAIL.test(value) || password !== '' || newPassword !== null || askedFor.current === value) return;
+    askedFor.current = value;
+    const login = await savedLogin();
+    if (!login) return;
+    setEmail(login.id);
+    setPassword(login.password);
+  };
 
   const valid = EMAIL.test(email.trim()) && password !== '' && newPassword !== '';
   const submit = async (e: FormEvent) => {
@@ -176,8 +235,12 @@ function SignInForm() {
     setBusy(true);
     setError(null);
     try {
-      if ((await passwordSignIn(email.trim(), password, newPassword ?? undefined)) === 'newPassword')
-        setNewPassword('');
+      const result = await passwordSignIn(email.trim(), password, {
+        newPassword: newPassword ?? undefined,
+        remember,
+      });
+      if (result === 'newPassword') setNewPassword('');
+      else saveLogin(email.trim(), newPassword ?? password);
     } catch (err) {
       setError(ERRORS[(err as Error).name] ?? 'landing.signIn.err.other');
     } finally {
@@ -193,11 +256,13 @@ function SignInForm() {
         </label>
         <input
           id="sign-in-email"
+          name="email"
           type="email"
           autoComplete="username"
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
+          onBlur={() => void offerSavedLogin()}
           placeholder={t('landing.signIn.emailPlaceholder')}
           className={input}
         />
@@ -206,14 +271,14 @@ function SignInForm() {
         <label htmlFor="sign-in-password" className={label}>
           {t(newPassword === null ? 'landing.signIn.password' : 'landing.signIn.temporaryPassword')}
         </label>
-        <input
+        <PasswordField
           id="sign-in-password"
-          type="password"
+          name="password"
           autoComplete="current-password"
-          required
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className={input}
+          onChange={setPassword}
+          shown={shown}
+          onToggle={() => setShown((s) => !s)}
         />
       </div>
       {newPassword !== null && (
@@ -221,22 +286,38 @@ function SignInForm() {
           <label htmlFor="sign-in-new-password" className={label}>
             {t('landing.signIn.newPassword')}
           </label>
-          <input
+          <PasswordField
             id="sign-in-new-password"
-            type="password"
+            name="new-password"
             autoComplete="new-password"
-            required
             autoFocus
-            aria-describedby="sign-in-new-password-hint"
+            describedBy="sign-in-new-password-hint"
             value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            className={input}
+            onChange={setNewPassword}
+            shown={shown}
+            onToggle={() => setShown((s) => !s)}
           />
           <p id="sign-in-new-password-hint" className="text-muted-foreground mt-1.5 text-sm">
             {t('landing.signIn.newPasswordHint')}
           </p>
         </div>
       )}
+      <div>
+        <label className="text-foreground inline-flex cursor-pointer items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            name="remember"
+            checked={remember}
+            onChange={(e) => setRemember(e.target.checked)}
+            aria-describedby="sign-in-remember-hint"
+            className="accent-primary size-4"
+          />
+          {t('landing.signIn.remember')}
+        </label>
+        <p id="sign-in-remember-hint" className="text-muted-foreground mt-1 text-xs">
+          {t('landing.signIn.rememberHint')}
+        </p>
+      </div>
       {error && (
         <div
           role="alert"
