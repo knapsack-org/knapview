@@ -483,7 +483,7 @@ export const ALGORITHMS: DocTexts = {
         {
           name: 'Content',
           value:
-            '`parameters`: one card per algorithm of the run, every setting as `key value` (every card has `repeats`; nested groups are dotted, `tabu.mode`). Display mode: Minimal (the chips only) or Advanced (the cards, the default; an algorithm with four settings or more takes two columns).',
+            '`parameters`: one card per algorithm of the run, every setting as `key value` (every card has `repeats`; nested groups are dotted, `tabu.mode`). Display mode, chosen with the two icon buttons: Minimal (the chips only, the default) or Advanced (the cards; an algorithm with four settings or more takes two columns).',
         },
       ],
       representation: [
@@ -497,7 +497,7 @@ export const ALGORITHMS: DocTexts = {
         {
           name: 'Contenu',
           value:
-            '`parameters` : une carte par algorithme du run, chaque réglage en `clé valeur` (chaque carte a `repeats` ; les groupes imbriqués sont pointés, `tabu.mode`). Affichage : minimal (les puces seules) ou avancé (les cartes, par défaut ; un algorithme à quatre réglages ou plus prend deux colonnes).',
+            '`parameters` : une carte par algorithme du run, chaque réglage en `clé valeur` (chaque carte a `repeats` ; les groupes imbriqués sont pointés, `tabu.mode`). Affichage, choisi avec les deux boutons icônes : minimal (les puces seules, par défaut) ou avancé (les cartes ; un algorithme à quatre réglages ou plus prend deux colonnes).',
         },
       ],
       representation: [

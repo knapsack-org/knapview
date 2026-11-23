@@ -167,7 +167,7 @@ describe('W-11 run form', () => {
     expect(html).toMatch(
       /<input type="checkbox"[^>]*disabled=""[^>]*aria-label="Dynamic Programming 0-1" checked=""/,
     );
-    expect(html).toContain('>steps_factor<');
+    expect(html).toMatch(/aria-pressed="true" aria-label="Minimal"/); // chips and checkboxes, no settings yet
     expect(html).not.toContain('>schedule<'); // nested groups keep their defaults
   });
 
@@ -242,13 +242,13 @@ describe('W-11 run form', () => {
     });
   });
 
-  it('environments are tiles with their interpreter; algorithms open in the Advanced view; the button comes last', () => {
+  it('environments are tiles with their interpreter; algorithms and environments open in the Minimal view; the button comes last', () => {
     const html = render(
       <W80Form catalog={serverCatalog} onSubmit={() => undefined} busy={false} submitError={null} />,
     );
     expect(html).toContain('aria-label="GNU Octave logo"');
     expect(html).toMatch(/>numpy<\/span>2\.5\.5</);
-    expect(html).toMatch(/aria-pressed="true"[^>]*>Advanced</);
+    expect(html).toMatch(/aria-pressed="true" aria-label="Minimal"/);
     expect(html).toMatch(/(\d+) of \1 selected/); // every catalog algorithm is chosen at first
     expect(html).not.toContain('>seed<');
     expect(html.indexOf('algorithms on MATLAB, Python, 100 instances')).toBeLessThan(

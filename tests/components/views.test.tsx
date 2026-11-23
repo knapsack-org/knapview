@@ -22,6 +22,7 @@ import { en } from '@/i18n/en';
 import { PALETTES, PALETTE_BOOT_SCRIPT } from '@/state/palette-boot';
 import { ChipText } from '@/components/bits';
 import { Shell } from '@/components/Shell';
+import { AlgorithmsConfig, EnvironmentsConfig, algoItemsOfRun, envInfoOfRun } from '@/components/config';
 import { loadFixture } from '../helpers';
 
 // The views only need links and the current query string from Next.js.
@@ -138,14 +139,7 @@ describe('pages show their widgets for the active run (FR-05)', () => {
   it('Active: W-14 in the W-11 layout, instances read only, one environment, one checkbox per algorithm', () => {
     const html = render(<ActiveView />, [matlab]);
     const w14 = html.slice(html.indexOf('id="W-14-title"'), html.indexOf('id="W-22-title"'));
-    for (const text of [
-      'Instances',
-      'Environments',
-      'Algorithms',
-      '10 to 48',
-      'Seed 2026',
-      'knapsack-benchmark-matlab',
-    ])
+    for (const text of ['Instances', 'Environments', 'Algorithms', '10 to 48', 'Seed 2026'])
       expect(w14).toContain(text);
     const radios = w14.match(/<input type="radio"[^>]*>/g) ?? [];
     expect(radios).toHaveLength(2); // MATLAB loaded and chosen, Python not loaded
@@ -411,24 +405,40 @@ describe('configuration components (W-14, W-41, W-95)', () => {
     expect(w21).not.toContain('<input');
   });
 
-  it('W-41: every algorithm with its settings as run, nested ones dotted, in the Advanced view by default', () => {
+  it('W-41: Minimal view by default (chips only); Advanced shows every algorithm with its settings as run, nested ones dotted', () => {
     const html = render(<AlgorithmsView />, [matlab]);
     const w41 = html.slice(html.indexOf('id="W-41-title"'));
-    expect(w41).toMatch(/aria-pressed="true"[^>]*>Advanced</);
-    expect(w41.match(/data-algo="/g)).toHaveLength(matlab.run.algorithms.length);
-    expect(w41).toContain('>tabu.mode<');
-    expect(w41).toContain('>max_nodes<');
-    expect(w41).not.toContain('type="checkbox"');
+    expect(w41).toMatch(/aria-pressed="true" aria-label="Minimal"/);
+    expect(w41).not.toContain('data-algo="');
+    const adv = render(
+      <AlgorithmsConfig mode="read_only" items={algoItemsOfRun(matlab.run)} defaultView="advanced" />,
+      [matlab],
+    );
+    expect(adv).toMatch(/aria-pressed="true" aria-label="Advanced"/);
+    expect(adv.match(/data-algo="/g)).toHaveLength(matlab.run.algorithms.length);
+    expect(adv).toContain('>tabu.mode<');
+    expect(adv).toContain('>max_nodes<');
+    expect(adv).not.toContain('type="checkbox"');
   });
 
-  it('W-95: an interpreter block per environment (logo, version, libraries) and the formatted creation date', () => {
+  it('W-95: an interpreter block per environment (logo, version, libraries); Advanced adds the creation date and attributes', () => {
     const html = render(<CompareView />, [matlab, python]);
     const w95 = html.slice(html.indexOf('id="W-95-title"'));
     expect(w95).toContain('aria-label="GNU Octave logo"');
     expect(w95).toContain('aria-label="Python logo"');
     expect(w95).toMatch(/<li[^>]*><span[^>]*>numpy<\/span>2\.5\.4<\/li>/);
-    expect(w95).toContain('18 Nov 2026');
-    expect(w95).toContain('ILP solver');
-    expect(w95).toContain('knapsack-benchmark-python');
+    expect(w95).toMatch(/aria-pressed="true" aria-label="Minimal"/);
+    expect(w95).not.toContain('18 Nov 2026');
+    const adv = render(
+      <EnvironmentsConfig
+        mode="read_only"
+        envs={[envInfoOfRun('matlab', matlab.run), envInfoOfRun('python', python.run)]}
+        defaultView="advanced"
+      />,
+      [matlab, python],
+    );
+    expect(adv).toContain('18 Nov 2026');
+    expect(adv).toContain('ILP solver');
+    expect(adv).toContain('knapsack-benchmark-python');
   });
 });

@@ -202,7 +202,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Algorithms',
           value:
-            'Every algorithm of `GET /algorithms`; the reference `dp` is always run. Minimal view: a checkbox and the chip. Advanced view (the default): one card per algorithm with its top-level numeric and boolean settings as `key value`; Edit opens them in the card, a setting with both bounds (`repeats`: 1 to 5) gets a slider, and a changed setting offers its default back.',
+            'Every algorithm of `GET /algorithms`; the reference `dp` is always run. Minimal view (the default): a checkbox and the chip. Advanced view: one card per algorithm with its top-level numeric and boolean settings as `key value`; Edit opens them in the card, a setting with both bounds (`repeats`: 1 to 5) gets a slider, and a changed setting offers its default back.',
         },
         {
           name: 'Request',
@@ -232,7 +232,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Algorithmes',
           value:
-            'Chaque algorithme de `GET /algorithms` ; la référence `dp` est toujours exécutée. Affichage minimal : une case et la puce. Affichage avancé (par défaut) : une carte par algorithme avec ses réglages numériques et booléens de premier niveau en `clé valeur` ; Modifier les ouvre dans la carte, un réglage aux deux bornes connues (`repeats` : 1 à 5) a un curseur, et un réglage modifié propose sa valeur par défaut.',
+            'Chaque algorithme de `GET /algorithms` ; la référence `dp` est toujours exécutée. Affichage minimal (par défaut) : une case et la puce. Affichage avancé : une carte par algorithme avec ses réglages numériques et booléens de premier niveau en `clé valeur` ; Modifier les ouvre dans la carte, un réglage aux deux bornes connues (`repeats` : 1 à 5) a un curseur, et un réglage modifié propose sa valeur par défaut.',
         },
         {
           name: 'Requête',

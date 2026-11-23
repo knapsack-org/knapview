@@ -3,6 +3,7 @@
 import { useId, useState, type ReactNode } from 'react';
 import { LIMITS, type Environment, type RequestInstances } from '@/api/types';
 import { AlgoChip } from '@/components/bits';
+import { Icon } from '@/components/Icon';
 import { flatten, show } from '@/data/normalize';
 import type { Run } from '@/data/schema';
 import { algoShort } from '@/domain/colors';
@@ -411,8 +412,11 @@ function EnvTile({
   onToggle,
   radio,
   missing,
+  minimal,
 }: {
   info: EnvInfo;
+  /** Interpreter block only, without the attribute rows. */
+  minimal: boolean;
   mode: 'select' | 'read_only';
   on: boolean;
   onToggle?: (on: boolean) => void;
@@ -536,26 +540,28 @@ function EnvTile({
               <span className="text-muted-foreground text-sm">{t('cfg.env.noLibraries')}</span>
             )}
           </div>
-          <dl className="grid grid-cols-[minmax(7rem,max-content)_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-sm">
-            {rows.map(([k, v, mono]) => (
-              <div key={k} className="contents">
-                <dt className="text-muted-foreground">{k}</dt>
-                <dd
-                  className={`truncate ${mono ? 'font-mono text-[13px]' : ''} ${dim ? 'text-muted-foreground' : 'text-foreground'}`}
-                  title={typeof v === 'string' ? v : undefined}
-                >
-                  {v}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          {!minimal && (
+            <dl className="grid grid-cols-[minmax(7rem,max-content)_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-sm">
+              {rows.map(([k, v, mono]) => (
+                <div key={k} className="contents">
+                  <dt className="text-muted-foreground">{k}</dt>
+                  <dd
+                    className={`truncate ${mono ? 'font-mono text-[13px]' : ''} ${dim ? 'text-muted-foreground' : 'text-foreground'}`}
+                    title={typeof v === 'string' ? v : undefined}
+                  >
+                    {v}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </>
       )}
     </div>
   );
 }
 
-type EnvironmentsConfigProps = { envs: EnvInfo[] } & (
+type EnvironmentsConfigProps = { envs: EnvInfo[]; defaultView?: View } & (
   | { mode: 'read_only' }
   | {
       mode: 'select';
@@ -573,14 +579,19 @@ type EnvironmentsConfigProps = { envs: EnvInfo[] } & (
 /** One tile per environment: the interpreter block (logo, version, libraries), then the other attributes. */
 export function EnvironmentsConfig(props: EnvironmentsConfigProps) {
   const group = useId();
+  const [view, setView] = useState<View>(props.defaultView ?? 'minimal');
   const select = props.mode === 'select' ? props : null;
   return (
     <div className="@container space-y-2">
+      <div className="flex justify-end">
+        <ViewToggle view={view} onChange={setView} />
+      </div>
       <div className="grid grid-cols-1 gap-3 @2xl:grid-cols-2">
         {props.envs.map((info) => (
           <EnvTile
             key={info.env}
             info={info}
+            minimal={view === 'minimal'}
             mode={props.mode}
             on={props.mode === 'select' && props.selected.includes(info.env)}
             onToggle={select ? (on) => select.onToggle(info.env, on) : undefined}
@@ -622,7 +633,7 @@ export interface AlgoItem {
   settings: [string, unknown][];
 }
 
-type AlgorithmsConfigProps = { items: AlgoItem[] } & (
+type AlgorithmsConfigProps = { items: AlgoItem[]; defaultView?: View } & (
   | { mode: 'read_only' }
   | {
       mode: 'select';
@@ -642,6 +653,32 @@ type AlgorithmsConfigProps = { items: AlgoItem[] } & (
 
 type View = 'minimal' | 'advanced';
 
+/** Display-mode selector: one icon button per mode (the name is its tooltip and accessible label). */
+function ViewToggle({ view, onChange }: { view: View; onChange: (v: View) => void }) {
+  const { t } = useT();
+  return (
+    <div
+      role="group"
+      aria-label={t('cfg.algo.view')}
+      className="border-border bg-muted inline-flex rounded-lg border p-0.5"
+    >
+      {(['minimal', 'advanced'] as const).map((v) => (
+        <button
+          key={v}
+          type="button"
+          aria-pressed={view === v}
+          aria-label={t(v === 'minimal' ? 'cfg.algo.minimal' : 'cfg.algo.advanced')}
+          title={t(v === 'minimal' ? 'cfg.algo.minimal' : 'cfg.algo.advanced')}
+          onClick={() => onChange(v)}
+          className="text-muted-foreground aria-pressed:bg-card aria-pressed:text-foreground inline-flex size-7 items-center justify-center rounded-md aria-pressed:shadow-xs"
+        >
+          <Icon name={v === 'minimal' ? 'view-minimal' : 'view-advanced'} size={16} />
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function Stats({ settings }: { settings: [string, unknown][] }) {
   return (
     <ul className="flex flex-wrap gap-x-4 gap-y-1">
@@ -655,10 +692,10 @@ function Stats({ settings }: { settings: [string, unknown][] }) {
   );
 }
 
-/** Chips and checkboxes in Minimal view, a bento of cards in Advanced view (the default). */
+/** Chips and checkboxes in Minimal view (the default), a bento of cards in Advanced view. */
 export function AlgorithmsConfig(props: AlgorithmsConfigProps) {
   const { t } = useT();
-  const [view, setView] = useState<View>('advanced');
+  const [view, setView] = useState<View>(props.defaultView ?? 'minimal');
   const [editing, setEditing] = useState<string | null>(null);
   const select = props.mode === 'select' ? props : null;
   const isOn = (a: AlgoItem) => !select || a.reference || select.selected.includes(a.id);
@@ -683,23 +720,7 @@ export function AlgorithmsConfig(props: AlgorithmsConfigProps) {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <span className="text-muted-foreground text-sm">{count}</span>
         <span className="flex-1" />
-        <div
-          role="group"
-          aria-label={t('cfg.algo.view')}
-          className="border-border bg-muted inline-flex rounded-lg border p-0.5"
-        >
-          {(['minimal', 'advanced'] as const).map((v) => (
-            <button
-              key={v}
-              type="button"
-              aria-pressed={view === v}
-              onClick={() => setView(v)}
-              className="text-muted-foreground aria-pressed:bg-card aria-pressed:text-foreground inline-flex h-7 items-center rounded-md px-2.5 text-sm aria-pressed:font-medium aria-pressed:shadow-xs"
-            >
-              {t(v === 'minimal' ? 'cfg.algo.minimal' : 'cfg.algo.advanced')}
-            </button>
-          ))}
-        </div>
+        <ViewToggle view={view} onChange={setView} />
         {select && (
           <>
             <button type="button" className={ghost} onClick={select.onSelectAll}>
