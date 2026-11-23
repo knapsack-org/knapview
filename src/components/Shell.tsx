@@ -20,19 +20,15 @@ interface NavGroup {
   items: NavItem[];
 }
 
-const SIMULATION: NavItem = {
-  href: ROUTES.simulation,
-  key: 'nav.simulation',
-  title: 'page.simulation.title',
-  icon: 'load',
-};
-const DATASET: NavItem = {
-  href: ROUTES.dataset,
-  key: 'nav.dataset',
-  title: 'page.benchmark.title',
-  icon: 'benchmark',
-};
 const GROUPS: NavGroup[] = [
+  {
+    label: 'nav.group.dataset',
+    items: [
+      { href: ROUTES.create, key: 'nav.create', title: 'page.create.title', icon: 'run' },
+      { href: ROUTES.select, key: 'nav.select', title: 'page.select.title', icon: 'load' },
+      { href: ROUTES.active, key: 'nav.active', title: 'page.active.title', icon: 'benchmark' },
+    ],
+  },
   {
     label: 'nav.group.algorithms',
     items: [
@@ -87,7 +83,6 @@ const iconButton =
 export function Shell({ children }: { children: ReactNode }) {
   const { t } = useT();
   const auth = useAuth();
-  const top = [SIMULATION, DATASET];
   const path = clean(usePathname() ?? '/');
   const [collapsed, setCollapsed] = useState(false);
   const [open, setOpen] = useState(false);
@@ -106,9 +101,7 @@ export function Shell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
-  const current = [...top, ...GROUPS.flatMap((g) => g.items), DOCS, SETTINGS].find(
-    (item) => item.href === path,
-  );
+  const current = [...GROUPS.flatMap((g) => g.items), DOCS, SETTINGS].find((item) => item.href === path);
 
   // The landing page has its own header and footer.
   if (path === ROUTES.home) return <>{children}</>;
@@ -152,7 +145,7 @@ export function Shell({ children }: { children: ReactNode }) {
           className={`flex min-h-11 items-center justify-between gap-2 pl-2 ${collapsed ? 'md:justify-center md:pl-0' : ''}`}
         >
           <Link
-            href={ROUTES.simulation}
+            href={ROUTES.active}
             onClick={() => setOpen(false)}
             className={`text-sidebar-foreground text-xl font-semibold tracking-tight whitespace-nowrap ${collapsed ? 'md:hidden' : ''}`}
           >
@@ -178,15 +171,15 @@ export function Shell({ children }: { children: ReactNode }) {
           </button>
         </div>
         <nav aria-label={t('nav.label')} className="flex flex-col gap-0.5">
-          {top.map(navLink)}
-          {GROUPS.map((g) => (
-            <div key={g.label} className="mt-2 flex flex-col gap-0.5">
+          {GROUPS.map((g, i) => (
+            <div key={g.label} className={`flex flex-col gap-0.5 ${i > 0 ? 'mt-2' : ''}`}>
               <p
                 className={`text-muted-foreground px-3 py-1 text-xs font-medium ${collapsed ? 'md:sr-only' : ''}`}
               >
                 {t(g.label)}
               </p>
-              {g.items.map(navLink)}
+              {/* Runs are started on the server: without it, Create has nothing to offer. */}
+              {g.items.filter((item) => auth.enabled || item.href !== ROUTES.create).map(navLink)}
             </div>
           ))}
         </nav>

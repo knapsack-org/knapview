@@ -1,19 +1,24 @@
 'use client';
 
 import { Histogram } from '@/charts/Histogram';
-import { AlgoChip, Bar, EmptyState, Grid, Notice, PageTitle } from '@/components/bits';
-import { InstanceConfig } from '@/components/config';
+import { AlgoChip, Bar, EmptyState, Notice, PageTitle } from '@/components/bits';
+import {
+  AlgorithmsConfig,
+  EnvironmentsConfig,
+  InstanceConfig,
+  algoItemsOfRun,
+  envInfoOfRun,
+} from '@/components/config';
 import { DataTable, type Column } from '@/components/DataTable';
 import { Icon } from '@/components/Icon';
 import { WidgetCard } from '@/components/WidgetCard';
+import { SLOTS } from '@/data/normalize';
 import type { Run } from '@/data/schema';
 import { INSTANCE, algoColor } from '@/domain/colors';
 import { consistency } from '@/domain/selectors';
-import { useAuth } from '@/auth/AuthProvider';
 import { Link, ROUTES, algorithmHref } from '@/lib/nav';
 import { useRuns } from '@/state/RunsProvider';
 import { useLabels } from './common';
-import { W02ActiveDataset, W03ServerRuns } from './SimulationView';
 
 interface P {
   run: Run;
@@ -85,7 +90,7 @@ export function W10RunSummary({ run }: P) {
         {fact(f.int(run.algorithms.length), t('w20.unitAlgorithms'))}
         {active && active.run.algorithms.length < run.algorithms.length && (
           <Link
-            href={`${ROUTES.dataset}#W-14-title`}
+            href={`${ROUTES.active}#W-14-title`}
             className="hover:text-foreground underline underline-offset-2"
           >
             {t('w20.hiddenCount', { n: run.algorithms.length - active.run.algorithms.length })}
@@ -123,16 +128,60 @@ export function W10RunSummary({ run }: P) {
   );
 }
 
-/** W-21 — the instance generator settings of the run (seed included). */
-export function W22InstancesConfig({ run }: P) {
+/**
+ * W-14 — the active dataset in the layout of W-11: its instances (read only), the environment the analysis pages
+ * use (one of the loaded runs) and the algorithms they show (ADR 0012).
+ */
+export function W02ActiveDataset() {
   const { t } = useLabels();
+  const { runs, activeSlot, activeFull, setActive, setShown, hidden } = useRuns();
+  const run = activeFull?.run;
+  if (!run)
+    return (
+      <WidgetCard id="W-14" kind="plain" title={t('w14.name')}>
+        <p className="text-muted-foreground py-6 text-center text-sm">{t('w14.empty')}</p>
+      </WidgetCard>
+    );
+  const section = 'text-foreground mb-3 text-sm font-semibold';
   return (
-    <WidgetCard id="W-21" kind="plain" title={t('w21.title')}>
-      <InstanceConfig
-        mode="read_only"
-        values={run.instance_config}
-        footnote={t('cfg.seed', { seed: run.instance_config.seed })}
-      />
+    <WidgetCard id="W-14" kind="plain" title={t('w14.name')}>
+      <div className="space-y-8">
+        <section>
+          <h3 className={section}>{t('w11.instances')}</h3>
+          <InstanceConfig
+            mode="read_only"
+            values={run.instance_config}
+            footnote={t('cfg.seed', { seed: run.instance_config.seed })}
+          />
+        </section>
+        <section>
+          <h3 className={section}>{t('w11.environments')}</h3>
+          <EnvironmentsConfig
+            mode="select"
+            single
+            envs={SLOTS.map((slot) => {
+              const loaded = runs[slot];
+              return loaded ? envInfoOfRun(slot, loaded.run, loaded.fileName) : { env: slot };
+            })}
+            selected={activeSlot ? [activeSlot] : []}
+            onToggle={(slot, on) => on && setActive(slot)}
+            missing={t('w14.notLoaded')}
+            hint={t('w14.envHint')}
+          />
+        </section>
+        <section>
+          <h3 className={section}>{t('w11.algorithms')}</h3>
+          <AlgorithmsConfig
+            mode="select"
+            items={algoItemsOfRun(run)}
+            selected={run.algorithms.filter((a) => !hidden.has(a))}
+            onToggle={setShown}
+            onSelectAll={() => run.algorithms.forEach((a) => setShown(a, true))}
+            onClear={() => run.algorithms.forEach((a) => a !== run.reference_algorithm && setShown(a, false))}
+            hint={t('w14.algorithmsHint')}
+          />
+        </section>
+      </div>
     </WidgetCard>
   );
 }
@@ -161,23 +210,15 @@ export function W15Sizes({ run }: P) {
   );
 }
 
-/** Dataset: the account's runs (W-10, signed in), the active dataset (W-14), then its instances (W-21, W-22). */
-export function BenchmarkView() {
+/** Active: the dataset the analysis pages use (W-14), then the sizes of its instances (W-22). */
+export function ActiveView() {
   const { t } = useLabels();
   const { active, ready } = useRuns();
-  const auth = useAuth();
-  const server = auth.enabled && auth.user;
   return (
     <div className="space-y-6">
-      <PageTitle intro={t('page.benchmark.intro')} hint={t('page.benchmark.hint')} />
-      {server && <W03ServerRuns />}
+      <PageTitle intro={t('page.active.intro')} hint={t('page.active.hint')} />
       {ready ? <W02ActiveDataset /> : <EmptyState />}
-      {active && (
-        <Grid>
-          <W22InstancesConfig run={active.run} />
-          <W15Sizes run={active.run} />
-        </Grid>
-      )}
+      {active && <W15Sizes run={active.run} />}
     </div>
   );
 }

@@ -70,8 +70,9 @@ created by the Terraform stack `knapview` of
 
 | Page                   | Route                        | Widgets                | Content                                                                                      |
 | ---------------------- | ---------------------------- | ---------------------- | -------------------------------------------------------------------------------------------- |
-| Simulation             | `/simulation`                | W-11 … W-13, W-15      | New run, live progress, result; load a result file                                           |
-| Dataset                | `/dataset`                   | W-10, W-14, W-21, W-22 | Server runs (signed in), active dataset and algorithm selection, instance settings and sizes |
+| Dataset › Create       | `/dataset/run`               | W-11 … W-13            | New run (signed in), live progress, result                                                   |
+| Dataset › Select       | `/dataset/select`            | W-10, W-15             | Server runs (signed in), load a result file                                                  |
+| Dataset › Active       | `/dataset/active`            | W-14, W-22             | Active dataset as W-11 shows it (environment and algorithm selection), instance sizes        |
 | Algorithms, Overview   | `/algorithms`                | W-20, W-30 … W-41      | Run summary, summary table, quality vs time, distributions, scaling, per family              |
 | Algorithms, Details    | `/algorithms/details?id=bnb` | W-50 … W-55            | One algorithm across the instances                                                           |
 | Instances, Overview    | `/instances`                 | W-62 … W-64            | Filters, instance × algorithm matrix, instance table                                         |

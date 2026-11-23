@@ -9,11 +9,11 @@ import { LanguageProvider } from '@/i18n/useT';
 import { RunsProvider, showOnly } from '@/state/RunsProvider';
 import { AlgorithmView } from '@/views/AlgorithmView';
 import { AlgorithmsView } from '@/views/AlgorithmsView';
-import { BenchmarkView } from '@/views/BenchmarkView';
+import { ActiveView } from '@/views/BenchmarkView';
 import { CompareView } from '@/views/CompareView';
 import { CorrelationView, filterInstances, InstancesView, type InstanceFilter } from '@/views/InstancesView';
 import { InstanceView } from '@/views/InstanceView';
-import { SimulationView } from '@/views/SimulationView';
+import { SelectView } from '@/views/SimulationView';
 import { QuboView } from '@/views/QuboView';
 import { SettingsView } from '@/views/SettingsView';
 import { DocsView } from '@/views/DocsView';
@@ -31,7 +31,7 @@ vi.mock('next/link', () => ({
     createElement('a', { href: props.href, className: props.className }, props.children),
 }));
 vi.mock('next/navigation', () => ({
-  usePathname: () => '/simulation',
+  usePathname: () => '/dataset/active',
   useRouter: () => ({ push: () => undefined, replace: () => undefined }),
   useSearchParams: () => new URLSearchParams(query.current),
 }));
@@ -53,8 +53,9 @@ const widgetIds = (html: string): string[] =>
 const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => `W-${from + i}`);
 
 describe('pages show their widgets for the active run (FR-05)', () => {
-  it('Dataset: W-14, W-21, W-22 (W-10 only signed in)', () => {
-    expect(widgetIds(render(<BenchmarkView />, [python]))).toEqual(['W-14', 'W-21', 'W-22']);
+  it('Active: W-14, W-22; Select: W-15 (W-10 only signed in)', () => {
+    expect(widgetIds(render(<ActiveView />, [python]))).toEqual(['W-14', 'W-22']);
+    expect(widgetIds(render(<SelectView />, [python]))).toEqual(['W-15']);
   });
 
   it('Algorithms: W-20 run summary first', () => {
@@ -134,15 +135,28 @@ describe('pages show their widgets for the active run (FR-05)', () => {
     expect(html).toContain('Both runs find the same value');
   });
 
-  it('Dataset: W-14 shows the active dataset and one checkbox per algorithm, the reference locked', () => {
-    const html = render(<BenchmarkView />, [matlab]);
-    expect(html).not.toContain('Open the Dataset page');
-    expect(html).toContain('Active dataset');
-    expect(html).toContain('knapsack-benchmark-matlab');
-    const boxes = html.match(/<input type="checkbox"[^>]*>/g) ?? [];
+  it('Active: W-14 in the W-11 layout, instances read only, one environment, one checkbox per algorithm', () => {
+    const html = render(<ActiveView />, [matlab]);
+    const w14 = html.slice(html.indexOf('id="W-14-title"'), html.indexOf('id="W-22-title"'));
+    for (const text of [
+      'Instances',
+      'Environments',
+      'Algorithms',
+      '10 to 48',
+      'Seed 2026',
+      'knapsack-benchmark-matlab',
+    ])
+      expect(w14).toContain(text);
+    const radios = w14.match(/<input type="radio"[^>]*>/g) ?? [];
+    expect(radios).toHaveLength(2); // MATLAB loaded and chosen, Python not loaded
+    expect(radios.filter((r) => r.includes('checked=""'))).toHaveLength(1);
+    expect(radios.filter((r) => r.includes('disabled=""'))).toHaveLength(1);
+    expect(w14).toContain('No dataset loaded');
+    const boxes = w14.match(/<input type="checkbox"[^>]*>/g) ?? [];
     expect(boxes).toHaveLength(matlab.run.algorithms.length);
     expect(boxes.filter((b) => b.includes('disabled=""'))).toHaveLength(1); // dp
-    expect(render(<BenchmarkView />, [])).toContain('No dataset yet.');
+    expect(w14).not.toContain('>Edit<'); // settings are read only here
+    expect(render(<ActiveView />, [])).toContain('No dataset yet.');
   });
 });
 
@@ -163,8 +177,10 @@ describe('empty states and active run (FR-04)', () => {
   });
 
   it('pages follow the active run (the first one given)', () => {
-    expect(render(<BenchmarkView />, [matlab, python])).toContain('GNU Octave');
-    expect(render(<BenchmarkView />, [python, matlab])).toContain('Python 3.14.5');
+    const chosen = (html: string) =>
+      html.match(/<input type="radio"[^>]*aria-label="(\w+)"[^>]*checked=""/)?.[1];
+    expect(chosen(render(<ActiveView />, [matlab, python]))).toBe('MATLAB');
+    expect(chosen(render(<ActiveView />, [python, matlab]))).toBe('Python');
   });
 });
 
@@ -219,8 +235,8 @@ describe('instance filters (W-62)', () => {
 
 describe('shell and settings', () => {
   it('names the current page in the top bar and lists Settings in the menu', () => {
-    const html = render(<Shell>content</Shell>, [python]); // usePathname is mocked to '/simulation'
-    expect(html).toMatch(/<h1[^>]*>Simulation<\/h1>/);
+    const html = render(<Shell>content</Shell>, [python]); // usePathname is mocked to '/dataset/active'
+    expect(html).toMatch(/<h1[^>]*>Active dataset<\/h1>/);
     expect(html).toContain('href="/settings"');
     expect(html).not.toContain('aria-label="Active run"'); // the run is chosen in W-14 only
   });
@@ -287,9 +303,9 @@ describe('widget documentation', () => {
   const docLinks = (html: string) => [...html.matchAll(/href="\/docs#(W-\d\d)"/g)].map((m) => m[1]);
 
   it('every widget links to its entry from its info button', () => {
-    expect(docLinks(render(<BenchmarkView />, [python]))).toEqual(['W-14', 'W-21', 'W-22']); // page order
+    expect(docLinks(render(<ActiveView />, [python]))).toEqual(['W-14', 'W-22']); // page order
     expect(docLinks(render(<AlgorithmsView />, [python])).sort()).toEqual(['W-20', ...range(30, 41)]);
-    expect(docLinks(render(<SimulationView />, [matlab]))).toEqual(['W-15']);
+    expect(docLinks(render(<SelectView />, [matlab]))).toEqual(['W-15']);
   });
 
   it('every widget id on a page has an entry whose title key exists', () => {
@@ -297,7 +313,7 @@ describe('widget documentation', () => {
     expect(new Set(ids).size).toBe(ids.length);
     for (const d of WIDGET_DOCS) expect(en).toHaveProperty([d.title]);
     for (const [view, search] of [
-      [<BenchmarkView key="b" />, ''],
+      [<ActiveView key="b" />, ''],
       [<AlgorithmView key="a" />, 'id=qubo'],
       [<InstanceView key="i" />, 'id=96'],
       [<QuboView key="q" />, ''],
@@ -309,7 +325,7 @@ describe('widget documentation', () => {
     const html = render(<DocsView />, []);
     for (const [id, route] of [
       ['W-32', '/algorithms'],
-      ['W-22', '/dataset'],
+      ['W-22', '/dataset/active'],
     ]) {
       expect(html).toContain(`id="${id}"`);
       expect(html).toContain(`href="${route}#${id}-title"`);
@@ -348,7 +364,7 @@ describe('widget card', () => {
   });
 
   it('a widget with nothing to export or toggle has no actions button', () => {
-    expect(render(<BenchmarkView />, [python])).not.toContain('Actions for W-20');
+    expect(render(<ActiveView />, [python])).not.toContain('Actions for W-20');
   });
 
   it('clickable chart marks are flagged for the hover cue', () => {
@@ -377,12 +393,12 @@ describe('showOnly keeps the algorithms selected in W-14', () => {
   });
 });
 
-describe('configuration components (W-21, W-41, W-95)', () => {
+describe('configuration components (W-14, W-41, W-95)', () => {
   const between = (html: string, from: string, to: string) =>
     html.slice(html.indexOf(from), html.indexOf(to));
 
-  it('W-21: the instance settings in one read-only strip, with the seed under it', () => {
-    const w21 = between(render(<BenchmarkView />, [python]), 'id="W-21-title"', 'id="W-22-title"');
+  it('W-14: the instance settings in one read-only strip, with the seed under it', () => {
+    const w21 = between(render(<ActiveView />, [python]), 'id="W-14-title"', '>Environments</h3>');
     for (const text of [
       'Instances',
       'Items per instance',

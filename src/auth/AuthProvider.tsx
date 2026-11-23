@@ -42,7 +42,7 @@ function makeManager(): UserManager {
   return new UserManager({
     authority: process.env.NEXT_PUBLIC_OIDC_ISSUER ?? '',
     client_id: process.env.NEXT_PUBLIC_OIDC_CLIENT_ID ?? '',
-    redirect_uri: `${origin}${ROUTES.simulation}/`,
+    redirect_uri: `${origin}${ROUTES.create}/`,
     post_logout_redirect_uri: `${origin}/`,
     response_type: 'code',
     scope: 'openid',
@@ -156,7 +156,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const passwordSignIn = useMemo<AuthValue['passwordSignIn']>(
     () =>
       manager &&
-      (async (email, password, newPassword, returnTo = ROUTES.simulation) => {
+      (async (email, password, newPassword, returnTo = ROUTES.create) => {
         const tokens = pool
           ? await signInWithPassword(pool, email, password, newPassword)
           : await passwordGrant(email, password);

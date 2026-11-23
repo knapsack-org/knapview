@@ -282,7 +282,10 @@ export function LandingView() {
         <Icon name="forward" />
       </a>
     ) : (
-      <Link href={ROUTES.simulation} className={`${pill} ${big ? 'h-12 px-6 text-base' : ''}`}>
+      <Link
+        href={auth.enabled ? ROUTES.create : ROUTES.select}
+        className={`${pill} ${big ? 'h-12 px-6 text-base' : ''}`}
+      >
         {short ? (
           <>
             <span className="sm:hidden">{t(short)}</span>

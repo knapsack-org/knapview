@@ -22,7 +22,7 @@ export const BENCHMARK: DocTexts = {
         {
           name: 'Hidden algorithms',
           value:
-            'W-20 keeps every row and counts the algorithms hidden from the analysis pages in its header; the count links to W-14 on the Dataset page, where they are chosen.',
+            'W-20 keeps every row and counts the algorithms hidden from the analysis pages in its header; the count links to W-14 on the Active page, where they are chosen.',
         },
         { name: 'Sorting', value: 'Click a column header; click again to reverse.' },
         {
@@ -58,7 +58,7 @@ export const BENCHMARK: DocTexts = {
         {
           name: 'Algorithmes masqués',
           value:
-            'W-20 garde toutes ses lignes et compte dans son en-tête les algorithmes masqués des pages d’analyse ; le compte renvoie à W-14, sur la page Jeu de données, où ils se choisissent.',
+            'W-20 garde toutes ses lignes et compte dans son en-tête les algorithmes masqués des pages d’analyse ; le compte renvoie à W-14, sur la page Actif, où ils se choisissent.',
         },
         { name: 'Tri', value: 'Cliquer sur un en-tête de colonne ; cliquer à nouveau pour inverser.' },
         {
@@ -71,36 +71,6 @@ export const BENCHMARK: DocTexts = {
         'Un tableau plutôt qu’un graphique : cinq algorithmes et quatre mesures d’unités différentes se lisent mieux en lignes et colonnes, et un tableau triable répond directement à « lequel est le meilleur sur X ? ».',
         'La barre de la colonne des optimaux montre la proportion d’un coup d’œil sans quitter le tableau : dans les deux runs de référence, DP, BnB et ILP atteignent 100 / 100, les deux variantes QUBO 44 / 100.',
         'Le contrôle de cohérence repère un fichier dont le résumé a été modifié ou calculé par une ancienne version : tous les autres widgets de la page lisent le résumé.',
-      ],
-    },
-  },
-  'W-21': {
-    en: {
-      goal: 'Which instances did the run solve? The generator settings, with the seed, define the instance set: the same values give the same instances in both environments.',
-      parameters: [
-        {
-          name: 'Content',
-          value:
-            '`instance_config` in one strip: `count`, `min_items` to `max_items`, `max_coefficient` and `capacity_ratio`, each with its bound; the `seed` under it.',
-        },
-      ],
-      representation: [
-        'One strip of four values reads at a glance; it is the Instances part of W-11 shown read-only, so a setting sits where it was set.',
-        'Kept apart from the algorithm settings (W-41) because it describes the data, not the methods; the instance charts of W-60 to W-61 and the Instances pages read against it.',
-      ],
-    },
-    fr: {
-      goal: 'Quelles instances le run a-t-il résolues ? Les réglages du générateur, avec la graine, définissent le jeu d’instances : les mêmes valeurs donnent les mêmes instances dans les deux environnements.',
-      parameters: [
-        {
-          name: 'Contenu',
-          value:
-            '`instance_config` sur une bande : `count`, `min_items` à `max_items`, `max_coefficient` et `capacity_ratio`, chacun avec sa borne ; la `seed` dessous.',
-        },
-      ],
-      representation: [
-        'Une bande de quatre valeurs se lit d’un coup d’œil ; c’est la partie Instances de W-11 en lecture seule : un réglage est là où il a été choisi.',
-        'Séparé des réglages des algorithmes (W-41) car il décrit les données, pas les méthodes ; les graphiques d’instances de W-60 à W-61 et les pages Instances se lisent avec lui.',
       ],
     },
   },

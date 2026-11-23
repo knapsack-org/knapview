@@ -5,10 +5,9 @@ import { BoxPlot } from '@/charts/BoxPlot';
 import { LineChart } from '@/charts/LineChart';
 import { ScatterChart } from '@/charts/ScatterChart';
 import { AlgoChip, EmptyState, Grid, PageTitle } from '@/components/bits';
-import { AlgorithmsConfig } from '@/components/config';
+import { AlgorithmsConfig, algoItemsOfRun } from '@/components/config';
 import { DataTable, tableData, type Column } from '@/components/DataTable';
 import { WidgetCard } from '@/components/WidgetCard';
-import { flatten } from '@/data/normalize';
 import type { Run } from '@/data/schema';
 import { STATUS, algoColor, algoShape } from '@/domain/colors';
 import { algoLabel, familyStats, outcome, rows, sizeBins, timeBySize, wallTime } from '@/domain/selectors';
@@ -434,25 +433,12 @@ export function W38Operations({ run }: P) {
 }
 
 /** Keys of the per-algorithm settings blocks of `parameters`: every algorithm block has `repeats`. */
-/** W-41 — the settings each algorithm ran with (the seed and the instance settings are in W-21). */
+/** W-41 — the settings each algorithm ran with (the seed and the instance settings are in W-14). */
 export function W23AlgorithmsConfig({ run }: P) {
   const { t } = useLabels();
-  const block = (id: string) => {
-    const v = run.parameters[id];
-    return v !== null && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
-  };
-  const items = run.algorithms.map((id) => {
-    const info = run.algorithm_info.find((a) => a.id === id);
-    return {
-      id,
-      label: info?.label ?? algoLabel(run, id),
-      reference: info?.reference ?? id === run.reference_algorithm,
-      settings: Object.entries(flatten(block(id))),
-    };
-  });
   return (
     <WidgetCard id="W-41" kind="plain" title={t('w41.title')}>
-      <AlgorithmsConfig mode="read_only" items={items} />
+      <AlgorithmsConfig mode="read_only" items={algoItemsOfRun(run)} />
     </WidgetCard>
   );
 }

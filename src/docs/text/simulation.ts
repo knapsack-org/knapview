@@ -68,62 +68,61 @@ export const SIMULATION: DocTexts = {
   },
   'W-14': {
     en: {
-      goal: 'Which dataset do the analysis pages use, and which of its algorithms do they show? The widget gives the identity of the active run and the choice of displayed algorithms.',
+      goal: 'Which dataset do the analysis pages use, and which of its algorithms do they show? The widget shows the active dataset in the layout of W-11: its instance settings, the environment the analysis pages use and the algorithms they show.',
       parameters: [
         {
-          name: 'Switch',
+          name: 'Instances',
           value:
-            'MATLAB or Python: the project whose run is active. A project with no loaded run is disabled.',
+            'Read only: `instance_config` in one strip (`count`, `min_items` to `max_items`, `max_coefficient`, `capacity_ratio`, each with its bound), the `seed` under it.',
         },
         {
-          name: 'Facts',
+          name: 'Environments',
           value:
-            'Project, file name, `created`, `environment.interpreter` and `version`, number of instances, `summary.total_time_seconds` and `schema_version`.',
+            'Select, one at a time: a tile per project (MATLAB, Python) with the interpreter block (logo, version, libraries), then `created`, `project`, the file name, `schema_version`, the ILP solver, the computer and process memory; `summary.total_time_seconds` at the top right. The chosen tile is the run the analysis pages use; a project with no loaded run says so and cannot be chosen.',
         },
         {
           name: 'Algorithms',
           value:
-            'One checkbox per algorithm of the run. Unchecked algorithms leave the Algorithms, Instances and Compare pages (both runs); W-20 on the Algorithms page keeps every row. The reference algorithm (`reference_algorithm`, `dp`) is always checked. The choice is remembered in this browser.',
+            'Select: the cards of W-41 with a checkbox (Minimal view: checkbox and chip). Unchecked algorithms leave the Algorithms, Instances and Compare pages (both runs); W-20 keeps every row. The reference algorithm (`reference_algorithm`, `dp`) is always checked. The choice is remembered in this browser.',
         },
         {
           name: 'Empty',
-          value: 'Without a loaded run, the widget says so and points to History and the file loader.',
+          value: 'Without a loaded run, the widget says so and points to the Select page.',
         },
       ],
       representation: [
-        'A short fact list identifies a run at a glance: the interpreter and the creation date are enough to tell two runs apart.',
-        'The reference runs read “GNU Octave 11.3.0”, 214.1 s and “Python 3.14.5”, 68.0 s: total times differ by interpreter, so they are shown here as context, not as a result.',
-        'The algorithm choice sits next to the dataset it filters, so the set of displayed algorithms is read together with the run it comes from.',
+        'The same components as W-11, so a dataset reads the same way before its run (W-11) and after it (W-14).',
+        'The reference runs read “GNU Octave 11.3.0”, 214.1 s and “Python 3.14.5”, 68.0 s: total times differ by interpreter, so they are shown as context, not as a result.',
+        'The environment and the algorithm choices sit next to the instances they apply to, so the set of displayed results is read together with the run it comes from.',
       ],
     },
     fr: {
-      goal: 'Quel jeu de données les pages d’analyse utilisent-elles, et lesquels de ses algorithmes montrent-elles ? Le widget donne l’identité du run actif et le choix des algorithmes affichés.',
+      goal: 'Quel jeu de données les pages d’analyse utilisent-elles, et lesquels de ses algorithmes montrent-elles ? Le widget montre le jeu de données actif dans la disposition de W-11 : les réglages des instances, l’environnement utilisé par les pages d’analyse et les algorithmes qu’elles affichent.',
       parameters: [
         {
-          name: 'Sélecteur',
+          name: 'Instances',
           value:
-            'MATLAB ou Python : le projet dont le run est actif. Un projet sans run chargé est désactivé.',
+            'En lecture seule : `instance_config` sur une bande (`count`, `min_items` à `max_items`, `max_coefficient`, `capacity_ratio`, chacun avec sa borne), la `seed` dessous.',
         },
         {
-          name: 'Informations',
+          name: 'Environnements',
           value:
-            'Projet, nom du fichier, `created`, `environment.interpreter` et `version`, nombre d’instances, `summary.total_time_seconds` et `schema_version`.',
+            'Choix d’un seul : une tuile par projet (MATLAB, Python) avec le bloc interpréteur (logo, version, bibliothèques), puis `created`, `project`, le nom du fichier, `schema_version`, le solveur ILP, la machine et la mémoire du processus ; `summary.total_time_seconds` en haut à droite. La tuile choisie est le run utilisé par les pages d’analyse ; un projet sans run chargé l’indique et ne peut pas être choisi.',
         },
         {
           name: 'Algorithmes',
           value:
-            'Une case par algorithme du run. Les algorithmes décochés quittent les pages Algorithmes, Instances et Comparer (les deux runs) ; W-20, sur la page Algorithmes, garde toutes ses lignes. L’algorithme de référence (`reference_algorithm`, `dp`) est toujours coché. Le choix est mémorisé dans ce navigateur.',
+            'Choix : les cartes de W-41 avec une case (affichage minimal : case et puce). Les algorithmes décochés quittent les pages Algorithmes, Instances et Comparer (les deux runs) ; W-20 garde toutes ses lignes. L’algorithme de référence (`reference_algorithm`, `dp`) est toujours coché. Le choix est mémorisé dans ce navigateur.',
         },
         {
           name: 'Vide',
-          value:
-            'Sans run chargé, le widget l’indique et renvoie vers l’historique et le chargement de fichier.',
+          value: 'Sans run chargé, le widget l’indique et renvoie vers la page Choisir.',
         },
       ],
       representation: [
-        'Une courte liste d’informations identifie un run d’un coup d’œil : l’interpréteur et la date de création suffisent à distinguer deux runs.',
-        'Les runs de référence indiquent « GNU Octave 11.3.0 », 214,1 s et « Python 3.14.5 », 68,0 s : les temps totaux diffèrent selon l’interpréteur, ils sont donc donnés ici comme contexte, pas comme résultat.',
-        'Le choix des algorithmes se trouve à côté du jeu de données qu’il filtre : les algorithmes affichés se lisent avec le run dont ils viennent.',
+        'Les mêmes composants que W-11 : un jeu de données se lit de la même façon avant son run (W-11) et après (W-14).',
+        'Les runs de référence indiquent « GNU Octave 11.3.0 », 214,1 s et « Python 3.14.5 », 68,0 s : les temps totaux diffèrent selon l’interpréteur, ils sont donc donnés comme contexte, pas comme résultat.',
+        'Les choix d’environnement et d’algorithmes sont à côté des instances auxquelles ils s’appliquent : les résultats affichés se lisent avec le run dont ils viennent.',
       ],
     },
   },
@@ -148,7 +147,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Actions',
           value:
-            '“Progress” opens the run on this page; a succeeded run can also be opened in Knapview or downloaded (as in W-13).',
+            'A run still going, or one that failed, has “Progress”, which opens it on the Create page (live state or error); a succeeded run can be opened in Knapview or downloaded (as in W-13).',
         },
       ],
       representation: [
@@ -177,7 +176,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Actions',
           value:
-            '« Progression » ouvre le run sur cette page ; un run réussi peut aussi être ouvert dans Knapview ou téléchargé (comme dans W-13).',
+            'Un run en cours, ou en échec, a « Progression », qui l’ouvre sur la page Créer (état en direct ou erreur) ; un run réussi peut être ouvert dans Knapview ou téléchargé (comme dans W-13).',
         },
       ],
       representation: [
@@ -213,7 +212,7 @@ export const SIMULATION: DocTexts = {
       ],
       representation: [
         'The fields come from the catalog, so a new algorithm or setting appears without a Knapview change.',
-        'The same three components show the settings of a run read-only in W-21, W-41 and W-95, so a value sits in the same place before and after the run.',
+        'The same three components show the settings of a run in W-14 (read only and select), W-41 and W-95, so a value sits in the same place before and after the run.',
         'Each error is shown under its field before anything is sent, with the bound that was broken; server errors (queue full, runs disabled) are shown above the button.',
       ],
     },
@@ -243,7 +242,7 @@ export const SIMULATION: DocTexts = {
       ],
       representation: [
         'Les champs viennent du catalogue : un nouvel algorithme ou réglage apparaît sans modifier Knapview.',
-        'Les mêmes trois composants montrent les réglages d’un run en lecture seule dans W-21, W-41 et W-95 : une valeur est au même endroit avant et après le run.',
+        'Les mêmes trois composants montrent les réglages d’un run dans W-14 (lecture seule et choix), W-41 et W-95 : une valeur est au même endroit avant et après le run.',
         'Chaque erreur s’affiche sous son champ avant tout envoi, avec la borne dépassée ; les erreurs du serveur (file pleine, runs désactivés) s’affichent au-dessus du bouton.',
       ],
     },
@@ -315,7 +314,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Open in Knapview',
           value:
-            'Loads the run file of each environment into its slot (MATLAB, Python), as W-15 would, then opens the Dataset page.',
+            'Loads the run file of each environment into its slot (MATLAB, Python), as W-15 would, then opens the Active page.',
         },
         {
           name: 'Download',
@@ -333,7 +332,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Ouvrir dans Knapview',
           value:
-            'Charge le fichier de run de chaque environnement dans son emplacement (MATLAB, Python), comme W-15, puis ouvre la page Jeu de données.',
+            'Charge le fichier de run de chaque environnement dans son emplacement (MATLAB, Python), comme W-15, puis ouvre la page Actif.',
         },
         {
           name: 'Télécharger',

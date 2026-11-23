@@ -1,21 +1,17 @@
 'use client';
 
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
-import type { RunListEntry } from '@/api/types';
+import { isTerminalStatus, type RunListEntry, type RunStatus } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
 import { AlgoChip, Notice, PageTitle } from '@/components/bits';
 import { DataTable, type Column } from '@/components/DataTable';
 import { WidgetCard } from '@/components/WidgetCard';
 import type { LoadIssue } from '@/data/load';
-import { SLOTS, show, type Slot } from '@/data/normalize';
-import { algoLabel } from '@/domain/selectors';
 import type { Key } from '@/i18n/en';
 import { Link, ROUTES } from '@/lib/nav';
 import { useRuns } from '@/state/RunsProvider';
 import { useLabels } from './common';
 import { apiMessage, ENV_LABEL, RunPanels, statusKey, useApi, useRunResult } from './RunView';
-
-const SLOT_LABEL: Record<Slot, string> = { matlab: 'MATLAB', python: 'Python' };
 
 interface Failure {
   fileName: string;
@@ -93,91 +89,8 @@ function W01DropZone({ onFailures }: { onFailures: (failures: Failure[]) => void
   );
 }
 
-/** W-14 — the dataset the analysis pages use: its facts, and which of its algorithms they show. */
-export function W02ActiveDataset() {
-  const { t, f } = useLabels();
-  const { runs, activeSlot, activeFull, setActive, setShown, hidden } = useRuns();
-  const run = activeFull?.run;
-  const facts: [Key, string][] =
-    activeFull && run
-      ? [
-          ['w14.project', run.project],
-          ['w14.file', activeFull.fileName],
-          ['w14.created', f.date(run.created)],
-          ['w14.interpreter', `${show(run.environment.interpreter)} ${show(run.environment.version)}`.trim()],
-          ['w14.instances', f.int(run.instances.length)],
-          ['w14.totalTime', f.dur(run.summary.total_time_seconds)],
-          ['w14.schema', String(run.schema_version)],
-        ]
-      : [];
-  return (
-    <WidgetCard id="W-14" kind="plain" title={t('w14.name')}>
-      {!activeFull || !run ? (
-        <p className="text-muted-foreground py-6 text-center text-sm">{t('w14.empty')}</p>
-      ) : (
-        <div className="space-y-4">
-          <div
-            role="group"
-            aria-label={t('switch.label')}
-            className="border-input flex w-fit gap-0.5 rounded-md border p-0.5"
-          >
-            {SLOTS.map((slot) => (
-              <button
-                key={slot}
-                type="button"
-                disabled={!runs[slot]}
-                aria-pressed={activeSlot === slot}
-                title={runs[slot]?.fileName ?? t('switch.missing')}
-                onClick={() => setActive(slot)}
-                className={`h-8 rounded-sm px-3 text-sm ${activeSlot === slot ? 'bg-accent text-foreground font-semibold' : runs[slot] ? 'text-foreground hover:bg-accent font-medium' : 'text-muted-foreground cursor-not-allowed font-medium'}`}
-              >
-                {SLOT_LABEL[slot]}
-              </button>
-            ))}
-          </div>
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <div className="space-y-3">
-              <Notice tone="good">{t('w14.valid')}</Notice>
-              <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1 text-sm">
-                {facts.map(([key, value]) => (
-                  <div key={key} className="contents">
-                    <dt className="text-muted-foreground">{t(key)}</dt>
-                    <dd className="text-foreground break-all">{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-            <fieldset className="min-w-0 space-y-2">
-              <legend className="text-foreground text-sm font-semibold">{t('w14.algorithms')}</legend>
-              <p className="text-muted-foreground text-sm">{t('w14.algorithmsHint')}</p>
-              <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-2">
-                {run.algorithms.map((a) => {
-                  const locked = a === run.reference_algorithm;
-                  return (
-                    <li key={a} className="border-border rounded-md border px-3 py-2">
-                      <label className="text-foreground flex items-center gap-2 text-sm">
-                        <input
-                          type="checkbox"
-                          className="accent-primary size-4"
-                          checked={locked || !hidden.has(a)}
-                          disabled={locked}
-                          title={locked ? t('w14.referenceLocked') : undefined}
-                          aria-label={t('w14.showAlgo', { id: algoLabel(run, a) })}
-                          onChange={(e) => setShown(a, e.target.checked)}
-                        />
-                        <AlgoChip id={a} />
-                      </label>
-                    </li>
-                  );
-                })}
-              </ul>
-            </fieldset>
-          </div>
-        </div>
-      )}
-    </WidgetCard>
-  );
-}
+/** W-10 links to the live view only while a run is active, and for a failed run, whose error that view shows. */
+export const showsProgress = (status: RunStatus): boolean => !isTerminalStatus(status) || status === 'failed';
 
 /** Rows per request of W-10 (the API allows 1–100). */
 const W03_PAGE = 50;
@@ -259,12 +172,14 @@ export function W03ServerRuns() {
       value: () => null,
       cell: (r) => (
         <span className="inline-flex gap-2">
-          <Link
-            href={`${ROUTES.simulation}?id=${encodeURIComponent(r.runId)}`}
-            className="hover:text-foreground underline underline-offset-2"
-          >
-            {t('w10.details')}
-          </Link>
+          {showsProgress(r.status) && (
+            <Link
+              href={`${ROUTES.create}?id=${encodeURIComponent(r.runId)}`}
+              className="hover:text-foreground underline underline-offset-2"
+            >
+              {t('w10.details')}
+            </Link>
+          )}
           {r.status === 'succeeded' && (
             <>
               <button
@@ -332,16 +247,29 @@ const ISSUE_KEY: Record<LoadIssue['code'], Key> = {
   instance_set: 'err.instanceSet',
 };
 
-/** Simulation: a new run (W-11 to W-13), then a local file (W-15). The runs (W-10) and the active dataset (W-14) are on the Dataset page. */
-export function SimulationView() {
+/** Create: a new run (W-11), followed live (W-12), and its result (W-13). */
+export function CreateView() {
+  const { t } = useLabels();
+  const auth = useAuth();
+  const server = auth.enabled && auth.user;
+  return (
+    <div className="space-y-6">
+      <PageTitle intro={t('page.create.intro')} hint={t('page.create.hint')} />
+      {server ? <RunPanels /> : <Notice tone="info">{t('page.create.noServer')}</Notice>}
+    </div>
+  );
+}
+
+/** Select: the runs of the account (W-10, signed in), then a result file from this computer (W-15). */
+export function SelectView() {
   const { t } = useLabels();
   const auth = useAuth();
   const [failures, setFailures] = useState<Failure[]>([]);
   const server = auth.enabled && auth.user;
   return (
     <div className="space-y-6">
-      <PageTitle intro={t('page.simulation.intro')} hint={t('page.simulation.hint')} />
-      {server && <RunPanels />}
+      <PageTitle intro={t('page.select.intro')} hint={t('page.select.hint')} />
+      {server && <W03ServerRuns />}
       <W01DropZone onFailures={setFailures} />
       {failures.map((failure) => (
         <div key={failure.fileName} role="alert" className="border-destructive bg-card rounded-lg border p-4">

@@ -1,11 +1,6 @@
-import { Suspense } from 'react';
-import { SimulationView } from '@/views/SimulationView';
+import { MovedTo } from '@/components/MovedTo';
 
-// useSearchParams (the watched run's id) needs a Suspense boundary in a statically exported page.
+/** Renamed 2026-11-23 (Dataset group); CloudFront answers with a 301 once its function is applied. */
 export default function Page() {
-  return (
-    <Suspense fallback={null}>
-      <SimulationView />
-    </Suspense>
-  );
+  return <MovedTo to="create" />;
 }

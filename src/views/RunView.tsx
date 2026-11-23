@@ -299,9 +299,11 @@ export function W80Form({
               env,
               environment: catalog[env]?.environment,
               created: runs[env]?.run.created,
+              activeDate: true,
             }))}
             selected={form.environments}
             error={errorAt('environments')}
+            hint={t('cfg.env.locked')}
             onToggle={(env, on) => setForm((f) => ({ ...f, environments: toggle(f.environments, env, on) }))}
           />
         </fieldset>
@@ -514,7 +516,7 @@ export function useRunResult() {
           throw new Error(
             `${failed.fileName}: ${failed.issues.map((i) => `${i.path} ${i.detail}`).join('; ')}`,
           );
-        navigate(ROUTES.dataset);
+        navigate(ROUTES.active);
       }
     } catch (e) {
       setError(apiMessage(e));
@@ -610,7 +612,7 @@ export function RunPanels() {
     setSubmitError(null);
     api
       .createRun(request)
-      .then((created) => navigate(`${ROUTES.simulation}?id=${encodeURIComponent(created.runId)}`))
+      .then((created) => navigate(`${ROUTES.create}?id=${encodeURIComponent(created.runId)}`))
       .catch((e: unknown) => setSubmitError(apiMessage(e)))
       .finally(() => setBusy(false));
   };

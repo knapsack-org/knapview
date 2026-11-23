@@ -37,8 +37,9 @@ export interface WidgetDoc {
 
 /** Doc page ids (the text files are named after them) with their route. */
 const PAGE_ROUTE = {
-  simulation: ROUTES.simulation,
-  benchmark: ROUTES.dataset,
+  create: ROUTES.create,
+  select: ROUTES.select,
+  active: ROUTES.active,
   algorithms: ROUTES.algorithms,
   algorithm: ROUTES.algorithm,
   instances: ROUTES.instances,
@@ -78,11 +79,11 @@ const titled = (page: Page, ...nums: number[]): WidgetDoc[] =>
  * `./text/<page>.ts` (both languages); an id without text there is shown as "not written yet".
  */
 export const WIDGET_DOCS: WidgetDoc[] = [
-  ...titled('simulation', 11, 12, 13),
-  entry('W-15', 'simulation', 'w15.title'),
-  entry('W-10', 'benchmark', 'w10.title'),
-  entry('W-14', 'benchmark', 'w14.name'),
-  ...titled('benchmark', 21, 22),
+  ...titled('create', 11, 12, 13),
+  entry('W-10', 'select', 'w10.title'),
+  entry('W-15', 'select', 'w15.title'),
+  entry('W-14', 'active', 'w14.name'),
+  ...titled('active', 22),
   ...titled('algorithms', 20, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41),
   entry('W-50', 'algorithm', 'w50.name'),
   ...titled('algorithm', 51, 52, 53, 54, 55),

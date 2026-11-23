@@ -3,14 +3,16 @@
 import { useId, useState, type ReactNode } from 'react';
 import { LIMITS, type Environment, type RequestInstances } from '@/api/types';
 import { AlgoChip } from '@/components/bits';
-import { show } from '@/data/normalize';
+import { flatten, show } from '@/data/normalize';
+import type { Run } from '@/data/schema';
 import { algoShort } from '@/domain/colors';
+import { algoLabel } from '@/domain/selectors';
 import { useT } from '@/i18n/useT';
 
 /**
  * The three configuration components of a run (instances, environments, algorithms), shared by W-11 (edit and
- * select), W-21, W-41 and W-95 (read_only). Each keeps one layout in every state: a value is a field in edit, text in
- * read_only, and select adds a checkbox in front.
+ * select), W-14 (read_only and select), W-41 and W-95 (read_only). Each keeps one layout in every state: a value is a
+ * field in edit, text in read_only, and select adds a checkbox (or a radio button) in front.
  */
 
 export const ENV_LABEL: Record<Environment, string> = { matlab: 'MATLAB', python: 'Python' };
@@ -369,10 +371,25 @@ export interface EnvInfo {
   environment?: Record<string, unknown>;
   /** ISO date: the run file's `created` (read_only) or the active dataset of this environment (select). */
   created?: string;
+  /** The date is when that environment's active dataset was made (W-11), not when this run was (W-14, W-95). */
+  activeDate?: boolean;
   project?: string;
+  /** Name of the loaded file. */
+  file?: string;
   schemaVersion?: number;
   totalSeconds?: number | null;
 }
+
+/** An environment as a loaded run describes it (W-14, W-95). */
+export const envInfoOfRun = (env: Environment, run: Run, file?: string): EnvInfo => ({
+  env,
+  environment: run.environment,
+  created: run.created,
+  project: run.project,
+  file,
+  schemaVersion: run.schema_version,
+  totalSeconds: run.summary.total_time_seconds,
+});
 
 /** "18 Nov 2026, 19:30" and "5 days ago"; `now` is read once per mount, so rendering stays pure. */
 function useDate() {
@@ -392,11 +409,16 @@ function EnvTile({
   mode,
   on,
   onToggle,
+  radio,
+  missing,
 }: {
   info: EnvInfo;
   mode: 'select' | 'read_only';
   on: boolean;
   onToggle?: (on: boolean) => void;
+  /** Group name when only one environment can be chosen (radio buttons). */
+  radio?: string;
+  missing?: string;
 }) {
   const { t, f } = useT();
   const when = useDate();
@@ -420,7 +442,7 @@ function EnvTile({
     ...(created
       ? [
           [
-            t(mode === 'select' ? 'cfg.env.active' : 'cfg.env.created'),
+            t(info.activeDate ? 'cfg.env.active' : 'cfg.env.created'),
             <>
               <span className="tabular-nums">{created.date}</span>{' '}
               <span className="text-muted-foreground">{created.ago}</span>
@@ -429,6 +451,7 @@ function EnvTile({
         ]
       : []),
     ...(info.project ? [[t('cfg.env.project'), info.project, true] as [string, ReactNode, boolean]] : []),
+    ...(info.file ? [[t('cfg.env.file'), info.file, true] as [string, ReactNode, boolean]] : []),
     ...(info.schemaVersion !== undefined
       ? [[t('cfg.env.schema'), String(info.schemaVersion)] as [string, ReactNode]]
       : []),
@@ -456,7 +479,8 @@ function EnvTile({
         {mode === 'select' ? (
           <label className="inline-flex items-center gap-2.5">
             <input
-              type="checkbox"
+              type={radio ? 'radio' : 'checkbox'}
+              name={radio}
               className={checkbox}
               aria-label={ENV_LABEL[info.env]}
               checked={on}
@@ -468,12 +492,14 @@ function EnvTile({
         ) : (
           <span className="text-foreground text-base font-semibold">{ENV_LABEL[info.env]}</span>
         )}
-        {mode === 'read_only' && info.totalSeconds != null && (
+        {available && info.totalSeconds != null && (
           <span className="text-muted-foreground text-sm tabular-nums">
             {t('cfg.env.total', { time: f.dur(info.totalSeconds) })}
           </span>
         )}
-        {!available && <span className="text-muted-foreground text-sm">{t('cfg.env.unavailable')}</span>}
+        {!available && (
+          <span className="text-muted-foreground text-sm">{missing ?? t('cfg.env.unavailable')}</span>
+        )}
       </div>
       {available && (
         <>
@@ -535,13 +561,19 @@ type EnvironmentsConfigProps = { envs: EnvInfo[] } & (
       mode: 'select';
       selected: Environment[];
       onToggle: (env: Environment, on: boolean) => void;
+      /** Only one environment at a time (radio buttons): the active dataset of W-14. */
+      single?: boolean;
+      /** Shown on a tile without data (default: not offered by the server). */
+      missing?: string;
+      hint?: string;
       error?: string;
     }
 );
 
 /** One tile per environment: the interpreter block (logo, version, libraries), then the other attributes. */
 export function EnvironmentsConfig(props: EnvironmentsConfigProps) {
-  const { t } = useT();
+  const group = useId();
+  const select = props.mode === 'select' ? props : null;
   return (
     <div className="@container space-y-2">
       <div className="grid grid-cols-1 gap-3 @2xl:grid-cols-2">
@@ -551,22 +583,36 @@ export function EnvironmentsConfig(props: EnvironmentsConfigProps) {
             info={info}
             mode={props.mode}
             on={props.mode === 'select' && props.selected.includes(info.env)}
-            onToggle={props.mode === 'select' ? (on) => props.onToggle(info.env, on) : undefined}
+            onToggle={select ? (on) => select.onToggle(info.env, on) : undefined}
+            radio={select?.single ? group : undefined}
+            missing={select?.missing}
           />
         ))}
       </div>
-      {props.mode === 'select' && (
-        <>
-          {props.error && <p className="text-destructive text-sm">{props.error}</p>}
-          <p className="text-muted-foreground text-sm">{t('cfg.env.locked')}</p>
-        </>
-      )}
+      {select?.error && <p className="text-destructive text-sm">{select.error}</p>}
+      {select?.hint && <p className="text-muted-foreground text-sm">{select.hint}</p>}
     </div>
   );
 }
 
 // ---------------------------------------------------------------------------------------------------------------
 // algorithms-configuration (select + edit, read_only)
+
+/** The algorithms of a run with the settings they ran with, nested groups dotted (W-14, W-41). */
+export const algoItemsOfRun = (run: Run): AlgoItem[] =>
+  run.algorithms.map((id) => {
+    const info = run.algorithm_info.find((a) => a.id === id);
+    const block = run.parameters[id];
+    return {
+      id,
+      label: info?.label ?? algoLabel(run, id),
+      reference: info?.reference ?? id === run.reference_algorithm,
+      settings:
+        block !== null && typeof block === 'object' && !Array.isArray(block)
+          ? Object.entries(flatten(block as Record<string, unknown>))
+          : [],
+    };
+  });
 
 export interface AlgoItem {
   id: string;
@@ -584,11 +630,11 @@ type AlgorithmsConfigProps = { items: AlgoItem[] } & (
       onToggle: (id: string, on: boolean) => void;
       onSelectAll: () => void;
       onClear: () => void;
-      /** The settings form of one algorithm, shown in its card while it is edited. */
-      editor: (id: string) => ReactNode;
+      /** The settings form of one algorithm, shown in its card while it is edited (none: settings read only). */
+      editor?: (id: string) => ReactNode;
       /** Number of settings changed from their defaults, and of settings with an error. */
-      changed: (id: string) => number;
-      errors: (id: string) => number;
+      changed?: (id: string) => number;
+      errors?: (id: string) => number;
       hint?: string;
       error?: string;
     }
@@ -691,9 +737,9 @@ export function AlgorithmsConfig(props: AlgorithmsConfigProps) {
         <div className="grid [grid-auto-flow:dense] grid-cols-1 gap-3 @lg:grid-cols-2 @4xl:grid-cols-4">
           {props.items.map((a) => {
             const on = isOn(a);
-            const open = select !== null && on && editing === a.id;
-            const changed = select?.changed(a.id) ?? 0;
-            const errors = select?.errors(a.id) ?? 0;
+            const open = select?.editor !== undefined && on && editing === a.id;
+            const changed = select?.changed?.(a.id) ?? 0;
+            const errors = select?.errors?.(a.id) ?? 0;
             const span = open
               ? '@lg:col-span-2 @4xl:row-span-2'
               : a.settings.length >= 4
@@ -719,8 +765,8 @@ export function AlgorithmsConfig(props: AlgorithmsConfigProps) {
                 <span className={`leading-snug ${on ? 'text-foreground' : 'text-muted-foreground'}`}>
                   {a.label}
                 </span>
-                {open ? select.editor(a.id) : <Stats settings={a.settings} />}
-                {select && on && a.settings.length > 0 && (
+                {open ? select?.editor?.(a.id) : <Stats settings={a.settings} />}
+                {select?.editor && on && a.settings.length > 0 && (
                   <div className="mt-auto flex items-center justify-between gap-2 pt-1">
                     <span className="text-muted-foreground text-sm">
                       {errors > 0 ? (

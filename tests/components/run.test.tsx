@@ -10,15 +10,15 @@ import { Shell } from '@/components/Shell';
 import { LanguageProvider } from '@/i18n/useT';
 import { RunsProvider } from '@/state/RunsProvider';
 import { buildRequest, initialForm, W80Form, W81Progress } from '@/views/RunView';
-import { BenchmarkView } from '@/views/BenchmarkView';
-import { SimulationView } from '@/views/SimulationView';
+import { ActiveView } from '@/views/BenchmarkView';
+import { CreateView, SelectView, showsProgress } from '@/views/SimulationView';
 
 vi.mock('next/link', () => ({
   default: (props: { href: string; className?: string; children?: ReactNode }) =>
     createElement('a', { href: props.href, className: props.className }, props.children),
 }));
 vi.mock('next/navigation', () => ({
-  usePathname: () => '/simulation',
+  usePathname: () => '/dataset/run',
   useRouter: () => ({ push: () => undefined, replace: () => undefined }),
   useSearchParams: () => new URLSearchParams(''),
 }));
@@ -67,13 +67,13 @@ describe('server UI hidden without NEXT_PUBLIC_API_BASE (plan P9)', () => {
     expect(
       render(
         <AuthProvider>
-          <SimulationView />
+          <SelectView />
         </AuthProvider>,
       ),
     ).not.toContain('id="W-10-title"');
   });
 
-  it('with an API base: signed out, the dashboard stays closed; signed in, the Simulation entry shows', () => {
+  it('with an API base: signed out, the dashboard stays closed; signed in, the Create entry shows', () => {
     vi.stubEnv('NEXT_PUBLIC_API_BASE', 'http://localhost:8095/api/v1');
     const closed = render(
       <AuthProvider>
@@ -81,15 +81,33 @@ describe('server UI hidden without NEXT_PUBLIC_API_BASE (plan P9)', () => {
       </AuthProvider>,
     );
     expect(closed).not.toContain('dashboard');
-    expect(render(<Shell>dashboard</Shell>, signedIn)).toContain('href="/simulation"');
+    expect(render(<Shell>dashboard</Shell>, signedIn)).toContain('href="/dataset/run"');
   });
 
-  it('signed in: Server runs (W-10) on the Dataset page, the run form (W-11) on Simulation; signed out: neither', () => {
+  it('signed in: Server runs (W-10) on Select, the run form (W-11) on Create; signed out: neither', () => {
     expect(render(<Shell>x</Shell>, signedIn)).toMatch(/<button[^>]*>.*Sign out<\/span><\/button>/s); // menu entry
-    expect(render(<BenchmarkView />, signedIn)).toContain('id="W-10-title"');
-    expect(render(<SimulationView />, signedIn)).not.toContain('id="W-10-title"');
-    expect(render(<BenchmarkView />, { ...signedIn, user: null })).not.toContain('id="W-10-title"');
-    expect(render(<SimulationView />, { ...signedIn, user: null })).not.toContain('id="W-11-title"');
+    expect(render(<SelectView />, signedIn)).toContain('id="W-10-title"');
+    expect(render(<ActiveView />, signedIn)).not.toContain('id="W-10-title"');
+    expect(render(<SelectView />, { ...signedIn, user: null })).not.toContain('id="W-10-title"');
+    expect(render(<CreateView />, { ...signedIn, user: null })).not.toContain('id="W-11-title"');
+  });
+
+  it('the Dataset group lists Create, Select and Active; Create only where runs can be started', () => {
+    const menu = render(<Shell>x</Shell>, signedIn);
+    const nav = menu.indexOf('aria-label="Pages"'); // the logo also links to the active dataset
+    const at = (href: string) => menu.indexOf(`href="${href}"`, nav);
+    expect(at('/dataset/run')).toBeGreaterThan(-1);
+    expect(at('/dataset/run')).toBeLessThan(at('/dataset/select'));
+    expect(at('/dataset/select')).toBeLessThan(at('/dataset/active'));
+    expect(at('/dataset/active')).toBeLessThan(at('/algorithms'));
+    vi.stubEnv('NEXT_PUBLIC_API_BASE', '');
+    const local = render(
+      <AuthProvider>
+        <Shell>x</Shell>
+      </AuthProvider>,
+    );
+    expect(local).not.toContain('href="/dataset/run"');
+    expect(local).toContain('href="/dataset/select"');
   });
 });
 
@@ -242,6 +260,19 @@ describe('W-11 run form', () => {
     const form = initialForm(catalog);
     form.algorithms = [];
     expect(buildRequest(form, catalog).errors).toEqual([{ path: 'algorithms', key: 'w11.err.algorithms' }]);
+  });
+});
+
+describe('W-10 history', () => {
+  it('offers Progress only while a run is active, and for a failed run (its error is there)', () => {
+    expect(RUN_STATUSES.filter(showsProgress)).toEqual([
+      'queued',
+      'preparing',
+      'starting',
+      'running',
+      'formatting',
+      'failed',
+    ]);
   });
 });
 

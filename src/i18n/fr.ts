@@ -56,8 +56,28 @@ export const fr: Record<Key, string> = {
     'Knapview affiche les résultats de knapsack-benchmark-matlab et de knapsack-benchmark-python.',
 
   'nav.label': 'Pages',
-  'nav.simulation': 'Simulation',
-  'nav.dataset': 'Jeu de données',
+  'nav.group.dataset': 'Jeu de données',
+  'nav.create': 'Créer',
+  'nav.select': 'Choisir',
+  'nav.active': 'Actif',
+  'page.create.title': 'Créer un jeu de données',
+  'page.create.intro': 'Que voulez-vous lancer ?',
+  'page.create.hint':
+    'W-11 lance un nouveau run sur le serveur, W-12 le suit en direct et W-13 ouvre ou télécharge son résultat.',
+  'page.create.noServer':
+    'Les runs se lancent sur le serveur knapsack, auquel ce site n’est pas relié. Chargez plutôt un fichier de résultats sur la page Choisir.',
+  'page.select.title': 'Choisir un jeu de données',
+  'page.select.intro': 'Quel run voulez-vous analyser ?',
+  'page.select.hint':
+    'W-10 liste les runs de votre compte ; ouvrez-en un réussi dans Knapview. W-15 charge un fichier de résultats depuis votre ordinateur (les fichiers restent dans ce navigateur).',
+  'page.active.title': 'Jeu de données actif',
+  'page.active.intro': 'Quel jeu de données les pages d’analyse utilisent-elles, et sur quelles instances ?',
+  'page.active.hint':
+    'W-14 montre le jeu de données actif comme W-11 montre un nouveau run : les réglages des instances, l’environnement utilisé par les pages d’analyse et les algorithmes qu’elles affichent. W-22 donne les tailles des instances.',
+  'w14.notLoaded': 'Aucun jeu de données chargé',
+  'w14.envHint':
+    'Les pages d’analyse utilisent l’environnement choisi. Chargez un run de l’autre sur la page Choisir pour changer ou comparer.',
+  'cfg.env.file': 'Fichier',
   'nav.overview': "Vue d'ensemble",
   'nav.details': 'Détails',
   'nav.environments': 'Environnements',
@@ -116,7 +136,7 @@ export const fr: Record<Key, string> = {
 
   'empty.noRun':
     "Aucun run n'est chargé. Chargez la sortie JSON d'un projet de benchmark pour voir cette page.",
-  'empty.goLoad': 'Charger un run',
+  'empty.goLoad': 'Choisir un jeu de données',
 
   'card.scaleLog': 'Échelle log',
   'card.scaleLinear': 'Échelle linéaire',
@@ -221,15 +241,6 @@ export const fr: Record<Key, string> = {
   'docs.back': 'Retour à {id} sur la page {page}',
   'page.selection': '{shown} algorithmes affichés sur {total}.',
   'page.selectionChange': 'Modifier dans W-14',
-  'page.simulation.title': 'Simulation',
-  'page.simulation.intro': 'Que voulez-vous lancer ?',
-  'page.simulation.hint':
-    'W-11 lance un nouveau run, W-12 le suit en direct et W-13 ouvre ou télécharge son résultat. W-15 charge un fichier de résultats depuis votre ordinateur (les fichiers restent dans ce navigateur). Vos runs et le jeu de données actif sont sur la page Jeu de données.',
-  'page.benchmark.title': 'Jeu de données',
-  'page.benchmark.intro':
-    "Quel jeu de données les pages d'analyse utilisent-elles, et sur quelles instances ?",
-  'page.benchmark.hint':
-    "W-10 liste les runs de votre compte. W-14 montre le jeu de données actif de chaque projet et choisit les algorithmes affichés par les pages d'analyse ; W-21 donne les réglages du générateur d'instances et W-22 les tailles des instances.",
   'page.algorithms.title': 'Algorithmes',
   'page.algorithms.intro': 'Comment les algorithmes se comparent-ils en qualité et en temps ?',
   'page.algorithms.hint':
@@ -239,7 +250,7 @@ export const fr: Record<Key, string> = {
   'page.algorithm.hint':
     "Choisissez l'algorithme dans W-50. Ses écarts (W-51), son temps selon la taille (W-52) et ses résultats par famille (W-53) viennent d'abord ; W-54 montre ce qui est propre à la méthode et W-55 les instances qui lui ont été les plus difficiles.",
   'page.algorithm.hidden':
-    "L'algorithme « {id} » est masqué (voir W-14 sur la page Jeu de données) ; le premier affiché est montré.",
+    "L'algorithme « {id} » est masqué (voir W-14 sur la page Actif) ; le premier affiché est montré.",
   'page.algorithm.unknown': "L'algorithme « {id} » n'est pas dans ce run ; le premier est affiché.",
   'page.instances.title': 'Instances',
   'page.instances.intro': 'Sur quelles instances les algorithmes réussissent-ils ou peinent-ils ?',
@@ -281,7 +292,7 @@ export const fr: Record<Key, string> = {
   'err.missingAlgorithm': 'aucune donnée pour un algorithme de la liste',
   'err.empty': 'la liste est vide',
   'err.instanceSet':
-    'les instances de ce run serveur sont dans un fichier séparé : ouvrez le run depuis l’historique, sur la page Simulation',
+    'les instances de ce run serveur sont dans un fichier séparé : ouvrez le run depuis l’historique, sur la page Choisir',
 
   'w15.title': 'Charger des fichiers de run',
   'w15.subtitle':
@@ -291,19 +302,8 @@ export const fr: Record<Key, string> = {
   'w15.privacy': "Les fichiers sont lus uniquement dans votre navigateur ; rien n'est envoyé.",
 
   'w14.empty':
-    'Pas encore de jeu de données. Ouvrez un run depuis l’historique ou chargez un fichier de résultats sur la page Simulation.',
-  'w14.project': 'Projet',
+    'Pas encore de jeu de données. Ouvrez un run depuis l’historique ou chargez un fichier de résultats, sur la page Choisir.',
   'w14.algorithmsHint': 'Les pages d’analyse montrent les algorithmes cochés.',
-  'w14.showAlgo': 'Afficher {id} dans les pages d’analyse',
-  'w14.referenceLocked': 'L’algorithme de référence est toujours affiché',
-  'w14.valid': 'Fichier validé selon le schéma.',
-  'w14.file': 'Fichier',
-  'w14.created': 'Créé le',
-  'w14.interpreter': 'Interpréteur',
-  'w14.instances': 'Instances',
-  'w14.totalTime': 'Temps total',
-  'w14.schema': 'Version du schéma',
-  'w14.algorithms': 'Algorithmes',
 
   'w20.title': 'Synthèse du run',
   'w20.unitInstances': 'instances',
@@ -315,7 +315,6 @@ export const fr: Record<Key, string> = {
   'w20.issues': '{n} chiffres de synthèse diffèrent',
   'w20.inconsistent': '{n} chiffres de synthèse diffèrent des valeurs recalculées à partir des instances :',
 
-  'w21.title': 'Configuration des instances',
   'w41.title': 'Configuration des algorithmes',
 
   'w31.title': "Qualité des solutions et temps d'exécution",

@@ -53,8 +53,28 @@ export const en = {
   'landing.footer': 'Knapview shows the results of knapsack-benchmark-matlab and knapsack-benchmark-python.',
 
   'nav.label': 'Pages',
-  'nav.simulation': 'Simulation',
-  'nav.dataset': 'Dataset',
+  'nav.group.dataset': 'Dataset',
+  'nav.create': 'Create',
+  'nav.select': 'Select',
+  'nav.active': 'Active',
+  'page.create.title': 'Create a dataset',
+  'page.create.intro': 'What do you want to run?',
+  'page.create.hint':
+    'W-11 starts a new run on the server, W-12 follows it live and W-13 opens or downloads its result.',
+  'page.create.noServer':
+    'Runs are started on the knapsack server, which this site is not connected to. Load a result file on the Select page instead.',
+  'page.select.title': 'Select a dataset',
+  'page.select.intro': 'Which run do you want to analyse?',
+  'page.select.hint':
+    'W-10 lists the runs of your account; open a succeeded one in Knapview. W-15 loads a result file from your computer (files stay in this browser).',
+  'page.active.title': 'Active dataset',
+  'page.active.intro': 'Which dataset do the analysis pages use, and on which instances?',
+  'page.active.hint':
+    'W-14 shows the active dataset as W-11 shows a new run: its instance settings, the environment the analysis pages use and the algorithms they show. W-22 gives the instance sizes.',
+  'w14.notLoaded': 'No dataset loaded',
+  'w14.envHint':
+    'The analysis pages use the chosen environment. Load a run of the other one on the Select page to switch or compare.',
+  'cfg.env.file': 'File',
   'nav.overview': 'Overview',
   'nav.details': 'Details',
   'nav.environments': 'Environments',
@@ -111,7 +131,7 @@ export const en = {
   'common.sortBy': 'Sort by',
 
   'empty.noRun': 'No run is loaded. Load the JSON output of a benchmark project to see this page.',
-  'empty.goLoad': 'Load a run',
+  'empty.goLoad': 'Select a dataset',
 
   'card.scaleLog': 'Log scale',
   'card.scaleLinear': 'Linear scale',
@@ -216,14 +236,6 @@ export const en = {
   'docs.back': 'Back to {id} on the {page} page',
   'page.selection': '{shown} of {total} algorithms shown.',
   'page.selectionChange': 'Change in W-14',
-  'page.simulation.title': 'Simulation',
-  'page.simulation.intro': 'What do you want to run?',
-  'page.simulation.hint':
-    'W-11 starts a new run, W-12 follows it live and W-13 opens or downloads its result. W-15 loads a result file from your computer (files stay in this browser). Your runs and the active dataset are on the Dataset page.',
-  'page.benchmark.title': 'Dataset',
-  'page.benchmark.intro': 'Which dataset do the analysis pages use, and on which instances?',
-  'page.benchmark.hint':
-    'W-10 lists the runs of your account. W-14 shows the active dataset of each project and chooses the algorithms the analysis pages show; W-21 gives the instance generator settings and W-22 the instance sizes.',
   'page.algorithms.title': 'Algorithms',
   'page.algorithms.intro': 'How do the algorithms compare on quality and on time?',
   'page.algorithms.hint':
@@ -233,7 +245,7 @@ export const en = {
   'page.algorithm.hint':
     'Pick the algorithm in W-50. Its gaps (W-51), its time against instance size (W-52) and its results per family (W-53) come first; W-54 shows what is specific to the method and W-55 the instances it found hardest.',
   'page.algorithm.hidden':
-    'Algorithm "{id}" is hidden (see W-14 on the Dataset page); showing the first shown one.',
+    'Algorithm "{id}" is hidden (see W-14 on the Active page); showing the first shown one.',
   'page.algorithm.unknown': 'Algorithm "{id}" is not in this run; showing the first one.',
   'page.instances.title': 'Instances',
   'page.instances.intro': 'On which instances do the algorithms succeed or struggle?',
@@ -272,7 +284,7 @@ export const en = {
   'err.missingAlgorithm': 'no data for a listed algorithm',
   'err.empty': 'the list is empty',
   'err.instanceSet':
-    'the instances of this server run are in a separate file: open the run from History on the Simulation page',
+    'the instances of this server run are in a separate file: open the run from History on the Select page',
 
   'w15.title': 'Load run files',
   'w15.subtitle':
@@ -281,19 +293,8 @@ export const en = {
   'w15.choose': 'Choose files…',
   'w15.privacy': 'Files are read in your browser only; nothing is uploaded.',
 
-  'w14.empty': 'No dataset yet. Open a run from History, or load a result file on the Simulation page.',
-  'w14.project': 'Project',
+  'w14.empty': 'No dataset yet. Open a run from History, or load a result file, on the Select page.',
   'w14.algorithmsHint': 'The analysis pages show the checked algorithms.',
-  'w14.showAlgo': 'Show {id} in the analysis pages',
-  'w14.referenceLocked': 'The reference algorithm is always shown',
-  'w14.valid': 'File validated against the schema.',
-  'w14.file': 'File',
-  'w14.created': 'Created',
-  'w14.interpreter': 'Interpreter',
-  'w14.instances': 'Instances',
-  'w14.totalTime': 'Total time',
-  'w14.schema': 'Schema version',
-  'w14.algorithms': 'Algorithms',
 
   'w20.title': 'Run summary',
   'w20.unitInstances': 'instances',
@@ -305,7 +306,6 @@ export const en = {
   'w20.issues': '{n} summary figures differ',
   'w20.inconsistent': '{n} summary figures differ from the values recomputed from the instances:',
 
-  'w21.title': 'Instances configuration',
   'w41.title': 'Algorithms configuration',
 
   'w31.title': 'Solution quality vs execution time',

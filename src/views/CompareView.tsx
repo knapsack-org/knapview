@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { BarChart } from '@/charts/BarChart';
 import { ScatterChart } from '@/charts/ScatterChart';
 import { AlgoChip, ChipText, EmptyState, Grid, Notice, PageTitle } from '@/components/bits';
-import { EnvironmentsConfig } from '@/components/config';
+import { EnvironmentsConfig, envInfoOfRun } from '@/components/config';
 import { DataTable, tableData, type Column } from '@/components/DataTable';
 import { WidgetCard } from '@/components/WidgetCard';
 import { flatten, show } from '@/data/normalize';
@@ -336,22 +336,7 @@ export function W75Environment({ a, b }: P) {
       title={t('w95.title')}
       data={tableData(columns, data)}
     >
-      <EnvironmentsConfig
-        mode="read_only"
-        envs={(
-          [
-            ['matlab', a],
-            ['python', b],
-          ] as const
-        ).map(([env, run]) => ({
-          env,
-          environment: run.environment,
-          created: run.created,
-          project: run.project,
-          schemaVersion: run.schema_version,
-          totalSeconds: run.summary.total_time_seconds,
-        }))}
-      />
+      <EnvironmentsConfig mode="read_only" envs={[envInfoOfRun('matlab', a), envInfoOfRun('python', b)]} />
     </WidgetCard>
   );
 }
