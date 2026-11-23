@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { isTerminalStatus, type RunListEntry, type RunStatus } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
-import { AlgoChip, Notice, PageTitle } from '@/components/bits';
+import { Notice, PageTitle } from '@/components/bits';
+import { LOGOS, useDate } from '@/components/config';
 import { DataTable, type Column } from '@/components/DataTable';
+import { Icon, type IconName } from '@/components/Icon';
 import { WidgetCard } from '@/components/WidgetCard';
 import type { LoadIssue } from '@/data/load';
 import type { Key } from '@/i18n/en';
@@ -92,6 +94,16 @@ function W01DropZone({ onFailures }: { onFailures: (failures: Failure[]) => void
 /** W-10 links to the live view only while a run is active, and for a failed run, whose error that view shows. */
 export const showsProgress = (status: RunStatus): boolean => !isTerminalStatus(status) || status === 'failed';
 
+/** W-10 status cell: icon and colour per status (GB status tokens); every unfinished status shares the running look. */
+const STATUS_LOOK: Partial<Record<RunStatus, { icon: IconName; color: string }>> & {
+  running: { icon: IconName; color: string };
+} = {
+  running: { icon: 'pending', color: 'text-info' },
+  succeeded: { icon: 'check', color: 'text-success' },
+  failed: { icon: 'failed', color: 'text-destructive' },
+  cancelled: { icon: 'cancelled', color: 'text-muted-foreground' },
+};
+
 /** Rows per request of W-10 (the API allows 1–100). */
 const W03_PAGE = 50;
 
@@ -100,6 +112,8 @@ export function W03ServerRuns() {
   const { t, f } = useLabels();
   const api = useApi();
   const result = useRunResult();
+  const when = useDate();
+  const { activeFull } = useRuns();
   const [rows, setRows] = useState<RunListEntry[] | null>(null);
   const [cursor, setCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -127,15 +141,61 @@ export function W03ServerRuns() {
       (e: unknown) => setError(apiMessage(e)),
     );
   }, [api]);
-  const total = (r: RunListEntry) => Object.values(r.phasesSeconds).reduce((a, b) => a + b, 0);
+  const activeId = activeFull?.run.server?.run_id;
+  const [hideEnded, setHideEnded] = useState(false);
+  const ended = (r: RunListEntry) => r.status === 'failed' || r.status === 'cancelled';
+  const shown = rows && hideEnded ? rows.filter((r) => !ended(r)) : rows;
+  const hiddenCount = rows && shown ? rows.length - shown.length : 0;
+  const iconButton =
+    'text-muted-foreground hover:bg-accent hover:text-foreground inline-flex size-7 items-center justify-center rounded-md disabled:opacity-50';
   const columns: Column<RunListEntry>[] = [
-    { key: 'created', header: t('w10.created'), value: (r) => r.createdAt, cell: (r) => f.date(r.createdAt) },
-    { key: 'status', header: t('w10.status'), value: (r) => r.status, cell: (r) => t(statusKey(r.status)) },
+    {
+      key: 'status',
+      header: t('w10.status'),
+      value: (r) => r.status,
+      cell: (r) => {
+        const s = STATUS_LOOK[r.status] ?? STATUS_LOOK.running;
+        return (
+          <span className={`inline-flex items-center gap-1.5 font-medium ${s.color}`}>
+            <Icon name={s.icon} size={16} />
+            {t(statusKey(r.status))}
+          </span>
+        );
+      },
+    },
+    {
+      key: 'created',
+      header: t('w10.created'),
+      value: (r) => r.createdAt,
+      cell: (r) => {
+        const { date, ago } = when(r.createdAt);
+        return (
+          <span className="text-foreground">
+            {date} <span className="text-muted-foreground font-normal">{ago}</span>
+          </span>
+        );
+      },
+    },
     {
       key: 'envs',
       header: t('w10.envs'),
       value: (r) => r.environments.join(', '),
-      cell: (r) => r.environments.map((e) => ENV_LABEL[e]).join(', '),
+      cell: (r) => (
+        <span className="inline-flex items-center gap-2 align-middle">
+          {r.environments.map((e) => {
+            const logo = LOGOS.find((l) => l.test.test(e === 'matlab' ? 'octave' : e));
+            const label = logo ? `${ENV_LABEL[e]} (${logo.name})` : ENV_LABEL[e];
+            return logo ? (
+              <svg key={e} viewBox="0 0 24 24" role="img" aria-label={label} className="size-[18px]">
+                <title>{label}</title>
+                <path fill={logo.color} d={logo.path} />
+              </svg>
+            ) : (
+              <span key={e}>{label}</span>
+            );
+          })}
+        </span>
+      ),
     },
     {
       key: 'instances',
@@ -145,78 +205,88 @@ export function W03ServerRuns() {
       cell: (r) => f.int(r.instanceCount),
     },
     {
-      key: 'algorithms',
-      header: t('w10.algorithms'),
-      sortable: false,
-      value: (r) => r.algorithms.join(' '),
-      cell: (r) => (
-        <span className="inline-flex gap-1">
-          {r.algorithms.map((a) => (
-            <AlgoChip key={a} id={a} />
-          ))}
-        </span>
-      ),
-    },
-    {
-      key: 'execution',
-      header: t('w10.execution'),
-      align: 'right',
-      value: (r) => r.phasesSeconds.execution ?? null,
-      cell: (r) => f.dur(r.phasesSeconds.execution),
-    },
-    { key: 'total', header: t('w10.total'), align: 'right', value: total, cell: (r) => f.dur(total(r)) },
-    {
       key: 'actions',
       header: t('w10.actions'),
+      align: 'right',
       sortable: false,
       value: () => null,
       cell: (r) => (
-        <span className="inline-flex gap-2">
+        <span className="inline-flex items-center justify-end gap-0.5">
           {showsProgress(r.status) && (
             <Link
               href={`${ROUTES.create}?id=${encodeURIComponent(r.runId)}`}
-              className="hover:text-foreground underline underline-offset-2"
+              className="text-highlight inline-flex h-7 items-center gap-0.5 px-1.5 font-medium hover:underline"
             >
               {t('w10.details')}
+              <Icon name="next" size={14} />
             </Link>
           )}
-          {r.status === 'succeeded' && (
-            <>
+          {r.status === 'succeeded' &&
+            (r.runId === activeId ? (
+              <span
+                role="img"
+                aria-label={t('cfg.env.active')}
+                title={t('cfg.env.active')}
+                className="bg-primary text-primary-foreground inline-flex size-7 items-center justify-center rounded-md"
+              >
+                <Icon name="tick" size={16} />
+              </span>
+            ) : (
               <button
                 type="button"
-                className="hover:text-foreground underline underline-offset-2"
+                aria-label={t('w10.open')}
+                title={t('w10.open')}
+                className={`${iconButton} text-foreground ring-input ring-1 ring-inset`}
                 disabled={result.busy}
                 onClick={() => void result.open(r.runId, r.environments)}
               >
-                {t('w13.open')}
+                <Icon name="run" size={16} />
               </button>
-              <button
-                type="button"
-                className="hover:text-foreground underline underline-offset-2"
-                disabled={result.busy}
-                onClick={() => void result.download(r.runId, r.environments)}
-              >
-                {t('w13.download')}
-              </button>
-            </>
+            ))}
+          {r.status === 'succeeded' && (
+            <button
+              type="button"
+              aria-label={t('w13.download')}
+              title={t('w13.download')}
+              className={iconButton}
+              disabled={result.busy}
+              onClick={() => void result.download(r.runId, r.environments)}
+            >
+              <Icon name="download" size={16} />
+            </button>
           )}
         </span>
       ),
     },
   ];
   return (
-    <WidgetCard id="W-10" kind="plain" title={t('w10.title')} subtitle={t('w10.subtitle')}>
+    <WidgetCard id="W-10" kind="plain" title={t('w10.title')}>
       <div className="space-y-3">
         {(error ?? result.error) && <Notice tone="critical">{error ?? result.error}</Notice>}
-        {rows ? (
+        <div className="flex flex-wrap items-center justify-end gap-3 text-sm">
+          {hideEnded && hiddenCount > 0 && (
+            <span className="text-muted-foreground">{t('w10.hidden', { n: f.int(hiddenCount) })}</span>
+          )}
+          <label className="inline-flex cursor-pointer items-center gap-2">
+            <input
+              type="checkbox"
+              checked={hideEnded}
+              onChange={(e) => setHideEnded(e.target.checked)}
+              className="accent-primary size-4"
+            />
+            {t('w10.hideEnded')}
+          </label>
+        </div>
+        {shown ? (
           <DataTable
             columns={columns}
-            rows={rows}
+            rows={shown}
             rowKey={(r) => r.runId}
             initialSort={{ key: 'created', dir: -1 }}
             sortLabel={t('common.sortBy')}
             empty={t('w10.empty')}
             maxHeight={480}
+            current={(r) => r.runId === activeId}
           />
         ) : (
           !error && <p className="text-muted-foreground text-sm">{t('common.loading')}</p>

@@ -41,6 +41,7 @@ export function DataTable<T>({
   maxHeight,
   sortLabel,
   empty,
+  current,
 }: {
   columns: Column<T>[];
   rows: T[];
@@ -50,6 +51,8 @@ export function DataTable<T>({
   /** Accessible name of the sort action, e.g. "Sort by". */
   sortLabel: string;
   empty: string;
+  /** The row to highlight as the current one (selected-row surface, `aria-current`). */
+  current?: (row: T) => boolean;
 }) {
   const [sort, setSort] = useState<Sort | null>(initialSort ?? null);
 
@@ -115,7 +118,11 @@ export function DataTable<T>({
             </tr>
           )}
           {sorted.map((row) => (
-            <tr key={rowKey(row)} className="odd:bg-background hover:bg-accent">
+            <tr
+              key={rowKey(row)}
+              aria-current={current?.(row) ? 'true' : undefined}
+              className={current?.(row) ? 'bg-accent font-semibold' : 'odd:bg-background hover:bg-accent'}
+            >
               {columns.map((c) => (
                 <td
                   key={c.key}

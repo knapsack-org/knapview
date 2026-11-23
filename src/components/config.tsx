@@ -348,7 +348,7 @@ export function InstanceConfig(props: InstanceConfigProps) {
 // environments-configuration (select, read_only)
 
 /** Simple Icons marks (CC0), in each project's own colour. */
-const LOGOS: { test: RegExp; name: string; color: string; path: string }[] = [
+export const LOGOS: { test: RegExp; name: string; color: string; path: string }[] = [
   {
     test: /octave/i,
     name: 'GNU Octave',
@@ -393,7 +393,7 @@ export const envInfoOfRun = (env: Environment, run: Run, file?: string): EnvInfo
 });
 
 /** "18 Nov 2026, 19:30" and "5 days ago"; `now` is read once per mount, so rendering stays pure. */
-function useDate() {
+export function useDate() {
   const { f, locale } = useT();
   const [now] = useState(() => Date.now());
   return (iso: string) => {

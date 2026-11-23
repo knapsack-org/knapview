@@ -133,11 +133,16 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Columns',
           value:
-            'Created, status, environments, number of instances, algorithms as chips, execution time and total time (sum of the phase durations).',
+            'Status (icon and word: succeeded, failed, cancelled; every unfinished status shows the running icon), created (date and how many days ago), environments as interpreter logos (GNU Octave for MATLAB, Python; the name on hover), number of instances, actions. The run open as the active dataset has the selected-row surface and bold text.',
         },
         {
           name: 'Sorting',
-          value: 'Every column but algorithms and actions sorts on click; created, newest first, at start.',
+          value: 'Every column but actions sorts on click; created, newest first, at start.',
+        },
+        {
+          name: 'Filter',
+          value:
+            '“Hide failed and cancelled runs” leaves those runs out of the table; the number left out shows beside it. Unticked when the page opens.',
         },
         {
           name: 'Paging',
@@ -147,11 +152,11 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Actions',
           value:
-            'A run still going, or one that failed, has “Progress”, which opens it on the Create page (live state or error); a succeeded run can be opened in Knapview or downloaded (as in W-13).',
+            'A run still going, or one that failed, has “Progress”, which opens it on the Create page (live state or error). A succeeded run has two icon buttons: play opens it as the active dataset (a filled check takes its place on the run already open), download saves its files (as in W-13).',
         },
       ],
       representation: [
-        'The shared sortable table keeps the habits of the Instances page; dates and durations are formatted in the interface language.',
+        'The shared sortable table keeps the habits of the Instances page; dates are formatted in the interface language. Algorithms and phase times are left out to keep one short line per run.',
         'Opening a run fills the same slots as W-15, so every analysis page works on server runs without a change.',
       ],
     },
@@ -161,12 +166,17 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Colonnes',
           value:
-            'Créé, statut, environnements, nombre d’instances, algorithmes en puces, temps d’exécution et temps total (somme des durées des phases).',
+            'Statut (icône et mot : réussi, en échec, annulé ; tout statut non terminé a l’icône « en cours »), créé (date et il y a combien de jours), environnements en logos d’interpréteur (GNU Octave pour MATLAB, Python ; le nom au survol), nombre d’instances, actions. Le run ouvert comme jeu de données actif a le fond de ligne sélectionnée et un texte en gras.',
         },
         {
           name: 'Tri',
           value:
-            'Chaque colonne sauf algorithmes et actions se trie d’un clic ; au départ, par date de création, du plus récent au plus ancien.',
+            'Chaque colonne sauf actions se trie d’un clic ; au départ, par date de création, du plus récent au plus ancien.',
+        },
+        {
+          name: 'Filtre',
+          value:
+            '« Masquer les runs en échec et annulés » retire ces runs du tableau ; le nombre retiré s’affiche à côté. Décoché à l’ouverture de la page.',
         },
         {
           name: 'Pagination',
@@ -176,11 +186,11 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Actions',
           value:
-            'Un run en cours, ou en échec, a « Progression », qui l’ouvre sur la page Créer (état en direct ou erreur) ; un run réussi peut être ouvert dans Knapview ou téléchargé (comme dans W-13).',
+            'Un run en cours, ou en échec, a « Progression », qui l’ouvre sur la page Créer (état en direct ou erreur). Un run réussi a deux boutons icônes : lecture l’ouvre comme jeu de données actif (une coche pleine le remplace sur le run déjà ouvert), téléchargement enregistre ses fichiers (comme dans W-13).',
         },
       ],
       representation: [
-        'Le tableau triable partagé reprend les habitudes de la page Instances ; dates et durées sont formatées dans la langue de l’interface.',
+        'Le tableau triable partagé reprend les habitudes de la page Instances ; les dates sont formatées dans la langue de l’interface. Algorithmes et durées des phases sont laissés de côté pour garder une ligne courte par run.',
         'Ouvrir un run remplit les mêmes emplacements que W-15 : toutes les pages d’analyse fonctionnent sur les runs serveur sans modification.',
       ],
     },

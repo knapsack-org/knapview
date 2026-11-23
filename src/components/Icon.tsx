@@ -96,6 +96,19 @@ const ICONS = {
   ),
   equal: <path d="M5 9h14M5 15h14" />,
   tick: <path d="M20 6 9 17l-5-5" />,
+  failed: (
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <path d="m15 9-6 6M9 9l6 6" />
+    </>
+  ),
+  cancelled: (
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M9 15 15 9" />
+    </>
+  ),
+  pending: <path d="M21 12a9 9 0 1 1-6.219-8.56" />,
   more: (
     <>
       <circle cx="12" cy="12" r="1" />

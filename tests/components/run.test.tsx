@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RUN_STATUSES, type AlgorithmCatalog, type PublicRun, type RunStatus } from '@/api/types';
 import { AuthContext, AuthProvider, type AuthValue } from '@/auth/AuthProvider';
+import { DataTable } from '@/components/DataTable';
 import { Shell } from '@/components/Shell';
 import { LanguageProvider } from '@/i18n/useT';
 import { RunsProvider } from '@/state/RunsProvider';
@@ -273,6 +274,22 @@ describe('W-10 history', () => {
       'formatting',
       'failed',
     ]);
+  });
+
+  it('highlights the run open as the active dataset, and only that one', () => {
+    const rows = [{ id: 'a' }, { id: 'b' }];
+    const html = renderToStaticMarkup(
+      <DataTable
+        columns={[{ key: 'id', header: 'Id', value: (r) => r.id }]}
+        rows={rows}
+        rowKey={(r) => r.id}
+        sortLabel="Sort by"
+        empty="None"
+        current={(r) => r.id === 'b'}
+      />,
+    );
+    expect(html.match(/aria-current="true"/g)).toHaveLength(1);
+    expect(html).toMatch(/<tr aria-current="true" class="bg-accent font-semibold"><td[^>]*>b</);
   });
 });
 
