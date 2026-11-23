@@ -36,7 +36,7 @@ import { download } from '@/export/csv';
 import type { Key } from '@/i18n/en';
 import { useT, type Translate } from '@/i18n/useT';
 import { ROUTES, useNavigate, useQueryParam } from '@/lib/nav';
-import { useRuns } from '@/state/RunsProvider';
+import { slotAfterOpen, useRuns } from '@/state/RunsProvider';
 
 export { ENV_LABEL };
 export type { Bounds };
@@ -499,7 +499,7 @@ export function W81Progress({
 /** Open (load into the slots, go to Overview) or download the result files of a succeeded run; shared with W-10. */
 export function useRunResult() {
   const api = useApi();
-  const { loadText } = useRuns();
+  const { loadText, activeSlot, setActive } = useRuns();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -512,12 +512,19 @@ export function useRunResult() {
         for (const file of files)
           download(new Blob([file.text], { type: 'application/json' }), file.fileName);
       } else {
-        const failed = files.map((file) => loadText(file.text, file.fileName)).find((r) => !r.ok);
+        const results = files.map((file) => loadText(file.text, file.fileName));
+        const failed = results.find((r) => !r.ok);
         if (failed && !failed.ok)
           throw new Error(
             `${failed.fileName}: ${failed.issues.map((i) => `${i.path} ${i.detail}`).join('; ')}`,
           );
-        navigate(ROUTES.active);
+        // The opened run becomes the active dataset, even when another environment was active.
+        const slot = slotAfterOpen(
+          activeSlot,
+          results.flatMap((r) => (r.ok ? [r.loaded.slot] : [])),
+        );
+        if (slot) setActive(slot);
+        navigate(`${ROUTES.active}/`);
       }
     } catch (e) {
       setError(apiMessage(e));

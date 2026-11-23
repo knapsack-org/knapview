@@ -10,7 +10,7 @@ import type { LoadedRun } from '@/data/load';
 import { DataTable } from '@/components/DataTable';
 import { Shell } from '@/components/Shell';
 import { LanguageProvider } from '@/i18n/useT';
-import { RunsProvider } from '@/state/RunsProvider';
+import { datasetOf, RunsProvider, slotAfterOpen } from '@/state/RunsProvider';
 import { buildRequest, initialForm, W80Form, W81Progress } from '@/views/RunView';
 import { ActiveView } from '@/views/BenchmarkView';
 import { activeRunId, CreateView, SelectView, showsProgress, SourceCell } from '@/views/SimulationView';
@@ -326,6 +326,23 @@ describe('W-10 run files from this computer (ADR 0022)', () => {
     expect(activeRunId(loaded('local.json', id))).toBe(id);
     expect(activeRunId(loaded('local.json'))).toBeUndefined();
     expect(activeRunId(null)).toBeUndefined();
+  });
+});
+
+describe('Open as active dataset (W-10, W-13)', () => {
+  it('makes the opened run active: keeps the environment when the run has it, else takes one of the run slots', () => {
+    expect(slotAfterOpen('matlab', ['python'])).toBe('python'); // a Python-only run while MATLAB was active
+    expect(slotAfterOpen('matlab', ['matlab', 'python'])).toBe('matlab');
+    expect(slotAfterOpen(null, ['python'])).toBe('python');
+    expect(slotAfterOpen('python', [])).toBeNull();
+  });
+
+  it('an uploaded run opened from W-10 is its own dataset, apart from a CLI file in the other slot', () => {
+    const id = '01KAA0000000000000000000ZZ';
+    const upload = { slot: 'python', fileName: `run-${id}-python.json`, run: {} } as unknown as LoadedRun;
+    const cli = { slot: 'matlab', fileName: 'run-18-11-26-19-30.json', run: {} } as unknown as LoadedRun;
+    expect(datasetOf(upload)).toBe(id);
+    expect(datasetOf(cli)).toBeNull();
   });
 });
 

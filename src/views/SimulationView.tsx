@@ -11,7 +11,7 @@ import { WidgetCard } from '@/components/WidgetCard';
 import { parseRun, type LoadedRun, type LoadIssue } from '@/data/load';
 import type { Key } from '@/i18n/en';
 import { Link, ROUTES } from '@/lib/nav';
-import { useRuns } from '@/state/RunsProvider';
+import { datasetOf, useRuns } from '@/state/RunsProvider';
 import { useLabels } from './common';
 import { apiMessage, ENV_LABEL, RunPanels, statusKey, useApi, useRunResult } from './RunView';
 
@@ -110,15 +110,8 @@ const STATUS_LOOK: Partial<Record<RunStatus, { icon: IconName; color: string }>>
 /** Rows per request of W-10 (the API allows 1–100). */
 const W03_PAGE = 50;
 
-/** Server run id in the name `fetchRunFiles` gives an opened run (`run-<id>-<env>.json`). */
-const OPENED_ID = /^run-([0-9A-HJKMNP-TV-Z]{26})-/;
-
-/**
- * The W-10 row of the active dataset: an opened run is named after its row (uploads included); a file loaded in W-15
- * falls back to its own server block.
- */
-export const activeRunId = (loaded: LoadedRun | null): string | undefined =>
-  loaded ? (OPENED_ID.exec(loaded.fileName)?.[1] ?? loaded.run.server?.run_id) : undefined;
+/** The W-10 row of the active dataset (`datasetOf`: the row it was opened from, else its own server block). */
+export const activeRunId = (loaded: LoadedRun | null): string | undefined => datasetOf(loaded) ?? undefined;
 
 /** W-10 Source cell: a simulation of the server, or an uploaded file (with its name), ADR 0022. */
 export function SourceCell({ entry }: { entry: Pick<RunListEntry, 'source' | 'fileName'> }) {

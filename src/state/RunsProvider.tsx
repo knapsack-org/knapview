@@ -65,8 +65,19 @@ const writeHidden = (hidden: Set<string>) => {
   }
 };
 
-/** The dataset a loaded run belongs to: the server run it came from; a CLI file has none (null). */
-const datasetOf = (r: LoadedRun | undefined) => r?.run.server?.run_id ?? null;
+/** Server run id in the name `fetchRunFiles` gives a run opened from W-10 or W-13 (`run-<id>-<env>.json`). */
+const OPENED_ID = /^run-([0-9A-HJKMNP-TV-Z]{26})-/;
+
+/**
+ * The dataset a loaded run belongs to: the W-10 row it was opened from (uploads included, ADR 0022), else the server
+ * run in its own `server` block; a CLI file loaded in W-15 has none (null).
+ */
+export const datasetOf = (r: LoadedRun | null | undefined): string | null =>
+  r ? (OPENED_ID.exec(r.fileName)?.[1] ?? r.run.server?.run_id ?? null) : null;
+
+/** Active slot after opening a run held in `slots`: the current one when the run has it, else the run's first. */
+export const slotAfterOpen = (active: Slot | null, slots: Slot[]): Slot | null =>
+  active && slots.includes(active) ? active : (slots[0] ?? null);
 
 /** The run without the hidden algorithms; the reference algorithm always stays. */
 export function showOnly(run: Run, hidden: ReadonlySet<string>): Run {
@@ -116,21 +127,20 @@ export function RunsProvider({ children, initial }: { children: ReactNode; initi
     };
   }, [initial]);
 
-  const setActive = useCallback((slot: Slot) => {
-    setActiveSlot(slot);
-    writeActive(slot);
-  }, []);
+  // Saved in one place, once the remembered runs are restored (before that, null would erase the saved slot).
+  // Writing it inside the state updaters below ran out of order with setActive, so a reload brought back the old slot.
+  useEffect(() => {
+    if (ready) writeActive(activeSlot);
+  }, [ready, activeSlot]);
+
+  const setActive = useCallback((slot: Slot) => setActiveSlot(slot), []);
 
   const loadText = useCallback((text: string, fileName: string): LoadResult => {
     const result = parseRun(text, fileName);
     if (result.ok) {
       const { loaded } = result;
       setRuns((current) => ({ ...current, [loaded.slot]: loaded }));
-      setActiveSlot((current) => {
-        const next = current ?? loaded.slot;
-        writeActive(next);
-        return next;
-      });
+      setActiveSlot((current) => current ?? loaded.slot);
       void saveRun({ slot: loaded.slot, fileName, text });
     }
     return result;
@@ -140,11 +150,9 @@ export function RunsProvider({ children, initial }: { children: ReactNode; initi
     setRuns((current) => {
       const next = { ...current };
       delete next[slot];
-      setActiveSlot((active) => {
-        const fallback = active === slot ? (SLOTS.find((s) => s !== slot && next[s]) ?? null) : active;
-        writeActive(fallback);
-        return fallback;
-      });
+      setActiveSlot((active) =>
+        active === slot ? (SLOTS.find((s) => s !== slot && next[s]) ?? null) : active,
+      );
       return next;
     });
     void removeSaved(slot);
