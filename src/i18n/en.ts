@@ -496,7 +496,6 @@ export const en = {
     'Settings left as they are keep the defaults of the benchmark projects. The reference algorithm always runs.',
   'w11.environments': 'Environments',
   'w11.instances': 'Instances',
-  'w11.seed': 'Seed',
   'w11.algorithms': 'Algorithms',
   'w11.algorithmsHint': 'Settings left at their default values are not sent; repeats is at most 5.',
   'w11.reference': 'reference, always run',

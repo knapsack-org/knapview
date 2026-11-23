@@ -178,7 +178,6 @@ describe('W-11 run form', () => {
     expect(errors).toEqual([]);
     expect(request).toEqual({
       environments: ['matlab', 'python'],
-      seed: 2026,
       instances: { count: 100, min_items: 10, max_items: 48, max_coefficient: 100, capacity_ratio: 0.5 },
       algorithms: ['dp', 'bnb', 'qubo'],
       algorithm_config: {},
@@ -199,14 +198,12 @@ describe('W-11 run form', () => {
   it('reports every invalid field with its rule', () => {
     const form = initialForm(catalog);
     form.environments = [];
-    form.seed = '1.5';
     form.instances = { ...form.instances, count: '101', min_items: '50', capacity_ratio: '1' };
     form.config.qubo = { ...form.config.qubo, repeats: '6', steps_factor: '0', penalty_scale: '0' };
     const { request, errors } = buildRequest(form, catalog);
     expect(request).toBeNull();
     expect(Object.fromEntries(errors.map((e) => [e.path, e.key]))).toEqual({
       environments: 'w11.err.environments',
-      seed: 'w11.err.integer',
       'instances.count': 'w11.err.range',
       'instances.min_items': 'w11.err.minMax',
       'instances.capacity_ratio': 'w11.err.between',

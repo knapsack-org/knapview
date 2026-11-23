@@ -508,7 +508,6 @@ export const fr: Record<Key, string> = {
     'Les réglages laissés tels quels gardent les valeurs par défaut des projets de benchmark. L’algorithme de référence tourne toujours.',
   'w11.environments': 'Environnements',
   'w11.instances': 'Instances',
-  'w11.seed': 'Graine',
   'w11.algorithms': 'Algorithmes',
   'w11.algorithmsHint':
     'Les réglages laissés à leur valeur par défaut ne sont pas envoyés ; repeats vaut au plus 5.',

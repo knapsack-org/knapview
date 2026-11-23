@@ -5,7 +5,6 @@ import { ApiError, makeApi, type Api } from '@/api/client';
 import { fetchRunFiles } from '@/api/results';
 import {
   DEFAULT_INSTANCE_CONFIG,
-  DEFAULT_SEED,
   ENVIRONMENTS,
   LIMITS,
   PHASES,
@@ -74,7 +73,6 @@ const INSTANCE_BOUNDS: Record<keyof RequestInstances, Bounds> = {
 
 export interface RunForm {
   environments: Environment[];
-  seed: string;
   instances: Record<keyof RequestInstances, string>;
   algorithms: string[];
   /** Edited settings per algorithm, as typed (numbers as text). */
@@ -82,7 +80,7 @@ export interface RunForm {
 }
 
 export interface FormError {
-  /** `seed`, `instances.count`, `algorithm_config.qubo.repeats`, … */
+  /** `instances.count`, `algorithm_config.qubo.repeats`, … */
   path: string;
   key: Key;
   params?: Record<string, string | number>;
@@ -111,7 +109,6 @@ export function initialForm(catalog: AlgorithmCatalog): RunForm {
   const algos = catalogAlgorithms(catalog);
   return {
     environments: ENVIRONMENTS.filter((env) => catalog[env]),
-    seed: String(DEFAULT_SEED),
     instances: Object.fromEntries(
       INSTANCE_FIELDS.map((k) => [k, String(DEFAULT_INSTANCE_CONFIG[k])]),
     ) as RunForm['instances'],
@@ -176,7 +173,6 @@ export function buildRequest(
 ): { request: RunRequestInput | null; errors: FormError[] } {
   const errors: FormError[] = [];
   if (form.environments.length === 0) errors.push({ path: 'environments', key: 'w11.err.environments' });
-  const seed = readNumber(form.seed, 'seed', errors, { min: 0, max: LIMITS.maxSeed, integer: true });
   const instances: Partial<RequestInstances> = {};
   const bounds = INSTANCE_BOUNDS;
   for (const k of INSTANCE_FIELDS) {
@@ -211,7 +207,6 @@ export function buildRequest(
   return {
     request: {
       environments: form.environments,
-      seed: seed!,
       instances,
       algorithms: selected.map((a) => a.id),
       algorithm_config,
@@ -413,15 +408,6 @@ export function W80Form({
         <fieldset className="min-w-0 space-y-3">
           <legend className="text-foreground text-sm font-semibold">{t('w11.instances')}</legend>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-x-6 gap-y-4">
-            <Field label={t('w11.seed')} error={errorAt('seed')}>
-              <input
-                className={input}
-                inputMode="numeric"
-                value={form.seed}
-                aria-invalid={!!errorAt('seed')}
-                onChange={(e) => setForm({ ...form, seed: e.target.value })}
-              />
-            </Field>
             {INSTANCE_FIELDS.map((k) =>
               k === 'min_items' ? (
                 <DualRangeField

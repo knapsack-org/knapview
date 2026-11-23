@@ -193,7 +193,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Instances',
           value:
-            '`seed` and the generator settings, each one a slider with a field beside it for an exact value: `count` (1 to 100), `min_items` < `max_items` on one slider with two handles that cannot cross (1 to 200), `max_coefficient` (1 to 1000), `capacity_ratio` (strictly between 0 and 1). Defaults: seed 2026, 100 instances of 10 to 48 items.',
+            'The generator settings (the server draws the `seed` of each run), each one a slider with a field beside it for an exact value: `count` (1 to 100), `min_items` < `max_items` on one slider with two handles that cannot cross (1 to 200), `max_coefficient` (1 to 1000), `capacity_ratio` (strictly between 0 and 1). Defaults: 100 instances of 10 to 48 items.',
         },
         { name: 'Environments', value: 'MATLAB (GNU Octave) and/or Python; at least one.' },
         {
@@ -218,7 +218,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Instances',
           value:
-            '`seed` et les réglages du générateur, chacun borné par un curseur avec un champ à côté pour une valeur exacte : `count` (1 à 100), `min_items` < `max_items` sur un seul curseur à deux poignées qui ne peuvent pas se croiser (1 à 200), `max_coefficient` (1 à 1000), `capacity_ratio` (strictement entre 0 et 1). Par défaut : graine 2026, 100 instances de 10 à 48 objets.',
+            'Les réglages du générateur (le serveur tire la `seed` de chaque run), chacun borné par un curseur avec un champ à côté pour une valeur exacte : `count` (1 à 100), `min_items` < `max_items` sur un seul curseur à deux poignées qui ne peuvent pas se croiser (1 à 200), `max_coefficient` (1 à 1000), `capacity_ratio` (strictement entre 0 et 1). Par défaut : 100 instances de 10 à 48 objets.',
         },
         { name: 'Environnements', value: 'MATLAB (GNU Octave) et/ou Python ; au moins un.' },
         {

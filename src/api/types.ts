@@ -15,10 +15,8 @@ export const LIMITS = {
   maxRepeats: 5,
   maxCoefficient: 1000,
   maxQueued: 5,
-  maxSeed: 2_147_483_646,
 } as const;
 export const REFERENCE_ALGORITHM = 'dp';
-export const DEFAULT_SEED = 2026;
 export const DEFAULT_INSTANCE_CONFIG = {
   count: 100,
   min_items: 10,
@@ -41,6 +39,7 @@ export type RequestAlgorithmConfig = { repeats?: number } & Record<string, unkno
 /** Body of `POST /api/v1/runs` (contracts `RunRequestInput`): every field optional. */
 export interface RunRequestInput {
   environments?: Environment[];
+  /** Drawn by the server when absent; the stored `RunRequest.seed` tells which one was used. */
   seed?: number;
   instances?: Partial<RequestInstances>;
   /** Absent = every catalog algorithm; the reference `dp` is always added by the server. */
