@@ -247,7 +247,7 @@ describe('W-11 run form', () => {
       <W80Form catalog={serverCatalog} onSubmit={() => undefined} busy={false} submitError={null} />,
     );
     expect(html).toContain('aria-label="GNU Octave logo"');
-    expect(html).toMatch(/>numpy<\/span>2\.5\.5</);
+    expect(html).not.toContain('numpy'); // Minimal: logo and name only
     expect(html).toMatch(/aria-pressed="true" aria-label="Minimal"/);
     expect(html).toMatch(/(\d+) of \1 selected/); // every catalog algorithm is chosen at first
     expect(html).not.toContain('>seed<');

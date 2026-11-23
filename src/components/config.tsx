@@ -415,7 +415,7 @@ function EnvTile({
   minimal,
 }: {
   info: EnvInfo;
-  /** Interpreter block only, without the attribute rows. */
+  /** Interpreter logo and name only: no version, libraries or attribute rows. */
   minimal: boolean;
   mode: 'select' | 'read_only';
   on: boolean;
@@ -513,18 +513,18 @@ function EnvTile({
                 viewBox="0 0 24 24"
                 role="img"
                 aria-label={t('cfg.env.logo', { name: logo.name })}
-                className={`row-span-2 size-8 justify-self-center ${dim ? 'opacity-55' : ''}`}
+                className={`${minimal ? '' : 'row-span-2'} size-8 justify-self-center ${dim ? 'opacity-55' : ''}`}
               >
                 <path fill={logo.color} d={logo.path} />
               </svg>
             ) : (
-              <span className="row-span-2" aria-hidden="true" />
+              <span className={minimal ? '' : 'row-span-2'} aria-hidden="true" />
             )}
             <span className={dim ? 'text-muted-foreground' : 'text-foreground'}>
               <span className="font-semibold">{interpreter}</span>{' '}
-              {typeof e.version === 'string' && <span className="tabular-nums">{e.version}</span>}
+              {!minimal && typeof e.version === 'string' && <span className="tabular-nums">{e.version}</span>}
             </span>
-            {libraries.length > 0 ? (
+            {minimal ? null : libraries.length > 0 ? (
               <ul className="flex flex-wrap gap-1.5" aria-label={t('cfg.env.libraries')}>
                 {libraries.map(([name, version]) => (
                   <li

@@ -278,7 +278,7 @@ export const COMPARE: DocTexts = {
         {
           name: 'Tiles',
           value:
-            'One tile per run: the interpreter block (logo, interpreter, version, libraries), then the creation date (and how long ago), `project`, `schema_version`, the ILP solver, the computer and process memory; `summary.total_time_seconds` at the top right.',
+            'One tile per run: the interpreter block (Minimal view, the default: logo and name only; Advanced: also version and libraries), then the creation date (and how long ago), `project`, `schema_version`, the ILP solver, the computer and process memory; `summary.total_time_seconds` at the top right.',
         },
         { name: 'Exports', value: 'Actions menu → Export: CSV, Excel or LaTeX table.' },
       ],
@@ -293,7 +293,7 @@ export const COMPARE: DocTexts = {
         {
           name: 'Tuiles',
           value:
-            'Une tuile par run : le bloc interpréteur (logo, interpréteur, version, bibliothèques), puis la date de création (et il y a combien de temps), `project`, `schema_version`, le solveur ILP, la machine et la mémoire du processus ; `summary.total_time_seconds` en haut à droite.',
+            'Une tuile par run : le bloc interpréteur (affichage minimal, par défaut : logo et nom seuls ; avancé : aussi version et bibliothèques), puis la date de création (et il y a combien de temps), `project`, `schema_version`, le solveur ILP, la machine et la mémoire du processus ; `summary.total_time_seconds` en haut à droite.',
         },
         { name: 'Exports', value: 'Menu d’actions → Export : CSV, Excel ou tableau LaTeX.' },
       ],

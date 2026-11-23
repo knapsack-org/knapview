@@ -78,7 +78,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Environments',
           value:
-            'Select, one at a time: a tile per project (MATLAB, Python) with the interpreter block (logo, version, libraries), then `created`, `project`, the file name, `schema_version`, the ILP solver, the computer and process memory; `summary.total_time_seconds` at the top right. The chosen tile is the run the analysis pages use; a project with no loaded run says so and cannot be chosen.',
+            'Select, one at a time: a tile per project (MATLAB, Python) with the interpreter block (Minimal view, the default: logo and name only; Advanced: also version and libraries), then `created`, `project`, the file name, `schema_version`, the ILP solver, the computer and process memory; `summary.total_time_seconds` at the top right. The chosen tile is the run the analysis pages use; a project with no loaded run says so and cannot be chosen.',
         },
         {
           name: 'Algorithms',
@@ -107,7 +107,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Environnements',
           value:
-            'Choix d’un seul : une tuile par projet (MATLAB, Python) avec le bloc interpréteur (logo, version, bibliothèques), puis `created`, `project`, le nom du fichier, `schema_version`, le solveur ILP, la machine et la mémoire du processus ; `summary.total_time_seconds` en haut à droite. La tuile choisie est le run utilisé par les pages d’analyse ; un projet sans run chargé l’indique et ne peut pas être choisi.',
+            'Choix d’un seul : une tuile par projet (MATLAB, Python) avec le bloc interpréteur (affichage minimal, par défaut : logo et nom seuls ; avancé : aussi version et bibliothèques), puis `created`, `project`, le nom du fichier, `schema_version`, le solveur ILP, la machine et la mémoire du processus ; `summary.total_time_seconds` en haut à droite. La tuile choisie est le run utilisé par les pages d’analyse ; un projet sans run chargé l’indique et ne peut pas être choisi.',
         },
         {
           name: 'Algorithmes',
@@ -197,7 +197,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Environments',
           value:
-            'One tile per environment of the catalog, checked to run it (at least one): the interpreter block (logo, version, libraries such as `numpy` and `scipy`), then the ILP solver, the computer and the date of the active dataset of that environment. The worker image sets these attributes; only the choice is yours.',
+            'One tile per environment of the catalog, checked to run it (at least one): the interpreter block (Minimal view, the default: logo and name only; Advanced: also version and libraries such as `numpy` and `scipy`), then the ILP solver, the computer and the date of the active dataset of that environment. The worker image sets these attributes; only the choice is yours.',
         },
         {
           name: 'Algorithms',
@@ -227,7 +227,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Environnements',
           value:
-            'Une tuile par environnement du catalogue, cochée pour l’exécuter (au moins un) : le bloc interpréteur (logo, version, bibliothèques comme `numpy` et `scipy`), puis le solveur ILP, la machine et la date du jeu de données actif de cet environnement. L’image du worker fixe ces attributs ; seul le choix vous revient.',
+            'Une tuile par environnement du catalogue, cochée pour l’exécuter (au moins un) : le bloc interpréteur (affichage minimal, par défaut : logo et nom seuls ; avancé : aussi version et bibliothèques comme `numpy` et `scipy`), puis le solveur ILP, la machine et la date du jeu de données actif de cet environnement. L’image du worker fixe ces attributs ; seul le choix vous revient.',
         },
         {
           name: 'Algorithmes',

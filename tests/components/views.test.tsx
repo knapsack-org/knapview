@@ -421,13 +421,13 @@ describe('configuration components (W-14, W-41, W-95)', () => {
     expect(adv).not.toContain('type="checkbox"');
   });
 
-  it('W-95: an interpreter block per environment (logo, version, libraries); Advanced adds the creation date and attributes', () => {
+  it('W-95: an interpreter block per environment (logo and name); Advanced adds the version, libraries, creation date and attributes', () => {
     const html = render(<CompareView />, [matlab, python]);
     const w95 = html.slice(html.indexOf('id="W-95-title"'));
     expect(w95).toContain('aria-label="GNU Octave logo"');
     expect(w95).toContain('aria-label="Python logo"');
-    expect(w95).toMatch(/<li[^>]*><span[^>]*>numpy<\/span>2\.5\.4<\/li>/);
     expect(w95).toMatch(/aria-pressed="true" aria-label="Minimal"/);
+    expect(w95).not.toContain('numpy'); // Minimal: logo and name only
     expect(w95).not.toContain('18 Nov 2026');
     const adv = render(
       <EnvironmentsConfig
@@ -437,6 +437,7 @@ describe('configuration components (W-14, W-41, W-95)', () => {
       />,
       [matlab, python],
     );
+    expect(adv).toMatch(/<li[^>]*><span[^>]*>numpy<\/span>2\.5\.4<\/li>/);
     expect(adv).toContain('18 Nov 2026');
     expect(adv).toContain('ILP solver');
     expect(adv).toContain('knapsack-benchmark-python');
