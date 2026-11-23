@@ -276,19 +276,14 @@ export const COMPARE: DocTexts = {
       goal: 'What differs between the two environments? Interpreter, solver and machine explain the speed differences of W-93 and W-94.',
       parameters: [
         {
-          name: 'Rows',
+          name: 'Tiles',
           value:
-            '`project`, `created`, `schema_version`, `summary.total_time_seconds`, then every field of `environment` found in either run.',
+            'One tile per run: the interpreter block (logo, interpreter, version, libraries), then the creation date (and how long ago), `project`, `schema_version`, the ILP solver, the computer and process memory; `summary.total_time_seconds` at the top right.',
         },
-        {
-          name: 'Columns',
-          value: 'Field, MATLAB value, Python value; a field missing in one run leaves its cell empty.',
-        },
-        { name: 'Sorting', value: 'Click a column header; click again to reverse.' },
         { name: 'Exports', value: 'Actions menu → Export: CSV, Excel or LaTeX table.' },
       ],
       representation: [
-        'Two columns side by side, because the question is “what differs” and the eye compares a row across.',
+        'Two tiles side by side, the Environments part of W-11 shown read-only: the eye compares the interpreter blocks first, where the differences are.',
         'Reading: GNU Octave 11.3.0 with GLPK against Python 3.14.5 with SciPy’s `milp` (HiGHS); `numpy` and `scipy` exist only on the Python side. Total time: 214.1 s against 68.0 s.',
       ],
     },
@@ -296,19 +291,14 @@ export const COMPARE: DocTexts = {
       goal: 'Qu’est-ce qui diffère entre les deux environnements ? L’interpréteur, le solveur et la machine expliquent les écarts de vitesse de W-93 et W-94.',
       parameters: [
         {
-          name: 'Lignes',
+          name: 'Tuiles',
           value:
-            '`project`, `created`, `schema_version`, `summary.total_time_seconds`, puis chaque champ de `environment` trouvé dans l’un ou l’autre run.',
+            'Une tuile par run : le bloc interpréteur (logo, interpréteur, version, bibliothèques), puis la date de création (et il y a combien de temps), `project`, `schema_version`, le solveur ILP, la machine et la mémoire du processus ; `summary.total_time_seconds` en haut à droite.',
         },
-        {
-          name: 'Colonnes',
-          value: 'Champ, valeur MATLAB, valeur Python ; un champ absent d’un run laisse sa cellule vide.',
-        },
-        { name: 'Tri', value: 'Cliquer sur un en-tête de colonne ; cliquer à nouveau pour inverser.' },
         { name: 'Exports', value: 'Menu d’actions → Export : CSV, Excel ou tableau LaTeX.' },
       ],
       representation: [
-        'Deux colonnes côte à côte, car la question est « qu’est-ce qui diffère » et l’œil compare une ligne d’un bout à l’autre.',
+        'Deux tuiles côte à côte, la partie Environnements de W-11 en lecture seule : l’œil compare d’abord les blocs interpréteur, là où sont les différences.',
         'Lecture : GNU Octave 11.3.0 avec GLPK contre Python 3.14.5 avec `milp` de SciPy (HiGHS) ; `numpy` et `scipy` n’existent que côté Python. Temps total : 214,1 s contre 68,0 s.',
       ],
     },

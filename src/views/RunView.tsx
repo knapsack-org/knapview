@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ApiError, makeApi, type Api } from '@/api/client';
 import { fetchRunFiles } from '@/api/results';
 import {
@@ -20,6 +20,16 @@ import {
 } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
 import { AlgoChip, Bar, Notice } from '@/components/bits';
+import {
+  AlgorithmsConfig,
+  ENV_LABEL,
+  EnvironmentsConfig,
+  INSTANCE_BOUNDS,
+  InstanceConfig,
+  SettingRow,
+  SettingToggle,
+  type Bounds,
+} from '@/components/config';
 import { Icon } from '@/components/Icon';
 import { WidgetCard } from '@/components/WidgetCard';
 import { download } from '@/export/csv';
@@ -28,18 +38,13 @@ import { useT, type Translate } from '@/i18n/useT';
 import { ROUTES, useNavigate, useQueryParam } from '@/lib/nav';
 import { useRuns } from '@/state/RunsProvider';
 
-export const ENV_LABEL: Record<Environment, string> = { matlab: 'MATLAB', python: 'Python' };
+export { ENV_LABEL };
+export type { Bounds };
 
 const button =
   'inline-flex h-9 items-center rounded-md border border-border bg-background px-3.5 text-sm font-medium text-foreground hover:bg-accent disabled:cursor-not-allowed disabled:opacity-60';
 const primary =
   'inline-flex h-9 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60';
-const input =
-  'h-9 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground aria-[invalid=true]:border-destructive';
-
-/** The number field beside a slider: fixed width, so `w-full` does not squeeze the slider away. */
-const numberInput = input.replace('w-full', 'w-20 shrink-0');
-
 /** The API client of the signed-in user. */
 export function useApi(): Api {
   const { token } = useAuth();
@@ -60,16 +65,6 @@ const INSTANCE_FIELDS = [
   'max_coefficient',
   'capacity_ratio',
 ] as const satisfies readonly (keyof RequestInstances)[];
-
-const ITEMS: Bounds = { min: 1, max: LIMITS.maxItems, integer: true };
-/** Every instance setting is capped, so each one is a slider. */
-const INSTANCE_BOUNDS: Record<keyof RequestInstances, Bounds> = {
-  count: { min: 1, max: LIMITS.maxInstances, integer: true },
-  min_items: ITEMS,
-  max_items: ITEMS,
-  max_coefficient: { min: 1, max: LIMITS.maxCoefficient, integer: true },
-  capacity_ratio: { min: 0, max: 1, integer: false, exclusiveMin: true, exclusiveMax: true },
-};
 
 export interface RunForm {
   environments: Environment[];
@@ -120,15 +115,6 @@ export function initialForm(catalog: AlgorithmCatalog): RunForm {
       ]),
     ),
   };
-}
-
-export interface Bounds {
-  min: number;
-  max: number;
-  integer: boolean;
-  /** Each bound on its own: `0 < t ≤ 300` excludes the minimum only (JSON Schema exclusiveMinimum + maximum). */
-  exclusiveMin?: boolean;
-  exclusiveMax?: boolean;
 }
 
 /** The message that names the bounds that exist, each as inclusive or exclusive. */
@@ -215,160 +201,6 @@ export function buildRequest(
   };
 }
 
-function Field({ label, error, children }: { label: ReactNode; error?: string; children: ReactNode }) {
-  return (
-    <label className="text-muted-foreground flex min-w-0 flex-col gap-1 text-sm">
-      <span>{label}</span>
-      {children}
-      {error && <span className="text-destructive">{error}</span>}
-    </label>
-  );
-}
-
-/**
- * A capped number: a slider and a number field on the same text value, so an exact value can still be typed.
- * The slider only offers values the bounds allow (an exclusive bound moves in by one step).
- */
-function RangeField({
-  name,
-  value,
-  bounds,
-  onChange,
-  error,
-}: {
-  name: string;
-  value: string;
-  bounds: Bounds;
-  onChange: (v: string) => void;
-  error?: string;
-}) {
-  const id = useId();
-  const { min, max, integer, exclusiveMin, exclusiveMax } = bounds;
-  const step = integer ? 1 : (max - min) / 100;
-  const lo = exclusiveMin ? min + step : min;
-  const hi = exclusiveMax ? max - step : max;
-  const n = value.trim() === '' ? NaN : Number(value);
-  const thumb = Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo;
-  return (
-    <div className="flex min-w-0 flex-col gap-1 text-sm">
-      <label htmlFor={id} className="text-muted-foreground font-mono">
-        {name}
-      </label>
-      <div className="flex items-center gap-3">
-        <input
-          type="range"
-          aria-label={name}
-          className="accent-primary h-11 min-w-0 flex-1 cursor-pointer md:h-9"
-          min={lo}
-          max={hi}
-          step={step}
-          value={thumb}
-          onChange={(e) => onChange(String(Number(Number(e.target.value).toPrecision(3))))}
-        />
-        <input
-          id={id}
-          className={`${numberInput} tabular-nums`}
-          inputMode={integer ? 'numeric' : 'decimal'}
-          value={value}
-          aria-invalid={!!error}
-          onChange={(e) => onChange(e.target.value)}
-        />
-      </div>
-      {error && <span className="text-destructive">{error}</span>}
-    </div>
-  );
-}
-
-/**
- * Two handles on one track for a pair of bounds: the lower value is always below the upper one (the handles
- * cannot cross or meet), and each value also has a field at its end of the track for an exact value.
- */
-function DualRangeField({
-  minName,
-  maxName,
-  minValue,
-  maxValue,
-  bounds,
-  onMin,
-  onMax,
-  error,
-}: {
-  minName: string;
-  maxName: string;
-  minValue: string;
-  maxValue: string;
-  bounds: Bounds;
-  onMin: (v: string) => void;
-  onMax: (v: string) => void;
-  error?: string;
-}) {
-  const minId = useId();
-  const maxId = useId();
-  const { min: lo, max: hi } = bounds;
-  const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
-  const num = (text: string, fallback: number) =>
-    text.trim() === '' || !Number.isFinite(Number(text)) ? fallback : Number(text);
-  const a = clamp(num(minValue, lo), lo, hi - 1);
-  const b = clamp(num(maxValue, hi), a + 1, hi);
-  const pct = (v: number) => ((v - lo) / (hi - lo)) * 100;
-  return (
-    <div className="col-span-full flex min-w-0 flex-col gap-1 text-sm">
-      <div className="text-muted-foreground flex justify-between font-mono">
-        <label htmlFor={minId}>{minName}</label>
-        <label htmlFor={maxId}>{maxName}</label>
-      </div>
-      <div className="flex items-center gap-3">
-        <input
-          id={minId}
-          className={`${numberInput} tabular-nums`}
-          inputMode="numeric"
-          value={minValue}
-          aria-invalid={!!error}
-          onChange={(e) => onMin(e.target.value)}
-        />
-        <div className="dual-range relative h-11 min-w-0 flex-1 md:h-9">
-          <div
-            aria-hidden="true"
-            className="bg-muted absolute inset-x-[9px] top-1/2 h-1.5 -translate-y-1/2 rounded-full"
-          >
-            <div
-              className="bg-primary absolute h-full rounded-full"
-              style={{ left: `${pct(a)}%`, width: `${pct(b) - pct(a)}%` }}
-            />
-          </div>
-          <input
-            type="range"
-            aria-label={minName}
-            min={lo}
-            max={hi}
-            step={1}
-            value={a}
-            onChange={(e) => onMin(String(Math.min(Number(e.target.value), b - 1)))}
-          />
-          <input
-            type="range"
-            aria-label={maxName}
-            min={lo}
-            max={hi}
-            step={1}
-            value={b}
-            onChange={(e) => onMax(String(Math.max(Number(e.target.value), a + 1)))}
-          />
-        </div>
-        <input
-          id={maxId}
-          className={`${numberInput} tabular-nums`}
-          inputMode="numeric"
-          value={maxValue}
-          aria-invalid={!!error}
-          onChange={(e) => onMax(e.target.value)}
-        />
-      </div>
-      {error && <span className="text-destructive">{error}</span>}
-    </div>
-  );
-}
-
 export function W80Form({
   catalog,
   onSubmit,
@@ -381,6 +213,7 @@ export function W80Form({
   submitError: string | null;
 }) {
   const { t } = useT();
+  const { runs } = useRuns();
   const [form, setForm] = useState(() => initialForm(catalog));
   const [errors, setErrors] = useState<FormError[]>([]);
   const algos = catalogAlgorithms(catalog);
@@ -394,173 +227,130 @@ export function W80Form({
     setErrors(found);
     if (request) onSubmit(request);
   };
+  const byId = (id: string) => algos.find((a) => a.id === id)!;
+  const asTyped = (def: number | boolean) => (typeof def === 'boolean' ? def : String(def));
+  const valueOf = (a: AlgorithmEntry, k: string, def: number | boolean) =>
+    form.config[a.id]?.[k] ?? asTyped(def);
+  const setConfig = (id: string, k: string, v: string | boolean) =>
+    setForm((f) => ({ ...f, config: { ...f.config, [id]: { ...f.config[id], [k]: v } } }));
+  const selected = algos.filter((a) => a.reference || form.algorithms.includes(a.id));
+
+  const editor = (id: string) => {
+    const a = byId(id);
+    const props = configSchema(catalog, id)?.properties ?? {};
+    return (
+      <div className="grid grid-cols-1 gap-x-6 gap-y-3 md:grid-cols-2">
+        {editableConfig(a).map(([k, def]) =>
+          typeof def === 'boolean' ? (
+            <SettingToggle
+              key={k}
+              name={k}
+              value={valueOf(a, k, def) === true}
+              onChange={(v) => setConfig(id, k, v)}
+            />
+          ) : (
+            <SettingRow
+              key={k}
+              name={k}
+              value={String(valueOf(a, k, def))}
+              defaultValue={String(def)}
+              bounds={settingBounds(k, def, props[k] ?? {})}
+              error={errorAt(`algorithm_config.${id}.${k}`)}
+              onChange={(v) => setConfig(id, k, v)}
+              onReset={() => setConfig(id, k, String(def))}
+            />
+          ),
+        )}
+      </div>
+    );
+  };
 
   return (
     <WidgetCard id="W-11" kind="plain" title={t('w11.title')} subtitle={t('w11.subtitle')}>
       <form
         noValidate
-        className="space-y-5"
+        className="space-y-8"
         onSubmit={(e) => {
           e.preventDefault();
           submit();
         }}
       >
         <fieldset className="min-w-0 space-y-3">
-          <legend className="text-foreground text-sm font-semibold">{t('w11.instances')}</legend>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-x-6 gap-y-4">
-            {INSTANCE_FIELDS.map((k) =>
-              k === 'min_items' ? (
-                <DualRangeField
-                  key={k}
-                  minName="min_items"
-                  maxName="max_items"
-                  minValue={form.instances.min_items}
-                  maxValue={form.instances.max_items}
-                  bounds={ITEMS}
-                  error={errorAt('instances.min_items') ?? errorAt('instances.max_items')}
-                  onMin={(v) => setForm({ ...form, instances: { ...form.instances, min_items: v } })}
-                  onMax={(v) => setForm({ ...form, instances: { ...form.instances, max_items: v } })}
-                />
-              ) : k === 'max_items' ? null : (
-                <RangeField
-                  key={k}
-                  name={k}
-                  value={form.instances[k]}
-                  bounds={INSTANCE_BOUNDS[k]}
-                  error={errorAt(`instances.${k}`)}
-                  onChange={(v) => setForm({ ...form, instances: { ...form.instances, [k]: v } })}
-                />
-              ),
-            )}
-          </div>
+          <legend className="text-foreground mb-3 text-sm font-semibold">{t('w11.instances')}</legend>
+          <InstanceConfig
+            mode="edit"
+            values={form.instances}
+            errors={{
+              count: errorAt('instances.count'),
+              min_items: errorAt('instances.min_items'),
+              max_items: errorAt('instances.max_items'),
+              max_coefficient: errorAt('instances.max_coefficient'),
+              capacity_ratio: errorAt('instances.capacity_ratio'),
+            }}
+            onChange={(k, v) => setForm((f) => ({ ...f, instances: { ...f.instances, [k]: v } }))}
+          />
         </fieldset>
 
-        <fieldset className="min-w-0 space-y-2">
-          <legend className="text-foreground text-sm font-semibold">{t('w11.environments')}</legend>
-          <div className="flex flex-wrap gap-4">
-            {ENVIRONMENTS.map((env) => (
-              <label key={env} className="text-foreground inline-flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  className="accent-primary size-4"
-                  disabled={!catalog[env]}
-                  checked={form.environments.includes(env)}
-                  onChange={(e) =>
-                    setForm({ ...form, environments: toggle(form.environments, env, e.target.checked) })
-                  }
-                />
-                {ENV_LABEL[env]}
-              </label>
-            ))}
-          </div>
-          {errorAt('environments') && <p className="text-destructive text-sm">{errorAt('environments')}</p>}
+        <fieldset className="min-w-0 space-y-3">
+          <legend className="text-foreground mb-3 text-sm font-semibold">{t('w11.environments')}</legend>
+          <EnvironmentsConfig
+            mode="select"
+            envs={ENVIRONMENTS.map((env) => ({
+              env,
+              environment: catalog[env]?.environment,
+              created: runs[env]?.run.created,
+            }))}
+            selected={form.environments}
+            error={errorAt('environments')}
+            onToggle={(env, on) => setForm((f) => ({ ...f, environments: toggle(f.environments, env, on) }))}
+          />
         </fieldset>
 
-        <fieldset className="min-w-0 space-y-2">
-          <legend className="text-foreground text-sm font-semibold">{t('w11.algorithms')}</legend>
-          <p className="text-muted-foreground text-sm">{t('w11.algorithmsHint')}</p>
-          {errorAt('algorithms') && <p className="text-destructive text-sm">{errorAt('algorithms')}</p>}
-          <ul className="space-y-2">
-            {algos.map((a) => {
-              const on = a.reference || form.algorithms.includes(a.id);
-              return (
-                <li key={a.id} className="border-border rounded-md border px-3 py-2">
-                  <label className="text-foreground flex items-center gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      className="accent-primary size-4"
-                      checked={on}
-                      disabled={a.reference}
-                      aria-label={a.label}
-                      onChange={(e) =>
-                        setForm({ ...form, algorithms: toggle(form.algorithms, a.id, e.target.checked) })
-                      }
-                    />
-                    <AlgoChip id={a.id} />
-                    <span className="min-w-0 truncate">{a.label}</span>
-                    {a.reference && <span className="text-muted-foreground">({t('w11.reference')})</span>}
-                  </label>
-                  {on && editableConfig(a).length > 0 && (
-                    <details className="mt-2">
-                      <summary className="text-muted-foreground cursor-pointer text-sm">
-                        {t('w11.settings')}
-                      </summary>
-                      <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-3">
-                        {editableConfig(a).map(([k, def]) => {
-                          const path = `algorithm_config.${a.id}.${k}`;
-                          const value =
-                            form.config[a.id]?.[k] ?? (typeof def === 'boolean' ? def : String(def));
-                          const set = (v: string | boolean) =>
-                            setForm({
-                              ...form,
-                              config: { ...form.config, [a.id]: { ...form.config[a.id], [k]: v } },
-                            });
-                          if (typeof def === 'boolean')
-                            return (
-                              <label
-                                key={k}
-                                className="text-foreground inline-flex items-center gap-2 text-sm"
-                              >
-                                <input
-                                  type="checkbox"
-                                  className="accent-primary size-4"
-                                  checked={value === true}
-                                  onChange={(e) => set(e.target.checked)}
-                                />
-                                <span className="font-mono">{k}</span>
-                              </label>
-                            );
-                          const bounds = settingBounds(
-                            k,
-                            def,
-                            configSchema(catalog, a.id)?.properties?.[k] ?? {},
-                          );
-                          return Number.isFinite(bounds.min) && Number.isFinite(bounds.max) ? (
-                            <RangeField
-                              key={k}
-                              name={k}
-                              value={String(value)}
-                              bounds={bounds}
-                              error={errorAt(path)}
-                              onChange={set}
-                            />
-                          ) : (
-                            <Field
-                              key={k}
-                              label={<span className="font-mono">{k}</span>}
-                              error={errorAt(path)}
-                            >
-                              <input
-                                className={input}
-                                inputMode="decimal"
-                                value={String(value)}
-                                aria-invalid={!!errorAt(path)}
-                                onChange={(e) => set(e.target.value)}
-                              />
-                            </Field>
-                          );
-                        })}
-                      </div>
-                    </details>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+        <fieldset className="min-w-0 space-y-3">
+          <legend className="text-foreground mb-3 text-sm font-semibold">{t('w11.algorithms')}</legend>
+          <AlgorithmsConfig
+            mode="select"
+            items={algos.map((a) => ({
+              id: a.id,
+              label: a.label,
+              reference: a.reference,
+              settings: editableConfig(a).map(([k, def]) => [k, valueOf(a, k, def)] as [string, unknown]),
+            }))}
+            selected={form.algorithms}
+            onToggle={(id, on) => setForm((f) => ({ ...f, algorithms: toggle(f.algorithms, id, on) }))}
+            onSelectAll={() => setForm((f) => ({ ...f, algorithms: algos.map((a) => a.id) }))}
+            onClear={() => setForm((f) => ({ ...f, algorithms: [] }))}
+            editor={editor}
+            changed={(id) =>
+              editableConfig(byId(id)).filter(([k, def]) => valueOf(byId(id), k, def) !== asTyped(def)).length
+            }
+            errors={(id) => errors.filter((e) => e.path.startsWith(`algorithm_config.${id}.`)).length}
+            hint={t('w11.algorithmsHint')}
+            error={errorAt('algorithms')}
+          />
         </fieldset>
 
         {errors.length > 0 && <Notice tone="critical">{t('w11.err.summary', { n: errors.length })}</Notice>}
         {submitError && <Notice tone="critical">{submitError}</Notice>}
-        <button type="submit" className={primary} disabled={busy}>
-          {busy ? (
-            t('common.loading')
-          ) : (
-            <>
-              <Icon name="run" />
-              {t('w11.submit')}
-            </>
-          )}
-        </button>
+        <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
+          <span className="text-muted-foreground text-sm tabular-nums">
+            {t('w11.summary', {
+              n: selected.length,
+              envs: form.environments.map((env) => ENV_LABEL[env]).join(', ') || '–',
+              count: form.instances.count,
+            })}
+          </span>
+          <button type="submit" className={primary} disabled={busy}>
+            {busy ? (
+              t('common.loading')
+            ) : (
+              <>
+                <Icon name="run" />
+                {t('w11.submit')}
+              </>
+            )}
+          </button>
+        </div>
       </form>
     </WidgetCard>
   );

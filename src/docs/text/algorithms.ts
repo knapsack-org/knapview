@@ -483,11 +483,11 @@ export const ALGORITHMS: DocTexts = {
         {
           name: 'Content',
           value:
-            '`parameters` without the seed and the instance settings: the algorithm list, one block per algorithm (every block has `repeats`) and `timing`. Algorithm blocks are titled with the algorithm chip; nested groups are collapsed.',
+            '`parameters`: one card per algorithm of the run, every setting as `key value` (every card has `repeats`; nested groups are dotted, `tabu.mode`). Display mode: Minimal (the chips only) or Advanced (the cards, the default; an algorithm with four settings or more takes two columns).',
         },
       ],
       representation: [
-        'A definition table is the plain form for settings: there is nothing to compare, only values to look up.',
+        'The same cards as the Algorithms part of W-11, without the checkboxes: a setting is read where it was set.',
         'Algorithm blocks carry their chip so a setting is tied to its algorithm by colour, as everywhere else.',
       ],
     },
@@ -497,11 +497,11 @@ export const ALGORITHMS: DocTexts = {
         {
           name: 'Contenu',
           value:
-            '`parameters` sans la graine et les réglages des instances : la liste des algorithmes, un bloc par algorithme (chaque bloc a `repeats`) et `timing`. Les blocs d’algorithme ont pour titre la puce de l’algorithme ; les groupes imbriqués sont repliés.',
+            '`parameters` : une carte par algorithme du run, chaque réglage en `clé valeur` (chaque carte a `repeats` ; les groupes imbriqués sont pointés, `tabu.mode`). Affichage : minimal (les puces seules) ou avancé (les cartes, par défaut ; un algorithme à quatre réglages ou plus prend deux colonnes).',
         },
       ],
       representation: [
-        'Un tableau de définitions est la forme simple pour des réglages : rien à comparer, seulement des valeurs à consulter.',
+        'Les mêmes cartes que la partie Algorithmes de W-11, sans les cases : un réglage se lit là où il a été choisi.',
         'Les blocs d’algorithme portent leur puce : un réglage est rattaché à son algorithme par la couleur, comme partout ailleurs.',
       ],
     },

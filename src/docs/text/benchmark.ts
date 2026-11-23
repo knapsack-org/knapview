@@ -81,11 +81,11 @@ export const BENCHMARK: DocTexts = {
         {
           name: 'Content',
           value:
-            '`instance_config`: `seed`, `count`, `min_items`, `max_items`, `max_coefficient` and `capacity_ratio`.',
+            '`instance_config` in one strip: `count`, `min_items` to `max_items`, `max_coefficient` and `capacity_ratio`, each with its bound; the `seed` under it.',
         },
       ],
       representation: [
-        'A definition table is enough: six values to look up, nothing to compare.',
+        'One strip of four values reads at a glance; it is the Instances part of W-11 shown read-only, so a setting sits where it was set.',
         'Kept apart from the algorithm settings (W-41) because it describes the data, not the methods; the instance charts of W-60 to W-61 and the Instances pages read against it.',
       ],
     },
@@ -95,11 +95,11 @@ export const BENCHMARK: DocTexts = {
         {
           name: 'Contenu',
           value:
-            '`instance_config` : `seed`, `count`, `min_items`, `max_items`, `max_coefficient` et `capacity_ratio`.',
+            '`instance_config` sur une bande : `count`, `min_items` à `max_items`, `max_coefficient` et `capacity_ratio`, chacun avec sa borne ; la `seed` dessous.',
         },
       ],
       representation: [
-        'Un tableau de définitions suffit : six valeurs à consulter, rien à comparer.',
+        'Une bande de quatre valeurs se lit d’un coup d’œil ; c’est la partie Instances de W-11 en lecture seule : un réglage est là où il a été choisi.',
         'Séparé des réglages des algorithmes (W-41) car il décrit les données, pas les méthodes ; les graphiques d’instances de W-60 à W-61 et les pages Instances se lisent avec lui.',
       ],
     },

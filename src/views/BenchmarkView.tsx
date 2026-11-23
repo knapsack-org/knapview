@@ -1,7 +1,8 @@
 'use client';
 
 import { Histogram } from '@/charts/Histogram';
-import { AlgoChip, Bar, DefTable, EmptyState, Grid, Notice, PageTitle } from '@/components/bits';
+import { AlgoChip, Bar, EmptyState, Grid, Notice, PageTitle } from '@/components/bits';
+import { InstanceConfig } from '@/components/config';
 import { DataTable, type Column } from '@/components/DataTable';
 import { Icon } from '@/components/Icon';
 import { WidgetCard } from '@/components/WidgetCard';
@@ -127,7 +128,11 @@ export function W22InstancesConfig({ run }: P) {
   const { t } = useLabels();
   return (
     <WidgetCard id="W-21" kind="plain" title={t('w21.title')}>
-      <DefTable value={{ ...run.instance_config }} />
+      <InstanceConfig
+        mode="read_only"
+        values={run.instance_config}
+        footnote={t('cfg.seed', { seed: run.instance_config.seed })}
+      />
     </WidgetCard>
   );
 }

@@ -139,7 +139,13 @@ describe('W-11 run form', () => {
       <W80Form catalog={catalog} onSubmit={() => undefined} busy={false} submitError={null} />,
     );
     const labels = [...html.matchAll(/<input type="checkbox"[^>]*aria-label="([^"]+)"/g)].map((m) => m[1]);
-    expect(labels).toEqual(['Dynamic Programming 0-1', 'Branch and Bound', 'QUBO with Simulated Annealing']);
+    expect(labels).toEqual([
+      'MATLAB',
+      'Python',
+      'Dynamic Programming 0-1',
+      'Branch and Bound',
+      'QUBO with Simulated Annealing',
+    ]);
     expect(html).toMatch(
       /<input type="checkbox"[^>]*disabled=""[^>]*aria-label="Dynamic Programming 0-1" checked=""/,
     );
@@ -154,8 +160,13 @@ describe('W-11 run form', () => {
     expect(html).toMatch(/type="range" aria-label="count"[^>]*min="1" max="100" step="1" value="100"/);
     expect(html).toMatch(/aria-label="max_coefficient"[^>]*min="1" max="1000"/);
     expect(html).toMatch(/aria-label="capacity_ratio"[^>]*min="0.01" max="0.99"/); // exclusive 0 and 1
-    expect(html.indexOf('>count<')).toBeLessThan(html.indexOf('>MATLAB<')); // instances, then environments
-    expect(html.indexOf('>MATLAB<')).toBeLessThan(html.indexOf('Dynamic Programming 0-1'));
+    const at = (text: string) => {
+      const i = html.indexOf(text);
+      expect(i, text).toBeGreaterThan(-1);
+      return i;
+    };
+    expect(at('aria-label="count"')).toBeLessThan(at('>MATLAB<')); // instances, then environments
+    expect(at('>MATLAB<')).toBeLessThan(at('Dynamic Programming 0-1'));
   });
 
   it('min_items and max_items share one slider with two handles; min must stay below max', () => {
@@ -211,6 +222,20 @@ describe('W-11 run form', () => {
       'algorithm_config.qubo.steps_factor': 'w11.err.range',
       'algorithm_config.qubo.penalty_scale': 'w11.err.gt', // exclusiveMinimum 0, no maximum
     });
+  });
+
+  it('environments are tiles with their interpreter; algorithms open in the Advanced view; the button comes last', () => {
+    const html = render(
+      <W80Form catalog={serverCatalog} onSubmit={() => undefined} busy={false} submitError={null} />,
+    );
+    expect(html).toContain('aria-label="GNU Octave logo"');
+    expect(html).toMatch(/>numpy<\/span>2\.5\.5</);
+    expect(html).toMatch(/aria-pressed="true"[^>]*>Advanced</);
+    expect(html).toMatch(/(\d+) of \1 selected/); // every catalog algorithm is chosen at first
+    expect(html).not.toContain('>seed<');
+    expect(html.indexOf('algorithms on MATLAB, Python, 100 instances')).toBeLessThan(
+      html.indexOf('Start the run'),
+    );
   });
 
   it('needs one algorithm besides the reference', () => {

@@ -4,9 +4,11 @@ import { BarChart } from '@/charts/BarChart';
 import { BoxPlot } from '@/charts/BoxPlot';
 import { LineChart } from '@/charts/LineChart';
 import { ScatterChart } from '@/charts/ScatterChart';
-import { AlgoChip, DefTable, EmptyState, Grid, PageTitle } from '@/components/bits';
+import { AlgoChip, EmptyState, Grid, PageTitle } from '@/components/bits';
+import { AlgorithmsConfig } from '@/components/config';
 import { DataTable, tableData, type Column } from '@/components/DataTable';
 import { WidgetCard } from '@/components/WidgetCard';
+import { flatten } from '@/data/normalize';
 import type { Run } from '@/data/schema';
 import { STATUS, algoColor, algoShape } from '@/domain/colors';
 import { algoLabel, familyStats, outcome, rows, sizeBins, timeBySize, wallTime } from '@/domain/selectors';
@@ -432,21 +434,25 @@ export function W38Operations({ run }: P) {
 }
 
 /** Keys of the per-algorithm settings blocks of `parameters`: every algorithm block has `repeats`. */
-const algorithmBlocks = (parameters: Record<string, unknown>): string[] =>
-  Object.keys(parameters).filter((k) => {
-    const v = parameters[k];
-    return v !== null && typeof v === 'object' && !Array.isArray(v) && 'repeats' in v;
-  });
-
-/** W-41 — one settings block per algorithm (the seed and the instance settings are in W-21). */
+/** W-41 — the settings each algorithm ran with (the seed and the instance settings are in W-21). */
 export function W23AlgorithmsConfig({ run }: P) {
   const { t } = useLabels();
-  const { seed, instances, ...rest } = run.parameters;
-  void seed;
-  void instances;
+  const block = (id: string) => {
+    const v = run.parameters[id];
+    return v !== null && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
+  };
+  const items = run.algorithms.map((id) => {
+    const info = run.algorithm_info.find((a) => a.id === id);
+    return {
+      id,
+      label: info?.label ?? algoLabel(run, id),
+      reference: info?.reference ?? id === run.reference_algorithm,
+      settings: Object.entries(flatten(block(id))),
+    };
+  });
   return (
     <WidgetCard id="W-41" kind="plain" title={t('w41.title')}>
-      <DefTable value={rest} chipKeys={algorithmBlocks(rest)} />
+      <AlgorithmsConfig mode="read_only" items={items} />
     </WidgetCard>
   );
 }

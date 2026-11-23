@@ -193,13 +193,17 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Instances',
           value:
-            'The generator settings (the server draws the `seed` of each run), each one a slider with a field beside it for an exact value: `count` (1 to 100), `min_items` < `max_items` on one slider with two handles that cannot cross (1 to 200), `max_coefficient` (1 to 1000), `capacity_ratio` (strictly between 0 and 1). Defaults: 100 instances of 10 to 48 items.',
+            'The generator settings in one strip (the server draws the `seed` of each run); each value is typed in place, with a slider under it: `count` (1 to 100), `min_items` < `max_items` on one track with two handles that cannot cross (1 to 200), `max_coefficient` (1 to 1000), `capacity_ratio` (strictly between 0 and 1). Defaults: 100 instances of 10 to 48 items.',
         },
-        { name: 'Environments', value: 'MATLAB (GNU Octave) and/or Python; at least one.' },
+        {
+          name: 'Environments',
+          value:
+            'One tile per environment of the catalog, checked to run it (at least one): the interpreter block (logo, version, libraries such as `numpy` and `scipy`), then the ILP solver, the computer and the date of the active dataset of that environment. The worker image sets these attributes; only the choice is yours.',
+        },
         {
           name: 'Algorithms',
           value:
-            'Every algorithm of `GET /algorithms`, as chips; the reference `dp` is always run. Each one opens its top-level numeric and boolean settings; a setting with both bounds (`repeats`: 1 to 5) is a slider.',
+            'Every algorithm of `GET /algorithms`; the reference `dp` is always run. Minimal view: a checkbox and the chip. Advanced view (the default): one card per algorithm with its top-level numeric and boolean settings as `key value`; Edit opens them in the card, a setting with both bounds (`repeats`: 1 to 5) gets a slider, and a changed setting offers its default back.',
         },
         {
           name: 'Request',
@@ -209,6 +213,7 @@ export const SIMULATION: DocTexts = {
       ],
       representation: [
         'The fields come from the catalog, so a new algorithm or setting appears without a Knapview change.',
+        'The same three components show the settings of a run read-only in W-21, W-41 and W-95, so a value sits in the same place before and after the run.',
         'Each error is shown under its field before anything is sent, with the bound that was broken; server errors (queue full, runs disabled) are shown above the button.',
       ],
     },
@@ -218,13 +223,17 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Instances',
           value:
-            'Les réglages du générateur (le serveur tire la `seed` de chaque run), chacun borné par un curseur avec un champ à côté pour une valeur exacte : `count` (1 à 100), `min_items` < `max_items` sur un seul curseur à deux poignées qui ne peuvent pas se croiser (1 à 200), `max_coefficient` (1 à 1000), `capacity_ratio` (strictement entre 0 et 1). Par défaut : 100 instances de 10 à 48 objets.',
+            'Les réglages du générateur sur une seule bande (le serveur tire la `seed` de chaque run) ; chaque valeur se saisit sur place, avec un curseur dessous : `count` (1 à 100), `min_items` < `max_items` sur une piste à deux poignées qui ne peuvent pas se croiser (1 à 200), `max_coefficient` (1 à 1000), `capacity_ratio` (strictement entre 0 et 1). Par défaut : 100 instances de 10 à 48 objets.',
         },
-        { name: 'Environnements', value: 'MATLAB (GNU Octave) et/ou Python ; au moins un.' },
+        {
+          name: 'Environnements',
+          value:
+            'Une tuile par environnement du catalogue, cochée pour l’exécuter (au moins un) : le bloc interpréteur (logo, version, bibliothèques comme `numpy` et `scipy`), puis le solveur ILP, la machine et la date du jeu de données actif de cet environnement. L’image du worker fixe ces attributs ; seul le choix vous revient.',
+        },
         {
           name: 'Algorithmes',
           value:
-            'Chaque algorithme de `GET /algorithms`, en puces ; la référence `dp` est toujours exécutée. Chacun ouvre ses réglages numériques et booléens de premier niveau ; un réglage aux deux bornes connues (`repeats` : 1 à 5) est un curseur.',
+            'Chaque algorithme de `GET /algorithms` ; la référence `dp` est toujours exécutée. Affichage minimal : une case et la puce. Affichage avancé (par défaut) : une carte par algorithme avec ses réglages numériques et booléens de premier niveau en `clé valeur` ; Modifier les ouvre dans la carte, un réglage aux deux bornes connues (`repeats` : 1 à 5) a un curseur, et un réglage modifié propose sa valeur par défaut.',
         },
         {
           name: 'Requête',
@@ -234,6 +243,7 @@ export const SIMULATION: DocTexts = {
       ],
       representation: [
         'Les champs viennent du catalogue : un nouvel algorithme ou réglage apparaît sans modifier Knapview.',
+        'Les mêmes trois composants montrent les réglages d’un run en lecture seule dans W-21, W-41 et W-95 : une valeur est au même endroit avant et après le run.',
         'Chaque erreur s’affiche sous son champ avant tout envoi, avec la borne dépassée ; les erreurs du serveur (file pleine, runs désactivés) s’affichent au-dessus du bouton.',
       ],
     },
