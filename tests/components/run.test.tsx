@@ -4,14 +4,30 @@ import type { User } from 'oidc-client-ts';
 import { createElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { RUN_STATUSES, type AlgorithmCatalog, type PublicRun, type RunStatus } from '@/api/types';
+import { ApiError } from '@/api/client';
+import {
+  PROBLEM_TYPES,
+  RUN_STATUSES,
+  type AlgorithmCatalog,
+  type PublicRun,
+  type RunStatus,
+} from '@/api/types';
 import { AuthContext, AuthProvider, type AuthValue } from '@/auth/AuthProvider';
 import type { LoadedRun } from '@/data/load';
 import { DataTable } from '@/components/DataTable';
 import { Shell } from '@/components/Shell';
 import { LanguageProvider } from '@/i18n/useT';
 import { datasetOf, RunsProvider, slotAfterOpen } from '@/state/RunsProvider';
-import { buildRequest, initialForm, W80Form, W81Progress } from '@/views/RunView';
+import {
+  buildRequest,
+  formLocked,
+  initialForm,
+  isRunInProgress,
+  W80Form,
+  W81Progress,
+  W82Result,
+} from '@/views/RunView';
+import { loadFixture } from '../helpers';
 import { ActiveView } from '@/views/BenchmarkView';
 import { activeRunId, CreateView, SelectView, showsProgress, SourceCell } from '@/views/SimulationView';
 
@@ -172,6 +188,50 @@ describe('W-11 with the server catalog', () => {
     expect(buildRequest(form, serverCatalog).errors).toEqual([
       { path: 'algorithm_config.ilp.repeats', key: 'w11.err.range', params: { min: 1, max: 5 } },
     ]);
+  });
+});
+
+describe('W-11 one run at a time', () => {
+  const run = (status: RunStatus) => ({ status }) as PublicRun;
+  const base = { busy: false, runId: null, run: null, runError: null, checked: true };
+
+  it('locks while submitting, until the active-run check answers, and while the watched run has not ended', () => {
+    expect(formLocked(base)).toBe(false);
+    expect(formLocked({ ...base, busy: true })).toBe(true);
+    expect(formLocked({ ...base, checked: false })).toBe(true);
+    expect(formLocked({ ...base, runId: 'r', run: null })).toBe(true); // first GET pending
+    expect(formLocked({ ...base, runId: 'r', run: null, runError: 'Not found' })).toBe(false);
+    for (const s of RUN_STATUSES)
+      expect(formLocked({ ...base, runId: 'r', run: run(s) })).toBe(
+        !['succeeded', 'failed', 'cancelled'].includes(s),
+      );
+  });
+
+  it('tells the run-in-progress 409 from other errors', () => {
+    const problem = (type: string) => ({ type, title: 'Conflict', status: 409 });
+    expect(isRunInProgress(new ApiError(409, problem(PROBLEM_TYPES.runInProgress)))).toBe(true);
+    expect(isRunInProgress(new ApiError(409, problem(PROBLEM_TYPES.queueFull)))).toBe(false);
+    expect(isRunInProgress(new Error('x'))).toBe(false);
+  });
+
+  it('disable-edit: one disabled fieldset around every control, values kept, and a notice', () => {
+    const form = (locked: boolean) =>
+      render(
+        <W80Form
+          catalog={catalog}
+          onSubmit={() => undefined}
+          busy={false}
+          submitError={null}
+          locked={locked}
+        />,
+      );
+    const locked = form(true);
+    expect(locked).toContain('A run is in progress: the form unlocks when it ends.');
+    expect(locked).toMatch(/<fieldset disabled="" class="min-w-0 space-y-8">.*<button type="submit"/s);
+    expect(locked).toContain('value="100"'); // count stays visible
+    const open = form(false);
+    expect(open).not.toContain('<fieldset disabled');
+    expect(open).not.toContain('A run is in progress');
   });
 });
 
@@ -473,6 +533,23 @@ describe('W-12 progress', () => {
       />,
     );
     expect(html).toContain('conflict');
+  });
+
+  it('W-13 Make active, then Active (disabled) while the run is the active dataset', () => {
+    const done = { ...run('succeeded'), outputs: { files: { python: 'python.json.gz' } } } as PublicRun;
+    const result = (fileName: string) =>
+      renderToStaticMarkup(
+        <LanguageProvider initial="en">
+          <RunsProvider initial={[{ ...loadFixture('python'), fileName }]}>
+            <W82Result run={done} />
+          </RunsProvider>
+        </LanguageProvider>,
+      );
+    const other = result('run-python.json');
+    expect(other).toMatch(/<button type="button" class="[^"]*">Make active<\/button>/);
+    expect(other).not.toContain('Open in Knapview');
+    const active = result(`run-${done.runId}-python.json`);
+    expect(active).toMatch(/<button type="button" class="[^"]*" disabled="">Active<\/button>/);
   });
 
   it('shows the error of a failed run and no ETA once finished', () => {

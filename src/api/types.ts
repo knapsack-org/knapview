@@ -172,7 +172,14 @@ export const PROBLEM_TYPES = {
   queueFull: 'urn:knapsack:problem:queue-full',
   runsDisabled: 'urn:knapsack:problem:runs-disabled',
   notCancellable: 'urn:knapsack:problem:not-cancellable',
+  /** The user already has a simulation queued or running (one at a time). */
+  runInProgress: 'urn:knapsack:problem:run-in-progress',
 } as const;
+
+/** `GET /api/v1/runs/active`: the caller's queued or running simulation, or null. */
+export interface ActiveRunResponse {
+  runId: string | null;
+}
 
 /** SSE events of `GET /api/v1/runs/{id}/events`: `run` = full PublicRun on each version change, `end` on a terminal status. */
 export const SSE_EVENTS = { run: 'run', end: 'end' } as const;

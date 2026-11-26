@@ -64,7 +64,7 @@ export const en = {
   'page.create.title': 'Create a dataset',
   'page.create.intro': 'What do you want to run?',
   'page.create.hint':
-    'W-11 starts a new run on the server, W-12 follows it live and W-13 opens or downloads its result.',
+    'W-11 starts a new run on the server, W-12 follows it live and W-13 makes its result the active dataset or downloads it. One run at a time per user.',
   'page.create.noServer':
     'Runs are started on the knapsack server, which this site is not connected to. Load a result file on the Select page instead.',
   'page.select.title': 'Select a dataset',
@@ -511,6 +511,7 @@ export const en = {
   'w11.reference': 'reference, always run',
   'w11.settings': 'Settings',
   'w11.submit': 'Start the run',
+  'w11.locked': 'A run is in progress: the form unlocks when it ends.',
   'w11.err.integer': 'Enter a whole number.',
   'w11.err.number': 'Enter a number.',
   'w11.err.range': 'Between {min} and {max}.',
@@ -583,7 +584,8 @@ export const en = {
   'w12.processes': 'Processes',
   'w13.title': 'Result',
   'w13.subtitle': 'One run file per environment, with the instances included.',
-  'w13.open': 'Open in Knapview',
+  'w13.open': 'Make active',
+  'w13.isActive': 'Active',
   'w13.download': 'Download',
 } as const;
 

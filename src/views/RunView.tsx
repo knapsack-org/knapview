@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, makeApi, type Api } from '@/api/client';
 import { fetchRunFiles } from '@/api/results';
 import {
@@ -8,6 +8,7 @@ import {
   FAMILIES,
   LIMITS,
   PHASES,
+  PROBLEM_TYPES,
   isTerminalStatus,
   type AlgorithmCatalog,
   type AlgorithmEntry,
@@ -37,7 +38,7 @@ import { download } from '@/export/csv';
 import type { Key } from '@/i18n/en';
 import { useT, type Translate } from '@/i18n/useT';
 import { ROUTES, useNavigate, useQueryParam } from '@/lib/nav';
-import { slotAfterOpen, useRuns } from '@/state/RunsProvider';
+import { datasetOf, slotAfterOpen, useRuns } from '@/state/RunsProvider';
 
 export { ENV_LABEL };
 export type { Bounds };
@@ -235,11 +236,14 @@ export function W80Form({
   onSubmit,
   busy,
   submitError,
+  locked = false,
 }: {
   catalog: AlgorithmCatalog;
   onSubmit: (r: RunRequestInput) => void;
   busy: boolean;
   submitError: string | null;
+  /** disable-edit: the user has a simulation queued or running (one at a time). */
+  locked?: boolean;
 }) {
   const { t } = useT();
   const { runs } = useRuns();
@@ -298,105 +302,112 @@ export function W80Form({
     <WidgetCard id="W-11" kind="plain" title={t('w11.title')} subtitle={t('w11.subtitle')}>
       <form
         noValidate
-        className="space-y-8"
+        className="space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
-          submit();
+          if (!locked) submit();
         }}
       >
-        <fieldset className="min-w-0 space-y-3">
-          <legend className="text-foreground mb-3 text-sm font-semibold">{t('w11.instances')}</legend>
-          <InstanceConfig
-            mode="edit"
-            values={form.instances}
-            correlation={form.correlation}
-            onCorrelation={(c) =>
-              setForm((f) => ({
-                ...f,
-                correlation: {
-                  families: c.families,
-                  weak_noise_ratio: String(c.weak_noise_ratio),
-                  strong_offset_ratio: String(c.strong_offset_ratio),
-                },
-              }))
-            }
-            errors={{
-              count: errorAt('instances.count'),
-              min_items: errorAt('instances.min_items'),
-              max_items: errorAt('instances.max_items'),
-              max_coefficient: errorAt('instances.max_coefficient'),
-              capacity_ratio: errorAt('instances.capacity_ratio'),
-              families: errorAt('instances.correlation.families'),
-              weak_noise_ratio: errorAt('instances.correlation.weak_noise_ratio'),
-              strong_offset_ratio: errorAt('instances.correlation.strong_offset_ratio'),
-            }}
-            onChange={(k, v) => setForm((f) => ({ ...f, instances: { ...f.instances, [k]: v } }))}
-          />
-        </fieldset>
+        {locked && <Notice tone="info">{t('w11.locked')}</Notice>}
+        {/* A disabled fieldset disables every control inside it and keeps the values visible. */}
+        <fieldset disabled={locked} className="min-w-0 space-y-8">
+          <fieldset className="min-w-0 space-y-3">
+            <legend className="text-foreground mb-3 text-sm font-semibold">{t('w11.instances')}</legend>
+            <InstanceConfig
+              mode="edit"
+              values={form.instances}
+              correlation={form.correlation}
+              onCorrelation={(c) =>
+                setForm((f) => ({
+                  ...f,
+                  correlation: {
+                    families: c.families,
+                    weak_noise_ratio: String(c.weak_noise_ratio),
+                    strong_offset_ratio: String(c.strong_offset_ratio),
+                  },
+                }))
+              }
+              errors={{
+                count: errorAt('instances.count'),
+                min_items: errorAt('instances.min_items'),
+                max_items: errorAt('instances.max_items'),
+                max_coefficient: errorAt('instances.max_coefficient'),
+                capacity_ratio: errorAt('instances.capacity_ratio'),
+                families: errorAt('instances.correlation.families'),
+                weak_noise_ratio: errorAt('instances.correlation.weak_noise_ratio'),
+                strong_offset_ratio: errorAt('instances.correlation.strong_offset_ratio'),
+              }}
+              onChange={(k, v) => setForm((f) => ({ ...f, instances: { ...f.instances, [k]: v } }))}
+            />
+          </fieldset>
 
-        <fieldset className="min-w-0 space-y-3">
-          {/* The table's first cell names the group; the legend stays for screen readers. */}
-          <legend className="sr-only">{t('w11.environments')}</legend>
-          <EnvironmentsConfig
-            mode="select"
-            envs={ENVIRONMENTS.map((env) => ({
-              env,
-              environment: catalog[env]?.environment,
-              created: runs[env]?.run.created,
-              activeDate: true,
-            }))}
-            selected={form.environments}
-            error={errorAt('environments')}
-            hint={t('cfg.env.locked')}
-            onToggle={(env, on) => setForm((f) => ({ ...f, environments: toggle(f.environments, env, on) }))}
-          />
-        </fieldset>
+          <fieldset className="min-w-0 space-y-3">
+            {/* The table's first cell names the group; the legend stays for screen readers. */}
+            <legend className="sr-only">{t('w11.environments')}</legend>
+            <EnvironmentsConfig
+              mode="select"
+              envs={ENVIRONMENTS.map((env) => ({
+                env,
+                environment: catalog[env]?.environment,
+                created: runs[env]?.run.created,
+                activeDate: true,
+              }))}
+              selected={form.environments}
+              error={errorAt('environments')}
+              hint={t('cfg.env.locked')}
+              onToggle={(env, on) =>
+                setForm((f) => ({ ...f, environments: toggle(f.environments, env, on) }))
+              }
+            />
+          </fieldset>
 
-        <fieldset className="min-w-0 space-y-3">
-          <legend className="text-foreground mb-3 text-sm font-semibold">{t('w11.algorithms')}</legend>
-          <AlgorithmsConfig
-            mode="select"
-            items={algos.map((a) => ({
-              id: a.id,
-              label: a.label,
-              reference: a.reference,
-              settings: editableConfig(a).map(([k, def]) => [k, valueOf(a, k, def)] as [string, unknown]),
-            }))}
-            selected={form.algorithms}
-            onToggle={(id, on) => setForm((f) => ({ ...f, algorithms: toggle(f.algorithms, id, on) }))}
-            onSelectAll={() => setForm((f) => ({ ...f, algorithms: algos.map((a) => a.id) }))}
-            onClear={() => setForm((f) => ({ ...f, algorithms: [] }))}
-            editor={editor}
-            changed={(id) =>
-              editableConfig(byId(id)).filter(([k, def]) => valueOf(byId(id), k, def) !== asTyped(def)).length
-            }
-            errors={(id) => errors.filter((e) => e.path.startsWith(`algorithm_config.${id}.`)).length}
-            hint={t('w11.algorithmsHint')}
-            error={errorAt('algorithms')}
-          />
-        </fieldset>
+          <fieldset className="min-w-0 space-y-3">
+            <legend className="text-foreground mb-3 text-sm font-semibold">{t('w11.algorithms')}</legend>
+            <AlgorithmsConfig
+              mode="select"
+              items={algos.map((a) => ({
+                id: a.id,
+                label: a.label,
+                reference: a.reference,
+                settings: editableConfig(a).map(([k, def]) => [k, valueOf(a, k, def)] as [string, unknown]),
+              }))}
+              selected={form.algorithms}
+              onToggle={(id, on) => setForm((f) => ({ ...f, algorithms: toggle(f.algorithms, id, on) }))}
+              onSelectAll={() => setForm((f) => ({ ...f, algorithms: algos.map((a) => a.id) }))}
+              onClear={() => setForm((f) => ({ ...f, algorithms: [] }))}
+              editor={editor}
+              changed={(id) =>
+                editableConfig(byId(id)).filter(([k, def]) => valueOf(byId(id), k, def) !== asTyped(def))
+                  .length
+              }
+              errors={(id) => errors.filter((e) => e.path.startsWith(`algorithm_config.${id}.`)).length}
+              hint={t('w11.algorithmsHint')}
+              error={errorAt('algorithms')}
+            />
+          </fieldset>
 
-        {errors.length > 0 && <Notice tone="critical">{t('w11.err.summary', { n: errors.length })}</Notice>}
-        {submitError && <Notice tone="critical">{submitError}</Notice>}
-        <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
-          <span className="text-muted-foreground text-sm tabular-nums">
-            {t('w11.summary', {
-              n: selected.length,
-              envs: form.environments.map((env) => ENV_LABEL[env]).join(', ') || '–',
-              count: form.instances.count,
-            })}
-          </span>
-          <button type="submit" className={primary} disabled={busy}>
-            {busy ? (
-              t('common.loading')
-            ) : (
-              <>
-                <Icon name="run" />
-                {t('w11.submit')}
-              </>
-            )}
-          </button>
-        </div>
+          {errors.length > 0 && <Notice tone="critical">{t('w11.err.summary', { n: errors.length })}</Notice>}
+          {submitError && <Notice tone="critical">{submitError}</Notice>}
+          <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
+            <span className="text-muted-foreground text-sm tabular-nums">
+              {t('w11.summary', {
+                n: selected.length,
+                envs: form.environments.map((env) => ENV_LABEL[env]).join(', ') || '–',
+                count: form.instances.count,
+              })}
+            </span>
+            <button type="submit" className={primary} disabled={busy}>
+              {busy ? (
+                t('common.loading')
+              ) : (
+                <>
+                  <Icon name="run" />
+                  {t('w11.submit')}
+                </>
+              )}
+            </button>
+          </div>
+        </fieldset>
       </form>
     </WidgetCard>
   );
@@ -539,8 +550,11 @@ export function W81Progress({
 // ---------------------------------------------------------------------------------------------------------------
 // W-13 — result
 
-/** Open (load into the slots, go to Overview) or download the result files of a succeeded run; shared with W-10. */
-export function useRunResult() {
+/**
+ * Open (load into the slots, make the run the active dataset, go to Active) or download the result files of a
+ * succeeded run; shared with W-10. `stay`: open without leaving the page (W-13 Make active).
+ */
+export function useRunResult({ stay = false }: { stay?: boolean } = {}) {
   const api = useApi();
   const { loadText, activeSlot, setActive } = useRuns();
   const navigate = useNavigate();
@@ -567,7 +581,7 @@ export function useRunResult() {
           results.flatMap((r) => (r.ok ? [r.loaded.slot] : [])),
         );
         if (slot) setActive(slot);
-        navigate(`${ROUTES.active}/`);
+        if (!stay) navigate(`${ROUTES.active}/`);
       }
     } catch (e) {
       setError(apiMessage(e));
@@ -583,9 +597,12 @@ export function useRunResult() {
   };
 }
 
-function W82Result({ run }: { run: PublicRun }) {
+export function W82Result({ run }: { run: PublicRun }) {
   const { t } = useT();
-  const result = useRunResult();
+  const result = useRunResult({ stay: true });
+  const { active } = useRuns();
+  // Read from the active dataset, so the button comes back when another dataset is made active elsewhere.
+  const isActive = datasetOf(active) === run.runId;
   const envs = run.request.environments.filter((env) => run.outputs?.files[env]);
   return (
     <WidgetCard id="W-13" kind="plain" title={t('w13.title')} subtitle={t('w13.subtitle')}>
@@ -594,10 +611,10 @@ function W82Result({ run }: { run: PublicRun }) {
           <button
             type="button"
             className={primary}
-            disabled={result.busy}
+            disabled={result.busy || isActive}
             onClick={() => void result.open(run.runId, envs)}
           >
-            {t('w13.open')}
+            {isActive ? t('w13.isActive') : t('w13.open')}
           </button>
           <button
             type="button"
@@ -641,6 +658,32 @@ function useLiveRun(runId: string | null) {
   return { run: run?.runId === runId ? run : null, error };
 }
 
+/**
+ * W-11 disable-edit: while submitting, while the watched run is not read yet or has not ended, and (no run in the
+ * URL) until the server said whether the user has one in progress.
+ */
+export function formLocked({
+  busy,
+  runId,
+  run,
+  runError,
+  checked,
+}: {
+  busy: boolean;
+  runId: string | null;
+  run: PublicRun | null;
+  runError: string | null;
+  checked: boolean;
+}): boolean {
+  if (busy) return true;
+  if (runId) return run ? !isTerminalStatus(run.status) : runError === null;
+  return !checked;
+}
+
+/** The 409 of `POST /runs` when the user already has a simulation queued or running (one at a time). */
+export const isRunInProgress = (e: unknown): boolean =>
+  e instanceof ApiError && e.problem?.type === PROBLEM_TYPES.runInProgress;
+
 export function RunPanels() {
   const { t } = useT();
   const api = useApi();
@@ -652,7 +695,36 @@ export function RunPanels() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);
   const [cancelError, setCancelError] = useState<string | null>(null);
+  const [checked, setChecked] = useState(false);
+  /** Set by a start from this page: scroll to W-12 once it shows the run. */
+  const scrollPending = useRef(false);
   const live = useLiveRun(runId);
+  const watch = (id: string, replace = false) =>
+    navigate(`${ROUTES.create}?id=${encodeURIComponent(id)}`, replace);
+
+  // A simulation of the user this page does not watch (reload, another tab, coming back later): show it in W-12.
+  // shortcut: checked once per page visit; a run started meanwhile in another tab is caught by the 409 on submit.
+  useEffect(() => {
+    if (runId) return;
+    let current = true;
+    api
+      .activeRun()
+      .then((r) => {
+        if (current && r.runId) navigate(`${ROUTES.create}?id=${encodeURIComponent(r.runId)}`, true);
+      })
+      .catch(() => undefined) // an older server has no GET /runs/active: nothing to attach to
+      .finally(() => current && setChecked(true));
+    return () => {
+      current = false;
+    };
+  }, [api, runId, navigate]);
+
+  useEffect(() => {
+    if (!live.run || !scrollPending.current) return;
+    scrollPending.current = false;
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('W-12-title')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  }, [live.run]);
 
   useEffect(() => {
     api.algorithms().then(setCatalog, (e: unknown) => setCatalogError(apiMessage(e)));
@@ -663,8 +735,22 @@ export function RunPanels() {
     setSubmitError(null);
     api
       .createRun(request)
-      .then((created) => navigate(`${ROUTES.create}?id=${encodeURIComponent(created.runId)}`))
-      .catch((e: unknown) => setSubmitError(apiMessage(e)))
+      .then((created) => {
+        scrollPending.current = true;
+        watch(created.runId);
+      })
+      .catch((e: unknown) => {
+        if (!isRunInProgress(e)) return setSubmitError(apiMessage(e));
+        // Started elsewhere (another tab): show that run instead of starting a second one.
+        return api.activeRun().then(
+          (r) => {
+            if (!r.runId) return setSubmitError(apiMessage(e));
+            scrollPending.current = true;
+            watch(r.runId);
+          },
+          () => setSubmitError(apiMessage(e)),
+        );
+      })
       .finally(() => setBusy(false));
   };
   const cancel = () => {
@@ -681,7 +767,13 @@ export function RunPanels() {
     <>
       {catalogError && <Notice tone="critical">{catalogError}</Notice>}
       {catalog ? (
-        <W80Form catalog={catalog} onSubmit={submit} busy={busy} submitError={submitError} />
+        <W80Form
+          catalog={catalog}
+          onSubmit={submit}
+          busy={busy}
+          submitError={submitError}
+          locked={formLocked({ busy, runId, run: live.run, runError: live.error, checked })}
+        />
       ) : (
         !catalogError && <p className="text-muted-foreground text-sm">{t('common.loading')}</p>
       )}
