@@ -1,5 +1,3 @@
-'use client';
-
 import { DEFAULT_CORRELATION } from '@/api/types';
 import { Histogram } from '@/charts/Histogram';
 import { AlgoChip, Bar, EmptyState, Notice, PageTitle } from '@/components/bits';

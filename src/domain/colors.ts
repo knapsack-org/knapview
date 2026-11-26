@@ -1,6 +1,6 @@
 /**
  * Colour roles of the charts (X-2). Charts use literal values so exported SVG files are
- * self-contained; the app's interface theme lives in app/globals.css (the two stay in sync for
+ * self-contained; the app's interface theme lives in src/globals.css (the two stay in sync for
  * the neutral tokens only).
  *
  * The 20-colour chart palette assigns one colour to each semantic role — never to rank — so a

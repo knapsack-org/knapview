@@ -1,22 +1,27 @@
-'use client';
+import { useCallback, type ComponentProps } from 'react';
+import {
+  Link as RouterLink,
+  useLocation,
+  useNavigate as useRouterNavigate,
+  useSearchParams,
+} from 'react-router';
 
-import Link from 'next/link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-
-export { Link, usePathname };
-
-/**
- * Detail pages take their subject from the query string (`/instance?id=96`): the static export has
- * no dynamic route segments because the data is unknown at build time.
- */
-export function useQueryParam(name: string): string | null {
-  return useSearchParams().get(name);
+/** Client-side link with the `href` prop the views use. */
+export function Link({ href, ...rest }: Omit<ComponentProps<typeof RouterLink>, 'to'> & { href: string }) {
+  return <RouterLink to={href} {...rest} />;
 }
 
-/** Programmatic navigation (clicks on chart marks). */
-export function useNavigate(): (href: string) => void {
-  const router = useRouter();
-  return (href) => router.push(href);
+export const usePathname = (): string => useLocation().pathname;
+
+/** Detail pages take their subject from the query string (`/instances/details?id=96`): kept so old links still work. */
+export function useQueryParam(name: string): string | null {
+  return useSearchParams()[0].get(name);
+}
+
+/** Programmatic navigation (clicks on chart marks, sign-in returns); `replace` keeps the current entry out of history. */
+export function useNavigate(): (href: string, replace?: boolean) => void {
+  const navigate = useRouterNavigate();
+  return useCallback((href, replace = false) => void navigate(href, { replace }), [navigate]);
 }
 
 export const ROUTES = {

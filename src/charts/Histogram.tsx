@@ -1,5 +1,3 @@
-'use client';
-
 import { histogram } from '@/domain/stats';
 import type { PlotSpec } from '@/export/tex';
 import { AxisBottom, AxisLeft, ChartFrame, NoData, axisTicks, barPath, numScale, slantMargin } from './frame';

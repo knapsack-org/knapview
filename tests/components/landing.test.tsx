@@ -6,14 +6,12 @@ import type { Locale } from '@/domain/format';
 import { LanguageProvider } from '@/i18n/useT';
 import { LandingView } from '@/views/LandingView';
 
-vi.mock('next/link', () => ({
-  default: (props: { href: string; className?: string; children?: ReactNode }) =>
-    createElement('a', { href: props.href, className: props.className }, props.children),
-}));
-vi.mock('next/navigation', () => ({
-  usePathname: () => '/',
-  useRouter: () => ({ push: () => undefined, replace: () => undefined }),
-  useSearchParams: () => new URLSearchParams(''),
+vi.mock('react-router', () => ({
+  Link: (props: { to: string; className?: string; children?: ReactNode }) =>
+    createElement('a', { href: props.to, className: props.className }, props.children),
+  useLocation: () => ({ pathname: '/' }),
+  useNavigate: () => () => undefined,
+  useSearchParams: () => [new URLSearchParams('')],
 }));
 
 const auth = (enabled: boolean, signedIn: boolean, cognito = true): AuthValue => ({

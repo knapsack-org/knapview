@@ -35,11 +35,11 @@ jobs:
         env:
           # knapsack-server plan 2: the API behind the same CloudFront host, Cognito sign-in (public values).
           # Remove these lines to hide Run benchmark, Server runs and sign-in again (plan P9).
-          NEXT_PUBLIC_API_BASE: https://knapsack.rafikadiche.com/api/v1
-          NEXT_PUBLIC_OIDC_ISSUER: https://cognito-idp.eu-west-3.amazonaws.com/eu-west-3_VgTRwMHsn
-          NEXT_PUBLIC_OIDC_CLIENT_ID: 5h4i35gsolo764hqt7i2bqgp0j
+          VITE_API_BASE: https://knapsack.rafikadiche.com/api/v1
+          VITE_OIDC_ISSUER: https://cognito-idp.eu-west-3.amazonaws.com/eu-west-3_VgTRwMHsn
+          VITE_OIDC_CLIENT_ID: 5h4i35gsolo764hqt7i2bqgp0j
           # Sign out ends the Cognito session (its discovery has no end_session_endpoint), then returns to the landing page.
-          NEXT_PUBLIC_OIDC_LOGOUT_URL: https://knapsack-rafikadiche.auth.eu-west-3.amazoncognito.com/logout
+          VITE_OIDC_LOGOUT_URL: https://knapsack-rafikadiche.auth.eu-west-3.amazoncognito.com/logout
       - uses: aws-actions/configure-aws-credentials@v5
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}

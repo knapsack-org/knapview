@@ -1,5 +1,3 @@
-'use client';
-
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { parseRun, type LoadedRun, type LoadResult } from '@/data/load';
 import { SLOTS, type Slot } from '@/data/normalize';

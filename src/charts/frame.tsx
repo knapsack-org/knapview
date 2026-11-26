@@ -1,5 +1,3 @@
-'use client';
-
 import { scaleLinear, scaleLog, type ScaleBand, type ScaleLinear, type ScaleLogarithmic } from 'd3-scale';
 import {
   symbol,

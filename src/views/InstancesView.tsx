@@ -1,5 +1,3 @@
-'use client';
-
 import { useMemo, useState, type ReactNode } from 'react';
 import { BarChart } from '@/charts/BarChart';
 import { Heatmap } from '@/charts/Heatmap';

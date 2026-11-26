@@ -1,9 +1,7 @@
-'use client';
-
 import { useSyncExternalStore } from 'react';
 import { DEFAULT_PALETTE, PALETTE_KEY, PALETTES, type Palette } from './palette-boot';
 
-/** Colour themes offered on the Settings page; their colours live in app/globals.css. */
+/** Colour themes offered on the Settings page; their colours live in src/globals.css. */
 export { PALETTES, type Palette };
 
 const isPalette = (v: unknown): v is Palette => PALETTES.includes(v as Palette);

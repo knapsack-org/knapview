@@ -1,5 +1,3 @@
-'use client';
-
 import { useState } from 'react';
 import { BarChart } from '@/charts/BarChart';
 import { BoxPlot } from '@/charts/BoxPlot';

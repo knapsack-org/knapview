@@ -1,5 +1,3 @@
-'use client';
-
 import type { BarCategory } from '@/charts/BarChart';
 import type { LegendItem } from '@/charts/frame';
 import type { Run } from '@/data/schema';

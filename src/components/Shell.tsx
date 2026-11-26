@@ -1,11 +1,8 @@
-'use client';
-
-import { useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useAuth } from '@/auth/AuthProvider';
 import type { Key } from '@/i18n/en';
 import { useT } from '@/i18n/useT';
-import { Link, ROUTES, usePathname } from '@/lib/nav';
+import { Link, ROUTES, useNavigate, usePathname } from '@/lib/nav';
 import { useRuns } from '@/state/RunsProvider';
 import { Icon, type IconName } from './Icon';
 
@@ -88,13 +85,13 @@ export function Shell({ children }: { children: ReactNode }) {
   const path = clean(usePathname() ?? '/');
   const [collapsed, setCollapsed] = useState(false);
   const [open, setOpen] = useState(false);
-  const router = useRouter();
+  const navigate = useNavigate();
   // With sign-in configured, the dashboard is for signed-in users only; the landing page is open to all.
   const blocked = auth.enabled && !auth.user && path !== ROUTES.home;
 
   useEffect(() => {
-    if (blocked && auth.ready) router.replace(ROUTES.home);
-  }, [blocked, auth.ready, router]);
+    if (blocked && auth.ready) navigate(ROUTES.home, true);
+  }, [blocked, auth.ready, navigate]);
 
   useEffect(() => {
     if (!open) return;

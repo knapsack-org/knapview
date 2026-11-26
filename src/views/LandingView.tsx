@@ -1,5 +1,3 @@
-'use client';
-
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useAuth } from '@/auth/AuthProvider';
 import { saveLogin, savedLogin } from '@/auth/savedLogin';

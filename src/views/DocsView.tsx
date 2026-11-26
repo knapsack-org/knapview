@@ -1,5 +1,3 @@
-'use client';
-
 import { Fragment } from 'react';
 import { PageTitle } from '@/components/bits';
 import { Icon } from '@/components/Icon';

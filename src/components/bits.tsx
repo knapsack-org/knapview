@@ -1,5 +1,3 @@
-'use client';
-
 import { Fragment, type ReactNode } from 'react';
 import { show } from '@/data/normalize';
 import { algoInk, algoShort, CHIP_BG, familyInk, familyShort } from '@/domain/colors';

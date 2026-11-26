@@ -1,5 +1,3 @@
-'use client';
-
 import { useId, useState, type ReactNode } from 'react';
 import { FAMILIES, LIMITS, type Environment, type RequestInstances } from '@/api/types';
 import { AlgoChip, FamilyChip } from '@/components/bits';

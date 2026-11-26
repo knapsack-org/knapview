@@ -1,6 +1,6 @@
 # Knapview
 
-Static web application that loads the JSON output of
+Client-rendered web application (one `index.html`, React renders every page in the browser) that loads the JSON output of
 [`knapsack-benchmark-matlab`](../knapsack-benchmark-matlab) and
 [`knapsack-benchmark-python`](../knapsack-benchmark-python) and shows it as charts and tables.
 
@@ -10,7 +10,7 @@ QUBO variants (`qubo`, `qubo_chz`).
 
 Run files are read in the browser and never uploaded. The optional server pages (Run benchmark,
 Server runs, sign-in) talk to [knapsack-server](https://github.com/knapsack-org/knapsack-server) and
-appear only when `NEXT_PUBLIC_API_BASE` is set (local stack: copy `.env.local.example` to `.env.local`).
+appear only when `VITE_API_BASE` is set (local stack: copy `.env.local.example` to `.env.local`).
 The live site sets it (deploy workflow). With sign-in configured, `/` is a landing page open to all and the
 dashboard (`/load` and every other page) needs sign-in; signing out returns to the landing page.
 
@@ -40,18 +40,19 @@ The loaded files are remembered in the browser (IndexedDB) until you remove them
 
 ## Commands
 
-| Command             | What it does                                     |
-| ------------------- | ------------------------------------------------ |
-| `npm run dev`       | Development server with hot reload               |
-| `npm run build`     | Static export to `out/` (plain HTML, CSS and JS) |
-| `npm run preview`   | Serves `out/` locally with `npx serve`           |
-| `npm test`          | Unit and component tests (Vitest)                |
-| `npm run typecheck` | TypeScript check                                 |
-| `npm run lint`      | ESLint                                           |
-| `npm run format`    | Prettier                                         |
+| Command             | What it does                                                             |
+| ------------------- | ------------------------------------------------------------------------ |
+| `npm run dev`       | Vite development server with hot reload (port 3000)                      |
+| `npm run build`     | Production build to `dist/` (`index.html`, `404.html`, hashed `assets/`) |
+| `npm run preview`   | Serves `dist/` locally (Vite preview, port 3001)                         |
+| `npm test`          | Unit and component tests (Vitest)                                        |
+| `npm run typecheck` | TypeScript check                                                         |
+| `npm run lint`      | ESLint                                                                   |
+| `npm run format`    | Prettier                                                                 |
 
-`out/` can be opened from any static file server. It must be served over HTTP (not opened as
-`file://`), because the pages load their scripts by absolute path.
+`dist/` needs a server that answers every page address with `index.html` (Vite preview does; on AWS the
+CloudFront function rewrites extensionless paths to `/index.html`). It must be served over HTTP (not opened
+as `file://`), because the page loads its scripts by absolute path.
 
 ## Deployment
 
@@ -68,20 +69,20 @@ created by the Terraform stack `knapview` of
 
 ## Pages
 
-| Page                   | Route                        | Widgets                | Content                                                                                      |
-| ---------------------- | ---------------------------- | ---------------------- | -------------------------------------------------------------------------------------------- |
-| Dataset › Create       | `/dataset/run`               | W-11 … W-13            | New run (signed in), live progress, result                                                   |
-| Dataset › Select       | `/dataset/select`            | W-10, W-15             | Server runs (signed in), load a result file                                                  |
-| Dataset › Active       | `/dataset/active`            | W-14, W-22             | Active dataset as W-11 shows it (environment and algorithm selection), instance sizes        |
-| Algorithms, Overview   | `/algorithms`                | W-20, W-30 … W-41      | Run summary, summary table, quality vs time, distributions, scaling, per family              |
-| Algorithms, Details    | `/algorithms/details?id=bnb` | W-50 … W-55            | One algorithm across the instances                                                           |
-| Instances, Overview    | `/instances`                 | W-62 … W-64            | Filters, instance × algorithm matrix, instance table                                         |
-| Instances, Details     | `/instances/details?id=96`   | W-70 … W-76            | One instance: items, selections, results                                                     |
-| Instances, Correlation | `/instances/correlation`     | W-60, W-61             | Instance families, hardness check (total weight vs capacity)                                 |
-| Compare, Algorithms    | `/compare/algorithms`        | W-80 … W-89            | Head-to-head of the algorithms                                                               |
-| Compare, Environments  | `/compare/environments`      | W-90 … W-95            | MATLAB vs Python: parity, differences, speed                                                 |
-| Documentation          | `/docs`                      | —                      | One entry per widget                                                                         |
-| Settings               | `/settings`                  | —                      | Palette and interface language; Sign out is the menu entry below it                          |
+| Page                   | Route                        | Widgets           | Content                                                                               |
+| ---------------------- | ---------------------------- | ----------------- | ------------------------------------------------------------------------------------- |
+| Dataset › Create       | `/dataset/run`               | W-11 … W-13       | New run (signed in), live progress, result                                            |
+| Dataset › Select       | `/dataset/select`            | W-10, W-15        | Server runs (signed in), load a result file                                           |
+| Dataset › Active       | `/dataset/active`            | W-14, W-22        | Active dataset as W-11 shows it (environment and algorithm selection), instance sizes |
+| Algorithms, Overview   | `/algorithms`                | W-20, W-30 … W-41 | Run summary, summary table, quality vs time, distributions, scaling, per family       |
+| Algorithms, Details    | `/algorithms/details?id=bnb` | W-50 … W-55       | One algorithm across the instances                                                    |
+| Instances, Overview    | `/instances`                 | W-62 … W-64       | Filters, instance × algorithm matrix, instance table                                  |
+| Instances, Details     | `/instances/details?id=96`   | W-70 … W-76       | One instance: items, selections, results                                              |
+| Instances, Correlation | `/instances/correlation`     | W-60, W-61        | Instance families, hardness check (total weight vs capacity)                          |
+| Compare, Algorithms    | `/compare/algorithms`        | W-80 … W-89       | Head-to-head of the algorithms                                                        |
+| Compare, Environments  | `/compare/environments`      | W-90 … W-95       | MATLAB vs Python: parity, differences, speed                                          |
+| Documentation          | `/docs`                      | —                 | One entry per widget                                                                  |
+| Settings               | `/settings`                  | —                 | Palette and interface language; Sign out is the menu entry below it                   |
 
 Every chart has a tooltip, a **Show data** table, and **SVG / PNG / CSV** export. Charts with a time
 axis have a **Log scale / Linear scale** toggle. The interface is available in English and French (choose on the **Settings** page). Navigation is a
@@ -90,8 +91,10 @@ collapsible side menu that becomes a drawer on phones.
 ## Structure
 
 ```
-app/                 routes (thin pages) + layout + globals.css (Tailwind theme tokens)
+index.html           the one HTML page (palette boot script injected by vite.config.mts)
 src/
+  main.tsx           entry: fonts, globals.css (Tailwind theme tokens), router, providers
+  routes.tsx         every page path → view (lazy-loaded per view)
   data/              schema.ts (zod), load.ts (parse + validate), normalize.ts, persist.ts (IndexedDB)
   domain/            selectors.ts, stats.ts, parity.ts, format.ts, colors.ts
   charts/            generic React + D3 charts: bar, box plot, histogram, scatter, line, heatmap
@@ -100,7 +103,7 @@ src/
   i18n/              en.ts, fr.ts, useT.tsx
   export/            svg.ts, png.ts, csv.ts
   state/             RunsProvider.tsx (loaded runs, active run)
-  lib/               nav.tsx (the only file that imports from Next.js besides app/)
+  lib/               nav.tsx (the only file that imports from React Router besides main.tsx and routes.tsx)
 tests/
   fixtures/          the two reference runs of 2026-11-14
   unit/              schema, loading, selectors, parity, statistics, formatting

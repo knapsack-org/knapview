@@ -222,6 +222,8 @@ export const fr: Record<Key, string> = {
   'page.settings.title': 'Paramètres',
   'page.settings.intro': 'Choisissez la langue et le thème de couleurs.',
   'page.settings.hint': 'Enregistrés dans ce navigateur, ils valent pour toutes les pages.',
+  'notFound.intro': "Cette page n'existe pas. L'adresse est peut-être mal saisie, ou la page a été déplacée.",
+  'notFound.back': 'Aller au jeu de données actif',
   'page.docs.title': 'Documentation des widgets',
   'page.docs.intro': 'Ce que montre chaque widget, et pourquoi il est dessiné ainsi.',
   'page.docs.hint':
@@ -469,7 +471,7 @@ export const fr: Record<Key, string> = {
   'w94.title': 'Temps contre temps, par instance',
   'w94.subtitle': 'Sous la diagonale, {b} est plus rapide ; au-dessus, {a} est plus rapide.',
   'w95.title': 'Environnements',
-  // knapsack-server (plan §10) : affiché seulement si NEXT_PUBLIC_API_BASE est défini
+  // knapsack-server (plan §10) : affiché seulement si VITE_API_BASE est défini
   'auth.signIn': 'Se connecter',
   'auth.signOut': 'Se déconnecter',
   'auth.signedIn': 'Connecté en tant que {name}',

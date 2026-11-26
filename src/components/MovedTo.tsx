@@ -1,11 +1,9 @@
-'use client';
-
 import { useEffect } from 'react';
 import { ROUTES } from '@/lib/nav';
 
 /**
- * A page that moved: replaces the address with the new one, keeping the query (`?id=`) and the #fragment. Takes the
- * route's name, not its path: ROUTES lives in a client module, so a server page cannot read its values.
+ * A page that moved: replaces the address with the new one, keeping the query (`?id=`) and the #fragment. On the live
+ * site CloudFront answers these addresses with a 301 first; this covers the dev server and `vite preview`.
  */
 export function MovedTo({ to }: { to: keyof typeof ROUTES }) {
   useEffect(() => {

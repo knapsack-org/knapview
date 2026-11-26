@@ -1,5 +1,3 @@
-'use client';
-
 import { scaleLinear, scaleLog } from 'd3-scale';
 import { EMPTY_CELL, INK, SEQUENTIAL, SURFACE } from '@/domain/colors';
 import type { PlotSpec } from '@/export/tex';

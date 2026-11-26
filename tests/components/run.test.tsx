@@ -15,14 +15,12 @@ import { buildRequest, initialForm, W80Form, W81Progress } from '@/views/RunView
 import { ActiveView } from '@/views/BenchmarkView';
 import { activeRunId, CreateView, SelectView, showsProgress, SourceCell } from '@/views/SimulationView';
 
-vi.mock('next/link', () => ({
-  default: (props: { href: string; className?: string; children?: ReactNode }) =>
-    createElement('a', { href: props.href, className: props.className }, props.children),
-}));
-vi.mock('next/navigation', () => ({
-  usePathname: () => '/dataset/run',
-  useRouter: () => ({ push: () => undefined, replace: () => undefined }),
-  useSearchParams: () => new URLSearchParams(''),
+vi.mock('react-router', () => ({
+  Link: (props: { to: string; className?: string; children?: ReactNode }) =>
+    createElement('a', { href: props.to, className: props.className }, props.children),
+  useLocation: () => ({ pathname: '/dataset/run' }),
+  useNavigate: () => () => undefined,
+  useSearchParams: () => [new URLSearchParams('')],
 }));
 
 const readCatalog = (name: string) =>
@@ -57,9 +55,9 @@ function render(view: ReactNode, auth?: AuthValue): string {
 
 afterEach(() => vi.unstubAllEnvs());
 
-describe('server UI hidden without NEXT_PUBLIC_API_BASE (plan P9)', () => {
+describe('server UI hidden without VITE_API_BASE (plan P9)', () => {
   it('no sign-in button, no Server runs', () => {
-    vi.stubEnv('NEXT_PUBLIC_API_BASE', '');
+    vi.stubEnv('VITE_API_BASE', '');
     const shell = render(
       <AuthProvider>
         <Shell>x</Shell>
@@ -76,7 +74,7 @@ describe('server UI hidden without NEXT_PUBLIC_API_BASE (plan P9)', () => {
   });
 
   it('with an API base: signed out, the dashboard stays closed; signed in, the Create entry shows', () => {
-    vi.stubEnv('NEXT_PUBLIC_API_BASE', 'http://localhost:8095/api/v1');
+    vi.stubEnv('VITE_API_BASE', 'http://localhost:8095/api/v1');
     const closed = render(
       <AuthProvider>
         <Shell>dashboard</Shell>
@@ -102,7 +100,7 @@ describe('server UI hidden without NEXT_PUBLIC_API_BASE (plan P9)', () => {
     expect(at('/dataset/run')).toBeLessThan(at('/dataset/select'));
     expect(at('/dataset/select')).toBeLessThan(at('/dataset/active'));
     expect(at('/dataset/active')).toBeLessThan(at('/algorithms'));
-    vi.stubEnv('NEXT_PUBLIC_API_BASE', '');
+    vi.stubEnv('VITE_API_BASE', '');
     const local = render(
       <AuthProvider>
         <Shell>x</Shell>

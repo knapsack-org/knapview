@@ -1,5 +1,3 @@
-'use client';
-
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { downloadCsv, exportBaseName, type TableData } from '@/export/csv';
 import { downloadPng } from '@/export/png';

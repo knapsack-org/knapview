@@ -1,5 +1,3 @@
-'use client';
-
 import { scaleBand } from 'd3-scale';
 import { INK, INK_2 } from '@/domain/colors';
 import type { PlotSpec } from '@/export/tex';

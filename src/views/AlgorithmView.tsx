@@ -1,5 +1,3 @@
-'use client';
-
 import { Histogram } from '@/charts/Histogram';
 import { ScatterChart } from '@/charts/ScatterChart';
 import {

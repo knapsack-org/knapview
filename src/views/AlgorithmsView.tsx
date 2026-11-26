@@ -1,5 +1,3 @@
-'use client';
-
 import { BarChart } from '@/charts/BarChart';
 import { BoxPlot } from '@/charts/BoxPlot';
 import { LineChart } from '@/charts/LineChart';

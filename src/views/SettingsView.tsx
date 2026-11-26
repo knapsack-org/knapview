@@ -1,5 +1,3 @@
-'use client';
-
 import { PageTitle, Select } from '@/components/bits';
 import type { Locale } from '@/domain/format';
 import type { Key } from '@/i18n/en';

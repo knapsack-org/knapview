@@ -15,7 +15,7 @@ import {
  * Base URL of the knapsack-server API, e.g. `http://localhost:8095/api/v1`. Unset in the deploy build (plan P9):
  * then everything server-related renders nothing. Read on each call so tests can stub it.
  */
-export const apiBase = (): string => process.env.NEXT_PUBLIC_API_BASE ?? '';
+export const apiBase = (): string => import.meta.env.VITE_API_BASE ?? '';
 export const serverEnabled = (): boolean => apiBase() !== '';
 
 /** A non-2xx answer; `problem` is the RFC 9457 body when the server sent one. */
@@ -51,7 +51,7 @@ export function makeApi(
   { pollMs = 2_000, retryMs = 1_000 } = {},
 ): Api {
   const root = base.replace(/\/+$/, '');
-  if (!root.endsWith(API_PREFIX)) console.warn(`NEXT_PUBLIC_API_BASE should end with ${API_PREFIX}`);
+  if (!root.endsWith(API_PREFIX)) console.warn(`VITE_API_BASE should end with ${API_PREFIX}`);
   const headers = (): Record<string, string> => {
     const t = token();
     return t ? { Authorization: `Bearer ${t}` } : {};

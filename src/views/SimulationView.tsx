@@ -1,5 +1,3 @@
-'use client';
-
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { isTerminalStatus, type RunListEntry, type RunStatus } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';

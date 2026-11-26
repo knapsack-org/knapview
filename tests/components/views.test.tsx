@@ -25,16 +25,14 @@ import { Shell } from '@/components/Shell';
 import { AlgorithmsConfig, EnvironmentsConfig, algoItemsOfRun, envInfoOfRun } from '@/components/config';
 import { loadFixture } from '../helpers';
 
-// The views only need links and the current query string from Next.js.
+// The views only need links and the current query string from the router.
 const query = vi.hoisted(() => ({ current: '' }));
-vi.mock('next/link', () => ({
-  default: (props: { href: string; className?: string; children?: ReactNode }) =>
-    createElement('a', { href: props.href, className: props.className }, props.children),
-}));
-vi.mock('next/navigation', () => ({
-  usePathname: () => '/dataset/active',
-  useRouter: () => ({ push: () => undefined, replace: () => undefined }),
-  useSearchParams: () => new URLSearchParams(query.current),
+vi.mock('react-router', () => ({
+  Link: (props: { to: string; className?: string; children?: ReactNode }) =>
+    createElement('a', { href: props.to, className: props.className }, props.children),
+  useLocation: () => ({ pathname: '/dataset/active' }),
+  useNavigate: () => () => undefined,
+  useSearchParams: () => [new URLSearchParams(query.current)],
 }));
 
 const matlab = loadFixture('matlab');
@@ -253,7 +251,7 @@ describe('themes', () => {
   });
 
   it('every palette has light and dark colours in globals.css', () => {
-    const css = readFileSync(fileURLToPath(new URL('../../app/globals.css', import.meta.url)), 'utf8');
+    const css = readFileSync(fileURLToPath(new URL('../../src/globals.css', import.meta.url)), 'utf8');
     for (const p of PALETTES) {
       expect(css).toContain(`[data-palette='${p}'] {`);
       expect(css).toContain(`[data-palette='${p}'] .dark {`);
@@ -351,7 +349,7 @@ describe('widget card', () => {
     expect(html).toMatch(
       /<h2 id="W-32-title"[^>]*><span[^>]*>Ranking by median time<\/span><span[^>]*>W-32<\/span><\/h2>/,
     );
-    expect(html).toContain('href="/docs#W-32"'); // info button (the next/link mock drops aria-label)
+    expect(html).toContain('href="/docs#W-32"'); // info button (the Link mock drops aria-label)
     expect(html).toContain('aria-label="Actions for W-32" title="Actions for W-32" aria-expanded="false"');
     expect(html).not.toContain('>SVG<'); // exports live in the closed menu
     expect(html).toContain('class="widget-body');

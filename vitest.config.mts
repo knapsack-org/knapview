@@ -5,7 +5,7 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
-  // tsconfig.json keeps JSX as-is for Next.js ("jsx": "preserve"); the tests need it compiled.
+  // The tests compile JSX themselves (vite.config.mts is not loaded here).
   oxc: { jsx: { runtime: 'automatic' } },
   test: {
     environment: 'node',

@@ -1,5 +1,5 @@
-/** Theme ids and the pre-paint script; no React here, so the root layout (a server component) can import it. */
-/** The 20 GB palettes, in the design system's order (app/globals.css holds their light and dark colours). */
+/** Theme ids and the pre-paint script; no React here, so vite.config.mts can import it. */
+/** The 20 GB palettes, in the design system's order (src/globals.css holds their light and dark colours). */
 export const PALETTES = [
   'zinc-minimal',
   'ocean-blue',

@@ -1,5 +1,3 @@
-'use client';
-
 import { useEffect, useMemo, useState } from 'react';
 import { ApiError, makeApi, type Api } from '@/api/client';
 import { fetchRunFiles } from '@/api/results';

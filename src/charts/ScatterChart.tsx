@@ -1,5 +1,3 @@
-'use client';
-
 import { AXIS, INK, type Shape } from '@/domain/colors';
 import type { PlotSpec } from '@/export/tex';
 import {

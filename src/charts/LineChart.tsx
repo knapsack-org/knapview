@@ -1,5 +1,3 @@
-'use client';
-
 import { line } from 'd3-shape';
 import type { Shape } from '@/domain/colors';
 import type { PlotSpec } from '@/export/tex';

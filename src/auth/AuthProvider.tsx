@@ -1,7 +1,4 @@
-'use client';
-
 import { User, UserManager, type StateStore } from 'oidc-client-ts';
-import { useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { serverEnabled } from '@/api/client';
 import {
@@ -12,7 +9,7 @@ import {
   signInWithPassword,
   type CognitoTokens,
 } from '@/auth/cognito';
-import { ROUTES } from '@/lib/nav';
+import { ROUTES, useNavigate } from '@/lib/nav';
 
 export interface PasswordSignInOptions {
   /** Answer to Cognito's new-password challenge (admin-created users). */
@@ -24,7 +21,7 @@ export interface PasswordSignInOptions {
 }
 
 export interface AuthValue {
-  /** False when NEXT_PUBLIC_API_BASE is unset: every server feature renders nothing (plan P9). */
+  /** False when VITE_API_BASE is unset: every server feature renders nothing (plan P9). */
   enabled: boolean;
   /** False until the stored session (or the login callback) has been read. */
   ready: boolean;
@@ -70,12 +67,12 @@ export const userStore: StateStore = {
   getAllKeys: async () => [...new Set([...Object.keys(sessionStorage), ...Object.keys(localStorage)])],
 };
 
-/** Code + PKCE against NEXT_PUBLIC_OIDC_ISSUER (mock-oauth2-server locally, Cognito managed login on AWS, plan §9). */
+/** Code + PKCE against VITE_OIDC_ISSUER (mock-oauth2-server locally, Cognito managed login on AWS, plan §9). */
 function makeManager(): UserManager {
   const origin = window.location.origin;
   return new UserManager({
-    authority: process.env.NEXT_PUBLIC_OIDC_ISSUER ?? '',
-    client_id: process.env.NEXT_PUBLIC_OIDC_CLIENT_ID ?? '',
+    authority: import.meta.env.VITE_OIDC_ISSUER ?? '',
+    client_id: import.meta.env.VITE_OIDC_CLIENT_ID ?? '',
     redirect_uri: `${origin}${ROUTES.create}/`,
     post_logout_redirect_uri: `${origin}/`,
     response_type: 'code',
@@ -91,14 +88,14 @@ function makeManager(): UserManager {
  * reads as wrong credentials.
  */
 async function mockGrant(params: Record<string, string>): Promise<CognitoTokens> {
-  const issuer = (process.env.NEXT_PUBLIC_OIDC_ISSUER ?? '').replace(/\/$/, '');
+  const issuer = (import.meta.env.VITE_OIDC_ISSUER ?? '').replace(/\/$/, '');
   const meta = await fetch(`${issuer}/.well-known/openid-configuration`).then((r) => r.json());
   const res = await fetch(meta.token_endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({
       ...params,
-      client_id: process.env.NEXT_PUBLIC_OIDC_CLIENT_ID ?? '',
+      client_id: import.meta.env.VITE_OIDC_CLIENT_ID ?? '',
       scope: 'openid',
     }),
   });
@@ -142,12 +139,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
   const [pool] = useState(() =>
     enabled
-      ? cognitoPool(process.env.NEXT_PUBLIC_OIDC_ISSUER ?? '', process.env.NEXT_PUBLIC_OIDC_CLIENT_ID ?? '')
+      ? cognitoPool(import.meta.env.VITE_OIDC_ISSUER ?? '', import.meta.env.VITE_OIDC_CLIENT_ID ?? '')
       : null,
   );
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(!enabled);
-  const router = useRouter();
+  const navigate = useNavigate();
 
   /** Fresh tokens for a remembered session; on failure (refresh token expired or revoked) the session is forgotten. */
   const renew = useCallback(
@@ -184,16 +181,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // A remembered session outlives its 60-minute tokens: renew them on the next visit.
         const current = u?.expired && remembered() ? await renew(u) : u;
         setUser(current && !current.expired ? current : null);
-        // The page the sign-in started from asked to go on to another one (landing → dashboard).
-        if (isCallback && u && typeof u.state === 'string' && u.state.startsWith('/'))
-          router.replace(u.state);
+        // The page the sign-in started from may ask to go on to another one (landing → dashboard). Otherwise the
+        // router still holds the ?code=&state= address that replaceState removed: give it the clean one.
+        if (isCallback)
+          navigate(
+            u && typeof u.state === 'string' && u.state.startsWith('/') ? u.state : url.pathname,
+            true,
+          );
       })
       .catch(() => setUser(null))
       .finally(() => setReady(true));
     const onUnload = () => setUser(null);
     mgr.events.addUserUnloaded(onUnload);
     return () => mgr.events.removeUserUnloaded(onUnload);
-  }, [manager, router, renew]);
+  }, [manager, navigate, renew]);
 
   // While a remembered session is open, renew its tokens a minute before they expire.
   useEffect(() => {
@@ -216,25 +217,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // A refresh token stays valid for days: revoke it, so a copy left in the browser cannot sign in again.
     const revoked = pool && refresh ? revokeToken(pool, refresh).catch(() => undefined) : Promise.resolve();
     const home = `${window.location.origin}/`;
-    const logout = process.env.NEXT_PUBLIC_OIDC_LOGOUT_URL;
+    const logout = import.meta.env.VITE_OIDC_LOGOUT_URL;
     if (logout) {
       // Cognito publishes no end_session_endpoint: its /logout ends the hosted sign-in session, then returns home.
       const query = new URLSearchParams({
-        client_id: process.env.NEXT_PUBLIC_OIDC_CLIENT_ID ?? '',
+        client_id: import.meta.env.VITE_OIDC_CLIENT_ID ?? '',
         logout_uri: home,
       });
       void revoked
         .then(() => manager.removeUser())
-        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- external Cognito URL
         .finally(() => (window.location.href = `${logout}?${query}`));
       return;
     }
     // The provider's end-session endpoint returns to post_logout_redirect_uri (home); without one, forget the
     // local session and go home.
     void revoked.then(() =>
-      manager.signoutRedirect().catch(() => manager.removeUser().finally(() => router.replace('/'))),
+      manager.signoutRedirect().catch(() => manager.removeUser().finally(() => navigate('/', true))),
     );
-  }, [manager, router, user, pool]);
+  }, [manager, navigate, user, pool]);
   const token = useCallback(() => (user && !user.expired ? user.access_token : null), [user]);
 
   const passwordSignIn = useMemo<AuthValue['passwordSignIn']>(
@@ -251,9 +251,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const u = userFromTokens(tokens);
         await manager.storeUser(u);
         setUser(u);
-        router.push(returnTo);
+        navigate(returnTo);
       }),
-    [manager, router, pool],
+    [manager, navigate, pool],
   );
 
   const value = useMemo<AuthValue>(

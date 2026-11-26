@@ -217,6 +217,8 @@ export const en = {
   'page.settings.title': 'Settings',
   'page.settings.intro': 'Choose the language and the colour theme.',
   'page.settings.hint': 'Saved in this browser; they apply to every page.',
+  'notFound.intro': 'This page does not exist. The address may be mistyped or the page may have moved.',
+  'notFound.back': 'Go to the active dataset',
   'page.docs.title': 'Widget documentation',
   'page.docs.intro': 'What each widget shows, and why it is drawn that way.',
   'page.docs.hint':
@@ -458,7 +460,7 @@ export const en = {
   'w94.title': 'Time against time, per instance',
   'w94.subtitle': 'Below the diagonal {b} is faster; above it {a} is faster.',
   'w95.title': 'Environments',
-  // knapsack-server (plan §10): shown only when NEXT_PUBLIC_API_BASE is set
+  // knapsack-server (plan §10): shown only when VITE_API_BASE is set
   'auth.signIn': 'Sign in',
   'auth.signOut': 'Sign out',
   'auth.signedIn': 'Signed in as {name}',
