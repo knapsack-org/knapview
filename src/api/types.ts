@@ -53,8 +53,137 @@ export const DEFAULT_CORRELATION: Correlation = {
 /** Partial algorithm settings; `repeats` ≤ LIMITS.maxRepeats, the rest is checked against the algorithm's config schema. */
 export type RequestAlgorithmConfig = { repeats?: number } & Record<string, unknown>;
 
+/** Run use cases (ADR 0026), copied from contracts `use-cases.ts`; labels and descriptions are i18n `uc.<id>.*`. */
+export const USE_CASE_IDS = [
+  'cargo_loading',
+  'capital_budgeting',
+  'cloud_packing',
+  'portfolio',
+  'ad_slots',
+] as const;
+export type UseCaseId = (typeof USE_CASE_IDS)[number];
+/** A setting a use case bounds (`min` to `max`, both included) or fixes (`value`). */
+export type UseCaseRule = { min: number; max: number } | { value: number };
+/** `items` bounds both `min_items` and `max_items`; the ratios are the `correlation` ones. */
+export type UseCaseRuleKey =
+  'count' | 'items' | 'max_coefficient' | 'capacity_ratio' | 'weak_noise_ratio' | 'strong_offset_ratio';
+export interface UseCase {
+  rules: Partial<Record<UseCaseRuleKey, UseCaseRule>>;
+  /** Fixed families, in this rotation order; absent = free. */
+  families?: Family[];
+  /** Filled in when the use case is picked; passes `rules`. */
+  preset: RequestInstances & { correlation: Correlation };
+}
+// shortcut: the design placeholders of 2026-11-26 (open question 15); change them in the contracts first.
+export const USE_CASES: Record<UseCaseId, UseCase> = {
+  cargo_loading: {
+    rules: {
+      count: { min: 20, max: 50 },
+      items: { min: 50, max: 120 },
+      max_coefficient: { value: 1000 },
+      capacity_ratio: { value: 0.5 },
+      strong_offset_ratio: { min: 0.05, max: 0.2 },
+    },
+    families: ['strongly_correlated'],
+    preset: {
+      count: 30,
+      min_items: 60,
+      max_items: 100,
+      max_coefficient: 1000,
+      capacity_ratio: 0.5,
+      correlation: { families: ['strongly_correlated'], weak_noise_ratio: 0.1, strong_offset_ratio: 0.1 },
+    },
+  },
+  capital_budgeting: {
+    rules: {
+      count: { min: 10, max: 30 },
+      items: { min: 10, max: 30 },
+      max_coefficient: { min: 100, max: 500 },
+      capacity_ratio: { min: 0.2, max: 0.4 },
+      weak_noise_ratio: { min: 0.1, max: 0.3 },
+    },
+    families: ['weakly_correlated'],
+    preset: {
+      count: 20,
+      min_items: 10,
+      max_items: 30,
+      max_coefficient: 300,
+      capacity_ratio: 0.3,
+      correlation: { families: ['weakly_correlated'], weak_noise_ratio: 0.2, strong_offset_ratio: 0.1 },
+    },
+  },
+  cloud_packing: {
+    rules: {
+      count: { min: 50, max: 100 },
+      items: { min: 100, max: 200 },
+      max_coefficient: { value: 100 },
+      capacity_ratio: { min: 0.6, max: 0.8 },
+    },
+    families: ['uncorrelated'],
+    preset: {
+      count: 80,
+      min_items: 100,
+      max_items: 200,
+      max_coefficient: 100,
+      capacity_ratio: 0.7,
+      correlation: { families: ['uncorrelated'], weak_noise_ratio: 0.1, strong_offset_ratio: 0.1 },
+    },
+  },
+  portfolio: {
+    rules: {
+      count: { min: 30, max: 60 },
+      items: { min: 20, max: 60 },
+      max_coefficient: { value: 1000 },
+      capacity_ratio: { value: 0.25 },
+    },
+    families: ['weakly_correlated', 'strongly_correlated'],
+    preset: {
+      count: 40,
+      min_items: 20,
+      max_items: 60,
+      max_coefficient: 1000,
+      capacity_ratio: 0.25,
+      correlation: {
+        families: ['weakly_correlated', 'strongly_correlated'],
+        weak_noise_ratio: 0.1,
+        strong_offset_ratio: 0.1,
+      },
+    },
+  },
+  ad_slots: {
+    rules: {
+      count: { min: 20, max: 80 },
+      items: { min: 80, max: 200 },
+      max_coefficient: { min: 50, max: 200 },
+      capacity_ratio: { min: 0.1, max: 0.3 },
+    },
+    families: ['uncorrelated', 'weakly_correlated'],
+    preset: {
+      count: 50,
+      min_items: 80,
+      max_items: 160,
+      max_coefficient: 120,
+      capacity_ratio: 0.2,
+      correlation: {
+        families: ['uncorrelated', 'weakly_correlated'],
+        weak_noise_ratio: 0.1,
+        strong_offset_ratio: 0.1,
+      },
+    },
+  },
+};
+
+const isUseCaseId = (v: unknown): v is UseCaseId => USE_CASE_IDS.includes(v as UseCaseId);
+/** The use case a run was requested with (`server.request.use_case`); none for uploads, CLI files and old runs. */
+export const runUseCase = (run: { server?: { request?: Record<string, unknown> } }): UseCaseId | null => {
+  const id = run.server?.request?.use_case;
+  return isUseCaseId(id) ? id : null;
+};
+
 /** Body of `POST /api/v1/runs` (contracts `RunRequestInput`): every field optional. */
 export interface RunRequestInput {
+  /** ADR 0026: the instance settings must follow its rules (the server rejects, never clamps). */
+  use_case?: UseCaseId;
   environments?: Environment[];
   /** Drawn by the server when absent; the stored `RunRequest.seed` tells which one was used. */
   seed?: number;
@@ -66,6 +195,7 @@ export interface RunRequestInput {
 
 /** The request after parsing, defaults filled in (`Run.request`). */
 export interface RunRequest {
+  use_case?: UseCaseId;
   environments: Environment[];
   seed: number;
   instances: RequestInstances;
