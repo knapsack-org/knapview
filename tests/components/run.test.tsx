@@ -144,6 +144,30 @@ describe('W-11 with the server catalog', () => {
     }
   });
 
+  it('sends the correlation block and checks it (ADR 0023)', () => {
+    const form = initialForm(serverCatalog);
+    expect(buildRequest(form, serverCatalog).request?.instances?.correlation).toEqual({
+      families: ['uncorrelated', 'weakly_correlated', 'strongly_correlated'],
+      weak_noise_ratio: 0.1,
+      strong_offset_ratio: 0.1,
+    });
+    form.correlation = {
+      families: ['strongly_correlated', 'uncorrelated'],
+      weak_noise_ratio: '0',
+      strong_offset_ratio: '0.25',
+    };
+    expect(buildRequest(form, serverCatalog).request?.instances?.correlation).toEqual({
+      families: ['uncorrelated', 'strongly_correlated'], // the generator's order
+      weak_noise_ratio: 0,
+      strong_offset_ratio: 0.25,
+    });
+    form.correlation = { families: [], weak_noise_ratio: '1.5', strong_offset_ratio: '0.1' };
+    expect(buildRequest(form, serverCatalog).errors).toEqual([
+      { path: 'instances.correlation.families', key: 'w11.err.families' },
+      { path: 'instances.correlation.weak_noise_ratio', key: 'w11.err.range', params: { min: 0, max: 1 } },
+    ]);
+  });
+
   it('applies the repeats bound of the schema', () => {
     const form = initialForm(serverCatalog);
     form.config.ilp = { repeats: '6' };
@@ -171,6 +195,27 @@ describe('W-11 run form', () => {
     );
     expect(html).toMatch(/aria-pressed="true" aria-label="Minimal"/); // chips and checkboxes, no settings yet
     expect(html).not.toContain('>schedule<'); // nested groups keep their defaults
+  });
+
+  it('shows the correlation strip: three checked families and two ratio sliders (ADR 0023)', () => {
+    const html = render(
+      <W80Form catalog={catalog} onSubmit={() => undefined} busy={false} submitError={null} />,
+    );
+    const families = html.slice(html.indexOf('title="correlation.families"'));
+    expect(
+      [...families.slice(0, 2000).matchAll(/<input type="checkbox"[^>]*>/g)].filter((m) =>
+        m[0].includes('checked'),
+      ),
+    ).toHaveLength(3);
+    for (const text of [
+      'Uncorrelated',
+      'Weakly correlated',
+      'Strongly correlated',
+      'Weak noise ratio',
+      'Strong offset ratio',
+    ])
+      expect(html).toContain(text);
+    expect(html).toMatch(/type="range" aria-label="correlation.weak_noise_ratio"[^>]*min="0" max="1"/);
   });
 
   it('capped instance settings are sliders within their bounds, beside a field for an exact value', () => {
@@ -209,7 +254,18 @@ describe('W-11 run form', () => {
     expect(errors).toEqual([]);
     expect(request).toEqual({
       environments: ['matlab', 'python'],
-      instances: { count: 100, min_items: 10, max_items: 48, max_coefficient: 100, capacity_ratio: 0.5 },
+      instances: {
+        count: 100,
+        min_items: 10,
+        max_items: 48,
+        max_coefficient: 100,
+        capacity_ratio: 0.5,
+        correlation: {
+          families: ['uncorrelated', 'weakly_correlated', 'strongly_correlated'],
+          weak_noise_ratio: 0.1,
+          strong_offset_ratio: 0.1,
+        },
+      },
       algorithms: ['dp', 'bnb', 'qubo'],
       algorithm_config: {},
     });

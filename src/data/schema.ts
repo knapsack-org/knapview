@@ -125,6 +125,15 @@ export const InstanceConfigSchema = z
     max_items: z.number(),
     max_coefficient: z.number(),
     capacity_ratio: z.number(),
+    /** Absent in files written before ADR 0023 (2026-11-26): the defaults (DEFAULT_CORRELATION). */
+    correlation: z
+      .object({
+        families: z.array(z.string()),
+        weak_noise_ratio: z.number(),
+        strong_offset_ratio: z.number(),
+      })
+      .passthrough()
+      .optional(),
   })
   .passthrough();
 

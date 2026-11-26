@@ -180,6 +180,7 @@ const MARK: Record<Shape, string> = {
   plus: '+',
   pentagon: 'pentagon*',
   hexagon: 'asterisk',
+  triangleDown: 'triangle*, every mark/.append style={rotate=180}',
 };
 
 const num = (v: number): string => String(v);

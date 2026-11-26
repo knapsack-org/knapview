@@ -4,8 +4,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { ApiError, makeApi, type Api } from '@/api/client';
 import { fetchRunFiles } from '@/api/results';
 import {
+  DEFAULT_CORRELATION,
   DEFAULT_INSTANCE_CONFIG,
   ENVIRONMENTS,
+  FAMILIES,
   LIMITS,
   PHASES,
   isTerminalStatus,
@@ -22,6 +24,7 @@ import { useAuth } from '@/auth/AuthProvider';
 import { AlgoChip, Bar, Notice } from '@/components/bits';
 import {
   AlgorithmsConfig,
+  CORRELATION_RATIO,
   ENV_LABEL,
   EnvironmentsConfig,
   INSTANCE_BOUNDS,
@@ -69,6 +72,8 @@ const INSTANCE_FIELDS = [
 export interface RunForm {
   environments: Environment[];
   instances: Record<keyof RequestInstances, string>;
+  /** `instances.correlation`, ratios as typed. */
+  correlation: { families: string[]; weak_noise_ratio: string; strong_offset_ratio: string };
   algorithms: string[];
   /** Edited settings per algorithm, as typed (numbers as text). */
   config: Record<string, Record<string, string | boolean>>;
@@ -107,6 +112,11 @@ export function initialForm(catalog: AlgorithmCatalog): RunForm {
     instances: Object.fromEntries(
       INSTANCE_FIELDS.map((k) => [k, String(DEFAULT_INSTANCE_CONFIG[k])]),
     ) as RunForm['instances'],
+    correlation: {
+      families: [...DEFAULT_CORRELATION.families],
+      weak_noise_ratio: String(DEFAULT_CORRELATION.weak_noise_ratio),
+      strong_offset_ratio: String(DEFAULT_CORRELATION.strong_offset_ratio),
+    },
     algorithms: algos.map((a) => a.id),
     config: Object.fromEntries(
       algos.map((a) => [
@@ -171,6 +181,20 @@ export function buildRequest(
     instances.min_items >= instances.max_items
   )
     errors.push({ path: 'instances.min_items', key: 'w11.err.minMax' });
+  const families = FAMILIES.filter((id) => form.correlation.families.includes(id));
+  if (families.length === 0) errors.push({ path: 'instances.correlation.families', key: 'w11.err.families' });
+  const weak = readNumber(
+    form.correlation.weak_noise_ratio,
+    'instances.correlation.weak_noise_ratio',
+    errors,
+    CORRELATION_RATIO,
+  );
+  const strong = readNumber(
+    form.correlation.strong_offset_ratio,
+    'instances.correlation.strong_offset_ratio',
+    errors,
+    CORRELATION_RATIO,
+  );
 
   const algos = catalogAlgorithms(catalog);
   const selected = algos.filter((a) => a.reference || form.algorithms.includes(a.id));
@@ -193,7 +217,14 @@ export function buildRequest(
   return {
     request: {
       environments: form.environments,
-      instances,
+      instances: {
+        ...instances,
+        correlation: {
+          families,
+          weak_noise_ratio: weak ?? undefined,
+          strong_offset_ratio: strong ?? undefined,
+        },
+      },
       algorithms: selected.map((a) => a.id),
       algorithm_config,
     },
@@ -280,12 +311,26 @@ export function W80Form({
           <InstanceConfig
             mode="edit"
             values={form.instances}
+            correlation={form.correlation}
+            onCorrelation={(c) =>
+              setForm((f) => ({
+                ...f,
+                correlation: {
+                  families: c.families,
+                  weak_noise_ratio: String(c.weak_noise_ratio),
+                  strong_offset_ratio: String(c.strong_offset_ratio),
+                },
+              }))
+            }
             errors={{
               count: errorAt('instances.count'),
               min_items: errorAt('instances.min_items'),
               max_items: errorAt('instances.max_items'),
               max_coefficient: errorAt('instances.max_coefficient'),
               capacity_ratio: errorAt('instances.capacity_ratio'),
+              families: errorAt('instances.correlation.families'),
+              weak_noise_ratio: errorAt('instances.correlation.weak_noise_ratio'),
+              strong_offset_ratio: errorAt('instances.correlation.strong_offset_ratio'),
             }}
             onChange={(k, v) => setForm((f) => ({ ...f, instances: { ...f.instances, [k]: v } }))}
           />

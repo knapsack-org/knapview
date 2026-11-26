@@ -73,7 +73,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Instances',
           value:
-            'Read only: `instance_config` in one strip (`count`, `min_items` to `max_items`, `max_coefficient`, `capacity_ratio`, each with its bound), the `seed` under it.',
+            'Read only: `instance_config` in one strip (`count`, `min_items` to `max_items`, `max_coefficient`, `capacity_ratio`, each with its bound), then its `correlation` block in a second strip (the `families` as chips in their rotation order, `weak_noise_ratio`, `strong_offset_ratio`; a run file without the block shows the defaults it was generated with), the `seed` under it.',
         },
         {
           name: 'Environments',
@@ -102,7 +102,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Instances',
           value:
-            'En lecture seule : `instance_config` sur une bande (`count`, `min_items` à `max_items`, `max_coefficient`, `capacity_ratio`, chacun avec sa borne), la `seed` dessous.',
+            'En lecture seule : `instance_config` sur une bande (`count`, `min_items` à `max_items`, `max_coefficient`, `capacity_ratio`, chacun avec sa borne), puis son bloc `correlation` sur une deuxième bande (les `families` en puces dans leur ordre d’alternance, `weak_noise_ratio`, `strong_offset_ratio` ; un fichier de run sans ce bloc affiche les valeurs par défaut avec lesquelles il a été généré), la `seed` dessous.',
         },
         {
           name: 'Environnements',
@@ -214,7 +214,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Instances',
           value:
-            'The generator settings in one strip (the server draws the `seed` of each run); each value is typed in place, with a slider under it: `count` (1 to 100), `min_items` < `max_items` on one track with two handles that cannot cross (1 to 200), `max_coefficient` (1 to 1000), `capacity_ratio` (strictly between 0 and 1). Defaults: 100 instances of 10 to 48 items.',
+            'The generator settings in one strip (the server draws the `seed` of each run); each value is typed in place, with a slider under it: `count` (1 to 100), `min_items` < `max_items` on one track with two handles that cannot cross (1 to 200), `max_coefficient` (1 to 1000), `capacity_ratio` (strictly between 0 and 1). A second strip sets the correlation: the `families` to generate (checkboxes, at least one, rotated in the order shown), `weak_noise_ratio` and `strong_offset_ratio` (0 to 1, times `max_coefficient`). Defaults: 100 instances of 10 to 48 items, the three families, both ratios 0.1.',
         },
         {
           name: 'Environments',
@@ -244,7 +244,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Instances',
           value:
-            'Les réglages du générateur sur une seule bande (le serveur tire la `seed` de chaque run) ; chaque valeur se saisit sur place, avec un curseur dessous : `count` (1 à 100), `min_items` < `max_items` sur une piste à deux poignées qui ne peuvent pas se croiser (1 à 200), `max_coefficient` (1 à 1000), `capacity_ratio` (strictement entre 0 et 1). Par défaut : 100 instances de 10 à 48 objets.',
+            'Les réglages du générateur sur une seule bande (le serveur tire la `seed` de chaque run) ; chaque valeur se saisit sur place, avec un curseur dessous : `count` (1 à 100), `min_items` < `max_items` sur une piste à deux poignées qui ne peuvent pas se croiser (1 à 200), `max_coefficient` (1 à 1000), `capacity_ratio` (strictement entre 0 et 1). Une deuxième bande règle la corrélation : les `families` à générer (cases à cocher, au moins une, alternées dans l’ordre affiché), `weak_noise_ratio` et `strong_offset_ratio` (0 à 1, multipliés par `max_coefficient`). Par défaut : 100 instances de 10 à 48 objets, les trois familles, les deux ratios à 0,1.',
         },
         {
           name: 'Environnements',

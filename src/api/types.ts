@@ -33,6 +33,23 @@ export interface RequestInstances {
   capacity_ratio: number;
 }
 
+/** Instance families, in the generator's default rotation order. */
+export const FAMILIES = ['uncorrelated', 'weakly_correlated', 'strongly_correlated'] as const;
+export type Family = (typeof FAMILIES)[number];
+
+/** `instances.correlation` (ADR 0023): families rotated in this order, weak noise and strong offset ratios in [0, 1]. */
+export interface Correlation {
+  families: Family[];
+  weak_noise_ratio: number;
+  strong_offset_ratio: number;
+}
+/** Same values as the benchmarks' settings; also what a run file without `correlation` was generated with. */
+export const DEFAULT_CORRELATION: Correlation = {
+  families: [...FAMILIES],
+  weak_noise_ratio: 0.1,
+  strong_offset_ratio: 0.1,
+};
+
 /** Partial algorithm settings; `repeats` ≤ LIMITS.maxRepeats, the rest is checked against the algorithm's config schema. */
 export type RequestAlgorithmConfig = { repeats?: number } & Record<string, unknown>;
 
@@ -41,7 +58,7 @@ export interface RunRequestInput {
   environments?: Environment[];
   /** Drawn by the server when absent; the stored `RunRequest.seed` tells which one was used. */
   seed?: number;
-  instances?: Partial<RequestInstances>;
+  instances?: Partial<RequestInstances> & { correlation?: Partial<Correlation> };
   /** Absent = every catalog algorithm; the reference `dp` is always added by the server. */
   algorithms?: string[];
   algorithm_config?: Record<string, RequestAlgorithmConfig>;
