@@ -73,7 +73,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Instances',
           value:
-            'Read only: `instance_config` in one strip (`count`, `min_items` to `max_items`, `max_coefficient`, `capacity_ratio`, each with its bound), then its `correlation` block in a second strip (the `families` as chips in their rotation order, `weak_noise_ratio`, `strong_offset_ratio`; a run file without the block shows the defaults it was generated with), the `seed` under it.',
+            'Read only, the instances summary of W-11: the use case of the run (`server.request.use_case`; Custom for an uploaded or CLI file), then each value of `instance_config` and its `correlation` block (`count`, `min_items` to `max_items`, `max_coefficient`, `capacity_ratio`, `weak_noise_ratio`, `strong_offset_ratio`) on a scale of the run limits, with the band its use case allows and a lock on what it fixes; the `families` as chips in their rotation order (a run file without the block shows the defaults it was generated with); the `seed` under it, and the empty use-case animation block below.',
         },
         {
           name: 'Environments',
@@ -91,7 +91,7 @@ export const SIMULATION: DocTexts = {
         },
       ],
       representation: [
-        'The same components as W-11, so a dataset reads the same way before its run (W-11) and after it (W-14).',
+        'The same components as W-11 (the instances summary shown above its button), so a dataset reads the same way before its run (W-11) and after it (W-14).',
         'The reference runs read “GNU Octave 11.3.0”, 1 168.2 s and “Python 3.14.5”, 146.6 s: total times differ by interpreter, so they are shown as context, not as a result.',
         'The environment and the algorithm choices sit next to the instances they apply to, so the set of displayed results is read together with the run it comes from.',
       ],
@@ -102,7 +102,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Instances',
           value:
-            'En lecture seule : `instance_config` sur une bande (`count`, `min_items` à `max_items`, `max_coefficient`, `capacity_ratio`, chacun avec sa borne), puis son bloc `correlation` sur une deuxième bande (les `families` en puces dans leur ordre d’alternance, `weak_noise_ratio`, `strong_offset_ratio` ; un fichier de run sans ce bloc affiche les valeurs par défaut avec lesquelles il a été généré), la `seed` dessous.',
+            'En lecture seule, le résumé des instances de W-11 : le cas d’usage du run (`server.request.use_case` ; Personnalisé pour un fichier importé ou CLI), puis chaque valeur de `instance_config` et de son bloc `correlation` (`count`, `min_items` à `max_items`, `max_coefficient`, `capacity_ratio`, `weak_noise_ratio`, `strong_offset_ratio`) sur une échelle des limites du run, avec la plage que permet son cas d’usage et un cadenas sur ce qu’il fixe ; les `families` en puces dans leur ordre d’alternance (un fichier de run sans ce bloc affiche les valeurs par défaut avec lesquelles il a été généré) ; la `seed` dessous, et le bloc vide de l’animation du cas d’usage en bas.',
         },
         {
           name: 'Environnements',
@@ -120,7 +120,7 @@ export const SIMULATION: DocTexts = {
         },
       ],
       representation: [
-        'Les mêmes composants que W-11 : un jeu de données se lit de la même façon avant son run (W-11) et après (W-14).',
+        'Les mêmes composants que W-11 (le résumé des instances affiché au-dessus de son bouton) : un jeu de données se lit de la même façon avant son run (W-11) et après (W-14).',
         'Les runs de référence indiquent « GNU Octave 11.3.0 », 1 168,2 s et « Python 3.14.5 », 146,6 s : les temps totaux diffèrent selon l’interpréteur, ils sont donc donnés comme contexte, pas comme résultat.',
         'Les choix d’environnement et d’algorithmes sont à côté des instances auxquelles ils s’appliquent : les résultats affichés se lisent avec le run dont ils viennent.',
       ],
@@ -212,6 +212,11 @@ export const SIMULATION: DocTexts = {
       goal: 'What should the server run? The form builds a run request from the algorithm catalog of the server and starts the run in the chosen environments.',
       parameters: [
         {
+          name: 'Use case',
+          value:
+            'A dropdown above the instance settings: Custom (no use case, the default) or one of five use cases (cargo loading, capital budgeting, cloud VM packing, investment portfolio, ad slot selection). Picking one fills in its preset; it fixes some settings (a lock, no slider) and limits others to a range (a band on the slider, the range as caption); a status line says what it changed. The request carries `use_case`, and the server rejects values outside its rules at their field. An empty block at the bottom of the instances will hold an animation of the use case.',
+        },
+        {
           name: 'Instances',
           value:
             'The generator settings in one strip (the server draws the `seed` of each run); each value is typed in place, with a slider under it: `count` (1 to 100), `min_items` < `max_items` on one track with two handles that cannot cross (1 to 200), `max_coefficient` (1 to 1000), `capacity_ratio` (strictly between 0 and 1). A second strip sets the correlation: the `families` to generate (checkboxes, at least one, rotated in the order shown), `weak_noise_ratio` and `strong_offset_ratio` (0 to 1, times `max_coefficient`). Defaults: 100 instances of 10 to 48 items, the three families, both ratios 0.1.',
@@ -234,18 +239,23 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Request',
           value:
-            'Only settings changed from their defaults are sent (`algorithm_config`); the server validates the request again and answers with problem details on an error.',
+            'Only settings changed from their defaults are sent (`algorithm_config`); the server validates the request again and answers with problem details on an error. Above Start the run, the instances summary shows the settings as they will run (the same component as W-14).',
         },
       ],
       representation: [
         'The fields come from the catalog, so a new algorithm or setting appears without a Knapview change.',
-        'The same three components show the settings of a run in W-14 (read only and select), W-41 and W-95, so a value sits in the same place before and after the run.',
+        'The same components show the settings of a run in W-14 (the instances summary, and select), W-41 and W-95, so a value reads the same way before and after the run.',
         'Each error is shown under its field before anything is sent, with the bound that was broken; server errors (queue full, runs disabled) are shown above the button.',
       ],
     },
     fr: {
       goal: 'Que doit exécuter le serveur ? Le formulaire construit une requête de run à partir du catalogue d’algorithmes du serveur et lance le run dans les environnements choisis.',
       parameters: [
+        {
+          name: 'Cas d’usage',
+          value:
+            'Une liste au-dessus des réglages des instances : Personnalisé (aucun cas d’usage, par défaut) ou l’un des cinq cas d’usage (chargement de fret, budget d’investissement, placement de VM cloud, portefeuille d’investissement, sélection d’espaces publicitaires). En choisir un remplit ses valeurs prédéfinies ; il fixe certains réglages (un cadenas, pas de curseur) et en limite d’autres à une plage (une bande sur le curseur, la plage en légende) ; une ligne d’état dit ce qu’il a changé. La requête porte `use_case`, et le serveur refuse les valeurs hors de ses règles, à leur champ. Un bloc vide en bas des instances accueillera une animation du cas d’usage.',
+        },
         {
           name: 'Instances',
           value:
@@ -269,12 +279,12 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Requête',
           value:
-            'Seuls les réglages modifiés sont envoyés (`algorithm_config`) ; le serveur valide à nouveau la requête et répond par des « problem details » en cas d’erreur.',
+            'Seuls les réglages modifiés sont envoyés (`algorithm_config`) ; le serveur valide à nouveau la requête et répond par des « problem details » en cas d’erreur. Au-dessus de Lancer le run, le résumé des instances montre les réglages tels qu’ils vont tourner (le même composant que W-14).',
         },
       ],
       representation: [
         'Les champs viennent du catalogue : un nouvel algorithme ou réglage apparaît sans modifier Knapview.',
-        'Les mêmes trois composants montrent les réglages d’un run dans W-14 (lecture seule et choix), W-41 et W-95 : une valeur est au même endroit avant et après le run.',
+        'Les mêmes composants montrent les réglages d’un run dans W-14 (le résumé des instances, et choix), W-41 et W-95 : une valeur se lit de la même façon avant et après le run.',
         'Chaque erreur s’affiche sous son champ avant tout envoi, avec la borne dépassée ; les erreurs du serveur (file pleine, runs désactivés) s’affichent au-dessus du bouton.',
       ],
     },

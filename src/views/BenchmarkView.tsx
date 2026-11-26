@@ -1,10 +1,11 @@
-import { DEFAULT_CORRELATION } from '@/api/types';
+import { DEFAULT_CORRELATION, runUseCase } from '@/api/types';
 import { Histogram } from '@/charts/Histogram';
 import { AlgoChip, Bar, EmptyState, Notice, PageTitle } from '@/components/bits';
 import {
   AlgorithmsConfig,
   EnvironmentsConfig,
-  InstanceConfig,
+  InstanceSummary,
+  UseCasePreview,
   algoItemsOfRun,
   envInfoOfRun,
 } from '@/components/config';
@@ -146,12 +147,13 @@ export function W02ActiveDataset() {
       <div className="space-y-8">
         <section>
           <h3 className={section}>{t('w11.instances')}</h3>
-          <InstanceConfig
-            mode="read_only"
+          <InstanceSummary
+            useCase={runUseCase(run)}
             values={run.instance_config}
             correlation={run.instance_config.correlation ?? DEFAULT_CORRELATION}
             footnote={t('cfg.seed', { seed: run.instance_config.seed })}
           />
+          <UseCasePreview useCase={runUseCase(run)} />
         </section>
         <section>
           {/* The table's first cell names the section; the heading stays for screen readers. */}

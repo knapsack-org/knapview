@@ -9,6 +9,7 @@ import {
   LIMITS,
   PHASES,
   PROBLEM_TYPES,
+  USE_CASES,
   isTerminalStatus,
   type AlgorithmCatalog,
   type AlgorithmEntry,
@@ -18,6 +19,8 @@ import {
   type RequestInstances,
   type RunRequestInput,
   type RunStatus,
+  type UseCaseId,
+  type UseCaseRuleKey,
 } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
 import { AlgoChip, Bar, Notice } from '@/components/bits';
@@ -28,6 +31,8 @@ import {
   EnvironmentsConfig,
   INSTANCE_BOUNDS,
   InstanceConfig,
+  InstanceSummary,
+  ruleOf,
   SettingRow,
   SettingToggle,
   type Bounds,
@@ -69,6 +74,8 @@ const INSTANCE_FIELDS = [
 ] as const satisfies readonly (keyof RequestInstances)[];
 
 export interface RunForm {
+  /** ADR 0026: null = Custom (no use case, nothing sent). */
+  useCase: UseCaseId | null;
   environments: Environment[];
   instances: Record<keyof RequestInstances, string>;
   /** `instances.correlation`, ratios as typed. */
@@ -107,6 +114,7 @@ export const editableConfig = (entry: AlgorithmEntry): [string, number | boolean
 export function initialForm(catalog: AlgorithmCatalog): RunForm {
   const algos = catalogAlgorithms(catalog);
   return {
+    useCase: null,
     environments: ENVIRONMENTS.filter((env) => catalog[env]),
     instances: Object.fromEntries(
       INSTANCE_FIELDS.map((k) => [k, String(DEFAULT_INSTANCE_CONFIG[k])]),
@@ -125,6 +133,33 @@ export function initialForm(catalog: AlgorithmCatalog): RunForm {
     ),
   };
 }
+
+/** Picking a use case fills in its preset (ADR 0026, D4); Custom keeps the values and frees them. */
+export function applyUseCase(form: RunForm, id: UseCaseId | null): RunForm {
+  if (!id) return { ...form, useCase: null };
+  const p = USE_CASES[id].preset;
+  return {
+    ...form,
+    useCase: id,
+    instances: Object.fromEntries(INSTANCE_FIELDS.map((k) => [k, String(p[k])])) as RunForm['instances'],
+    correlation: {
+      families: [...p.correlation.families],
+      weak_noise_ratio: String(p.correlation.weak_noise_ratio),
+      strong_offset_ratio: String(p.correlation.strong_offset_ratio),
+    },
+  };
+}
+
+/** The use-case rule a request path follows (the server checks the same, contracts `useCaseIssues`). */
+const USE_CASE_PATHS: [string, UseCaseRuleKey][] = [
+  ['instances.count', 'count'],
+  ['instances.min_items', 'items'],
+  ['instances.max_items', 'items'],
+  ['instances.max_coefficient', 'max_coefficient'],
+  ['instances.capacity_ratio', 'capacity_ratio'],
+  ['instances.correlation.weak_noise_ratio', 'weak_noise_ratio'],
+  ['instances.correlation.strong_offset_ratio', 'strong_offset_ratio'],
+];
 
 /** The message that names the bounds that exist, each as inclusive or exclusive. */
 function boundKey({ min, max, exclusiveMin, exclusiveMax }: Bounds): Key {
@@ -195,6 +230,23 @@ export function buildRequest(
     CORRELATION_RATIO,
   );
 
+  const typed: Record<string, number | null | undefined> = {
+    ...Object.fromEntries(INSTANCE_FIELDS.map((k) => [`instances.${k}`, instances[k]])),
+    'instances.correlation.weak_noise_ratio': weak,
+    'instances.correlation.strong_offset_ratio': strong,
+  };
+  for (const [path, key] of USE_CASE_PATHS) {
+    const rule = ruleOf(form.useCase, key);
+    const v = typed[path];
+    if (!rule || v === null || v === undefined || errors.some((e) => e.path === path)) continue;
+    if ('value' in rule ? v !== rule.value : v < rule.min || v > rule.max)
+      errors.push(
+        'value' in rule
+          ? { path, key: 'w11.err.fixed', params: { value: rule.value } }
+          : { path, key: 'w11.err.range', params: { min: rule.min, max: rule.max } },
+      );
+  }
+
   const algos = catalogAlgorithms(catalog);
   const selected = algos.filter((a) => a.reference || form.algorithms.includes(a.id));
   if (!selected.some((a) => !a.reference)) errors.push({ path: 'algorithms', key: 'w11.err.algorithms' });
@@ -215,6 +267,7 @@ export function buildRequest(
   if (errors.length > 0) return { request: null, errors };
   return {
     request: {
+      ...(form.useCase ? { use_case: form.useCase } : {}),
       environments: form.environments,
       instances: {
         ...instances,
@@ -266,8 +319,6 @@ export function W80Form({
     form.config[a.id]?.[k] ?? asTyped(def);
   const setConfig = (id: string, k: string, v: string | boolean) =>
     setForm((f) => ({ ...f, config: { ...f.config, [id]: { ...f.config[id], [k]: v } } }));
-  const selected = algos.filter((a) => a.reference || form.algorithms.includes(a.id));
-
   const editor = (id: string) => {
     const a = byId(id);
     const props = configSchema(catalog, id)?.properties ?? {};
@@ -314,8 +365,9 @@ export function W80Form({
           <fieldset className="min-w-0 space-y-3">
             <legend className="text-foreground mb-3 text-sm font-semibold">{t('w11.instances')}</legend>
             <InstanceConfig
-              mode="edit"
               values={form.instances}
+              useCase={form.useCase}
+              onUseCase={(id) => setForm((f) => applyUseCase(f, id))}
               correlation={form.correlation}
               onCorrelation={(c) =>
                 setForm((f) => ({
@@ -388,14 +440,9 @@ export function W80Form({
 
           {errors.length > 0 && <Notice tone="critical">{t('w11.err.summary', { n: errors.length })}</Notice>}
           {submitError && <Notice tone="critical">{submitError}</Notice>}
-          <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
-            <span className="text-muted-foreground text-sm tabular-nums">
-              {t('w11.summary', {
-                n: selected.length,
-                envs: form.environments.map((env) => ENV_LABEL[env]).join(', ') || '–',
-                count: form.instances.count,
-              })}
-            </span>
+          {/* The instances as they will run, read once more before the run starts (ADR 0026). */}
+          <InstanceSummary useCase={form.useCase} values={form.instances} correlation={form.correlation} />
+          <div className="flex justify-end">
             <button type="submit" className={primary} disabled={busy}>
               {busy ? (
                 t('common.loading')

@@ -8,6 +8,9 @@ import { ApiError } from '@/api/client';
 import {
   PROBLEM_TYPES,
   RUN_STATUSES,
+  USE_CASE_IDS,
+  USE_CASES,
+  runUseCase,
   type AlgorithmCatalog,
   type PublicRun,
   type RunStatus,
@@ -15,10 +18,12 @@ import {
 import { AuthContext, AuthProvider, type AuthValue } from '@/auth/AuthProvider';
 import type { LoadedRun } from '@/data/load';
 import { DataTable } from '@/components/DataTable';
+import { InstanceConfig, InstanceSummary } from '@/components/config';
 import { Shell } from '@/components/Shell';
 import { LanguageProvider } from '@/i18n/useT';
 import { datasetOf, RunsProvider, slotAfterOpen } from '@/state/RunsProvider';
 import {
+  applyUseCase,
   buildRequest,
   formLocked,
   initialForm,
@@ -367,9 +372,12 @@ describe('W-11 run form', () => {
     expect(html).toMatch(/aria-pressed="true" aria-label="Minimal"/);
     expect(html).toMatch(/(\d+) of \1 selected/); // every catalog algorithm is chosen at first
     expect(html).not.toContain('>seed<');
-    expect(html.indexOf('algorithms on MATLAB, Python, 100 instances')).toBeLessThan(
-      html.indexOf('Start the run'),
+    // The instances summary sits right above the button; the old one-line summary is gone (ADR 0026).
+    expect(html.indexOf('aria-label="Instances summary"')).toBeGreaterThan(
+      html.indexOf('Dynamic Programming'),
     );
+    expect(html.indexOf('aria-label="Instances summary"')).toBeLessThan(html.indexOf('Start the run'));
+    expect(html).not.toContain('algorithms on MATLAB');
   });
 
   it('needs one algorithm besides the reference', () => {
@@ -556,5 +564,87 @@ describe('W-12 progress', () => {
     const html = show('failed');
     expect(html).toContain('capacity lost (Spot.Interrupted)');
     expect(html).not.toContain('30 s');
+  });
+});
+
+describe('W-11 use case (ADR 0026)', () => {
+  const custom = initialForm(catalog);
+
+  it('starts on Custom and sends no use case', () => {
+    expect(custom.useCase).toBeNull();
+    expect(buildRequest(custom, catalog).request).not.toHaveProperty('use_case');
+  });
+
+  it.each(USE_CASE_IDS)('%s: picking it fills in its preset, a valid request that names it', (id) => {
+    const form = applyUseCase(custom, id);
+    const { request, errors } = buildRequest(form, catalog);
+    expect(errors).toEqual([]);
+    expect(request?.use_case).toBe(id);
+    const { correlation, ...rest } = USE_CASES[id].preset;
+    expect(request?.instances).toEqual({ ...rest, correlation });
+  });
+
+  it('Custom again keeps the values and frees them', () => {
+    const back = applyUseCase(applyUseCase(custom, 'cargo_loading'), null);
+    expect(back.useCase).toBeNull();
+    expect(back.instances.count).toBe('30');
+    expect(buildRequest(back, catalog).request).not.toHaveProperty('use_case');
+  });
+
+  it('checks the use case rules at their field, after the run limits', () => {
+    const form = applyUseCase(custom, 'cargo_loading');
+    form.instances = { ...form.instances, count: '60', max_coefficient: '900', max_items: '201' };
+    form.correlation = { ...form.correlation, strong_offset_ratio: '0.5' };
+    expect(buildRequest(form, catalog).errors).toEqual([
+      { path: 'instances.max_items', key: 'w11.err.range', params: { min: 1, max: 200 } },
+      { path: 'instances.count', key: 'w11.err.range', params: { min: 20, max: 50 } },
+      { path: 'instances.max_coefficient', key: 'w11.err.fixed', params: { value: 1000 } },
+      {
+        path: 'instances.correlation.strong_offset_ratio',
+        key: 'w11.err.range',
+        params: { min: 0.05, max: 0.2 },
+      },
+    ]);
+  });
+
+  it('edit: fixed values are text with a lock, bounded ones keep their slider and caption the range', () => {
+    const form = applyUseCase(custom, 'cargo_loading');
+    const html = render(
+      <InstanceConfig
+        values={form.instances}
+        correlation={form.correlation}
+        useCase="cargo_loading"
+        onUseCase={() => undefined}
+        onChange={() => undefined}
+        onCorrelation={() => undefined}
+      />,
+    );
+    expect(html).toContain('<option value="cargo_loading" selected="">Cargo loading</option>');
+    expect(html).toContain('Value follows weight');
+    expect(html).toMatch(/role="status"/);
+    expect(html).not.toMatch(/aria-label="max_coefficient"/); // fixed: no slider
+    expect(html).not.toMatch(/aria-label="capacity_ratio"/);
+    expect(html).toMatch(/aria-label="count"/);
+    expect(html).toContain('20 to 50');
+    expect(html.match(/fixed by the use case/g)).toHaveLength(3); // max coefficient, capacity ratio, families
+    expect(html).not.toMatch(/type="checkbox"/); // families as chips
+    expect(html).toContain('data-use-case="cargo_loading"');
+  });
+
+  it('summary: the use case of a server run, Custom for a file without one', () => {
+    const run = loadFixture('python').run;
+    expect(runUseCase(run)).toBeNull();
+    const props = { values: run.instance_config, correlation: run.instance_config.correlation! };
+    const plain = render(<InstanceSummary useCase={runUseCase(run)} {...props} />);
+    expect(plain).toContain('>Custom<');
+    expect(plain).not.toContain('fixed by the use case');
+    expect(plain.match(/<dt/g)).toHaveLength(6);
+    const served = { ...run, server: { request: { use_case: 'portfolio' } } } as unknown as typeof run;
+    expect(runUseCase(served)).toBe('portfolio');
+    expect(runUseCase({ server: { request: { use_case: 'space_mission' } } })).toBeNull();
+    const html = render(<InstanceSummary useCase="portfolio" {...props} />);
+    expect(html).toContain('>Investment portfolio<');
+    expect(html.match(/fixed by the use case/g)).toHaveLength(3);
+    expect(html).toContain('Use case range');
   });
 });
