@@ -3,6 +3,7 @@ import {
   API_PREFIX,
   SSE_EVENTS,
   isTerminalStatus,
+  type ActiveRunResponse,
   type AlgorithmCatalog,
   type CreateRunResponse,
   type ProblemDetails,
@@ -36,6 +37,8 @@ export interface Api {
   listRuns: (limit?: number, cursor?: string) => Promise<RunList>;
   /** Store a run file from this computer on the server as a new run of source `upload` (ADR 0022). */
   uploadRun: (fileName: string, run: unknown) => Promise<CreateRunResponse>;
+  /** The user's simulation that is queued or running, if any (one at a time). */
+  activeRun: () => Promise<ActiveRunResponse>;
   getRun: (runId: string) => Promise<PublicRun>;
   cancelRun: (runId: string) => Promise<void>;
   /** A result file (`<env>.json.gz`, `instances.json.gz`): the browser undoes the gzip Content-Encoding. */
@@ -85,6 +88,7 @@ export function makeApi(
     listRuns: (limit = 20, cursor) => request(`/runs?limit=${limit}${cursor ? `&cursor=${id(cursor)}` : ''}`),
     uploadRun: (fileName, run) =>
       request('/runs/uploads', { method: 'POST', body: JSON.stringify({ fileName, run }) }),
+    activeRun: () => request('/runs/active'),
     getRun: (runId) => request(`/runs/${id(runId)}`),
     cancelRun: (runId) => request(`/runs/${id(runId)}/cancel`, { method: 'POST' }),
     file: (runId, name) => request(`/runs/${id(runId)}/files/${id(name)}`),

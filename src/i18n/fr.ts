@@ -67,7 +67,7 @@ export const fr: Record<Key, string> = {
   'page.create.title': 'Créer un jeu de données',
   'page.create.intro': 'Que voulez-vous lancer ?',
   'page.create.hint':
-    'W-11 lance un nouveau run sur le serveur, W-12 le suit en direct et W-13 ouvre ou télécharge son résultat.',
+    'W-11 lance un nouveau run sur le serveur, W-12 le suit en direct et W-13 rend son résultat actif ou le télécharge. Un run à la fois par utilisateur.',
   'page.create.noServer':
     'Les runs se lancent sur le serveur knapsack, auquel ce site n’est pas relié. Chargez plutôt un fichier de résultats sur la page Choisir.',
   'page.select.title': 'Choisir un jeu de données',
@@ -524,6 +524,7 @@ export const fr: Record<Key, string> = {
   'w11.reference': 'référence, toujours exécutée',
   'w11.settings': 'Réglages',
   'w11.submit': 'Lancer le run',
+  'w11.locked': 'Un run est en cours : le formulaire se débloque quand il se termine.',
   'w11.err.integer': 'Saisissez un nombre entier.',
   'w11.err.number': 'Saisissez un nombre.',
   'w11.err.range': 'Entre {min} et {max}.',
@@ -596,6 +597,7 @@ export const fr: Record<Key, string> = {
   'w12.processes': 'Processus',
   'w13.title': 'Résultat',
   'w13.subtitle': 'Un fichier de run par environnement, instances incluses.',
-  'w13.open': 'Ouvrir dans Knapview',
+  'w13.open': 'Rendre actif',
+  'w13.isActive': 'Actif',
   'w13.download': 'Télécharger',
 };

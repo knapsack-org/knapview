@@ -32,7 +32,7 @@ results; knapsack-server's `knapsack-output` turns them into the run file:
 pnpm -C ..\knapsack-server knapsack-output ..\knapsack-benchmark-python\output\run-dd-mm-yy-hh-mm
 ```
 
-With the server pages on, a finished server run opens with **Open in Knapview** instead.
+With the server pages on, a finished server run is loaded with **Make active** (W-13) or opened from W-10 instead.
 
 The `project` field of each file decides which slot it fills (MATLAB or Python). The switch in the top bar
 chooses the **active run**; every page shows the active run only, except **Compare**, which needs both.

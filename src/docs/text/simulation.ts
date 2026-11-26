@@ -227,6 +227,11 @@ export const SIMULATION: DocTexts = {
             'Every algorithm of `GET /algorithms`; the reference `dp` is always run. Minimal view (the default): a checkbox and the chip. Advanced view: one card per algorithm with its top-level numeric and boolean settings as `key value`; Edit opens them in the card, a setting with both bounds (`repeats`: 1 to 5) gets a slider, and a changed setting offers its default back.',
         },
         {
+          name: 'One run at a time',
+          value:
+            'A user has at most one simulation queued or running. While it is, the form is read only (its values stay visible) and the server answers a second start with 409 `run-in-progress`; opening the page shows that run in W-12. The form unlocks when the run ends.',
+        },
+        {
           name: 'Request',
           value:
             'Only settings changed from their defaults are sent (`algorithm_config`); the server validates the request again and answers with problem details on an error.',
@@ -257,6 +262,11 @@ export const SIMULATION: DocTexts = {
             'Chaque algorithme de `GET /algorithms` ; la référence `dp` est toujours exécutée. Affichage minimal (par défaut) : une case et la puce. Affichage avancé : une carte par algorithme avec ses réglages numériques et booléens de premier niveau en `clé valeur` ; Modifier les ouvre dans la carte, un réglage aux deux bornes connues (`repeats` : 1 à 5) a un curseur, et un réglage modifié propose sa valeur par défaut.',
         },
         {
+          name: 'Un run à la fois',
+          value:
+            'Un utilisateur a au plus une simulation en file ou en cours. Pendant ce temps, le formulaire est en lecture seule (ses valeurs restent visibles) et le serveur répond à un second lancement par 409 `run-in-progress` ; ouvrir la page affiche ce run dans W-12. Le formulaire se débloque quand le run se termine.',
+        },
+        {
           name: 'Requête',
           value:
             'Seuls les réglages modifiés sont envoyés (`algorithm_config`) ; le serveur valide à nouveau la requête et répond par des « problem details » en cas d’erreur.',
@@ -273,6 +283,10 @@ export const SIMULATION: DocTexts = {
     en: {
       goal: 'How far has the run got, and when will it end? The card follows the run live and lets it be cancelled.',
       parameters: [
+        {
+          name: 'Start',
+          value: 'After Start the run in W-11, the page scrolls to this card.',
+        },
         {
           name: 'Status',
           value:
@@ -303,6 +317,10 @@ export const SIMULATION: DocTexts = {
       goal: 'Où en est le run, et quand finira-t-il ? La carte suit le run en direct et permet de l’annuler.',
       parameters: [
         {
+          name: 'Lancement',
+          value: 'Après Lancer le run dans W-11, la page défile jusqu’à cette carte.',
+        },
+        {
           name: 'Statut',
           value:
             'Le `status` du run : en file d’attente, préparation, démarrage, en cours, écriture des résultats, puis réussi, échec ou annulé (avec le message d’erreur).',
@@ -331,12 +349,12 @@ export const SIMULATION: DocTexts = {
   },
   'W-13': {
     en: {
-      goal: 'How do I look at the result? Once the run has succeeded, its files can be opened in Knapview or downloaded.',
+      goal: 'How do I look at the result? Once the run has succeeded, it can be made the active dataset or its files downloaded.',
       parameters: [
         {
-          name: 'Open in Knapview',
+          name: 'Make active',
           value:
-            'Loads the run file of each environment into its slot (MATLAB, Python), as W-15 would, then opens the Active page.',
+            'Loads the run file of each environment into its slot (MATLAB, Python) and makes the run the active dataset (the active environment stays when the run has it); the page stays here and the button then reads Active.',
         },
         {
           name: 'Download',
@@ -349,12 +367,12 @@ export const SIMULATION: DocTexts = {
       ],
     },
     fr: {
-      goal: 'Comment consulter le résultat ? Une fois le run réussi, ses fichiers peuvent être ouverts dans Knapview ou téléchargés.',
+      goal: 'Comment consulter le résultat ? Une fois le run réussi, il peut devenir le jeu de données actif ou ses fichiers peuvent être téléchargés.',
       parameters: [
         {
-          name: 'Ouvrir dans Knapview',
+          name: 'Rendre actif',
           value:
-            'Charge le fichier de run de chaque environnement dans son emplacement (MATLAB, Python), comme W-15, puis ouvre la page Actif.',
+            'Charge le fichier de run de chaque environnement dans son emplacement (MATLAB, Python) et fait du run le jeu de données actif (l’environnement actif reste s’il est dans le run) ; la page reste ici et le bouton affiche alors Actif.',
         },
         {
           name: 'Télécharger',
