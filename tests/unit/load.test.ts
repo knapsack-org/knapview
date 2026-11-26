@@ -11,7 +11,19 @@ describe('parseRun — reference runs', () => {
     expect(loaded.slot).toBe('matlab');
     expect(loaded.run.schema_version).toBe(4);
     expect(loaded.run.instances).toHaveLength(100);
-    expect(loaded.run.algorithms).toEqual(['bnb', 'dp', 'ilp', 'qubo', 'qubo_chz']); // alphabetical (schema 3)
+    expect(loaded.run.algorithms).toEqual([
+      'bnb',
+      'dp',
+      'fptas',
+      'ga',
+      'greedy',
+      'ilp',
+      'ising',
+      'qc',
+      'qubo',
+      'qubo_b',
+      'sa',
+    ]); // alphabetical (schema 3)
   });
 
   it('loads the Python run into the python slot', () => {

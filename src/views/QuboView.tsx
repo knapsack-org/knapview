@@ -521,8 +521,10 @@ export function W68VsExact({ run, ids }: Many) {
 function Loaded({ run }: { run: Run }) {
   const { t } = useLabels();
   const variants = quboAlgos(run);
-  const [a, setA] = useState(variants[0] ?? '');
-  const [b, setB] = useState(variants[1] ?? '');
+  // QUBO A and B first when the file has them; isQuboLike also matches ising and qc.
+  const defaults = [...['qubo', 'qubo_b'].filter((v) => variants.includes(v)), ...variants];
+  const [a, setA] = useState(defaults[0] ?? '');
+  const [b, setB] = useState(defaults.find((v) => v !== defaults[0]) ?? '');
 
   if (variants.length === 0) {
     return (

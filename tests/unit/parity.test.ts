@@ -8,15 +8,27 @@ describe('compareRuns — MATLAB vs Python reference runs', () => {
   const parity = compareRuns(a, b);
 
   it('same algorithms, parameters and instances', () => {
-    expect(parity.algorithms).toEqual(['bnb', 'dp', 'ilp', 'qubo', 'qubo_chz']);
+    expect(parity.algorithms).toEqual([
+      'bnb',
+      'dp',
+      'fptas',
+      'ga',
+      'greedy',
+      'ilp',
+      'ising',
+      'qc',
+      'qubo',
+      'qubo_b',
+      'sa',
+    ]);
     expect(parity.onlyInA).toEqual([]);
     expect(parity.onlyInB).toEqual([]);
     expect(parity.parametersEqual).toBe(true);
     expect(parity.instancesEqual).toBe(true);
   });
 
-  it('dp, bnb, qubo and qubo_chz give identical values and item sets', () => {
-    for (const algo of ['dp', 'bnb', 'qubo', 'qubo_chz']) {
+  it('every algorithm but ilp gives identical values and item sets', () => {
+    for (const algo of parity.algorithms.filter((x) => x !== 'ilp')) {
       expect(parity.perAlgo.find((p) => p.algo === algo)).toEqual({
         algo,
         total: 100,
@@ -40,7 +52,7 @@ describe('compareRuns — MATLAB vs Python reference runs', () => {
   });
 
   it('computes a speed ratio for every algorithm', () => {
-    expect(parity.speed).toHaveLength(5);
+    expect(parity.speed).toHaveLength(11);
     for (const s of parity.speed) expect(s.ratio).toBeGreaterThan(0);
   });
 

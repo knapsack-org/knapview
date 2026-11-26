@@ -32,7 +32,7 @@ export const ALGORITHM: DocTexts = {
       ],
       representation: [
         'One big number and a short fact list, because this card answers one question first (“does it find the optimum?”) and the rest is context.',
-        'Max next to mean and median: for QUBO the mean gap is 1.02 % but the worst instance is 4.80 % off; for branch and bound under Octave the median is 7.9 ms but the max is 14.2 s.',
+        'Max next to mean and median: for QUBO the mean gap is 1.02 % but the worst instance is 4.80 % off; for branch and bound under Octave the median is 9.5 ms but the max is 18.9 s.',
         'Proven next to found: a heuristic can be right without knowing it; the QUBO variants find 44 optima and prove none.',
       ],
     },
@@ -66,7 +66,7 @@ export const ALGORITHM: DocTexts = {
       ],
       representation: [
         'Un grand nombre et une courte liste, car cette carte répond d’abord à une question (« trouve-t-il l’optimum ? ») et le reste est du contexte.',
-        'Le max à côté de la moyenne et de la médiane : pour QUBO, l’écart moyen est de 1,02 % mais la pire instance est à 4,80 % ; pour le branch and bound sous Octave, la médiane est de 7,9 ms mais le max de 14,2 s.',
+        'Le max à côté de la moyenne et de la médiane : pour QUBO, l’écart moyen est de 1,02 % mais la pire instance est à 4,80 % ; pour le branch and bound sous Octave, la médiane est de 9,5 ms mais le max de 18,9 s.',
         'Prouvé à côté de trouvé : une heuristique peut avoir raison sans le savoir ; les variantes QUBO trouvent 44 optimums et n’en prouvent aucun.',
       ],
     },
@@ -150,7 +150,7 @@ export const ALGORITHM: DocTexts = {
       ],
       representation: [
         'Time against size per instance is a scatter plot; W-36 gives the medians per size class for all algorithms, this chart keeps every instance for one.',
-        'Family colours separate effects that the size alone does not explain: for branch and bound, most points sit in a narrow band, while a few strongly correlated instances sit far above (instance 96: 14.2 s under Octave, 1.7 s under Python).',
+        'Family colours separate effects that the size alone does not explain: for branch and bound, most points sit in a narrow band, while a few strongly correlated instances sit far above (instance 96: 18.9 s under Octave, 2.1 s under Python).',
         'Log time axis so that the regular points and the outliers are both readable.',
       ],
     },
@@ -176,7 +176,7 @@ export const ALGORITHM: DocTexts = {
       ],
       representation: [
         'Le temps selon la taille, par instance : un nuage de points ; W-36 donne les médianes par classe de taille pour tous les algorithmes, ce graphique garde chaque instance pour un seul.',
-        'Les couleurs de famille séparent des effets que la taille seule n’explique pas : pour le branch and bound, la plupart des points restent dans une bande étroite, tandis que quelques instances fortement corrélées sont très au-dessus (instance 96 : 14,2 s sous Octave, 1,7 s sous Python).',
+        'Les couleurs de famille séparent des effets que la taille seule n’explique pas : pour le branch and bound, la plupart des points restent dans une bande étroite, tandis que quelques instances fortement corrélées sont très au-dessus (instance 96 : 18,9 s sous Octave, 2,1 s sous Python).',
         'Axe des temps en log pour lire à la fois les points réguliers et les valeurs atypiques.',
       ],
     },
@@ -305,7 +305,7 @@ export const ALGORITHM: DocTexts = {
       representation: [
         'A ranked list, because the next step is to open the instance; a chart would add nothing to ten rows.',
         'Gap first, then time: for a heuristic the worst instances are the ones with the largest error; for an exact method every gap is 0 and the list becomes the slowest instances.',
-        'Reading: for both QUBO variants the top three are strongly correlated instances 90 (4.80 %), 81 (3.90 %) and 69 (3.45 %); for branch and bound the list starts with instance 96.',
+        'Reading: for QUBO A, QUBO B and QC the top three are strongly correlated instances 90 (4.80 %), 81 (3.90 %) and 69 (3.45 %); for branch and bound the list starts with instance 96.',
       ],
     },
     fr: {
@@ -327,7 +327,7 @@ export const ALGORITHM: DocTexts = {
       representation: [
         'Une liste classée, car l’étape suivante est d’ouvrir l’instance ; un graphique n’apporterait rien à dix lignes.',
         'L’écart d’abord, puis le temps : pour une heuristique, les pires instances sont celles où l’erreur est la plus grande ; pour une méthode exacte, tous les écarts valent 0 et la liste devient celle des instances les plus lentes.',
-        'Lecture : pour les deux variantes QUBO, les trois premières sont les instances fortement corrélées 90 (4,80 %), 81 (3,90 %) et 69 (3,45 %) ; pour le branch and bound, la liste commence par l’instance 96.',
+        'Lecture : pour QUBO A, QUBO B et QC, les trois premières sont les instances fortement corrélées 90 (4,80 %), 81 (3,90 %) et 69 (3,45 %) ; pour le branch and bound, la liste commence par l’instance 96.',
       ],
     },
   },

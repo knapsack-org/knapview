@@ -217,7 +217,7 @@ export const INSTANCE: DocTexts = {
       ],
       representation: [
         'A table, because each row mixes measures of different kinds (yes/no, values, times, bytes).',
-        'The time ratio to DP puts the times on one scale: on instance 96 under Python, branch and bound takes about 1 400 times as long as DP (1.66 s against 1.18 ms).',
+        'The time ratio to DP puts the times on one scale: on instance 96 under Python, branch and bound takes about 1 100 times as long as DP (2.10 s against 1.86 ms).',
         'The CPU ratios of the file are ignored because CPU time is often recorded as 0, which makes them meaningless.',
       ],
     },
@@ -240,7 +240,7 @@ export const INSTANCE: DocTexts = {
       ],
       representation: [
         'Un tableau, car chaque ligne mêle des mesures de natures différentes (oui/non, valeurs, temps, octets).',
-        'Le rapport de temps à DP met les temps sur une même échelle : sur l’instance 96 sous Python, le branch and bound met environ 1 400 fois plus longtemps que DP (1,66 s contre 1,18 ms).',
+        'Le rapport de temps à DP met les temps sur une même échelle : sur l’instance 96 sous Python, le branch and bound met environ 1 100 fois plus longtemps que DP (2,10 s contre 1,86 ms).',
         'Les rapports CPU du fichier sont ignorés car le temps CPU est souvent enregistré à 0, ce qui les rend sans signification.',
       ],
     },
@@ -264,7 +264,7 @@ export const INSTANCE: DocTexts = {
       ],
       representation: [
         'Same chart as the ranking W-32, for one instance instead of the median.',
-        'Log scale because the times differ by orders of magnitude on one instance: on instance 96 under Octave, DP takes 6.5 ms and branch and bound 14.2 s.',
+        'Log scale because the times differ by orders of magnitude on one instance: on instance 96 under Octave, DP takes 7.8 ms and branch and bound 18.9 s.',
         'Comparing this chart with W-32 shows whether the instance is typical: on instance 96 under Octave branch and bound moves from third place to last.',
       ],
     },
@@ -289,7 +289,7 @@ export const INSTANCE: DocTexts = {
       ],
       representation: [
         'Même graphique que le classement W-32, pour une instance au lieu de la médiane.',
-        'Échelle log car les temps diffèrent de plusieurs ordres de grandeur sur une même instance : sur l’instance 96 sous Octave, DP met 6,5 ms et le branch and bound 14,2 s.',
+        'Échelle log car les temps diffèrent de plusieurs ordres de grandeur sur une même instance : sur l’instance 96 sous Octave, DP met 7,8 ms et le branch and bound 18,9 s.',
         'Comparer ce graphique à W-32 montre si l’instance est typique : sur l’instance 96 sous Octave, le branch and bound passe de la troisième place à la dernière.',
       ],
     },
@@ -317,7 +317,7 @@ export const INSTANCE: DocTexts = {
       representation: [
         'Definition tables, because these are heterogeneous fields of one run, read one by one.',
         'The raw solution next to the final one shows whether the repair step changed anything. On instance 96 under Python, QUBO has penalty 106, 57 variables (46 items + 11 slack bits), energy −1 584, and a raw solution that is already feasible: nothing was repaired.',
-        'Showing unknown keys keeps the widget useful when `qubo_chz` gains new fields.',
+        'Showing unknown keys keeps the widget useful when `qubo_b` gains new fields.',
       ],
     },
     fr: {
@@ -342,7 +342,7 @@ export const INSTANCE: DocTexts = {
       representation: [
         'Des tableaux de définitions, car ce sont des champs hétérogènes d’une exécution, à lire un par un.',
         'La solution brute à côté de la solution finale montre si l’étape de réparation a changé quelque chose. Sur l’instance 96 sous Python, QUBO a une pénalité de 106, 57 variables (46 objets + 11 bits d’écart), une énergie de −1 584 et une solution brute déjà réalisable : rien n’a été réparé.',
-        'Afficher les clés inconnues garde le widget utile quand `qubo_chz` gagnera de nouveaux champs.',
+        'Afficher les clés inconnues garde le widget utile quand `qubo_b` gagnera de nouveaux champs.',
       ],
     },
   },

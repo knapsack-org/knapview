@@ -8,7 +8,7 @@ export const QUBO: DocTexts = {
         {
           name: 'Variants',
           value:
-            'Variant A and B from the selectors at the top of the page (by default the first two QUBO-type algorithms of the file: `qubo` and `qubo_chz`).',
+            'Variant A and B from the selectors at the top of the page (by default `qubo` and `qubo_b` when the file has them, otherwise the first two QUBO-type algorithms of the file).',
         },
         {
           name: 'Verdict',
@@ -25,7 +25,7 @@ export const QUBO: DocTexts = {
       representation: [
         'A sentence first, because the question has a one-line answer; the figures follow for the detail.',
         'Counting wins per instance is stricter than comparing means: two variants can have the same mean gap with different instances solved.',
-        'Reading: in both reference runs `qubo_chz` is still a copy of `qubo`, so the verdict is “Same gap on all 100 instances” and both columns show 1.02 % and 44 / 100. This widget is meant for the day `qubo_chz` changes.',
+        'Reading: in both reference runs `qubo_b` is still a copy of `qubo`, so the verdict is “Same gap on all 100 instances” and both columns show 1.02 % and 44 / 100. This widget is meant for the day `qubo_b` hosts the MathWorks `knapsack2qubo` formulation.',
       ],
     },
     fr: {
@@ -34,7 +34,7 @@ export const QUBO: DocTexts = {
         {
           name: 'Variantes',
           value:
-            'Variantes A et B des sélecteurs en haut de la page (par défaut les deux premiers algorithmes de type QUBO du fichier : `qubo` et `qubo_chz`).',
+            'Variantes A et B des sélecteurs en haut de la page (par défaut `qubo` et `qubo_b` quand le fichier les contient, sinon les deux premiers algorithmes de type QUBO du fichier).',
         },
         {
           name: 'Verdict',
@@ -51,7 +51,7 @@ export const QUBO: DocTexts = {
       representation: [
         'Une phrase d’abord, car la question a une réponse en une ligne ; les chiffres suivent pour le détail.',
         'Compter les victoires par instance est plus strict que comparer des moyennes : deux variantes peuvent avoir le même écart moyen en résolvant des instances différentes.',
-        'Lecture : dans les deux runs de référence, `qubo_chz` est encore une copie de `qubo` : le verdict est « Même écart sur les 100 instances » et les deux colonnes affichent 1,02 % et 44 / 100. Ce widget est fait pour le jour où `qubo_chz` changera.',
+        'Lecture : dans les deux runs de référence, `qubo_b` est encore une copie de `qubo` : le verdict est « Même écart sur les 100 instances » et les deux colonnes affichent 1,02 % et 44 / 100. Ce widget est fait pour le jour où `qubo_b` accueillera la formulation `knapsack2qubo` de MathWorks.',
       ],
     },
   },
@@ -79,7 +79,7 @@ export const QUBO: DocTexts = {
       representation: [
         'Two values of the same measure per instance is a scatter against the diagonal: the distance to the diagonal is the difference, and the side says who wins.',
         'Same scale on both axes, from 0, so that the diagonal is the line of equality.',
-        'Reading: today all 100 points lie on the diagonal, from 0 to 4.80 %, because the two variants return the same solutions. Once `qubo_chz` changes, points leaving the diagonal show where, and the family colours show for which kind of instance.',
+        'Reading: today all 100 points lie on the diagonal, from 0 to 4.80 %, because the two variants return the same solutions. Once `qubo_b` changes, points leaving the diagonal show where, and the family colours show for which kind of instance.',
       ],
     },
     fr: {
@@ -112,7 +112,7 @@ export const QUBO: DocTexts = {
       representation: [
         'Deux valeurs d’une même mesure par instance : un nuage face à la diagonale. La distance à la diagonale est la différence, et le côté dit qui gagne.',
         'Même échelle sur les deux axes, depuis 0, pour que la diagonale soit la ligne d’égalité.',
-        'Lecture : aujourd’hui les 100 points sont sur la diagonale, de 0 à 4,80 %, car les deux variantes rendent les mêmes solutions. Quand `qubo_chz` changera, les points qui quittent la diagonale montreront où, et les couleurs de famille pour quel type d’instance.',
+        'Lecture : aujourd’hui les 100 points sont sur la diagonale, de 0 à 4,80 %, car les deux variantes rendent les mêmes solutions. Quand `qubo_b` changera, les points qui quittent la diagonale montreront où, et les couleurs de famille pour quel type d’instance.',
       ],
     },
   },
@@ -236,7 +236,7 @@ export const QUBO: DocTexts = {
       representation: [
         'Parts of a total per variant is a stacked bar; the phases keep their order from left to right.',
         'Linear axis on purpose: the point is the share of each phase, and a log axis would distort the segments.',
-        'Reading: the search is almost all of the time. In the Python reference run the medians are 89 µs to build, 297 ms to solve and 57 µs to decode for `qubo`; under Octave 1.7 ms, 859 ms and 0.96 ms. A new formulation pays off in the solve phase, not in the build.',
+        'Reading: the search is almost all of the time. In the Python reference run the medians are 84 µs to build, 324 ms to solve and 64 µs to decode for `qubo`; under Octave 1.9 ms, 263 ms and 1.0 ms. A new formulation pays off in the solve phase, not in the build.',
         'The segments are medians of each phase, so their sum is close to, but not exactly, the median total time.',
       ],
     },
@@ -260,7 +260,7 @@ export const QUBO: DocTexts = {
       representation: [
         'Les parts d’un total par variante : une barre empilée ; les phases gardent leur ordre de gauche à droite.',
         'Axe linéaire à dessein : il s’agit de la part de chaque phase, et un axe log déformerait les segments.',
-        'Lecture : la recherche fait presque tout le temps. Dans le run Python de référence, les médianes sont de 89 µs pour construire, 297 ms pour résoudre et 57 µs pour décoder pour `qubo` ; sous Octave 1,7 ms, 859 ms et 0,96 ms. Une nouvelle formulation se joue dans la phase de résolution, pas dans la construction.',
+        'Lecture : la recherche fait presque tout le temps. Dans le run Python de référence, les médianes sont de 84 µs pour construire, 324 ms pour résoudre et 64 µs pour décoder pour `qubo` ; sous Octave 1,9 ms, 263 ms et 1,0 ms. Une nouvelle formulation se joue dans la phase de résolution, pas dans la construction.',
         'Les segments sont les médianes de chaque phase : leur somme est proche du temps total médian, sans lui être exactement égale.',
       ],
     },
@@ -478,7 +478,7 @@ export const QUBO: DocTexts = {
       representation: [
         'A table, because the answer is a few exact numbers per pair.',
         'The median of per-instance ratios compares the methods on the same instances, so an instance that is hard for both does not tilt the result.',
-        'Reading, Python reference run: `qubo` takes a median 534 times as long as DP, 337 times as long as branch and bound and 16.3 times as long as ILP (the slowest exact method in that run), for a mean gap of 1.02 %. Under Octave the ratios are 220, 110 and 346.',
+        'Reading, Python reference run: `qubo` takes a median 538 times as long as DP, 272 times as long as branch and bound and 13.4 times as long as ILP (the slowest exact method in that run), for a mean gap of 1.02 %. Under Octave the ratios are 61.0, 22.9 and 69.7.',
       ],
     },
     fr: {
@@ -505,7 +505,7 @@ export const QUBO: DocTexts = {
       representation: [
         'Un tableau, car la réponse est quelques nombres exacts par paire.',
         'La médiane des rapports par instance compare les méthodes sur les mêmes instances : une instance difficile pour les deux ne fait pas pencher le résultat.',
-        'Lecture, run Python de référence : `qubo` met en médiane 534 fois plus longtemps que DP, 337 fois plus que le branch and bound et 16,3 fois plus que l’ILP (la méthode exacte la plus lente de ce run), pour un écart moyen de 1,02 %. Sous Octave, les rapports sont de 220, 110 et 346.',
+        'Lecture, run Python de référence : `qubo` met en médiane 538 fois plus longtemps que DP, 272 fois plus que le branch and bound et 13,4 fois plus que l’ILP (la méthode exacte la plus lente de ce run), pour un écart moyen de 1,02 %. Sous Octave, les rapports sont de 61,0, 22,9 et 69,7.',
       ],
     },
   },
