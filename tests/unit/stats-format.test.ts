@@ -3,7 +3,16 @@ import { makeFormat } from '@/domain/format';
 import { boxStats, histogram, mean, median, quantile } from '@/domain/stats';
 import { flatten, show, slotFromProject } from '@/data/normalize';
 import { exportBaseName, toCsv } from '@/export/csv';
-import { CHIP_BG, algoColor, algoInk, algoShort, familyColor, familyInk, familyShort } from '@/domain/colors';
+import {
+  CHIP_BG,
+  algoColor,
+  algoInk,
+  algoShape,
+  algoShort,
+  familyColor,
+  familyInk,
+  familyShort,
+} from '@/domain/colors';
 import { en } from '@/i18n/en';
 import { fr } from '@/i18n/fr';
 import { translate } from '@/i18n/useT';
@@ -140,7 +149,9 @@ describe('colours and dictionaries', () => {
       'bnb',
       'ilp',
       'qubo',
+      'qubo_b',
       'qubo_chz',
+      'qc',
       'fptas',
       'ga',
       'greedy',
@@ -151,6 +162,13 @@ describe('colours and dictionaries', () => {
       expect(ratio(algoInk(id), CHIP_BG)).toBeGreaterThanOrEqual(4.5);
     for (const fam of ['uncorrelated', 'weakly_correlated', 'strongly_correlated', 'unknown'])
       expect(ratio(familyInk(fam), CHIP_BG)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('gives the 11 current algorithms 11 distinct colours and markers (ADR 0023)', () => {
+    const ids = ['bnb', 'dp', 'fptas', 'ga', 'greedy', 'ilp', 'ising', 'qc', 'qubo', 'qubo_b', 'sa'];
+    expect(new Set(ids.map(algoColor)).size).toBe(11);
+    expect(new Set(ids.map(algoShape)).size).toBe(11);
+    expect(['qubo_b', 'qc'].map(algoShort)).toEqual(['QUBO B', 'QC']);
   });
 
   it('has a French text for every English key (FR-07)', () => {

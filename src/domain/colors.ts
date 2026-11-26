@@ -6,8 +6,8 @@
  * The 20-colour chart palette assigns one colour to each semantic role — never to rank — so a
  * colour means the same entity everywhere (algorithm chips and charts alike):
  *
- *   0–9   algorithms         dp, bnb, ilp, qubo, qubo_chz, fptas, ga, greedy, ising, sa
- *  10–12  instance families  uncorrelated, weakly correlated, strongly correlated
+ *   0–10  algorithms         dp, bnb, ilp, qubo, qubo_b (was qubo_chz), fptas, ga, greedy, ising, sa, qc
+ *  10–12  instance families  uncorrelated, weakly correlated, strongly correlated (own list, see FAMILIES)
  *  13–15  W-84 time breakdown (build, solve, decode)
  *  16–18  W-87 feasibility    (feasible without repair, repaired, infeasible)
  *  19     instance representation
@@ -29,7 +29,17 @@ export const NEUTRAL = '#949499';
 export const EMPTY_CELL = '#f3f3f4';
 
 export type Shape =
-  'circle' | 'square' | 'triangle' | 'diamond' | 'cross' | 'star' | 'wye' | 'plus' | 'pentagon' | 'hexagon';
+  | 'circle'
+  | 'square'
+  | 'triangle'
+  | 'diamond'
+  | 'cross'
+  | 'star'
+  | 'wye'
+  | 'plus'
+  | 'pentagon'
+  | 'hexagon'
+  | 'triangleDown';
 const SHAPES: Shape[] = [
   'circle',
   'square',
@@ -41,20 +51,22 @@ const SHAPES: Shape[] = [
   'plus',
   'pentagon',
   'hexagon',
+  'triangleDown',
 ];
 
-/** Slots 0–9 of the palette: one fixed colour per algorithm id. */
+/** Slots 0–10 of the palette: one fixed colour per algorithm id. */
 const ALGORITHMS = [
   '#18181b', // dp        — ink
   '#245edf', // bnb       — blue
   '#b35900', // ilp       — burnt orange
   '#0072b2', // qubo      — deep cyan
-  '#8a3fa0', // qubo_chz  — purple
+  '#8a3fa0', // qubo_b    — purple (qubo_chz until ADR 0015)
   '#a02d84', // fptas     — magenta
   '#006c6a', // ga        — teal
   '#6b6a00', // greedy    — olive
   '#334e86', // ising     — navy
   '#b63a5e', // sa        — rose
+  '#6d28d9', // qc        — violet
 ];
 
 /** Slots 10–12 of the palette: one fixed colour per instance family. */
@@ -81,12 +93,14 @@ const ALGO_SLOT: Record<string, number> = {
   bnb: 1,
   ilp: 2,
   qubo: 3,
-  qubo_chz: 4,
+  qubo_b: 4,
+  qubo_chz: 4, // removed (ADR 0015), kept for old run files: it never shares a run with qubo_b
   fptas: 5,
   ga: 6,
   greedy: 7,
   ising: 8,
   sa: 9,
+  qc: 10,
 };
 const FAMILY_SLOT: Record<string, number> = { uncorrelated: 0, weakly_correlated: 1, strongly_correlated: 2 };
 
@@ -122,8 +136,10 @@ const ALGO_SHORT: Record<string, string> = {
   dp: 'DP',
   bnb: 'BnB',
   ilp: 'ILP',
-  qubo: 'QUBO',
+  qubo: 'QUBO', // run files since ADR 0023 name it 'QUBO A' through their short_label
+  qubo_b: 'QUBO B',
   qubo_chz: 'QUBO CHZ',
+  qc: 'QC',
   fptas: 'FPTAS',
   ga: 'GA',
   greedy: 'Greedy',

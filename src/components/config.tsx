@@ -1,8 +1,8 @@
 'use client';
 
 import { useId, useState, type ReactNode } from 'react';
-import { LIMITS, type Environment, type RequestInstances } from '@/api/types';
-import { AlgoChip } from '@/components/bits';
+import { FAMILIES, LIMITS, type Environment, type RequestInstances } from '@/api/types';
+import { AlgoChip, FamilyChip } from '@/components/bits';
 import { Icon } from '@/components/Icon';
 import { flatten, show } from '@/data/normalize';
 import type { Run } from '@/data/schema';
@@ -36,6 +36,8 @@ export const INSTANCE_BOUNDS: Record<keyof RequestInstances, Bounds> = {
   max_coefficient: { min: 1, max: LIMITS.maxCoefficient, integer: true },
   capacity_ratio: { min: 0, max: 1, integer: false, exclusiveMin: true, exclusiveMax: true },
 };
+/** `correlation.weak_noise_ratio` and `correlation.strong_offset_ratio`: 0 ≤ r ≤ 1. */
+export const CORRELATION_RATIO: Bounds = { min: 0, max: 1, integer: false };
 
 /** Slider bounds: an exclusive bound moves in by one step. */
 function sliderRange({ min, max, integer, exclusiveMin, exclusiveMax }: Bounds) {
@@ -64,6 +66,13 @@ const ghost =
 // instance-configuration (edit, read_only)
 
 type InstanceValues = Record<keyof RequestInstances, string | number>;
+/** The correlation block as shown or typed (ratios as text in edit). */
+export interface CorrelationValues {
+  families: string[];
+  weak_noise_ratio: string | number;
+  strong_offset_ratio: string | number;
+}
+export type CorrelationKey = 'families' | 'weak_noise_ratio' | 'strong_offset_ratio';
 
 function StripCell({
   label,
@@ -71,6 +80,7 @@ function StripCell({
   htmlFor,
   title,
   error,
+  wide,
   children,
 }: {
   label: string;
@@ -78,10 +88,14 @@ function StripCell({
   htmlFor?: string;
   title: string;
   error?: string;
+  /** Spans the row of the two-column strip (the families cell). */
+  wide?: boolean;
   children: ReactNode;
 }) {
   return (
-    <div className="bg-card flex min-w-0 flex-col gap-1.5 px-4 pt-3 pb-3.5">
+    <div
+      className={`bg-card flex min-w-0 flex-col gap-1.5 px-4 pt-3 pb-3.5 ${wide ? '@2xs:col-span-2 @3xl:col-span-1' : ''}`}
+    >
       <div className="flex flex-wrap items-baseline justify-between gap-x-2 text-sm">
         {htmlFor ? (
           <label htmlFor={htmlFor} title={title} className="text-foreground font-medium">
@@ -246,14 +260,59 @@ function ReadCell({
   );
 }
 
-type InstanceConfigProps = { values: InstanceValues; footnote?: ReactNode } & (
+type InstanceConfigProps = {
+  values: InstanceValues;
+  correlation: CorrelationValues;
+  footnote?: ReactNode;
+} & (
   | { mode: 'read_only' }
   | {
       mode: 'edit';
       onChange: (key: keyof RequestInstances, value: string) => void;
-      errors?: Partial<Record<keyof RequestInstances, string>>;
+      onCorrelation: (value: CorrelationValues) => void;
+      errors?: Partial<Record<keyof RequestInstances | CorrelationKey, string>>;
     }
 );
+
+/**
+ * The families as checkboxes in the generator's order. shortcut: the form keeps that order (the benchmarks accept any
+ * order); a reorder control is the upgrade if a run ever needs another rotation.
+ */
+function FamiliesCell({
+  label,
+  caption,
+  value,
+  onChange,
+  error,
+}: {
+  label: string;
+  caption: string;
+  value: string[];
+  onChange: (v: string[]) => void;
+  error?: string;
+}) {
+  const { family } = useT();
+  return (
+    <StripCell label={label} caption={caption} title="correlation.families" error={error} wide>
+      <div className="flex min-h-9 flex-wrap items-center gap-x-4 gap-y-1">
+        {FAMILIES.map((id) => (
+          <label key={id} className="text-foreground inline-flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              className={checkbox}
+              checked={value.includes(id)}
+              aria-invalid={!!error}
+              onChange={(e) =>
+                onChange(FAMILIES.filter((f) => (f === id ? e.target.checked : value.includes(f))))
+              }
+            />
+            {family(id)}
+          </label>
+        ))}
+      </div>
+    </StripCell>
+  );
+}
 
 /** The generator settings in one strip of cells (the seed is the server's, see W-11). */
 export function InstanceConfig(props: InstanceConfigProps) {
@@ -268,6 +327,14 @@ export function InstanceConfig(props: InstanceConfigProps) {
   const range = (b: Bounds) => t('cfg.range', { min: f.num(b.min), max: f.num(b.max) });
   const of = (b: Bounds) => t('cfg.of', { max: f.int(b.max) });
   const B = INSTANCE_BOUNDS;
+  const corr = props.correlation;
+  const corrLabel = {
+    families: t('cfg.inst.families'),
+    weak: t('cfg.inst.weak'),
+    strong: t('cfg.inst.strong'),
+  };
+  const strip =
+    'border-border bg-border grid grid-cols-1 gap-px overflow-hidden rounded-xl border @2xs:grid-cols-2 @3xl:grid-cols-[2fr_1fr_1fr]';
   return (
     <div className="@container space-y-2">
       <div className="border-border bg-border grid grid-cols-1 gap-px overflow-hidden rounded-xl border @2xs:grid-cols-2 @3xl:grid-cols-[1fr_1.5fr_1fr_1fr]">
@@ -335,6 +402,64 @@ export function InstanceConfig(props: InstanceConfigProps) {
               caption={t('cfg.ofWeight')}
               title="capacity_ratio"
               value={f.num(Number(values.capacity_ratio), 3)}
+            />
+          </>
+        )}
+      </div>
+      <div className={strip}>
+        {props.mode === 'edit' ? (
+          <>
+            <FamiliesCell
+              label={corrLabel.families}
+              caption={t('cfg.inst.familiesCaption')}
+              value={corr.families}
+              error={props.errors?.families}
+              onChange={(v) => props.onCorrelation({ ...corr, families: v })}
+            />
+            <EditCell
+              name="correlation.weak_noise_ratio"
+              label={corrLabel.weak}
+              caption={range(CORRELATION_RATIO)}
+              value={String(corr.weak_noise_ratio)}
+              bounds={CORRELATION_RATIO}
+              error={props.errors?.weak_noise_ratio}
+              onChange={(v) => props.onCorrelation({ ...corr, weak_noise_ratio: v })}
+            />
+            <EditCell
+              name="correlation.strong_offset_ratio"
+              label={corrLabel.strong}
+              caption={range(CORRELATION_RATIO)}
+              value={String(corr.strong_offset_ratio)}
+              bounds={CORRELATION_RATIO}
+              error={props.errors?.strong_offset_ratio}
+              onChange={(v) => props.onCorrelation({ ...corr, strong_offset_ratio: v })}
+            />
+          </>
+        ) : (
+          <>
+            <StripCell
+              label={corrLabel.families}
+              caption={t('cfg.inst.familiesCaption')}
+              wide
+              title="correlation.families"
+            >
+              <span className="flex min-h-9 flex-wrap items-center gap-1.5">
+                {corr.families.map((id) => (
+                  <FamilyChip key={id} id={id} />
+                ))}
+              </span>
+            </StripCell>
+            <ReadCell
+              label={corrLabel.weak}
+              caption={t('cfg.inst.timesR')}
+              title="correlation.weak_noise_ratio"
+              value={f.num(Number(corr.weak_noise_ratio), 3)}
+            />
+            <ReadCell
+              label={corrLabel.strong}
+              caption={t('cfg.inst.timesR')}
+              title="correlation.strong_offset_ratio"
+              value={f.num(Number(corr.strong_offset_ratio), 3)}
             />
           </>
         )}

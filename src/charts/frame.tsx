@@ -201,6 +201,7 @@ const SYMBOLS: Record<Shape, SymbolType> = {
   plus: symbolPlus,
   pentagon: polygonSymbol(5),
   hexagon: polygonSymbol(6),
+  triangleDown: polygonSymbol(3, Math.PI / 2),
 };
 
 export function markPath(shape: Shape, r: number): string {

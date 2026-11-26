@@ -1,5 +1,6 @@
 'use client';
 
+import { DEFAULT_CORRELATION } from '@/api/types';
 import { Histogram } from '@/charts/Histogram';
 import { AlgoChip, Bar, EmptyState, Notice, PageTitle } from '@/components/bits';
 import {
@@ -150,6 +151,7 @@ export function W02ActiveDataset() {
           <InstanceConfig
             mode="read_only"
             values={run.instance_config}
+            correlation={run.instance_config.correlation ?? DEFAULT_CORRELATION}
             footnote={t('cfg.seed', { seed: run.instance_config.seed })}
           />
         </section>
