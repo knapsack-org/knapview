@@ -30,7 +30,7 @@ export const INSTANCES: DocTexts = {
       ],
       representation: [
         'Facets with counts instead of a row of inputs: the count says whether a choice is worth clicking, and a 0 says it would empty the views.',
-        'The size histogram shows where the heuristics fail. In the Python reference run, 1 instance per band of 4 sizes has a non-optimal result below 18 items, and 6 to 8 (of about 10) per band from 22 items up.',
+        'The size histogram shows where the heuristics fail. In the reference runs, only instances 1 and 2 (10 items) have no non-optimal result: with Greedy and Ising in the run, every band is almost entirely non-optimal; leave them out in W-14 to see where the other heuristics fail.',
         'Example: strongly correlated, 30 to 48 items, Some non-optimal leaves 16 instances, and “All optimal” reads 0: every large strongly correlated instance has a non-optimal result.',
       ],
     },
@@ -65,7 +65,7 @@ export const INSTANCES: DocTexts = {
       ],
       representation: [
         'Des facettes avec effectifs plutôt qu’une ligne de champs : l’effectif dit si un choix vaut le clic, et un 0 dit qu’il viderait les vues.',
-        'L’histogramme des tailles montre où les heuristiques échouent. Dans le run Python de référence, 1 instance par tranche de 4 tailles a un résultat non optimal sous 18 objets, et 6 à 8 (sur une dizaine) par tranche à partir de 22 objets.',
+        'L’histogramme des tailles montre où les heuristiques échouent. Dans les runs de référence, seules les instances 1 et 2 (10 objets) n’ont aucun résultat non optimal : avec Greedy et Ising dans le run, chaque tranche est presque entièrement non optimale ; les retirer dans W-14 montre où échouent les autres heuristiques.',
         'Exemple : fortement corrélées, 30 à 48 objets, Au moins un non optimal laisse 16 instances, et « Tous optimaux » affiche 0 : chaque grande instance fortement corrélée a un résultat non optimal.',
       ],
     },
@@ -157,7 +157,7 @@ export const INSTANCES: DocTexts = {
       representation: [
         'Hundreds of values on two categorical axes is a heatmap: colour packs one value into each cell, and rows and columns stay aligned for comparison.',
         'A single-hue ramp because the values are magnitudes with no midpoint; darker always means worse (larger gap or longer time).',
-        'Reading on the gap: the three exact rows are uniformly light (gap 0), the two QUBO rows are identical, and their dark cells cluster on strongly correlated instances. On the time with its log scale, the QUBO rows are dark everywhere and branch and bound has a few dark cells.',
+        'Reading on the gap: the three exact rows are uniformly light (gap 0), the QUBO A, QUBO B and QC rows are identical with dark cells clustered on strongly correlated instances, and Ising is the darkest row. On the time with its log scale, the QUBO, SA and Ising rows are dark everywhere and branch and bound has a few dark cells.',
       ],
     },
     fr: {
@@ -191,7 +191,7 @@ export const INSTANCES: DocTexts = {
       representation: [
         'Des centaines de valeurs sur deux axes de catégories : une carte de chaleur. La couleur loge une valeur dans chaque cellule, et lignes et colonnes restent alignées pour comparer.',
         'Une rampe à une teinte car les valeurs sont des grandeurs sans point milieu ; plus foncé signifie toujours pire (écart plus grand ou temps plus long).',
-        'Lecture sur l’écart : les trois lignes exactes sont uniformément claires (écart 0), les deux lignes QUBO sont identiques et leurs cellules foncées se regroupent sur les instances fortement corrélées. Sur le temps, avec son échelle log, les lignes QUBO sont foncées partout et le branch and bound a quelques cellules foncées.',
+        'Lecture sur l’écart : les trois lignes exactes sont uniformément claires (écart 0), les lignes QUBO A, QUBO B et QC sont identiques, avec des cellules foncées regroupées sur les instances fortement corrélées, et Ising est la ligne la plus foncée. Sur le temps, avec son échelle log, les lignes QUBO, SA et Ising sont foncées partout et le branch and bound a quelques cellules foncées.',
       ],
     },
   },

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseRun, type LoadedRun } from '@/data/load';
 
-/** Reference runs of 2026-11-18, schema_version set to 4 until plan P8 regenerates them (see docs: benchmark-viewer specification, section 10). */
+/** Reference runs of 2026-11-26 (11 algorithms, ADR 0023): local Octave 11.3 and Python 3.14 runs of the default configuration. */
 export const FIXTURES = { matlab: 'run-matlab.json', python: 'run-python.json' } as const;
 
 export function fixtureText(slot: keyof typeof FIXTURES): string {

@@ -62,7 +62,7 @@ describe('pages show their widgets for the active run (FR-05)', () => {
     expect(html).toContain('44 / 100'); // QUBO optimal count
     expect(html).toContain('Summary consistent');
     expect(html).toMatch(/>100<\/span> instances/); // run facts in the header line
-    expect(html.match(/>Heuristic</g)).toHaveLength(2); // one scoreboard row per algorithm: QUBO, QUBO CHZ
+    expect(html.match(/>Heuristic</g)).toHaveLength(8); // one scoreboard row per heuristic: FPTAS, GA, Greedy, Ising, QC, QUBO A, QUBO B, SA
   });
 
   it('Algorithms: W-20 lists every algorithm and has no selection checkboxes (they are in W-14)', () => {
@@ -192,8 +192,8 @@ describe('instance filters (W-62)', () => {
   it('filters by family, size, outcome and id', () => {
     expect(filterInstances(run, all)).toHaveLength(100);
     expect(filterInstances(run, { ...all, family: 'uncorrelated' })).toHaveLength(34);
-    expect(filterInstances(run, { ...all, outcome: 'nonOptimal' })).toHaveLength(56);
-    expect(filterInstances(run, { ...all, outcome: 'allOptimal' })).toHaveLength(44);
+    expect(filterInstances(run, { ...all, outcome: 'nonOptimal' })).toHaveLength(98);
+    expect(filterInstances(run, { ...all, outcome: 'allOptimal' })).toHaveLength(2);
     expect(filterInstances(run, { ...all, search: '96' }).map((i) => i.id)).toEqual([96]);
     expect(filterInstances(run, { ...all, nMin: 48 }).every((i) => i.n >= 48)).toBe(true);
   });
@@ -212,7 +212,7 @@ describe('instance filters (W-62)', () => {
       ['uncorrelated', 'weakly_correlated', 'strongly_correlated'].map(
         (fam) => byFamily.filter((i) => i.family === fam).length,
       ),
-    ).toEqual([3, 16, 16]);
+    ).toEqual([17, 16, 16]);
     expect(filterInstances(run, f, 'outcome')).toHaveLength(16); // every large SC instance has a non-optimal result
   });
 
@@ -279,8 +279,8 @@ describe('algorithm chips', () => {
     expect(html).toMatch(
       /<span data-chip="" title="Branch and Bound \(Dantzig Bound, Depth-First\)"[^>]*>BnB<\/span>/,
     ); // W-20 tile chip, full name on hover
-    expect(html).toContain('>QUBO CHZ</text>'); // chart chip
-    expect(html).toContain('<title>QUBO CHZ + Tabu Search (slack-optimal)</title>'); // chart chip hover text
+    expect(html).toContain('>QUBO B</text>'); // chart chip
+    expect(html).toContain('<title>QUBO B + Tabu Search (slack-optimal)</title>'); // chart chip hover text
     expect(html).toContain('<title>Strongly correlated</title>'); // family chip in a chart
     expect(html).not.toMatch(/>bnb</); // the raw id is never shown as text
   });
@@ -445,7 +445,7 @@ describe('configuration components (W-14, W-41, W-95)', () => {
     expect(w95).toContain('aria-label="Python logo"');
     expect(w95).toMatch(/aria-pressed="true" aria-label="Minimal"/);
     expect(w95).not.toContain('numpy'); // Minimal: logo and name only
-    expect(w95).not.toContain('18 Nov 2026');
+    expect(w95).not.toContain('26 Nov 2026');
     const adv = render(
       <EnvironmentsConfig
         mode="read_only"
@@ -455,7 +455,7 @@ describe('configuration components (W-14, W-41, W-95)', () => {
       [matlab, python],
     );
     expect(adv).toMatch(/<li[^>]*><span[^>]*>numpy<\/span>2\.5\.4<\/li>/);
-    expect(adv).toContain('18 Nov 2026');
+    expect(adv).toContain('26 Nov 2026');
     expect(adv).toContain('ILP solver');
     expect(adv).toContain('knapsack-benchmark-python');
     // Each environment is named once: the interpreter row repeats a name only where it differs.

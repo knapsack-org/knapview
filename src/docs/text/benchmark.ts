@@ -33,7 +33,7 @@ export const BENCHMARK: DocTexts = {
       ],
       representation: [
         'A table rather than a chart: five algorithms and four measures with different units read best as rows and columns, and a sortable table answers “which is best on X?” directly.',
-        'The bar inside the optimal column shows the proportion at a glance without leaving the table: in both reference runs DP, BnB and ILP reach 100 / 100, the two QUBO variants 44 / 100.',
+        'The bar inside the optimal column shows the proportion at a glance without leaving the table: in both reference runs DP, BnB and ILP reach 100 / 100, QUBO A, QUBO B and QC 44 / 100, Ising 5 / 100.',
         'The consistency check catches a file whose summary was edited or computed by an older version: every other widget of this page reads the summary.',
       ],
     },
@@ -69,7 +69,7 @@ export const BENCHMARK: DocTexts = {
       ],
       representation: [
         'Un tableau plutôt qu’un graphique : cinq algorithmes et quatre mesures d’unités différentes se lisent mieux en lignes et colonnes, et un tableau triable répond directement à « lequel est le meilleur sur X ? ».',
-        'La barre de la colonne des optimaux montre la proportion d’un coup d’œil sans quitter le tableau : dans les deux runs de référence, DP, BnB et ILP atteignent 100 / 100, les deux variantes QUBO 44 / 100.',
+        'La barre de la colonne des optimaux montre la proportion d’un coup d’œil sans quitter le tableau : dans les deux runs de référence, DP, BnB et ILP atteignent 100 / 100, QUBO A, QUBO B et QC 44 / 100, Ising 5 / 100.',
         'Le contrôle de cohérence repère un fichier dont le résumé a été modifié ou calculé par une ancienne version : tous les autres widgets de la page lisent le résumé.',
       ],
     },

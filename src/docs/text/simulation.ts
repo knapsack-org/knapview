@@ -92,7 +92,7 @@ export const SIMULATION: DocTexts = {
       ],
       representation: [
         'The same components as W-11, so a dataset reads the same way before its run (W-11) and after it (W-14).',
-        'The reference runs read “GNU Octave 11.3.0”, 214.1 s and “Python 3.14.5”, 68.0 s: total times differ by interpreter, so they are shown as context, not as a result.',
+        'The reference runs read “GNU Octave 11.3.0”, 1 168.2 s and “Python 3.14.5”, 146.6 s: total times differ by interpreter, so they are shown as context, not as a result.',
         'The environment and the algorithm choices sit next to the instances they apply to, so the set of displayed results is read together with the run it comes from.',
       ],
     },
@@ -121,7 +121,7 @@ export const SIMULATION: DocTexts = {
       ],
       representation: [
         'Les mêmes composants que W-11 : un jeu de données se lit de la même façon avant son run (W-11) et après (W-14).',
-        'Les runs de référence indiquent « GNU Octave 11.3.0 », 214,1 s et « Python 3.14.5 », 68,0 s : les temps totaux diffèrent selon l’interpréteur, ils sont donc donnés comme contexte, pas comme résultat.',
+        'Les runs de référence indiquent « GNU Octave 11.3.0 », 1 168,2 s et « Python 3.14.5 », 146,6 s : les temps totaux diffèrent selon l’interpréteur, ils sont donc donnés comme contexte, pas comme résultat.',
         'Les choix d’environnement et d’algorithmes sont à côté des instances auxquelles ils s’appliquent : les résultats affichés se lisent avec le run dont ils viennent.',
       ],
     },
