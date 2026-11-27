@@ -224,20 +224,20 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Use case',
           value:
-            'A dropdown above the instance settings: Custom (no use case, the default) or one of two use cases: cargo loading (parcels on a truck, weakly correlated, 1 weight unit = 1 kg) and cutting stock (orders cut from one bar, strongly correlated, 1 unit = 1 cm). Picking one fills in its preset; it fixes some settings (a lock, no slider) and limits others to a range (the slider then runs from the range’s minimum to its maximum, the range as caption); a status line says what it changed. The request carries `use_case`, and the server rejects values outside its rules at their field. An empty block at the bottom of the instances will hold an animation of the use case.',
+            'Cards above the instance settings, one per use case: Cargo-ship loading (containers on a cargo ship, weakly correlated, 1 weight unit = 1 kg) and Custom (no use case, the default). Each card has an icon, the name, one line, the unit and the families it fixes; the chosen card’s story is below. Cutting stock is hidden for now (runs that used it still read with its name). Picking one fills in its preset; it fixes some settings (a lock, no slider) and limits others to a range (the slider then runs from the range’s minimum to its maximum, the range as caption); a status line says what it changed. The request carries `use_case`, and the server rejects values outside its rules at their field. An empty block at the bottom of the instances will hold an animation of the use case.',
         },
         {
           name: 'Instances',
           value:
-            'The generator settings in two strips (the server draws the `seed` of each run); each value is typed in place, with a slider under it that runs over the run limits, or over the use case range when there is one. Defaults: 100 instances of 10 to 48 items, the three families, both ratios 0.1. Each setting below.',
+            'The generator settings in two blocks: Run (the number of simulations) and Each simulation (items, max coefficient, capacity ratio, families); the server draws the `seed` of each run; each value is typed in place, with a slider under it that runs over the run limits, or over the use case range when there is one. Defaults: 100 instances of 10 to 48 items, the three families, both ratios 0.1. Each setting below.',
         },
         {
-          name: 'Count',
+          name: 'Number of simulations',
           value:
-            '`count`, 1 to 100: how many instances the run generates. Every algorithm solves each of them.',
+            '`count`, 1 to 100: how many simulations (instances) the run generates. Every algorithm solves each of them.',
         },
         {
-          name: 'Items per instance',
+          name: 'Number of items per simulation',
           value:
             '`min_items` < `max_items`, 1 to 200, on one track with two handles that cannot cross: the number of items of the first and of the last instance; sizes grow linearly in between, so later instances are bigger.',
         },
@@ -249,22 +249,22 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Capacity ratio',
           value:
-            '`capacity_ratio`, strictly between 0 and 1: the knapsack capacity as a share of the total weight of the instance (capacity = ⌊ratio × Σ weights⌋). 0.5 means about half the items fit.',
+            '`capacity_ratio`, strictly between 0 and 1: the knapsack capacity as a share of the total weight of the instance (capacity = ⌊ratio × Σ weights⌋). 0.5 means about half the items fit. Under it, Capacity gives the expected range for the fewest and the most items (ratio × items × mean weight, the mean weight being (1 + `max_coefficient`) / 2), in tonnes for Cargo-ship loading and without a unit for Custom.',
         },
         {
           name: 'Families',
           value:
-            '`families`, at least one: how an item’s value relates to its weight. Uncorrelated: value drawn on its own, 1 to `max_coefficient`. Weakly correlated: value = weight plus a small random noise. Strongly correlated: value = weight plus a fixed offset (the hardest for branch and bound). Instances take the checked families in turn, in the order shown.',
+            '`families`, at least one: how an item’s value relates to its weight. Uncorrelated: value drawn on its own, 1 to `max_coefficient`. Weakly correlated: value = weight plus a small random noise. Strongly correlated: value = weight plus a fixed offset (the hardest for branch and bound). Instances take the checked families in turn, in the order shown. One card per family, with a checkbox (locked when the use case fixes the families) and a line on what it does; the weakly and strongly correlated cards hold their ratio.',
         },
         {
           name: 'Weak noise ratio',
           value:
-            '`weak_noise_ratio`, 0 to 1: for weakly correlated instances, the noise is drawn from −a to a with a = ⌊ratio × `max_coefficient`⌋. 0 gives value = weight.',
+            'In the Weakly correlated card, usable only while that family is checked. `weak_noise_ratio`, 0 to 1: for weakly correlated instances, the noise is drawn from −a to a with a = ⌊ratio × `max_coefficient`⌋. 0 gives value = weight.',
         },
         {
           name: 'Strong offset ratio',
           value:
-            '`strong_offset_ratio`, 0 to 1: for strongly correlated instances, every value is its weight plus ⌊ratio × `max_coefficient`⌋.',
+            'In the Strongly correlated card, usable only while that family is checked. `strong_offset_ratio`, 0 to 1: for strongly correlated instances, every value is its weight plus ⌊ratio × `max_coefficient`⌋.',
         },
         {
           name: 'Environments',
@@ -304,19 +304,20 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Cas d’usage',
           value:
-            'Une liste au-dessus des réglages des instances : Personnalisé (aucun cas d’usage, par défaut) ou l’un des deux cas d’usage : chargement de fret (des colis dans un camion, faiblement corrélés, 1 unité de poids = 1 kg) et découpe de barres (des commandes coupées dans une barre, fortement corrélées, 1 unité = 1 cm). En choisir un remplit ses valeurs prédéfinies ; il fixe certains réglages (un cadenas, pas de curseur) et en limite d’autres à une plage (le curseur va alors du minimum au maximum de la plage, la plage en légende) ; une ligne d’état dit ce qu’il a changé. La requête porte `use_case`, et le serveur refuse les valeurs hors de ses règles, à leur champ. Un bloc vide en bas des instances accueillera une animation du cas d’usage.',
+            'Des cartes au-dessus des réglages des instances, une par cas d’usage : Chargement de porte-conteneurs (des conteneurs sur un navire, faiblement corrélés, 1 unité de poids = 1 kg) et Personnalisé (aucun cas d’usage, par défaut). Chaque carte porte une icône, le nom, une ligne, l’unité et les familles qu’elle fixe ; l’histoire de la carte choisie est dessous. La découpe de barres est masquée pour l’instant (les runs qui l’ont utilisée gardent son nom). En choisir un remplit ses valeurs prédéfinies ; il fixe certains réglages (un cadenas, pas de curseur) et en limite d’autres à une plage (le curseur va alors du minimum au maximum de la plage, la plage en légende) ; une ligne d’état dit ce qu’il a changé. La requête porte `use_case`, et le serveur refuse les valeurs hors de ses règles, à leur champ. Un bloc vide en bas des instances accueillera une animation du cas d’usage.',
         },
         {
           name: 'Instances',
           value:
-            'Les réglages du générateur sur deux bandes (le serveur tire la `seed` de chaque run) ; chaque valeur se saisit sur place, avec un curseur dessous qui couvre les limites du run, ou la plage du cas d’usage s’il y en a une. Par défaut : 100 instances de 10 à 48 objets, les trois familles, les deux ratios à 0,1. Chaque réglage ci-dessous.',
+            'Les réglages du générateur en deux blocs : Run (le nombre de simulations) et Chaque simulation (objets, coefficient max, ratio de capacité, familles) ; le serveur tire la `seed` de chaque run ; chaque valeur se saisit sur place, avec un curseur dessous qui couvre les limites du run, ou la plage du cas d’usage s’il y en a une. Par défaut : 100 instances de 10 à 48 objets, les trois familles, les deux ratios à 0,1. Chaque réglage ci-dessous.',
         },
         {
-          name: 'Nombre',
-          value: '`count`, 1 à 100 : combien d’instances le run génère. Chaque algorithme les résout toutes.',
+          name: 'Nombre de simulations',
+          value:
+            '`count`, 1 à 100 : combien de simulations (instances) le run génère. Chaque algorithme les résout toutes.',
         },
         {
-          name: 'Objets par instance',
+          name: 'Nombre d’objets par simulation',
           value:
             '`min_items` < `max_items`, 1 à 200, sur une piste à deux poignées qui ne peuvent pas se croiser : le nombre d’objets de la première et de la dernière instance ; la taille croît linéairement entre les deux, les dernières instances sont donc les plus grandes.',
         },
@@ -328,22 +329,22 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Ratio de capacité',
           value:
-            '`capacity_ratio`, strictement entre 0 et 1 : la capacité du sac en part du poids total de l’instance (capacité = ⌊ratio × Σ poids⌋). 0,5 signifie qu’environ la moitié des objets tient.',
+            '`capacity_ratio`, strictement entre 0 et 1 : la capacité du sac en part du poids total de l’instance (capacité = ⌊ratio × Σ poids⌋). 0,5 signifie qu’environ la moitié des objets tient. Dessous, Capacité donne la plage attendue pour le moins et le plus d’objets (ratio × objets × poids moyen, le poids moyen étant (1 + `max_coefficient`) / 2), en tonnes pour le chargement de porte-conteneurs et sans unité pour Personnalisé.',
         },
         {
           name: 'Familles',
           value:
-            '`families`, au moins une : le lien entre la valeur d’un objet et son poids. Non corrélée : valeur tirée seule, de 1 à `max_coefficient`. Faiblement corrélée : valeur = poids plus un petit bruit aléatoire. Fortement corrélée : valeur = poids plus un décalage fixe (la plus difficile pour le branch and bound). Les instances prennent les familles cochées à tour de rôle, dans l’ordre affiché.',
+            '`families`, au moins une : le lien entre la valeur d’un objet et son poids. Non corrélée : valeur tirée seule, de 1 à `max_coefficient`. Faiblement corrélée : valeur = poids plus un petit bruit aléatoire. Fortement corrélée : valeur = poids plus un décalage fixe (la plus difficile pour le branch and bound). Les instances prennent les familles cochées à tour de rôle, dans l’ordre affiché. Une carte par famille, avec une case (verrouillée quand le cas d’usage fixe les familles) et une ligne sur son effet ; les cartes faiblement et fortement corrélées portent leur ratio.',
         },
         {
           name: 'Ratio du bruit faible',
           value:
-            '`weak_noise_ratio`, 0 à 1 : pour les instances faiblement corrélées, le bruit est tiré de −a à a avec a = ⌊ratio × `max_coefficient`⌋. 0 donne valeur = poids.',
+            'Dans la carte Faiblement corrélée, utilisable seulement quand cette famille est cochée. `weak_noise_ratio`, 0 à 1 : pour les instances faiblement corrélées, le bruit est tiré de −a à a avec a = ⌊ratio × `max_coefficient`⌋. 0 donne valeur = poids.',
         },
         {
           name: 'Ratio du décalage fort',
           value:
-            '`strong_offset_ratio`, 0 à 1 : pour les instances fortement corrélées, chaque valeur vaut son poids plus ⌊ratio × `max_coefficient`⌋.',
+            'Dans la carte Fortement corrélée, utilisable seulement quand cette famille est cochée. `strong_offset_ratio`, 0 à 1 : pour les instances fortement corrélées, chaque valeur vaut son poids plus ⌊ratio × `max_coefficient`⌋.',
         },
         {
           name: 'Environnements',

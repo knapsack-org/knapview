@@ -156,6 +156,19 @@ const ICONS = {
       <circle cx="12" cy="12" r="3" />
     </>
   ),
+  // Drawn for Knapview on the same grid and stroke: a cargo ship (use case), sliders (Custom), a balance (capacity).
+  cargo: (
+    <>
+      <path d="M2 14h20l-2.6 5H4.6z" />
+      <rect x="4" y="9" width="5" height="5" />
+      <rect x="9" y="9" width="5" height="5" />
+      <rect x="6.5" y="4" width="5" height="5" />
+      <path d="M17 14V7h3v7" />
+      <path d="M2 22c1.7 0 1.7-1 3.3-1s1.7 1 3.4 1 1.7-1 3.3-1 1.7 1 3.3 1 1.7-1 3.4-1 1.6 1 3.3 1" />
+    </>
+  ),
+  sliders: <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />,
+  scale: <path d="M12 3v18M3 7h18M6 7l-3 7a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z" />,
   eyeOff: (
     <path d="M9.9 4.24A9.1 9.1 0 0 1 12 4c6.5 0 10 8 10 8a17.4 17.4 0 0 1-2.16 3.19M6.6 6.6A17.3 17.3 0 0 0 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.4-1.6M14.1 14.1a3 3 0 0 1-4.2-4.2M2 2l20 20" />
   ),

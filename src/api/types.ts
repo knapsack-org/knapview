@@ -56,6 +56,8 @@ export type RequestAlgorithmConfig = { repeats?: number } & Record<string, unkno
 /** Run use cases (ADR 0026), copied from contracts `use-cases.ts`; labels and descriptions are i18n `uc.<id>.*`. */
 export const USE_CASE_IDS = ['cargo_loading', 'cutting_stock'] as const;
 export type UseCaseId = (typeof USE_CASE_IDS)[number];
+/** The use cases W-11 offers (user, 2026-11-27: cutting stock hidden for now). Hidden ones stay valid in requests and run files. */
+export const VISIBLE_USE_CASE_IDS: readonly UseCaseId[] = ['cargo_loading'];
 /** A setting a use case bounds (`min` to `max`, both included) or fixes (`value`). */
 export type UseCaseRule = { min: number; max: number } | { value: number };
 /** `items` bounds both `min_items` and `max_items`; the ratios are the `correlation` ones. */
