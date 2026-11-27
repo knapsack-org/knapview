@@ -45,6 +45,8 @@ export interface Api {
   activeRun: () => Promise<ActiveRunResponse>;
   getRun: (runId: string) => Promise<PublicRun>;
   cancelRun: (runId: string) => Promise<void>;
+  /** Delete a finished run and its files for good (ADR 0027): 204; 409 while it is not finished. */
+  deleteRun: (runId: string) => Promise<void>;
   /** A result file (`<env>.json.gz`, `instances.json.gz`): the browser undoes the gzip Content-Encoding. */
   file: (runId: string, name: string) => Promise<unknown>;
   /** Live run updates until a terminal status (SSE `run` events). */
@@ -99,6 +101,7 @@ export function makeApi(
     activeRun: () => request('/runs/active'),
     getRun: (runId) => request(`${runs()}/${id(runId)}`),
     cancelRun: (runId) => request(`/runs/${id(runId)}/cancel`, { method: 'POST' }),
+    deleteRun: (runId) => request(`/runs/${id(runId)}`, { method: 'DELETE' }),
     file: (runId, name) => request(`${runs()}/${id(runId)}/files/${id(name)}`),
     watch: async (runId, onRun, signal) => {
       try {
