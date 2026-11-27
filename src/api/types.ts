@@ -221,8 +221,8 @@ export interface RunListEntry {
   instanceCount: number;
   algorithms: string[];
   phasesSeconds: Partial<Record<Phase, number>>;
-  /** Absent on runs from before uploads: a simulation (ADR 0022). */
-  source?: 'simulation' | 'upload';
+  /** Absent on runs from before uploads: a simulation (ADR 0022); `showcase` = read-only run for everyone (ADR 0028). */
+  source?: 'simulation' | 'upload' | 'showcase';
   /** Uploads only: the name of the uploaded file. */
   fileName?: string;
 }
@@ -256,7 +256,38 @@ export const PROBLEM_TYPES = {
   notCancellable: 'urn:knapsack:problem:not-cancellable',
   /** The user already has a simulation queued or running (one at a time). */
   runInProgress: 'urn:knapsack:problem:run-in-progress',
+  /** ADR 0028: the account type cannot run or upload (signed in without a group). */
+  accountNotAllowed: 'urn:knapsack:problem:account-not-allowed',
+  /** ADR 0028: the request asks more than the account type allows. */
+  configNotAllowed: 'urn:knapsack:problem:config-not-allowed',
+  /** ADR 0028: the run costs more credits than are left this week. */
+  creditsExhausted: 'urn:knapsack:problem:credits-exhausted',
 } as const;
+
+/**
+ * Account types (ADR 0028, contracts `accounts.ts`): Cognito groups, plus `viewer` (signed in without a group, reads
+ * only). A guest (signed out) has no account; Knapview calls it `guest`.
+ */
+export type AccountLevel = 'administrator' | 'premium' | 'pro' | 'viewer';
+export interface AccountRules {
+  /** Per week (Monday 00:00 UTC); null = unlimited. */
+  weeklyCredits: number | null;
+  maxInstances: number;
+  maxItems: number;
+  maxCoefficient: number;
+  blockedAlgorithms: string[];
+  environments: Environment[];
+}
+/** `GET /api/v1/me`. */
+export interface MeResponse {
+  type: AccountLevel;
+  /** Null for a viewer. */
+  rules: AccountRules | null;
+  /** Null = unlimited (or a viewer). */
+  credits: { weekly: number; used: number; remaining: number; resetsAt: string } | null;
+}
+/** Credits a run costs: 1 per instance per environment (contracts `runCost`). */
+export const runCost = (count: number, environments: number): number => count * environments;
 
 /** `GET /api/v1/runs/active`: the caller's queued or running simulation, or null. */
 export interface ActiveRunResponse {

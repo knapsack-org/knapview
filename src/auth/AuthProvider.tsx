@@ -1,6 +1,7 @@
 import { User, UserManager, type StateStore } from 'oidc-client-ts';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { serverEnabled } from '@/api/client';
+import { makeApi, serverEnabled } from '@/api/client';
+import type { MeResponse } from '@/api/types';
 import {
   CognitoError,
   cognitoPool,
@@ -40,6 +41,13 @@ export interface AuthValue {
     | null;
   /** Sign out (ends the provider session too), then the landing page. */
   signOut: () => void;
+  /**
+   * The signed-in user's account type, rules and credits (`GET /me`, ADR 0028): undefined while loading, null when
+   * signed out (a guest) or when the server could not tell.
+   */
+  account: MeResponse | null | undefined;
+  /** Read `GET /me` again (after a run: the credits changed). */
+  reloadAccount: () => void;
 }
 
 export const AuthContext = createContext<AuthValue | null>(null);
@@ -237,6 +245,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [manager, navigate, user, pool]);
   const token = useCallback(() => (user && !user.expired ? user.access_token : null), [user]);
 
+  // The answer is kept with the user it was read for, so a new sign-in never shows the previous user's account.
+  const [fetched, setFetched] = useState<{ for: User; value: MeResponse | null } | null>(null);
+  const [accountVersion, setAccountVersion] = useState(0);
+  const reloadAccount = useCallback(() => setAccountVersion((v) => v + 1), []);
+  useEffect(() => {
+    if (!enabled || !user) return;
+    let current = true;
+    makeApi(token)
+      .me()
+      .then(
+        (me) => current && setFetched({ for: user, value: me }),
+        () => current && setFetched({ for: user, value: null }), // an older server has no GET /me: unknown
+      );
+    return () => {
+      current = false;
+    };
+  }, [enabled, user, token, accountVersion]);
+  const account = !enabled || !user ? null : fetched?.for === user ? fetched.value : undefined;
+
   const passwordSignIn = useMemo<AuthValue['passwordSignIn']>(
     () =>
       manager &&
@@ -257,8 +284,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo<AuthValue>(
-    () => ({ enabled, ready, user, token, signIn, passwordSignIn, signOut }),
-    [enabled, ready, user, token, signIn, passwordSignIn, signOut],
+    () => ({ enabled, ready, user, token, signIn, passwordSignIn, signOut, account, reloadAccount }),
+    [enabled, ready, user, token, signIn, passwordSignIn, signOut, account, reloadAccount],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
@@ -272,6 +299,8 @@ const OFF: AuthValue = {
   signIn: () => undefined,
   passwordSignIn: null,
   signOut: () => undefined,
+  account: null,
+  reloadAccount: () => undefined,
 };
 
 export function useAuth(): AuthValue {

@@ -205,3 +205,28 @@ describe('watch: polling fallback (plan §8)', () => {
     ).rejects.toBeInstanceOf(SseHttpError);
   });
 });
+
+describe('API client for a guest (ADR 0028)', () => {
+  it('reads runs, run metadata and files through the public routes without a token; signed in, the own routes', async () => {
+    const calls: { url: string; auth?: string }[] = [];
+    const impl = (async (url: string, init?: RequestInit) => {
+      calls.push({ url, auth: (init?.headers as Record<string, string>)?.Authorization });
+      return new Response('{"items":[],"nextCursor":null}', { status: 200 });
+    }) as typeof fetch;
+    let token: string | null = null;
+    const api = makeApi(() => token, 'http://localhost:8095/api/v1', impl);
+    await api.listRuns(5);
+    await api.getRun('R1');
+    await api.file('R1', 'python.json.gz');
+    token = 'tok';
+    await api.listRuns(5);
+    await api.me();
+    expect(calls).toEqual([
+      { url: 'http://localhost:8095/api/v1/public/runs?limit=5', auth: undefined },
+      { url: 'http://localhost:8095/api/v1/public/runs/R1', auth: undefined },
+      { url: 'http://localhost:8095/api/v1/public/runs/R1/files/python.json.gz', auth: undefined },
+      { url: 'http://localhost:8095/api/v1/runs?limit=5', auth: 'Bearer tok' },
+      { url: 'http://localhost:8095/api/v1/me', auth: 'Bearer tok' },
+    ]);
+  });
+});

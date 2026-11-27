@@ -9,6 +9,8 @@ export const fr: Record<Key, string> = {
   'landing.home': 'Accueil de Knapview',
   'landing.openDashboard': 'Ouvrir le tableau de bord',
   'landing.openDashboardShort': 'Tableau de bord',
+  'landing.guest': 'Explorer en invité',
+  'landing.guestShort': 'Invité',
   'landing.hero.title': 'Voyez ce que vaut chaque algorithme du sac à dos, instance par instance',
   'landing.hero.lead':
     "Knapview transforme les runs des benchmarks du sac à dos MATLAB/Octave et Python en graphiques et en tableaux : à quelle distance de l'optimum arrive chaque algorithme, et ce qu'il coûte en temps et en mémoire.",
@@ -33,9 +35,9 @@ export const fr: Record<Key, string> = {
   'landing.invite.body':
     'Chargez un fichier de run de chaque projet, ou ouvrez un run du serveur. Toutes les pages suivent le run choisi.',
   'landing.invite.bodySignIn':
-    'Connectez-vous avec votre compte pour ouvrir le tableau de bord et lancer des runs sur le serveur.',
+    'Explorez le tableau de bord en invité avec deux runs de démonstration, ou connectez-vous avec un compte pro ou premium pour lancer vos propres simulations, importer des fichiers de run et garder votre historique.',
   'landing.signIn.overline': 'Connexion',
-  'landing.signIn.heading': 'Connectez-vous pour ouvrir le tableau de bord',
+  'landing.signIn.heading': 'Connectez-vous pour plus de fonctionnalités',
   'landing.signIn.email': 'E-mail',
   'landing.signIn.emailPlaceholder': 'vous@exemple.com',
   'landing.signIn.password': 'Mot de passe',
@@ -70,6 +72,10 @@ export const fr: Record<Key, string> = {
     'W-11 lance un nouveau run sur le serveur, W-12 le suit en direct et W-13 rend son résultat actif ou le télécharge. Un run à la fois par utilisateur.',
   'page.create.noServer':
     'Les runs se lancent sur le serveur knapsack, auquel ce site n’est pas relié. Chargez plutôt un fichier de résultats sur la page Choisir.',
+  'page.create.guest':
+    'Lancer des simulations demande un compte pro, premium ou administrateur. Connectez-vous pour lancer les vôtres.',
+  'page.create.viewer':
+    'Votre compte peut consulter les runs mais pas lancer de simulations ni importer de fichiers de run. Demandez un compte pro ou premium.',
   'page.select.title': 'Choisir un jeu de données',
   'page.select.intro': 'Quel run voulez-vous analyser ?',
   'page.select.hint':
@@ -475,6 +481,22 @@ export const fr: Record<Key, string> = {
   'auth.signIn': 'Se connecter',
   'auth.signOut': 'Se déconnecter',
   'auth.signedIn': 'Connecté en tant que {name}',
+  'account.title': 'Compte',
+  'account.description':
+    'Le type de compte fixe ce que vous pouvez lancer et le nombre de crédits reçus chaque semaine.',
+  'account.guestDescription':
+    'Vous n’êtes pas connecté : le tableau de bord ne montre que les runs de démonstration.',
+  'account.label': 'Type de compte',
+  'account.guest': 'Invité',
+  'account.type.administrator': 'Administrateur',
+  'account.type.premium': 'Premium',
+  'account.type.pro': 'Pro',
+  'account.type.viewer': 'Lecteur',
+  'account.credits': 'Crédits cette semaine',
+  'account.credits.used': '{used} sur {weekly} utilisés, {left} restants',
+  'account.credits.unlimited': 'Illimités',
+  'account.credits.none': 'Aucun : ce compte ne peut pas lancer de simulations',
+  'account.resets': 'Renouvelés',
   'auth.required': 'Connectez-vous pour lancer des runs sur le serveur et voir leurs résultats.',
   'status.queued': 'En file d’attente',
   'status.preparing': 'Préparation',
@@ -511,7 +533,12 @@ export const fr: Record<Key, string> = {
   'w10.source': 'Source',
   'w10.source.simulation': 'Simulation',
   'w10.source.upload': 'Importé',
+  'w10.source.showcase': 'Démonstration',
   'w10.upload': 'Charger des fichiers de run depuis cet ordinateur',
+  'w10.upload.guest': 'Connectez-vous pour importer des fichiers de run',
+  'w10.upload.viewer': 'Votre compte ne peut pas importer de fichiers de run',
+  'w10.guest':
+    'Vous visitez en invité : ces runs de démonstration sont en lecture seule. Connectez-vous pour lancer et importer les vôtres.',
   'w10.uploading': 'Envoi…',
   'w11.title': 'Nouveau run',
   'w11.subtitle':
@@ -525,6 +552,11 @@ export const fr: Record<Key, string> = {
   'w11.settings': 'Réglages',
   'w11.submit': 'Lancer le run',
   'w11.locked': 'Un run est en cours : le formulaire se débloque quand il se termine.',
+  'w11.account.limits': 'Votre compte {type} lance sur {envs} uniquement ; algorithmes exclus : {blocked}.',
+  'w11.account.none': 'aucun',
+  'w11.credits.line':
+    'Ce run coûte {cost} crédits · {left} sur {weekly} restants cette semaine · renouvelés {reset}',
+  'w11.credits.unlimited': 'Crédits illimités',
   'w11.err.integer': 'Saisissez un nombre entier.',
   'w11.err.number': 'Saisissez un nombre.',
   'w11.err.range': 'Entre {min} et {max}.',

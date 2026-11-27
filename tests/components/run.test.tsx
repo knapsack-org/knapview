@@ -14,6 +14,7 @@ import {
   type AlgorithmCatalog,
   type PublicRun,
   type RunStatus,
+  type MeResponse,
 } from '@/api/types';
 import { AuthContext, AuthProvider, type AuthValue } from '@/auth/AuthProvider';
 import type { LoadedRun } from '@/data/load';
@@ -23,6 +24,8 @@ import { Shell } from '@/components/Shell';
 import { LanguageProvider } from '@/i18n/useT';
 import { datasetOf, RunsProvider, slotAfterOpen } from '@/state/RunsProvider';
 import {
+  accountBounds,
+  accountCatalog,
   applyUseCase,
   buildRequest,
   formLocked,
@@ -53,6 +56,20 @@ const catalog = readCatalog('catalog.json');
 /** knapsack-server lane/b `test/fixtures/catalog/catalog.{matlab,python}.json`: the real `GET /algorithms` shape (C1, D9). */
 const serverCatalog = readCatalog('catalog-server.json');
 
+/** `GET /me` of a pro account (first values of ADR 0028). */
+const PRO: MeResponse = {
+  type: 'pro',
+  rules: {
+    weeklyCredits: 500,
+    maxInstances: 50,
+    maxItems: 100,
+    maxCoefficient: 1000,
+    blockedAlgorithms: ['ising', 'qc'],
+    environments: ['python'],
+  },
+  credits: { weekly: 500, used: 50, remaining: 450, resetsAt: '2026-11-30T00:00:00.000Z' },
+};
+
 const signedIn: AuthValue = {
   enabled: true,
   ready: true,
@@ -61,6 +78,8 @@ const signedIn: AuthValue = {
   signIn: () => undefined,
   passwordSignIn: null,
   signOut: () => undefined,
+  account: null,
+  reloadAccount: () => undefined,
 };
 
 function render(view: ReactNode, auth?: AuthValue): string {
@@ -94,23 +113,98 @@ describe('server UI hidden without VITE_API_BASE (plan P9)', () => {
     ).not.toContain('id="W-10-title"');
   });
 
-  it('with an API base: signed out, the dashboard stays closed; signed in, the Create entry shows', () => {
+  it('with an API base: signed out, a guest sees the dashboard and a Sign in entry; signed in, the account type', () => {
     vi.stubEnv('VITE_API_BASE', 'http://localhost:8095/api/v1');
-    const closed = render(
+    const guest = render(
       <AuthProvider>
         <Shell>dashboard</Shell>
       </AuthProvider>,
     );
-    expect(closed).not.toContain('dashboard');
-    expect(render(<Shell>dashboard</Shell>, signedIn)).toContain('href="/dataset/run"');
+    expect(guest).toContain('dashboard');
+    expect(guest).toContain('Guest');
+    expect(guest).toContain('href="/#sign-in"');
+    expect(guest).toContain('href="/dataset/run"'); // Create stays in the menu, locked on its page
+    const pro = render(<Shell>dashboard</Shell>, { ...signedIn, account: PRO });
+    expect(pro).toContain('href="/dataset/run"');
+    expect(pro).toContain('Pro');
+    expect(pro).not.toContain('href="/#sign-in"');
   });
 
   it('signed in: Server runs (W-10) on Select, the run form (W-11) on Create; signed out: neither', () => {
     expect(render(<Shell>x</Shell>, signedIn)).toMatch(/<button[^>]*>.*Sign out<\/span><\/button>/s); // menu entry
     expect(render(<SelectView />, signedIn)).toContain('id="W-10-title"');
     expect(render(<ActiveView />, signedIn)).not.toContain('id="W-10-title"');
-    expect(render(<SelectView />, { ...signedIn, user: null })).not.toContain('id="W-10-title"');
-    expect(render(<CreateView />, { ...signedIn, user: null })).not.toContain('id="W-11-title"');
+    // ADR 0028: a guest gets W-10 (showcase runs, upload locked) and a locked Create page with Sign in.
+    const guestSelect = render(<SelectView />, { ...signedIn, user: null, token: () => null });
+    expect(guestSelect).toContain('id="W-10-title"');
+    expect(guestSelect).toContain('visiting as a guest');
+    expect(guestSelect).toMatch(
+      /aria-label="Load run files from this computer" title="Sign in to upload run files" disabled=""/,
+    );
+    const guestCreate = render(<CreateView />, { ...signedIn, user: null });
+    expect(guestCreate).not.toContain('id="W-11-title"');
+    expect(guestCreate).toContain('needs a pro, premium or administrator account');
+    expect(guestCreate).toContain('href="/#sign-in"');
+    // A viewer (no account type): no run form, upload locked.
+    const viewer = { ...signedIn, account: { type: 'viewer' as const, rules: null, credits: null } };
+    expect(render(<CreateView />, viewer)).toContain('cannot run simulations');
+    expect(render(<SelectView />, viewer)).toContain(
+      'title="Your account cannot upload run files" disabled=""',
+    );
+  });
+
+  it('a pro account: sliders capped, Octave and blocked algorithms left out, the credit line, Run off beyond the credits', () => {
+    const narrowed = accountCatalog(serverCatalog, PRO.rules);
+    expect(Object.keys(narrowed)).toEqual(['python']);
+    expect(narrowed.python!.algorithms.map((a) => a.id)).not.toContain('ising');
+    const bounds = accountBounds(PRO.rules);
+    expect([bounds.count.max, bounds.max_items.max, bounds.max_coefficient.max]).toEqual([50, 100, 1000]);
+    const tooMany = {
+      ...initialForm(narrowed),
+      instances: { ...initialForm(narrowed).instances, count: '60' },
+    };
+    expect(buildRequest(tooMany, narrowed, bounds).errors.map((e) => e.path)).toEqual(['instances.count']);
+
+    const html = render(
+      <W80Form catalog={narrowed} onSubmit={() => undefined} busy={false} submitError={null} account={PRO} />,
+    );
+    expect(html).toContain('Your Pro account runs on Python only; algorithms left out: ising, qc.');
+    // The default 100 instances come down to the cap: 50 × 1 environment = 50 credits.
+    expect(html).toContain('This run costs 50 credits · 450 of 500 left this week');
+    expect(html).not.toMatch(/<button type="submit"[^>]*disabled=""/);
+    const broke = { ...PRO, credits: { ...PRO.credits!, used: 480, remaining: 20 } };
+    const off = render(
+      <W80Form
+        catalog={narrowed}
+        onSubmit={() => undefined}
+        busy={false}
+        submitError={null}
+        account={broke}
+      />,
+    );
+    expect(off).toMatch(/<button type="submit"[^>]*disabled=""/);
+    const admin = render(
+      <W80Form
+        catalog={serverCatalog}
+        onSubmit={() => undefined}
+        busy={false}
+        submitError={null}
+        account={{
+          type: 'administrator',
+          rules: {
+            ...PRO.rules!,
+            weeklyCredits: null,
+            maxInstances: 100,
+            maxItems: 200,
+            blockedAlgorithms: [],
+            environments: ['matlab', 'python'],
+          },
+          credits: null,
+        }}
+      />,
+    );
+    expect(admin).toContain('Unlimited credits');
+    expect(admin).not.toContain('algorithms left out');
   });
 
   it('the Dataset group lists Create, Select and Active; Create only where runs can be started', () => {

@@ -128,7 +128,7 @@ export const SIMULATION: DocTexts = {
   },
   'W-10': {
     en: {
-      goal: 'Which datasets do I have, and which can I open? The table lists the simulations run on the server and the run files loaded from this computer, newest first; it is shown only when signed in.',
+      goal: 'Which datasets do I have, and which can I open? The table lists the simulations run on the server and the run files loaded from this computer, newest first, with the two showcase runs that everyone sees. Signed out (a guest), it lists only the showcase runs.',
       parameters: [
         {
           name: 'Columns',
@@ -139,6 +139,11 @@ export const SIMULATION: DocTexts = {
           name: 'Load',
           value:
             'The load icon button above the table picks one or more `.json` run files. Each is checked here as in W-15 (`schema_version` 4, every field typed; problems listed with their JSON path), then stored on the server (`POST /runs/uploads`) as a succeeded run with a new id; the list reloads. The file must hold its instances (a file that still points at a server instance set is refused). It is not opened: use play on its row.',
+        },
+        {
+          name: 'Accounts',
+          value:
+            'A guest (not signed in) sees the showcase runs (source Showcase, eye icon), read only, and can open or download them; the load button is off with “Sign in to upload run files”. A signed-in account without a type (viewer) cannot upload either. Showcase runs are never deleted from here.',
         },
         {
           name: 'Sorting',
@@ -167,7 +172,7 @@ export const SIMULATION: DocTexts = {
       ],
     },
     fr: {
-      goal: 'Quels jeux de données ai-je, et lesquels puis-je ouvrir ? Le tableau liste les simulations lancées sur le serveur et les fichiers de run chargés depuis cet ordinateur, du plus récent au plus ancien ; il n’est affiché qu’une fois connecté.',
+      goal: 'Quels jeux de données ai-je, et lesquels puis-je ouvrir ? Le tableau liste les simulations lancées sur le serveur et les fichiers de run chargés depuis cet ordinateur, du plus récent au plus ancien, avec les deux runs de démonstration que tout le monde voit. Déconnecté (invité), il ne liste que les runs de démonstration.',
       parameters: [
         {
           name: 'Colonnes',
@@ -178,6 +183,11 @@ export const SIMULATION: DocTexts = {
           name: 'Chargement',
           value:
             'Le bouton icône de chargement au-dessus du tableau choisit un ou plusieurs fichiers de run `.json`. Chacun est vérifié ici comme dans W-15 (`schema_version` 4, chaque champ typé ; problèmes listés avec leur chemin JSON), puis enregistré sur le serveur (`POST /runs/uploads`) comme run réussi avec un nouvel identifiant ; la liste se recharge. Le fichier doit contenir ses instances (un fichier qui renvoie encore à un jeu d’instances du serveur est refusé). Il n’est pas ouvert : utilisez lecture sur sa ligne.',
+        },
+        {
+          name: 'Comptes',
+          value:
+            'Un invité (non connecté) voit les runs de démonstration (source Démonstration, icône œil), en lecture seule, et peut les ouvrir ou les télécharger ; le bouton de chargement est désactivé avec « Connectez-vous pour importer des fichiers de run ». Un compte connecté sans type (lecteur) ne peut pas importer non plus.',
         },
         {
           name: 'Tri',
@@ -267,6 +277,11 @@ export const SIMULATION: DocTexts = {
             'Every algorithm of `GET /algorithms`; the reference `dp` is always run. Minimal view (the default): a checkbox and the chip. Advanced view: one card per algorithm with its top-level numeric and boolean settings as `key value`; Edit opens them in the card, a setting with both bounds (`repeats`: 1 to 5) gets a slider, and a changed setting offers its default back.',
         },
         {
+          name: 'Account',
+          value:
+            'Only an administrator, premium or pro account runs (a guest is asked to sign in, a viewer is told why not). The account caps the sliders (pro: at most 50 instances and 100 items) and leaves out what it may not run (pro: Python only, without `ising` and `qc`), said in a note above the form. A line beside Run gives its cost, instances × environments credits, and what is left this week (renewed Monday 00:00 UTC); Run is off when the cost is higher. Administrators have unlimited credits. A failed run gives its credits back.',
+        },
+        {
           name: 'One run at a time',
           value:
             'A user has at most one simulation queued or running. While it is, the form is read only (its values stay visible) and the server answers a second start with 409 `run-in-progress`; opening the page shows that run in W-12. The form unlocks when the run ends.',
@@ -340,6 +355,11 @@ export const SIMULATION: DocTexts = {
           name: 'Algorithmes',
           value:
             'Chaque algorithme de `GET /algorithms` ; la référence `dp` est toujours exécutée. Affichage minimal (par défaut) : une case et la puce. Affichage avancé : une carte par algorithme avec ses réglages numériques et booléens de premier niveau en `clé valeur` ; Modifier les ouvre dans la carte, un réglage aux deux bornes connues (`repeats` : 1 à 5) a un curseur, et un réglage modifié propose sa valeur par défaut.',
+        },
+        {
+          name: 'Compte',
+          value:
+            'Seul un compte administrateur, premium ou pro lance des runs (un invité est invité à se connecter, un lecteur apprend pourquoi non). Le compte plafonne les curseurs (pro : au plus 50 instances et 100 objets) et retire ce qu’il ne peut pas lancer (pro : Python uniquement, sans `ising` ni `qc`), indiqué dans une note au-dessus du formulaire. Une ligne à côté de Lancer donne son coût, instances × environnements crédits, et ce qu’il reste cette semaine (renouvelés le lundi à 00:00 UTC) ; Lancer est désactivé si le coût dépasse. Les administrateurs ont des crédits illimités. Un run en échec rend ses crédits.',
         },
         {
           name: 'Un run à la fois',

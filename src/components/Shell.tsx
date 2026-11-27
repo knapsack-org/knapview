@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useAuth } from '@/auth/AuthProvider';
 import type { Key } from '@/i18n/en';
 import { useT } from '@/i18n/useT';
-import { Link, ROUTES, useNavigate, usePathname } from '@/lib/nav';
+import { Link, ROUTES, usePathname } from '@/lib/nav';
 import { useRuns } from '@/state/RunsProvider';
 import { Icon, type IconName } from './Icon';
 
@@ -85,13 +85,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const path = clean(usePathname() ?? '/');
   const [collapsed, setCollapsed] = useState(false);
   const [open, setOpen] = useState(false);
-  const navigate = useNavigate();
-  // With sign-in configured, the dashboard is for signed-in users only; the landing page is open to all.
-  const blocked = auth.enabled && !auth.user && path !== ROUTES.home;
-
-  useEffect(() => {
-    if (blocked && auth.ready) navigate(ROUTES.home, true);
-  }, [blocked, auth.ready, navigate]);
+  // ADR 0028: the dashboard is open to guests (signed out); they see the showcase runs and can sign in from the menu.
+  const guest = auth.enabled && !auth.user;
 
   useEffect(() => {
     if (!open) return;
@@ -104,12 +99,6 @@ export function Shell({ children }: { children: ReactNode }) {
 
   // The landing page has its own header and footer.
   if (path === ROUTES.home) return <>{children}</>;
-  if (blocked)
-    return (
-      <p className="text-muted-foreground py-24 text-center text-sm" aria-live="polite">
-        {t('common.loading')}
-      </p>
-    );
 
   const navLink = (item: NavItem) => {
     const isCurrent = item === current;
@@ -192,6 +181,24 @@ export function Shell({ children }: { children: ReactNode }) {
         >
           {navLink(DOCS)}
           {navLink(SETTINGS)}
+          {(guest || auth.account) && (
+            <p
+              className={`text-muted-foreground flex min-h-9 items-center gap-3 px-3 text-xs font-medium ${collapsed ? 'md:sr-only' : ''}`}
+            >
+              <Icon name="user" size={16} />
+              {t(guest ? 'account.guest' : (`account.type.${auth.account!.type}` as Key))}
+            </p>
+          )}
+          {guest && (
+            <a
+              href={`${ROUTES.home}#sign-in`}
+              title={collapsed ? t('auth.signIn') : undefined}
+              className={`text-sidebar-foreground hover:bg-sidebar-accent [&>svg]:text-muted-foreground flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium whitespace-nowrap md:min-h-10 ${collapsed ? 'md:justify-center md:px-0' : ''}`}
+            >
+              <Icon name="forward" />
+              <span className={collapsed ? 'md:sr-only' : ''}>{t('auth.signIn')}</span>
+            </a>
+          )}
           {auth.enabled && auth.user && (
             <button
               type="button"

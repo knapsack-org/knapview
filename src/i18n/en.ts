@@ -7,6 +7,8 @@ export const en = {
   'landing.home': 'Knapview home',
   'landing.openDashboard': 'Open the dashboard',
   'landing.openDashboardShort': 'Dashboard',
+  'landing.guest': 'Explore as a guest',
+  'landing.guestShort': 'Guest',
   'landing.hero.title': 'See how each knapsack algorithm performs, instance by instance',
   'landing.hero.lead':
     'Knapview turns the runs of the MATLAB/Octave and Python knapsack benchmarks into charts and tables: how close each algorithm gets to the optimum, and what it costs in time and memory.',
@@ -31,9 +33,9 @@ export const en = {
   'landing.invite.body':
     'Load a run file of each project, or open a run from the server. Every page follows the run you choose.',
   'landing.invite.bodySignIn':
-    'Sign in with your account to open the dashboard and start runs on the server.',
+    'Explore the dashboard as a guest with two showcase runs, or sign in with a pro or premium account to run your own simulations, upload run files and keep your history.',
   'landing.signIn.overline': 'Sign in',
-  'landing.signIn.heading': 'Sign in to open the dashboard',
+  'landing.signIn.heading': 'Sign in for more features',
   'landing.signIn.email': 'Email',
   'landing.signIn.emailPlaceholder': 'you@example.com',
   'landing.signIn.password': 'Password',
@@ -67,6 +69,10 @@ export const en = {
     'W-11 starts a new run on the server, W-12 follows it live and W-13 makes its result the active dataset or downloads it. One run at a time per user.',
   'page.create.noServer':
     'Runs are started on the knapsack server, which this site is not connected to. Load a result file on the Select page instead.',
+  'page.create.guest':
+    'Running simulations needs a pro, premium or administrator account. Sign in to run your own.',
+  'page.create.viewer':
+    'Your account can view runs but cannot run simulations or upload run files. Ask for a pro or premium account.',
   'page.select.title': 'Select a dataset',
   'page.select.intro': 'Which run do you want to analyse?',
   'page.select.hint':
@@ -464,6 +470,20 @@ export const en = {
   'auth.signIn': 'Sign in',
   'auth.signOut': 'Sign out',
   'auth.signedIn': 'Signed in as {name}',
+  'account.title': 'Account',
+  'account.description': 'Your account type sets what you can run and how many credits you get each week.',
+  'account.guestDescription': 'You are not signed in: the dashboard shows the showcase runs only.',
+  'account.label': 'Account type',
+  'account.guest': 'Guest',
+  'account.type.administrator': 'Administrator',
+  'account.type.premium': 'Premium',
+  'account.type.pro': 'Pro',
+  'account.type.viewer': 'Viewer',
+  'account.credits': 'Credits this week',
+  'account.credits.used': '{used} of {weekly} used, {left} left',
+  'account.credits.unlimited': 'Unlimited',
+  'account.credits.none': 'None: this account cannot run simulations',
+  'account.resets': 'Renewed',
   'auth.required': 'Sign in to start benchmark runs on the server and to see their results.',
   'status.queued': 'Queued',
   'status.preparing': 'Preparing',
@@ -499,7 +519,12 @@ export const en = {
   'w10.source': 'Source',
   'w10.source.simulation': 'Simulation',
   'w10.source.upload': 'Uploaded',
+  'w10.source.showcase': 'Showcase',
   'w10.upload': 'Load run files from this computer',
+  'w10.upload.guest': 'Sign in to upload run files',
+  'w10.upload.viewer': 'Your account cannot upload run files',
+  'w10.guest':
+    'You are visiting as a guest: these showcase runs are read only. Sign in to run and upload your own.',
   'w10.uploading': 'Uploading…',
   'w11.title': 'New run',
   'w11.subtitle':
@@ -512,6 +537,10 @@ export const en = {
   'w11.settings': 'Settings',
   'w11.submit': 'Start the run',
   'w11.locked': 'A run is in progress: the form unlocks when it ends.',
+  'w11.account.limits': 'Your {type} account runs on {envs} only; algorithms left out: {blocked}.',
+  'w11.account.none': 'none',
+  'w11.credits.line': 'This run costs {cost} credits · {left} of {weekly} left this week · renewed {reset}',
+  'w11.credits.unlimited': 'Unlimited credits',
   'w11.err.integer': 'Enter a whole number.',
   'w11.err.number': 'Enter a number.',
   'w11.err.range': 'Between {min} and {max}.',

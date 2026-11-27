@@ -6,6 +6,7 @@ import {
   type ActiveRunResponse,
   type AlgorithmCatalog,
   type CreateRunResponse,
+  type MeResponse,
   type ProblemDetails,
   type PublicRun,
   type RunList,
@@ -32,8 +33,11 @@ export class ApiError extends Error {
 }
 
 export interface Api {
+  /** The caller's account type, rules and weekly credits (ADR 0028). */
+  me: () => Promise<MeResponse>;
   algorithms: () => Promise<AlgorithmCatalog>;
   createRun: (request: RunRequestInput) => Promise<CreateRunResponse>;
+  /** Signed out (a guest): the showcase runs, from the routes that need no token (ADR 0028); `getRun` and `file` too. */
   listRuns: (limit?: number, cursor?: string) => Promise<RunList>;
   /** Store a run file from this computer on the server as a new run of source `upload` (ADR 0022). */
   uploadRun: (fileName: string, run: unknown) => Promise<CreateRunResponse>;
@@ -82,16 +86,20 @@ export function makeApi(
     return (text ? JSON.parse(text) : undefined) as T;
   };
   const id = encodeURIComponent;
+  // A guest reads the showcase runs through the public routes (no token, cached by CloudFront).
+  const runs = () => (token() ? '/runs' : '/public/runs');
   return {
+    me: () => request('/me'),
     algorithms: () => request('/algorithms'),
     createRun: (body) => request('/runs', { method: 'POST', body: JSON.stringify(body) }),
-    listRuns: (limit = 20, cursor) => request(`/runs?limit=${limit}${cursor ? `&cursor=${id(cursor)}` : ''}`),
+    listRuns: (limit = 20, cursor) =>
+      request(`${runs()}?limit=${limit}${cursor ? `&cursor=${id(cursor)}` : ''}`),
     uploadRun: (fileName, run) =>
       request('/runs/uploads', { method: 'POST', body: JSON.stringify({ fileName, run }) }),
     activeRun: () => request('/runs/active'),
-    getRun: (runId) => request(`/runs/${id(runId)}`),
+    getRun: (runId) => request(`${runs()}/${id(runId)}`),
     cancelRun: (runId) => request(`/runs/${id(runId)}/cancel`, { method: 'POST' }),
-    file: (runId, name) => request(`/runs/${id(runId)}/files/${id(name)}`),
+    file: (runId, name) => request(`${runs()}/${id(runId)}/files/${id(name)}`),
     watch: async (runId, onRun, signal) => {
       try {
         await readSse(`${root}/runs/${id(runId)}/events`, {
