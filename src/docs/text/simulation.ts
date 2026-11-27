@@ -259,7 +259,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Environments',
           value:
-            'One table with a column per environment of the catalog, checked in its header to run it (at least one); the header has the interpreter logo and the name. Minimal view (the default) is the header row only, with the interpreter name where it differs (GNU Octave); Advanced adds rows read across: interpreter and version, libraries such as `numpy` and `scipy`, the date of the active dataset of that environment, the ILP solver and the computer. Checked columns are tinted. The worker image sets these attributes; only the choice is yours.',
+            'One table with a column per environment of the catalog, checked in its header to run it (at least one); the header has the interpreter logo and the name. The Environment button in the first cell (chevron down) shows only the header row, with the interpreter name where it differs (GNU Octave), in a table as narrow as its content; opened (chevron up) it adds rows read across: interpreter and version, libraries such as `numpy` and `scipy`, the date of the active dataset of that environment, the ILP solver and the computer. On the live site the Computer row is a list per environment: `c7g.xlarge` on Spot (the default), on-demand, or a larger `c7g.2xlarge` / `c7g.4xlarge` on Spot; Spot still falls back to on-demand when it has no capacity. Checked columns are tinted. The worker image sets the other attributes.',
         },
         {
           name: 'Algorithms',
@@ -333,7 +333,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Environnements',
           value:
-            'Un tableau avec une colonne par environnement du catalogue, cochée dans son en-tête pour l’exécuter (au moins un) ; l’en-tête porte le logo de l’interpréteur et le nom. L’affichage minimal (par défaut) n’a que la ligne d’en-tête, avec le nom de l’interpréteur quand il diffère (GNU Octave) ; l’affichage avancé ajoute des lignes lues en travers : interpréteur et version, bibliothèques comme `numpy` et `scipy`, la date du jeu de données actif de cet environnement, le solveur ILP et la machine. Les colonnes cochées sont teintées. L’image du worker fixe ces attributs ; seul le choix vous revient.',
+            'Un tableau avec une colonne par environnement du catalogue, cochée dans son en-tête pour l’exécuter (au moins un) ; l’en-tête porte le logo de l’interpréteur et le nom. Le bouton Environnement de la première cellule (chevron vers le bas) n’affiche que la ligne d’en-tête, avec le nom de l’interpréteur quand il diffère (GNU Octave), dans un tableau aussi étroit que son contenu ; ouvert (chevron vers le haut), il ajoute des lignes lues en travers : interpréteur et version, bibliothèques comme `numpy` et `scipy`, la date du jeu de données actif de cet environnement, le solveur ILP et la machine. Sur le site en ligne, la ligne Machine est une liste par environnement : `c7g.xlarge` en Spot (par défaut), à la demande, ou un `c7g.2xlarge` / `c7g.4xlarge` plus grand en Spot ; le Spot repasse à la demande quand il n’a pas de capacité. Les colonnes cochées sont teintées. L’image du worker fixe les autres attributs.',
         },
         {
           name: 'Algorithmes',

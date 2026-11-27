@@ -13,6 +13,9 @@ import {
   isTerminalStatus,
   type AlgorithmCatalog,
   type AlgorithmEntry,
+  COMPUTERS,
+  type ComputerId,
+  DEFAULT_COMPUTER,
   type Environment,
   type JsonSchema,
   type PublicRun,
@@ -77,6 +80,8 @@ export interface RunForm {
   /** ADR 0026: null = Custom (no use case, nothing sent). */
   useCase: UseCaseId | null;
   environments: Environment[];
+  /** ADR 0029: the chosen worker computer per environment; unset = the default. */
+  computers: Partial<Record<Environment, ComputerId>>;
   instances: Record<keyof RequestInstances, string>;
   /** `instances.correlation`, ratios as typed. */
   correlation: { families: string[]; weak_noise_ratio: string; strong_offset_ratio: string };
@@ -116,6 +121,7 @@ export function initialForm(catalog: AlgorithmCatalog): RunForm {
   return {
     useCase: null,
     environments: ENVIRONMENTS.filter((env) => catalog[env]),
+    computers: {},
     instances: Object.fromEntries(
       INSTANCE_FIELDS.map((k) => [k, String(DEFAULT_INSTANCE_CONFIG[k])]),
     ) as RunForm['instances'],
@@ -265,10 +271,18 @@ export function buildRequest(
     }
   }
   if (errors.length > 0) return { request: null, errors };
+  // Only a chosen environment's non-default computer is sent.
+  const computers = Object.fromEntries(
+    form.environments.flatMap((env) => {
+      const id = form.computers[env];
+      return id && id !== DEFAULT_COMPUTER ? [[env, id]] : [];
+    }),
+  );
   return {
     request: {
       ...(form.useCase ? { use_case: form.useCase } : {}),
       environments: form.environments,
+      ...(Object.keys(computers).length > 0 ? { computers } : {}),
       instances: {
         ...instances,
         correlation: {
@@ -406,7 +420,18 @@ export function W80Form({
               }))}
               selected={form.environments}
               error={errorAt('environments')}
-              hint={t('cfg.env.locked')}
+              computers={
+                // shortcut: only the production build offers computers (local launchers ignore them); a server flag
+                // would be the upgrade if a hosted test environment appears.
+                import.meta.env.PROD
+                  ? {
+                      options: COMPUTERS.map((c) => ({ value: c.id, label: c.label })),
+                      value: form.computers,
+                      onChange: (env, v) =>
+                        setForm((f) => ({ ...f, computers: { ...f.computers, [env]: v as ComputerId } })),
+                    }
+                  : undefined
+              }
               onToggle={(env, on) =>
                 setForm((f) => ({ ...f, environments: toggle(f.environments, env, on) }))
               }

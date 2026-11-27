@@ -116,11 +116,24 @@ export const runUseCase = (run: { server?: { request?: Record<string, unknown> }
   return isUseCaseId(id) ? id : null;
 };
 
+/** Worker computers a run can ask for (ADR 0029). Same ids as the contracts `COMPUTERS` (change them there first). */
+export const COMPUTERS = [
+  { id: 'c7g.xlarge-spot', label: 'c7g.xlarge · spot · 4 vCPU' },
+  { id: 'c7g.xlarge-on-demand', label: 'c7g.xlarge · on-demand · 4 vCPU' },
+  { id: 'c7g.2xlarge-spot', label: 'c7g.2xlarge · spot · 8 vCPU' },
+  { id: 'c7g.4xlarge-spot', label: 'c7g.4xlarge · spot · 16 vCPU' },
+] as const;
+export type ComputerId = (typeof COMPUTERS)[number]['id'];
+/** What the server launches when a run names no computer. */
+export const DEFAULT_COMPUTER: ComputerId = 'c7g.xlarge-spot';
+
 /** Body of `POST /api/v1/runs` (contracts `RunRequestInput`): every field optional. */
 export interface RunRequestInput {
   /** ADR 0026: the instance settings must follow its rules (the server rejects, never clamps). */
   use_case?: UseCaseId;
   environments?: Environment[];
+  /** ADR 0029: absent (or absent for an environment) = `DEFAULT_COMPUTER`. */
+  computers?: Partial<Record<Environment, ComputerId>>;
   /** Drawn by the server when absent; the stored `RunRequest.seed` tells which one was used. */
   seed?: number;
   instances?: Partial<RequestInstances> & { correlation?: Partial<Correlation> };
@@ -133,6 +146,7 @@ export interface RunRequestInput {
 export interface RunRequest {
   use_case?: UseCaseId;
   environments: Environment[];
+  computers?: Partial<Record<Environment, ComputerId>>;
   seed: number;
   instances: RequestInstances;
   algorithms?: string[];
