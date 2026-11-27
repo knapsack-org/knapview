@@ -443,7 +443,7 @@ describe('configuration components (W-14, W-41, W-95)', () => {
     const w95 = html.slice(html.indexOf('id="W-95-title"'));
     expect(w95).toContain('aria-label="GNU Octave logo"');
     expect(w95).toContain('aria-label="Python logo"');
-    expect(w95).toMatch(/aria-pressed="true" aria-label="Minimal"/);
+    expect(w95).toMatch(/aria-expanded="false" title="Show details"/); // the Environment cell is the switch
     expect(w95).not.toContain('numpy'); // Minimal: logo and name only
     expect(w95).not.toContain('26 Nov 2026');
     const adv = render(
@@ -463,5 +463,29 @@ describe('configuration components (W-14, W-41, W-95)', () => {
     expect(adv).toContain('>3.14.5<');
     expect(adv).not.toContain('>Python 3.14.5<');
     expect(adv.match(/<th scope="col"/g)).toHaveLength(3); // label column + one per environment
+    expect(adv).toMatch(/aria-expanded="true" title="Hide details"/);
+    expect(adv).not.toContain('<select');
+    const pick = render(
+      <EnvironmentsConfig
+        mode="select"
+        envs={[envInfoOfRun('matlab', matlab.run), envInfoOfRun('python', python.run)]}
+        defaultView="advanced"
+        selected={['python']}
+        onToggle={() => {}}
+        computers={{
+          options: [
+            { value: 'a', label: 'A' },
+            { value: 'b', label: 'B' },
+          ],
+          value: { python: 'b' },
+          onChange: () => {},
+        }}
+      />,
+      [matlab, python],
+    );
+    // The Computer row becomes one list per environment, in place of the run file's text.
+    expect(pick.match(/<select aria-label="Computer for (MATLAB|Python)"/g)).toHaveLength(2);
+    expect(pick).toMatch(/<option value="b" selected="">B<\/option>/);
+    expect(pick).not.toContain('Windows-11-10.0.26300-SP0');
   });
 });

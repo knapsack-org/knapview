@@ -734,6 +734,8 @@ export function useDate() {
 }
 
 interface EnvRow {
+  /** Set on the row a select mode can turn into a control. */
+  id?: 'computer';
   label: string;
   node: ReactNode;
   mono?: boolean;
@@ -811,7 +813,7 @@ function useEnvColumn() {
             : []),
           ...algoRows.map(([k, v]) => ({ label: k, node: v, mono: true })),
           ...(typeof e.computer === 'string'
-            ? [{ label: t('cfg.env.computer'), node: e.computer, mono: true }]
+            ? [{ id: 'computer' as const, label: t('cfg.env.computer'), node: e.computer, mono: true }]
             : []),
           ...(typeof e.process_memory_available === 'boolean'
             ? [
@@ -838,6 +840,12 @@ type EnvironmentsConfigProps = { envs: EnvInfo[]; defaultView?: View } & (
       single?: boolean;
       hint?: string;
       error?: string;
+      /** Worker computer per environment (ADR 0029): a dropdown in the Computer row in place of the catalog's text. */
+      computers?: {
+        options: { value: string; label: string }[];
+        value: Partial<Record<Environment, string>>;
+        onChange: (env: Environment, value: string) => void;
+      };
     }
 );
 
@@ -859,23 +867,39 @@ export function EnvironmentsConfig(props: EnvironmentsConfigProps) {
   const labels = [...new Set(cols.flatMap((c) => c.rows.map((r) => r.label)))];
   const minimal = view === 'minimal';
   const chosen = (on: boolean) => (select && on ? 'bg-muted' : '');
+  // Collapsed, the table shrinks to its header row: tighter cells, smaller names, only as wide as its content.
+  const pad = minimal ? 'px-3 py-2' : 'px-4 py-3';
+  const computers = select?.computers;
   return (
     <div className="space-y-2">
-      <div className="flex justify-end">
-        <ViewToggle view={view} onChange={setView} />
-      </div>
-      <div className="border-border overflow-x-auto rounded-xl border">
-        <table className="w-full min-w-[32rem] table-fixed border-collapse text-sm">
+      <div className={`border-border overflow-x-auto rounded-xl border ${minimal ? 'w-fit max-w-full' : ''}`}>
+        <table
+          className={`border-collapse text-sm ${minimal ? 'w-auto' : 'w-full min-w-[32rem] table-fixed'}`}
+        >
           <colgroup>
-            <col className="w-36" />
+            <col className={minimal ? '' : 'w-40'} />
             {cols.map((c) => (
               <col key={c.info.env} />
             ))}
           </colgroup>
           <thead>
             <tr className={minimal ? '' : 'border-border border-b'}>
-              <th scope="col" className="text-muted-foreground px-4 py-3 text-left text-[13px] font-medium">
-                {t('cfg.env.column')}
+              <th scope="col" className={`${pad} text-left font-normal`}>
+                {/* The column label is the display-mode switch: a disclosure for the attribute rows. */}
+                <button
+                  type="button"
+                  aria-expanded={!minimal}
+                  title={t(minimal ? 'cfg.env.show' : 'cfg.env.hide')}
+                  onClick={() => setView(minimal ? 'advanced' : 'minimal')}
+                  className={`inline-flex w-full items-center justify-between gap-2 rounded-md pr-2 pl-2.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 ${
+                    minimal
+                      ? 'bg-muted text-muted-foreground hover:bg-accent hover:text-foreground h-7 shadow-[inset_0_0_0_1px_var(--color-accent)]'
+                      : 'bg-accent text-foreground h-8'
+                  }`}
+                >
+                  {t('cfg.env.column')}
+                  <Icon name={minimal ? 'chevron-down' : 'chevron-up'} size={16} />
+                </button>
               </th>
               {cols.map((c) => {
                 const logo = c.logo && (
@@ -883,7 +907,7 @@ export function EnvironmentsConfig(props: EnvironmentsConfigProps) {
                     viewBox="0 0 24 24"
                     role="img"
                     aria-label={t('cfg.env.logo', { name: c.logo.name })}
-                    className="size-[22px] shrink-0"
+                    className={`${minimal ? 'size-[18px]' : 'size-[22px]'} shrink-0`}
                   >
                     <path fill={c.logo.color} d={c.logo.path} />
                   </svg>
@@ -891,7 +915,9 @@ export function EnvironmentsConfig(props: EnvironmentsConfigProps) {
                 const names = (
                   <>
                     {logo}
-                    <span className="text-foreground text-base font-semibold">{c.name}</span>
+                    <span className={`text-foreground font-semibold ${minimal ? 'text-sm' : 'text-base'}`}>
+                      {c.name}
+                    </span>
                     {minimal && c.otherName && (
                       <span className="text-muted-foreground font-normal whitespace-nowrap">
                         {c.otherName}
@@ -904,7 +930,7 @@ export function EnvironmentsConfig(props: EnvironmentsConfigProps) {
                     key={c.info.env}
                     scope="col"
                     data-env={c.info.env}
-                    className={`border-border border-l px-4 py-3 text-left font-normal ${select && c.on ? 'bg-accent shadow-[inset_0_-2px_0_var(--color-primary)]' : ''}`}
+                    className={`border-border border-l ${pad} text-left font-normal ${select && c.on ? 'bg-accent shadow-[inset_0_-2px_0_var(--color-primary)]' : ''}`}
                   >
                     {/* A narrow column wraps the total under the names rather than hiding a name. */}
                     <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -953,13 +979,28 @@ export function EnvironmentsConfig(props: EnvironmentsConfigProps) {
                         key={c.info.env}
                         className={`border-border text-foreground border-l px-4 py-1 align-top ${chosen(c.on)}`}
                       >
-                        {row && (
-                          <div
-                            className={`${row.wrap ? '' : 'truncate'} ${row.mono ? 'font-mono text-[13px]' : ''}`}
-                            title={typeof row.node === 'string' ? row.node : undefined}
+                        {row?.id === 'computer' && computers && c.available ? (
+                          <select
+                            aria-label={t('cfg.env.computerOf', { name: c.name })}
+                            className="border-input bg-background text-foreground w-full max-w-72 min-w-0 rounded-md border px-2 py-1 font-mono text-[13px]"
+                            value={computers.value[c.info.env] ?? computers.options[0]?.value}
+                            onChange={(ev) => computers.onChange(c.info.env, ev.target.value)}
                           >
-                            {row.node}
-                          </div>
+                            {computers.options.map((o) => (
+                              <option key={o.value} value={o.value}>
+                                {o.label}
+                              </option>
+                            ))}
+                          </select>
+                        ) : (
+                          row && (
+                            <div
+                              className={`${row.wrap ? '' : 'truncate'} ${row.mono ? 'font-mono text-[13px]' : ''}`}
+                              title={typeof row.node === 'string' ? row.node : undefined}
+                            >
+                              {row.node}
+                            </div>
+                          )
                         )}
                       </td>
                     );

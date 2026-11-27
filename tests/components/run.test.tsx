@@ -142,6 +142,16 @@ describe('W-11 with the server catalog', () => {
     expect(initialForm(serverCatalog).config.greedy.repeats).toBe('20'); // a default above maxRepeats stays valid
   });
 
+  it('sends only the non-default computers of the chosen environments (ADR 0029)', () => {
+    const form = initialForm(serverCatalog);
+    expect(buildRequest(form, serverCatalog).request).not.toHaveProperty('computers');
+    form.environments = ['python'];
+    form.computers = { matlab: 'c7g.4xlarge-spot', python: 'c7g.xlarge-on-demand' };
+    expect(buildRequest(form, serverCatalog).request?.computers).toEqual({ python: 'c7g.xlarge-on-demand' });
+    form.computers = { python: 'c7g.xlarge-spot' }; // the default is never sent
+    expect(buildRequest(form, serverCatalog).request).not.toHaveProperty('computers');
+  });
+
   it('applies an exclusive minimum and an inclusive maximum separately (ilp.time_limit_s: 0 < t <= 300)', () => {
     const cat = structuredClone(serverCatalog);
     for (const env of ['matlab', 'python'] as const) {
