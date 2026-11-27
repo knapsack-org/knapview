@@ -24,6 +24,8 @@ const auth = (enabled: boolean, signedIn: boolean, cognito = true): AuthValue =>
   signIn: () => undefined,
   passwordSignIn: cognito ? async () => undefined : null,
   signOut: () => undefined,
+  account: null,
+  reloadAccount: () => undefined,
 });
 
 const render = (a: AuthValue, locale: Locale = 'en') =>
@@ -44,13 +46,17 @@ describe('landing page', () => {
     expect(html).not.toContain('Sign in');
   });
 
-  it('signed out with sign-in configured: Sign in goes to the sign-in form on the page', () => {
+  it('signed out with sign-in configured: explore as a guest, or Sign in goes to the form on the page', () => {
     const html = render(auth(true, false));
     expect(html).toContain('href="#sign-in"');
     expect(html).toContain('id="sign-in"');
     expect(html).not.toContain('href="/dataset/run"');
+    // ADR 0028: the guest entry opens the showcase runs (header and hero).
+    expect(html.match(/href="\/dataset\/select"/g)?.length).toBe(2);
+    expect(html).toContain('Explore as a guest');
     expect(html).not.toContain('id="invite-title"');
-    expect(html).toContain('Sign in with your account');
+    expect(html).toContain('Sign in for more features');
+    expect(html).toContain('Explore the dashboard as a guest');
     expect(html).toContain('id="sign-in-email"');
     expect(html).toContain('autoComplete="current-password"');
     // Submit stays locked until email and password are filled in.

@@ -1,3 +1,4 @@
+import { useAuth } from '@/auth/AuthProvider';
 import { PageTitle, Select } from '@/components/bits';
 import type { Locale } from '@/domain/format';
 import type { Key } from '@/i18n/en';
@@ -41,13 +42,73 @@ const option = (selected: boolean) =>
 const card = 'max-w-4xl rounded-xl border border-border bg-card p-6 shadow-sm';
 const radio = 'size-4 shrink-0 accent-primary outline-none';
 
-/** Settings page: application preferences, saved in this browser. */
+/** ADR 0028: the account type and this week's credits (signed in), or that this is a guest visit. */
+function AccountSection() {
+  const { t, f, locale } = useT();
+  const auth = useAuth();
+  if (!auth.enabled) return null;
+  const account = auth.account;
+  const facts: [Key, string][] = !auth.user
+    ? [['account.label', t('account.guest')]]
+    : account
+      ? [
+          ['account.label', t(`account.type.${account.type}` as Key)],
+          [
+            'account.credits',
+            !account.rules
+              ? t('account.credits.none')
+              : account.credits === null
+                ? t('account.credits.unlimited')
+                : t('account.credits.used', {
+                    used: f.int(account.credits.used),
+                    weekly: f.int(account.credits.weekly),
+                    left: f.int(account.credits.remaining),
+                  }),
+          ],
+          ...(account.credits
+            ? [
+                [
+                  'account.resets',
+                  new Date(account.credits.resetsAt).toLocaleString(locale, {
+                    weekday: 'long',
+                    day: 'numeric',
+                    month: 'long',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  }),
+                ] as [Key, string],
+              ]
+            : []),
+        ]
+      : [];
+  return (
+    <section aria-labelledby="settings-account" className={card}>
+      <h2 id="settings-account" className="text-foreground text-xl font-semibold tracking-tight">
+        {t('account.title')}
+      </h2>
+      <p className="text-muted-foreground mt-1 text-sm">
+        {t(auth.user ? 'account.description' : 'account.guestDescription')}
+      </p>
+      <dl className="mt-4 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-sm">
+        {facts.map(([k, v]) => (
+          <div key={k} className="contents">
+            <dt className="text-muted-foreground">{t(k)}</dt>
+            <dd className="text-foreground font-medium">{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+/** Settings page: the account (ADR 0028), then application preferences saved in this browser. */
 export function SettingsView() {
   const { t, locale, setLocale } = useT();
   const palette = usePalette();
   return (
     <div className="space-y-6">
       <PageTitle intro={t('page.settings.intro')} hint={t('page.settings.hint')} />
+      <AccountSection />
 
       <section aria-labelledby="settings-theme" className={card}>
         <h2 id="settings-theme" className="text-foreground text-xl font-semibold tracking-tight">

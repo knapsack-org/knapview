@@ -18,6 +18,9 @@ import {
   DEFAULT_COMPUTER,
   type Environment,
   type JsonSchema,
+  type AccountRules,
+  type MeResponse,
+  runCost,
   type PublicRun,
   type RequestInstances,
   type RunRequestInput,
@@ -202,15 +205,58 @@ export function settingBounds(k: string, def: number, p: JsonSchema): Bounds {
   };
 }
 
+/** The instance bounds of an account (ADR 0028): its caps inside the server's limits; none = the limits. */
+export function accountBounds(
+  rules: AccountRules | null | undefined,
+): Record<keyof RequestInstances, Bounds> {
+  if (!rules) return INSTANCE_BOUNDS;
+  const cap = (b: Bounds, max: number): Bounds => ({ ...b, max: Math.min(b.max, max) });
+  return {
+    ...INSTANCE_BOUNDS,
+    count: cap(INSTANCE_BOUNDS.count, rules.maxInstances),
+    min_items: cap(INSTANCE_BOUNDS.min_items, rules.maxItems),
+    max_items: cap(INSTANCE_BOUNDS.max_items, rules.maxItems),
+    max_coefficient: cap(INSTANCE_BOUNDS.max_coefficient, rules.maxCoefficient),
+  };
+}
+
+/** The catalog an account may run (ADR 0028): its environments only, without its blocked algorithms. */
+export function accountCatalog(
+  catalog: AlgorithmCatalog,
+  rules: AccountRules | null | undefined,
+): AlgorithmCatalog {
+  if (!rules) return catalog;
+  return Object.fromEntries(
+    ENVIRONMENTS.filter((env) => catalog[env] && rules.environments.includes(env)).map((env) => [
+      env,
+      {
+        ...catalog[env]!,
+        algorithms: catalog[env]!.algorithms.filter((a) => !rules.blockedAlgorithms.includes(a.id)),
+      },
+    ]),
+  );
+}
+
+/** Instance values above the account's caps come down to them (the defaults and some use-case presets are higher). */
+function capInstances(form: RunForm, bounds: Record<keyof RequestInstances, Bounds>): RunForm {
+  const instances = { ...form.instances };
+  for (const k of INSTANCE_FIELDS) {
+    const n = Number(instances[k]);
+    if (Number.isFinite(n) && n > bounds[k].max && !bounds[k].exclusiveMax)
+      instances[k] = String(bounds[k].max);
+  }
+  return { ...form, instances };
+}
+
 /** Validate the form (the API checks again) and build the request; only edited algorithm settings are sent. */
 export function buildRequest(
   form: RunForm,
   catalog: AlgorithmCatalog,
+  bounds: Record<keyof RequestInstances, Bounds> = INSTANCE_BOUNDS,
 ): { request: RunRequestInput | null; errors: FormError[] } {
   const errors: FormError[] = [];
   if (form.environments.length === 0) errors.push({ path: 'environments', key: 'w11.err.environments' });
   const instances: Partial<RequestInstances> = {};
-  const bounds = INSTANCE_BOUNDS;
   for (const k of INSTANCE_FIELDS) {
     const v = readNumber(form.instances[k], `instances.${k}`, errors, bounds[k]);
     if (v !== null) instances[k] = v;
@@ -304,17 +350,22 @@ export function W80Form({
   busy,
   submitError,
   locked = false,
+  account,
 }: {
+  /** Already narrowed to what the account may run (`accountCatalog`). */
   catalog: AlgorithmCatalog;
   onSubmit: (r: RunRequestInput) => void;
   busy: boolean;
   submitError: string | null;
   /** disable-edit: the user has a simulation queued or running (one at a time). */
   locked?: boolean;
+  /** ADR 0028: caps the sliders and shows the credit line; null/undefined = no account information (no caps here). */
+  account?: MeResponse | null;
 }) {
-  const { t } = useT();
+  const { t, f, locale } = useT();
   const { runs } = useRuns();
-  const [form, setForm] = useState(() => initialForm(catalog));
+  const bounds = accountBounds(account?.rules);
+  const [form, setForm] = useState(() => capInstances(initialForm(catalog), bounds));
   const [errors, setErrors] = useState<FormError[]>([]);
   const algos = catalogAlgorithms(catalog);
   const errorAt = (path: string) => {
@@ -323,12 +374,42 @@ export function W80Form({
   };
   const toggle = <T,>(list: T[], v: T, on: boolean) => (on ? [...list, v] : list.filter((x) => x !== v));
   const submit = () => {
-    const { request, errors: found } = buildRequest(form, catalog);
+    const { request, errors: found } = buildRequest(form, catalog, bounds);
     setErrors(found);
     if (request) onSubmit(request);
   };
   const byId = (id: string) => algos.find((a) => a.id === id)!;
   const asTyped = (def: number | boolean) => (typeof def === 'boolean' ? def : String(def));
+  // ADR 0028: what the account leaves out of the catalog, and what this run costs of the week's credits.
+  const rules = account?.rules;
+  const restricted =
+    rules && (rules.blockedAlgorithms.length > 0 || rules.environments.length < ENVIRONMENTS.length)
+      ? t('w11.account.limits', {
+          type: t(`account.type.${account!.type}` as Key),
+          envs: rules.environments.map((e) => ENV_LABEL[e]).join(', '),
+          blocked: rules.blockedAlgorithms.length
+            ? rules.blockedAlgorithms.join(', ')
+            : t('w11.account.none'),
+        })
+      : null;
+  const count = Number(form.instances.count);
+  const cost = Number.isInteger(count) && count > 0 ? runCost(count, form.environments.length) : null;
+  const left = account?.credits?.remaining;
+  const overBudget = cost !== null && left !== undefined && cost > left;
+  const credits = !account?.rules
+    ? null
+    : account.credits === null
+      ? t('w11.credits.unlimited')
+      : t('w11.credits.line', {
+          cost: cost === null ? '–' : f.int(cost),
+          left: f.int(account.credits.remaining),
+          weekly: f.int(account.credits.weekly),
+          reset: new Date(account.credits.resetsAt).toLocaleDateString(locale, {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+          }),
+        });
   const valueOf = (a: AlgorithmEntry, k: string, def: number | boolean) =>
     form.config[a.id]?.[k] ?? asTyped(def);
   const setConfig = (id: string, k: string, v: string | boolean) =>
@@ -374,6 +455,7 @@ export function W80Form({
         }}
       >
         {locked && <Notice tone="info">{t('w11.locked')}</Notice>}
+        {restricted && <Notice tone="info">{restricted}</Notice>}
         {/* A disabled fieldset disables every control inside it and keeps the values visible. */}
         <fieldset disabled={locked} className="min-w-0 space-y-8">
           <fieldset className="min-w-0 space-y-3">
@@ -381,7 +463,8 @@ export function W80Form({
             <InstanceConfig
               values={form.instances}
               useCase={form.useCase}
-              onUseCase={(id) => setForm((f) => applyUseCase(f, id))}
+              onUseCase={(id) => setForm((f) => capInstances(applyUseCase(f, id), bounds))}
+              bounds={bounds}
               correlation={form.correlation}
               onCorrelation={(c) =>
                 setForm((f) => ({
@@ -467,8 +550,16 @@ export function W80Form({
           {submitError && <Notice tone="critical">{submitError}</Notice>}
           {/* The instances as they will run, read once more before the run starts (ADR 0026). */}
           <InstanceSummary useCase={form.useCase} values={form.instances} correlation={form.correlation} />
-          <div className="flex justify-end">
-            <button type="submit" className={primary} disabled={busy}>
+          <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
+            {credits && (
+              <p
+                className={`mr-auto text-sm ${overBudget ? 'text-destructive font-medium' : 'text-muted-foreground'}`}
+                aria-live="polite"
+              >
+                {credits}
+              </p>
+            )}
+            <button type="submit" className={primary} disabled={busy || overBudget}>
               {busy ? (
                 t('common.loading')
               ) : (
@@ -759,6 +850,7 @@ export const isRunInProgress = (e: unknown): boolean =>
 export function RunPanels() {
   const { t } = useT();
   const api = useApi();
+  const { account, reloadAccount } = useAuth();
   const navigate = useNavigate();
   const runId = useQueryParam('id');
   const [catalog, setCatalog] = useState<AlgorithmCatalog | null>(null);
@@ -802,6 +894,12 @@ export function RunPanels() {
     api.algorithms().then(setCatalog, (e: unknown) => setCatalogError(apiMessage(e)));
   }, [api]);
 
+  // A failed run gives its credits back (ADR 0028): read them again once the watched run ends.
+  const ended = live.run && isTerminalStatus(live.run.status);
+  useEffect(() => {
+    if (ended) reloadAccount();
+  }, [ended, reloadAccount]);
+
   const submit = (request: RunRequestInput) => {
     setBusy(true);
     setSubmitError(null);
@@ -809,6 +907,7 @@ export function RunPanels() {
       .createRun(request)
       .then((created) => {
         scrollPending.current = true;
+        reloadAccount(); // the run was charged on the week's credits
         watch(created.runId);
       })
       .catch((e: unknown) => {
@@ -838,9 +937,10 @@ export function RunPanels() {
   return (
     <>
       {catalogError && <Notice tone="critical">{catalogError}</Notice>}
-      {catalog ? (
+      {catalog && account !== undefined ? (
         <W80Form
-          catalog={catalog}
+          catalog={accountCatalog(catalog, account?.rules)}
+          account={account}
           onSubmit={submit}
           busy={busy}
           submitError={submitError}

@@ -152,8 +152,9 @@ function FixedValue({ text }: { text: string }) {
 }
 
 /** A slider runs over the range its use case suggests (inclusive, inside the run limits), else over the run limits. */
+/** The slider's range: the use case's band inside the field's bounds (an account may cap them, ADR 0028). */
 const sliderBounds = (b: Bounds, rule: UseCaseRule | null): Bounds =>
-  isRange(rule) ? { min: rule.min, max: rule.max, integer: b.integer } : b;
+  isRange(rule) ? { min: Math.max(b.min, rule.min), max: Math.min(b.max, rule.max), integer: b.integer } : b;
 
 /** One capped number: the value typed in place and a slider on the same text value. */
 function EditCell({
@@ -223,6 +224,7 @@ function ItemsCell({
   onMin,
   onMax,
   error,
+  bounds = ITEMS,
 }: {
   label: string;
   caption: string;
@@ -232,9 +234,10 @@ function ItemsCell({
   onMin: (v: string) => void;
   onMax: (v: string) => void;
   error?: string;
+  bounds?: Bounds;
 }) {
   const { t } = useT();
-  const { min: lo, max: hi } = sliderBounds(ITEMS, rule);
+  const { min: lo, max: hi } = sliderBounds(bounds, rule);
   const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
   const a = clamp(numOf(minValue, lo), lo, hi - 1);
   const b = clamp(numOf(maxValue, hi), a + 1, hi);
@@ -426,21 +429,20 @@ type InstanceConfigProps = {
   onChange: (key: keyof RequestInstances, value: string) => void;
   onCorrelation: (value: CorrelationValues) => void;
   errors?: Partial<Record<keyof RequestInstances | CorrelationKey, string>>;
+  /** Tighter bounds than `INSTANCE_BOUNDS` (the account's caps, ADR 0028). */
+  bounds?: Record<keyof RequestInstances, Bounds>;
 };
 
 /** The generator settings in one strip of cells (the seed is the server's, see W-11), led by the use case. */
 export function InstanceConfig(props: InstanceConfigProps) {
   const { t, f } = useT();
   const { values, useCase, errors } = props;
-  const B = INSTANCE_BOUNDS;
+  const B = props.bounds ?? INSTANCE_BOUNDS;
   const corr = props.correlation;
-  const caption = (rule: UseCaseRule | null, b: Bounds) =>
-    isFixed(rule)
-      ? t('cfg.uc.fixed')
-      : t('cfg.range', {
-          min: f.num(isRange(rule) ? rule.min : b.min),
-          max: f.num(isRange(rule) ? rule.max : b.max),
-        });
+  const caption = (rule: UseCaseRule | null, b: Bounds) => {
+    const r = sliderBounds(b, rule);
+    return isFixed(rule) ? t('cfg.uc.fixed') : t('cfg.range', { min: f.num(r.min), max: f.num(r.max) });
+  };
   const rule = (key: UseCaseRuleKey) => ruleOf(useCase, key);
   const famFixed = !!useCase && !!USE_CASES[useCase].families;
   const strip =
@@ -461,7 +463,8 @@ export function InstanceConfig(props: InstanceConfigProps) {
         />
         <ItemsCell
           label={t('cfg.inst.items')}
-          caption={caption(rule('items'), ITEMS)}
+          caption={caption(rule('items'), B.max_items)}
+          bounds={B.max_items}
           min={String(values.min_items)}
           max={String(values.max_items)}
           rule={rule('items')}

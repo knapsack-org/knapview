@@ -111,9 +111,16 @@ const W03_PAGE = 50;
 /** The W-10 row of the active dataset (`datasetOf`: the row it was opened from, else its own server block). */
 export const activeRunId = (loaded: LoadedRun | null): string | undefined => datasetOf(loaded) ?? undefined;
 
-/** W-10 Source cell: a simulation of the server, or an uploaded file (with its name), ADR 0022. */
+/** W-10 Source cell: a simulation of the server, an uploaded file (with its name, ADR 0022), or a showcase run (ADR 0028). */
 export function SourceCell({ entry }: { entry: Pick<RunListEntry, 'source' | 'fileName'> }) {
   const { t } = useLabels();
+  if (entry.source === 'showcase')
+    return (
+      <span className="inline-flex items-center gap-1.5">
+        <Icon name="eye" size={16} />
+        {t('w10.source.showcase')}
+      </span>
+    );
   // The file name goes under the label, cut to 18 characters (full name on hover), so the table keeps its width.
   return entry.source === 'upload' ? (
     <span className="inline-flex flex-col" title={entry.fileName}>
@@ -142,7 +149,15 @@ export function SourceCell({ entry }: { entry: Pick<RunListEntry, 'source' | 'fi
  */
 export function W03ServerRuns() {
   const { t, f } = useLabels();
+  const auth = useAuth();
   const api = useApi();
+  // ADR 0028: a guest sees the showcase runs only; a viewer (no account type) cannot upload either.
+  const guest = !auth.user;
+  const uploadBlocked = guest
+    ? t('w10.upload.guest')
+    : auth.account?.type === 'viewer'
+      ? t('w10.upload.viewer')
+      : null;
   const result = useRunResult();
   const when = useDate();
   const { activeFull } = useRuns();
@@ -327,6 +342,7 @@ export function W03ServerRuns() {
   return (
     <WidgetCard id="W-10" kind="plain" title={t('w10.title')}>
       <div className="space-y-3">
+        {guest && <Notice tone="info">{t('w10.guest')}</Notice>}
         {(error ?? result.error) && <Notice tone="critical">{error ?? result.error}</Notice>}
         <LoadFailures failures={failures} />
         <div className="flex flex-wrap items-center justify-end gap-3 text-sm">
@@ -334,14 +350,15 @@ export function W03ServerRuns() {
             <button
               type="button"
               aria-label={t('w10.upload')}
-              title={t('w10.upload')}
-              disabled={uploading}
+              title={uploadBlocked ?? t('w10.upload')}
+              disabled={uploading || !!uploadBlocked}
               onClick={() => picker.current?.click()}
               className={`${iconButton} text-foreground ring-input ring-1 ring-inset`}
             >
               <Icon name={uploading ? 'pending' : 'load'} size={16} />
             </button>
             {uploading && <span className="text-muted-foreground">{t('w10.uploading')}</span>}
+            {uploadBlocked && <span className="text-muted-foreground">{uploadBlocked}</span>}
           </span>
           <input
             ref={picker}
@@ -428,28 +445,56 @@ function LoadFailures({ failures }: { failures: Failure[] }) {
   ));
 }
 
-/** Create: a new run (W-11), followed live (W-12), and its result (W-13). */
+/**
+ * Create: a new run (W-11), followed live (W-12), and its result (W-13). ADR 0028: only an administrator, premium
+ * or pro account runs; a guest is asked to sign in, a viewer (no account type) is told why it cannot.
+ */
 export function CreateView() {
   const { t } = useLabels();
   const auth = useAuth();
-  const server = auth.enabled && auth.user;
+  const locked = !auth.enabled
+    ? t('page.create.noServer')
+    : !auth.user
+      ? t('page.create.guest')
+      : auth.account?.type === 'viewer'
+        ? t('page.create.viewer')
+        : null;
   return (
     <div className="space-y-6">
       <PageTitle intro={t('page.create.intro')} hint={t('page.create.hint')} />
-      {server ? <RunPanels /> : <Notice tone="info">{t('page.create.noServer')}</Notice>}
+      {locked ? (
+        <Notice tone="info">
+          <span className="inline-flex items-center gap-2">
+            <Icon name="lock" size={16} />
+            {locked}
+          </span>
+          {auth.enabled && !auth.user && (
+            <a
+              href={`${ROUTES.home}#sign-in`}
+              className="bg-primary text-primary-foreground mt-3 flex h-9 w-fit items-center gap-1.5 rounded-md px-4 text-sm font-medium hover:opacity-90"
+            >
+              {t('auth.signIn')}
+              <Icon name="forward" size={16} />
+            </a>
+          )}
+        </Notice>
+      ) : (
+        <RunPanels />
+      )}
     </div>
   );
 }
 
 /**
- * Select: with the server, the runs of the account and the files loaded from this computer (W-10, ADR 0022);
- * without it, a result file from this computer kept in this browser (W-15).
+ * Select: with the server, the runs of the account, the files loaded from this computer (W-10, ADR 0022) and the
+ * showcase runs, which are all a guest sees (ADR 0028); without it, a result file from this computer kept in this
+ * browser (W-15).
  */
 export function SelectView() {
   const { t } = useLabels();
   const auth = useAuth();
   const [failures, setFailures] = useState<Failure[]>([]);
-  const server = auth.enabled && auth.user;
+  const server = auth.enabled;
   return (
     <div className="space-y-6">
       <PageTitle intro={t('page.select.intro')} hint={t('page.select.hint')} />

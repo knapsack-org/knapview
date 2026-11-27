@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useAuth } from '@/auth/AuthProvider';
 import { saveLogin, savedLogin } from '@/auth/savedLogin';
 import { Icon } from '@/components/Icon';
@@ -142,6 +142,9 @@ function HeroArt() {
 
 const pill =
   'inline-flex h-10 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90';
+/** The guest entry beside Sign in (ADR 0028): outlined, so Sign in stays the main action. */
+const outline =
+  'inline-flex h-10 items-center gap-1.5 rounded-full border border-input px-4 text-sm font-semibold text-foreground hover:bg-accent';
 
 // Sign-in form in the style of the Portfolio contact form (portfolio-org/frontend Contact.tsx): centred heading,
 // one raised card, small uppercase mono labels above the inputs, a full-width submit locked until the fields are valid.
@@ -343,6 +346,26 @@ export function LandingView() {
   const auth = useAuth();
   const needsSignIn = auth.enabled && !auth.user;
 
+  // The menu's Sign in links to /#sign-in: the page renders after the browser's fragment jump, so scroll here.
+  useEffect(() => {
+    if (needsSignIn && window.location.hash === '#sign-in')
+      document.getElementById('sign-in')?.scrollIntoView();
+  }, [needsSignIn]);
+
+  /** ADR 0028: the dashboard as a guest (showcase runs, read only), beside Sign in. */
+  const guest = (big = false, short = false) => (
+    <Link href={ROUTES.select} className={`${outline} ${big ? 'h-12 px-6 text-base' : ''}`}>
+      {short ? (
+        <>
+          <span className="sm:hidden">{t('landing.guestShort')}</span>
+          <span className="hidden sm:inline">{t('landing.guest')}</span>
+        </>
+      ) : (
+        t('landing.guest')
+      )}
+    </Link>
+  );
+
   // Signed out on a site with sign-in: the action goes down to the sign-in form.
   const action = (label: Key, big = false, short?: Key) =>
     needsSignIn ? (
@@ -414,6 +437,7 @@ export function LandingView() {
                 </button>
               ))}
             </div>
+            {needsSignIn && guest(false, true)}
             {action('landing.openDashboard', false, 'landing.openDashboardShort')}
           </div>
         </div>
@@ -431,6 +455,12 @@ export function LandingView() {
                 {t('landing.hero.title')}
               </h1>
               <p className="text-foreground/90 text-lg">{t('landing.hero.lead')}</p>
+              {needsSignIn && (
+                <div className="mt-8 flex flex-wrap justify-end gap-3">
+                  {guest(true)}
+                  {action('landing.openDashboard', true)}
+                </div>
+              )}
             </div>
           </div>
         </section>
