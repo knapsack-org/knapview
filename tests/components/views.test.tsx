@@ -412,7 +412,7 @@ describe('configuration components (W-14, W-41, W-95)', () => {
     const w21 = between(render(<ActiveView />, [python]), 'id="W-14-title"', '>Environments</h3>');
     for (const text of [
       'Instances',
-      'Items per instance',
+      'Number of items per simulation',
       '10 to 48',
       'Max coefficient',
       'Capacity ratio',
