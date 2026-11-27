@@ -587,22 +587,22 @@ describe('W-11 use case (ADR 0026)', () => {
   it('Custom again keeps the values and frees them', () => {
     const back = applyUseCase(applyUseCase(custom, 'cargo_loading'), null);
     expect(back.useCase).toBeNull();
-    expect(back.instances.count).toBe('30');
+    expect(back.instances.count).toBe('20');
     expect(buildRequest(back, catalog).request).not.toHaveProperty('use_case');
   });
 
   it('checks the use case rules at their field, after the run limits', () => {
     const form = applyUseCase(custom, 'cargo_loading');
     form.instances = { ...form.instances, count: '60', max_coefficient: '900', max_items: '201' };
-    form.correlation = { ...form.correlation, strong_offset_ratio: '0.5' };
+    form.correlation = { ...form.correlation, weak_noise_ratio: '0.5' };
     expect(buildRequest(form, catalog).errors).toEqual([
       { path: 'instances.max_items', key: 'w11.err.range', params: { min: 1, max: 200 } },
-      { path: 'instances.count', key: 'w11.err.range', params: { min: 20, max: 50 } },
-      { path: 'instances.max_coefficient', key: 'w11.err.fixed', params: { value: 1000 } },
+      { path: 'instances.count', key: 'w11.err.range', params: { min: 10, max: 50 } },
+      { path: 'instances.max_coefficient', key: 'w11.err.fixed', params: { value: 500 } },
       {
-        path: 'instances.correlation.strong_offset_ratio',
+        path: 'instances.correlation.weak_noise_ratio',
         key: 'w11.err.range',
-        params: { min: 0.05, max: 0.2 },
+        params: { min: 0.1, max: 0.3 },
       },
     ]);
   });
@@ -620,12 +620,12 @@ describe('W-11 use case (ADR 0026)', () => {
       />,
     );
     expect(html).toContain('<option value="cargo_loading" selected="">Cargo loading</option>');
-    expect(html).toContain('Value follows weight');
+    expect(html).toContain('Heavier parcels usually pay more');
     expect(html).toMatch(/role="status"/);
     expect(html).not.toMatch(/aria-label="max_coefficient"/); // fixed: no slider
     expect(html).not.toMatch(/aria-label="capacity_ratio"/);
     expect(html).toMatch(/aria-label="count"/);
-    expect(html).toContain('20 to 50');
+    expect(html).toContain('10 to 50');
     expect(html.match(/fixed by the use case/g)).toHaveLength(3); // max coefficient, capacity ratio, families
     expect(html).not.toMatch(/type="checkbox"/); // families as chips
     expect(html).toContain('data-use-case="cargo_loading"');
@@ -639,11 +639,11 @@ describe('W-11 use case (ADR 0026)', () => {
     expect(plain).toContain('>Custom<');
     expect(plain).not.toContain('fixed by the use case');
     expect(plain.match(/<dt/g)).toHaveLength(6);
-    const served = { ...run, server: { request: { use_case: 'portfolio' } } } as unknown as typeof run;
-    expect(runUseCase(served)).toBe('portfolio');
-    expect(runUseCase({ server: { request: { use_case: 'space_mission' } } })).toBeNull();
-    const html = render(<InstanceSummary useCase="portfolio" {...props} />);
-    expect(html).toContain('>Investment portfolio<');
+    const served = { ...run, server: { request: { use_case: 'cutting_stock' } } } as unknown as typeof run;
+    expect(runUseCase(served)).toBe('cutting_stock');
+    expect(runUseCase({ server: { request: { use_case: 'portfolio' } } })).toBeNull(); // a removed placeholder id reads as Custom
+    const html = render(<InstanceSummary useCase="cutting_stock" {...props} />);
+    expect(html).toContain('>Cutting stock<');
     expect(html.match(/fixed by the use case/g)).toHaveLength(3);
     expect(html).toContain('Use case range');
   });
