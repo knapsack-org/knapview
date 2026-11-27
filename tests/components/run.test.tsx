@@ -624,7 +624,10 @@ describe('W-11 use case (ADR 0026)', () => {
     expect(html).toMatch(/role="status"/);
     expect(html).not.toMatch(/aria-label="max_coefficient"/); // fixed: no slider
     expect(html).not.toMatch(/aria-label="capacity_ratio"/);
-    expect(html).toMatch(/aria-label="count"/);
+    // A use-case range is the slider's own min and max, not a band on the run limits.
+    expect(html).toMatch(/type="range" aria-label="count"[^>]*min="10" max="50" step="1"/);
+    expect(html).toMatch(/aria-label="min_items"[^>]*min="40" max="200"/);
+    expect(html).toMatch(/aria-label="correlation.weak_noise_ratio"[^>]*min="0.1" max="0.3"/);
     expect(html).toContain('10 to 50');
     expect(html.match(/fixed by the use case/g)).toHaveLength(3); // max coefficient, capacity ratio, families
     expect(html).not.toMatch(/type="checkbox"/); // families as chips

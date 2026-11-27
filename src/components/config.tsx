@@ -151,18 +151,9 @@ function FixedValue({ text }: { text: string }) {
   );
 }
 
-/** The span a use case allows, drawn over a slider track that covers `bounds` (the run limits). */
-function Band({ rule, bounds }: { rule: UseCaseRule | null; bounds: { min: number; max: number } }) {
-  if (!isRange(rule)) return null;
-  const left = pctOf(rule.min, bounds);
-  return (
-    <span
-      aria-hidden="true"
-      className="bg-highlight/20 ring-highlight/55 pointer-events-none absolute -top-[3px] -bottom-[3px] rounded-full ring-1 ring-inset"
-      style={{ left: `${left}%`, width: `${pctOf(rule.max, bounds) - left}%` }}
-    />
-  );
-}
+/** A slider runs over the range its use case suggests (inclusive, inside the run limits), else over the run limits. */
+const sliderBounds = (b: Bounds, rule: UseCaseRule | null): Bounds =>
+  isRange(rule) ? { min: rule.min, max: rule.max, integer: b.integer } : b;
 
 /** One capped number: the value typed in place and a slider on the same text value. */
 function EditCell({
@@ -185,7 +176,7 @@ function EditCell({
   error?: string;
 }) {
   const id = useId();
-  const { step, lo, hi } = sliderRange(bounds);
+  const { step, lo, hi } = sliderRange(sliderBounds(bounds, rule));
   const thumb = Math.min(hi, Math.max(lo, numOf(value, lo)));
   if (isFixed(rule))
     return (
@@ -214,9 +205,6 @@ function EditCell({
           value={thumb}
           onChange={(e) => onChange(String(Number(Number(e.target.value).toPrecision(3))))}
         />
-        <span className="pointer-events-none absolute inset-x-[9px] top-1/2 h-1 -translate-y-1/2">
-          <Band rule={rule} bounds={{ min: lo, max: hi }} />
-        </span>
       </div>
     </StripCell>
   );
@@ -246,7 +234,7 @@ function ItemsCell({
   error?: string;
 }) {
   const { t } = useT();
-  const { min: lo, max: hi } = ITEMS;
+  const { min: lo, max: hi } = sliderBounds(ITEMS, rule);
   const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
   const a = clamp(numOf(minValue, lo), lo, hi - 1);
   const b = clamp(numOf(maxValue, hi), a + 1, hi);
@@ -277,7 +265,6 @@ function ItemsCell({
           aria-hidden="true"
           className="bg-accent absolute inset-x-[9px] top-1/2 h-1 -translate-y-1/2 rounded-full"
         >
-          <Band rule={rule} bounds={ITEMS} />
           <div
             className="bg-primary absolute h-full rounded-full"
             style={{ left: `${pct(a)}%`, width: `${pct(b) - pct(a)}%` }}
