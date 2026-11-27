@@ -399,8 +399,13 @@ function UseCaseField({
           ]}
           onChange={pick}
         />
-        <p className="text-muted-foreground flex min-h-10 min-w-0 flex-1 basis-80 items-center text-sm">
-          {ucDesc(t, value)}
+        {/* Every description sits in one grid cell, the others invisible: the box keeps the longest one's height. */}
+        <p className="text-muted-foreground grid min-h-10 min-w-0 flex-1 basis-80 items-center text-sm">
+          {[null, ...USE_CASE_IDS].map((id) => (
+            <span key={id ?? 'custom'} className={`[grid-area:1/1] ${id === value ? '' : 'invisible'}`}>
+              {ucDesc(t, id)}
+            </span>
+          ))}
         </p>
       </div>
       <p role="status" className="text-info flex min-h-5 items-center gap-1.5 text-sm">

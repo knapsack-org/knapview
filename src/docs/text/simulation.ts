@@ -214,7 +214,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Use case',
           value:
-            'A dropdown above the instance settings: Custom (no use case, the default) or one of five use cases (cargo loading, capital budgeting, cloud VM packing, investment portfolio, ad slot selection). Picking one fills in its preset; it fixes some settings (a lock, no slider) and limits others to a range (a band on the slider, the range as caption); a status line says what it changed. The request carries `use_case`, and the server rejects values outside its rules at their field. An empty block at the bottom of the instances will hold an animation of the use case.',
+            'A dropdown above the instance settings: Custom (no use case, the default) or one of two use cases: cargo loading (parcels on a truck, weakly correlated, 1 weight unit = 1 kg) and cutting stock (orders cut from one bar, strongly correlated, 1 unit = 1 cm). Picking one fills in its preset; it fixes some settings (a lock, no slider) and limits others to a range (a band on the slider, the range as caption); a status line says what it changed. The request carries `use_case`, and the server rejects values outside its rules at their field. An empty block at the bottom of the instances will hold an animation of the use case.',
         },
         {
           name: 'Instances',
@@ -254,7 +254,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Cas d’usage',
           value:
-            'Une liste au-dessus des réglages des instances : Personnalisé (aucun cas d’usage, par défaut) ou l’un des cinq cas d’usage (chargement de fret, budget d’investissement, placement de VM cloud, portefeuille d’investissement, sélection d’espaces publicitaires). En choisir un remplit ses valeurs prédéfinies ; il fixe certains réglages (un cadenas, pas de curseur) et en limite d’autres à une plage (une bande sur le curseur, la plage en légende) ; une ligne d’état dit ce qu’il a changé. La requête porte `use_case`, et le serveur refuse les valeurs hors de ses règles, à leur champ. Un bloc vide en bas des instances accueillera une animation du cas d’usage.',
+            'Une liste au-dessus des réglages des instances : Personnalisé (aucun cas d’usage, par défaut) ou l’un des deux cas d’usage : chargement de fret (des colis dans un camion, faiblement corrélés, 1 unité de poids = 1 kg) et découpe de barres (des commandes coupées dans une barre, fortement corrélées, 1 unité = 1 cm). En choisir un remplit ses valeurs prédéfinies ; il fixe certains réglages (un cadenas, pas de curseur) et en limite d’autres à une plage (une bande sur le curseur, la plage en légende) ; une ligne d’état dit ce qu’il a changé. La requête porte `use_case`, et le serveur refuse les valeurs hors de ses règles, à leur champ. Un bloc vide en bas des instances accueillera une animation du cas d’usage.',
         },
         {
           name: 'Instances',

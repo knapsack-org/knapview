@@ -564,19 +564,10 @@ export const fr: Record<Key, string> = {
   'uc.custom.desc': "Aucun cas d'usage : chaque réglage est libre dans les limites du run.",
   'uc.cargo_loading.label': 'Chargement de fret',
   'uc.cargo_loading.desc':
-    'Remplir un conteneur de caisses. La valeur suit le poids : objets fortement corrélés.',
-  'uc.capital_budgeting.label': "Budget d'investissement",
-  'uc.capital_budgeting.desc':
-    'Choisir des projets avec un budget serré. Peu de candidats, rendement peu lié au coût.',
-  'uc.cloud_packing.label': 'Placement de VM cloud',
-  'uc.cloud_packing.desc':
-    'Placer de nombreuses machines virtuelles sur un hôte. Tailles et priorités indépendantes.',
-  'uc.portfolio.label': "Portefeuille d'investissement",
-  'uc.portfolio.desc':
-    'Choisir des actifs pour un capital fixe. Le rendement croît avec le coût, avec du bruit.',
-  'uc.ad_slots.label': "Sélection d'espaces publicitaires",
-  'uc.ad_slots.desc':
-    'Remplir un budget publicitaire quotidien parmi de nombreuses offres. Le revenu suit à peine le coût.',
+    'Marc charge 40 à 200 colis de 1 à 500 kg dans un camion qui en prend la moitié du poids total (environ 5 à 25 t). Les colis lourds rapportent souvent plus.',
+  'uc.cutting_stock.label': 'Découpe de barres',
+  'uc.cutting_stock.desc':
+    'Léa découpe 6 à 30 commandes d’au plus 2 m dans une barre d’environ 2,4 à 12 m. Le prix est la longueur plus un forfait : gagner le plus, c’est gâcher le moins de bois.',
   'cfg.env.active': 'Jeu de données actif',
   'cfg.env.created': 'Créé',
   'cfg.env.project': 'Projet',

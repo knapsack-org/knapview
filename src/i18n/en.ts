@@ -551,16 +551,10 @@ export const en = {
   'uc.custom.desc': 'No use case: every setting is free within the run limits.',
   'uc.cargo_loading.label': 'Cargo loading',
   'uc.cargo_loading.desc':
-    'Pack crates into a container. Value follows weight, so items are strongly correlated.',
-  'uc.capital_budgeting.label': 'Capital budgeting',
-  'uc.capital_budgeting.desc':
-    'Choose projects under a tight budget. Few candidates, returns loosely tied to cost.',
-  'uc.cloud_packing.label': 'Cloud VM packing',
-  'uc.cloud_packing.desc': 'Place many virtual machines on one host. Sizes and priorities are independent.',
-  'uc.portfolio.label': 'Investment portfolio',
-  'uc.portfolio.desc': 'Pick assets for a fixed capital. Return grows with cost, with some noise.',
-  'uc.ad_slots.label': 'Ad slot selection',
-  'uc.ad_slots.desc': 'Fill a daily ad budget from many offers. Revenue barely follows slot cost.',
+    'Marc loads 40 to 200 parcels of 1 to 500 kg onto a truck that takes half their total weight (about 5 to 25 t). Heavier parcels usually pay more.',
+  'uc.cutting_stock.label': 'Cutting stock',
+  'uc.cutting_stock.desc':
+    'Léa cuts 6 to 30 orders of up to 2 m from one bar of about 2.4 to 12 m. Price is length plus a fixed fee, so earning most means wasting least wood.',
   'cfg.env.active': 'Active dataset',
   'cfg.env.created': 'Created',
   'cfg.env.project': 'Project',
