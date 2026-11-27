@@ -128,92 +128,113 @@ export const SIMULATION: DocTexts = {
   },
   'W-10': {
     en: {
-      goal: 'Which datasets do I have, and which can I open? The table lists the simulations run on the server and the run files loaded from this computer, newest first, with the two showcase runs that everyone sees. Signed out (a guest), it lists only the showcase runs.',
+      goal: 'Which of my datasets can I open? The table lists your succeeded simulations and the run files you loaded from this computer, newest first, plus your run in progress and the showcase runs everyone sees. Signed out (a guest), it lists only the showcase runs. Failed and cancelled runs, and other users’ runs, are not listed.',
       parameters: [
         {
           name: 'Columns',
           value:
-            'Status (icon and word: succeeded, failed, cancelled; every unfinished status shows the running icon), source (Simulation with the play icon, or Uploaded with the load icon and the file name), created (date and how many days ago), environments as interpreter logos (GNU Octave for MATLAB, Python; the name on hover), number of instances, actions. The run open as the active dataset has the selected-row surface and bold text.',
+            'Run (the last 8 characters of its id, the full id on hover), use case (icon and name: Cargo-ship loading, Cutting stock, or None for uploads and older runs), created (Today, Yesterday or the date, over the time), source (server icon for Simulation, file icon for Uploaded with the file name, eye icon for Showcase), environments as interpreter logos (GNU Octave for MATLAB, Python), number of instances, actions.',
+        },
+        {
+          name: 'Run in progress',
+          value:
+            'Your queued or running simulation stays in the list; a bar behind its id grows with the instances done over every environment (live, from the same updates as W-12), with the share in percent. When it ends the list reloads.',
+        },
+        {
+          name: 'Active run',
+          value:
+            'The run open as the active dataset has a tinted row, bold text and “Active run” with a check. On any other row, hovering (or tabbing to it) shows “Select as active run” with the play icon; that button or a click on the row opens it as the active dataset (as in W-13).',
+        },
+        {
+          name: 'Filters',
+          value:
+            'Run id (any part, any case), created between two days, source (All, Simulation, Uploaded, Showcase) and use case (All, each use case, None). “Clear filters” resets them. They are not remembered.',
+        },
+        {
+          name: 'Sorting and pages',
+          value:
+            'Every column but actions sorts on click; created, newest first, at start. 10 runs per page in a box of fixed height, with previous, page numbers and next below. Your whole list is loaded at once (`GET /runs`, followed to the last `nextCursor`).',
+        },
+        {
+          name: 'Actions menu',
+          value:
+            '“...” on each row: Details (dialog with the run date, use case, source, run time per environment from its result files, and the instance settings with the seed), Download JSON (its files, as in W-13), Delete run. Download and Delete wait for a run in progress to end; the active run cannot be deleted (select another run first), nor can a showcase run.',
+        },
+        {
+          name: 'Delete',
+          value:
+            'A confirmation names the run and says it cannot be undone; “Delete run” removes it and its result files from the server (`DELETE /runs/{id}`), “Keep run” closes. A copy already open in this browser stays until another run replaces it.',
         },
         {
           name: 'Load',
           value:
-            'The load icon button above the table picks one or more `.json` run files. Each is checked here as in W-15 (`schema_version` 4, every field typed; problems listed with their JSON path), then stored on the server (`POST /runs/uploads`) as a succeeded run with a new id; the list reloads. The file must hold its instances (a file that still points at a server instance set is refused). It is not opened: use play on its row.',
+            '“Load run files” picks one or more `.json` run files. Each is checked here as in W-15 (`schema_version` 4, every field typed; problems listed with their JSON path), then stored on the server (`POST /runs/uploads`) as a succeeded run with a new id; the list reloads. The file must hold its instances. It is not opened: select it on its row.',
         },
         {
           name: 'Accounts',
           value:
-            'A guest (not signed in) sees the showcase runs (source Showcase, eye icon), read only, and can open or download them; the load button is off with “Sign in to upload run files”. A signed-in account without a type (viewer) cannot upload either. Showcase runs are never deleted from here.',
-        },
-        {
-          name: 'Sorting',
-          value: 'Every column but actions sorts on click; created, newest first, at start.',
-        },
-        {
-          name: 'Filter',
-          value:
-            '“Hide failed and cancelled runs” leaves those runs out of the table; the number left out shows beside it. Unticked when the page opens.',
-        },
-        {
-          name: 'Paging',
-          value:
-            'The 50 newest runs first; “Load older runs” adds the next 50 (`nextCursor` of `GET /runs`) while there are more.',
-        },
-        {
-          name: 'Actions',
-          value:
-            'A run still going, or one that failed, has “Progress”, which opens it on the Create page (live state or error). A succeeded run has two icon buttons: play opens it as the active dataset (a filled check takes its place on the run already open), download saves its files (as in W-13).',
+            'A guest (not signed in) sees the showcase runs (source Showcase, eye icon), read only, and can open or download them; “Load run files” is off with “Sign in to upload run files”. A signed-in account without a type (viewer) cannot upload either. Showcase runs are never deleted from here.',
         },
       ],
       representation: [
-        'The shared sortable table keeps the habits of the Instances page; dates are formatted in the interface language. Algorithms and phase times are left out to keep one short line per run.',
+        'One short line per run, with the id first, because the id is what the server, the files and the other pages use; the Created column takes two short lines instead of one long one.',
+        'Rarely used actions sit in one menu, so each row keeps a single visible action: selecting the run.',
         'Opening a run fills the same slots as W-15, so every analysis page works on server runs and uploaded files without a change.',
-        'Uploaded files sit in the same table as simulations, so one list holds every dataset; the Source column tells them apart and sorts them together.',
       ],
     },
     fr: {
-      goal: 'Quels jeux de données ai-je, et lesquels puis-je ouvrir ? Le tableau liste les simulations lancées sur le serveur et les fichiers de run chargés depuis cet ordinateur, du plus récent au plus ancien, avec les deux runs de démonstration que tout le monde voit. Déconnecté (invité), il ne liste que les runs de démonstration.',
+      goal: 'Lesquels de mes jeux de données puis-je ouvrir ? Le tableau liste vos simulations réussies et les fichiers de run chargés depuis cet ordinateur, du plus récent au plus ancien, ainsi que votre run en cours et les runs de démonstration que tout le monde voit. Déconnecté (invité), il ne liste que les runs de démonstration. Les runs en échec ou annulés, et ceux des autres utilisateurs, n’y figurent pas.',
       parameters: [
         {
           name: 'Colonnes',
           value:
-            'Statut (icône et mot : réussi, en échec, annulé ; tout statut non terminé a l’icône « en cours »), source (Simulation avec l’icône lecture, ou Importé avec l’icône de chargement et le nom du fichier), créé (date et il y a combien de jours), environnements en logos d’interpréteur (GNU Octave pour MATLAB, Python ; le nom au survol), nombre d’instances, actions. Le run ouvert comme jeu de données actif a le fond de ligne sélectionnée et un texte en gras.',
+            'Run (les 8 derniers caractères de son identifiant, l’identifiant complet au survol), cas d’usage (icône et nom : Chargement de porte-conteneurs, Découpe de barres, ou Aucun pour les fichiers importés et les runs plus anciens), créé (Aujourd’hui, Hier ou la date, au-dessus de l’heure), source (icône serveur pour Simulation, icône fichier pour Importé avec le nom du fichier, icône œil pour Démonstration), environnements en logos d’interpréteur (GNU Octave pour MATLAB, Python), nombre d’instances, actions.',
+        },
+        {
+          name: 'Run en cours',
+          value:
+            'Votre simulation en attente ou en cours reste dans la liste ; une barre derrière son identifiant avance avec les instances faites sur tous les environnements (en direct, avec les mêmes mises à jour que W-12), avec la part en pourcentage. À la fin, la liste se recharge.',
+        },
+        {
+          name: 'Run actif',
+          value:
+            'Le run ouvert comme jeu de données actif a une ligne teintée, un texte en gras et « Run actif » avec une coche. Sur toute autre ligne, le survol (ou la touche Tab) affiche « Choisir comme run actif » avec l’icône lecture ; ce bouton ou un clic sur la ligne l’ouvre comme jeu de données actif (comme dans W-13).',
+        },
+        {
+          name: 'Filtres',
+          value:
+            'Identifiant du run (n’importe quelle partie, majuscules ou minuscules), créé entre deux jours, source (Tous, Simulation, Importé, Démonstration) et cas d’usage (Tous, chaque cas d’usage, Aucun). « Effacer les filtres » les remet à zéro. Ils ne sont pas mémorisés.',
+        },
+        {
+          name: 'Tri et pages',
+          value:
+            'Chaque colonne sauf actions se trie d’un clic ; au départ, par date de création, du plus récent au plus ancien. 10 runs par page dans une zone de hauteur fixe, avec précédent, numéros de page et suivant en dessous. Toute votre liste est chargée d’un coup (`GET /runs`, suivi jusqu’au dernier `nextCursor`).',
+        },
+        {
+          name: 'Menu d’actions',
+          value:
+            '« ... » sur chaque ligne : Détails (fenêtre avec la date du run, le cas d’usage, la source, la durée par environnement tirée de ses fichiers de résultat, et les réglages des instances avec la graine), Télécharger le JSON (ses fichiers, comme dans W-13), Supprimer le run. Téléchargement et suppression attendent la fin d’un run en cours ; le run actif ne peut pas être supprimé (choisissez d’abord un autre run), un run de démonstration non plus.',
+        },
+        {
+          name: 'Suppression',
+          value:
+            'Une confirmation nomme le run et précise que l’action est définitive ; « Supprimer le run » le retire du serveur avec ses fichiers de résultat (`DELETE /runs/{id}`), « Garder le run » ferme. Une copie déjà ouverte dans ce navigateur reste jusqu’à ce qu’un autre run la remplace.',
         },
         {
           name: 'Chargement',
           value:
-            'Le bouton icône de chargement au-dessus du tableau choisit un ou plusieurs fichiers de run `.json`. Chacun est vérifié ici comme dans W-15 (`schema_version` 4, chaque champ typé ; problèmes listés avec leur chemin JSON), puis enregistré sur le serveur (`POST /runs/uploads`) comme run réussi avec un nouvel identifiant ; la liste se recharge. Le fichier doit contenir ses instances (un fichier qui renvoie encore à un jeu d’instances du serveur est refusé). Il n’est pas ouvert : utilisez lecture sur sa ligne.',
+            '« Charger des fichiers » choisit un ou plusieurs fichiers de run `.json`. Chacun est vérifié ici comme dans W-15 (`schema_version` 4, chaque champ typé ; problèmes listés avec leur chemin JSON), puis enregistré sur le serveur (`POST /runs/uploads`) comme run réussi avec un nouvel identifiant ; la liste se recharge. Le fichier doit contenir ses instances. Il n’est pas ouvert : choisissez-le sur sa ligne.',
         },
         {
           name: 'Comptes',
           value:
-            'Un invité (non connecté) voit les runs de démonstration (source Démonstration, icône œil), en lecture seule, et peut les ouvrir ou les télécharger ; le bouton de chargement est désactivé avec « Connectez-vous pour importer des fichiers de run ». Un compte connecté sans type (lecteur) ne peut pas importer non plus.',
-        },
-        {
-          name: 'Tri',
-          value:
-            'Chaque colonne sauf actions se trie d’un clic ; au départ, par date de création, du plus récent au plus ancien.',
-        },
-        {
-          name: 'Filtre',
-          value:
-            '« Masquer les runs en échec et annulés » retire ces runs du tableau ; le nombre retiré s’affiche à côté. Décoché à l’ouverture de la page.',
-        },
-        {
-          name: 'Pagination',
-          value:
-            'Les 50 runs les plus récents d’abord ; « Charger les runs plus anciens » ajoute les 50 suivants (`nextCursor` de `GET /runs`) tant qu’il en reste.',
-        },
-        {
-          name: 'Actions',
-          value:
-            'Un run en cours, ou en échec, a « Progression », qui l’ouvre sur la page Créer (état en direct ou erreur). Un run réussi a deux boutons icônes : lecture l’ouvre comme jeu de données actif (une coche pleine le remplace sur le run déjà ouvert), téléchargement enregistre ses fichiers (comme dans W-13).',
+            'Un invité (non connecté) voit les runs de démonstration (source Démonstration, icône œil), en lecture seule, et peut les ouvrir ou les télécharger ; « Charger des fichiers » est désactivé avec « Connectez-vous pour importer des fichiers de run ». Un compte connecté sans type (lecteur) ne peut pas importer non plus. Les runs de démonstration ne sont jamais supprimés d’ici.',
         },
       ],
       representation: [
-        'Le tableau triable partagé reprend les habitudes de la page Instances ; les dates sont formatées dans la langue de l’interface. Algorithmes et durées des phases sont laissés de côté pour garder une ligne courte par run.',
+        'Une ligne courte par run, l’identifiant en premier, parce que c’est lui que le serveur, les fichiers et les autres pages utilisent ; la colonne Créé tient sur deux lignes courtes au lieu d’une longue.',
+        'Les actions rares sont réunies dans un menu, pour que chaque ligne n’ait qu’une action visible : choisir le run.',
         'Ouvrir un run remplit les mêmes emplacements que W-15 : toutes les pages d’analyse fonctionnent sur les runs serveur et les fichiers importés sans modification.',
-        'Les fichiers importés sont dans le même tableau que les simulations, une seule liste pour tous les jeux de données ; la colonne Source les distingue et les trie ensemble.',
       ],
     },
   },

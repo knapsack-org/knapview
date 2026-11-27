@@ -156,7 +156,8 @@ const ICONS = {
       <circle cx="12" cy="12" r="3" />
     </>
   ),
-  // Drawn for Knapview on the same grid and stroke: a cargo ship (use case), sliders (Custom), a balance (capacity).
+  // Drawn for Knapview on the same grid and stroke: a cargo ship and a saw on a plank (use cases), sliders (Custom),
+  // a balance (capacity).
   cargo: (
     <>
       <path d="M2 14h20l-2.6 5H4.6z" />
@@ -169,6 +170,35 @@ const ICONS = {
   ),
   sliders: <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />,
   scale: <path d="M12 3v18M3 7h18M6 7l-3 7a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z" />,
+  cutting: (
+    <>
+      <rect x="2" y="15" width="20" height="6" rx="1" />
+      <path d="M5 18h4M12 18h2" />
+      <path d="M16 15v6" strokeDasharray="1.5 1.5" />
+      <path d="M16 13 7.5 4.5 10 2l8.5 8.5z" />
+      <path d="m18.5 10.5 2.5 2.5-2 2-2.5-2.5" />
+    </>
+  ),
+  server: (
+    <>
+      <rect x="2" y="3" width="20" height="8" rx="2" />
+      <rect x="2" y="13" width="20" height="8" rx="2" />
+      <path d="M6 7h.01M6 17h.01" />
+    </>
+  ),
+  fileUp: (
+    <>
+      <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z" />
+      <path d="M14 2v4a2 2 0 0 0 2 2h4M12 18v-6M9 15l3-3 3 3" />
+    </>
+  ),
+  trash: <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />,
+  calendar: (
+    <>
+      <rect x="3" y="4" width="18" height="18" rx="2" />
+      <path d="M16 2v4M8 2v4M3 10h18" />
+    </>
+  ),
   eyeOff: (
     <path d="M9.9 4.24A9.1 9.1 0 0 1 12 4c6.5 0 10 8 10 8a17.4 17.4 0 0 1-2.16 3.19M6.6 6.6A17.3 17.3 0 0 0 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.4-1.6M14.1 14.1a3 3 0 0 1-4.2-4.2M2 2l20 20" />
   ),

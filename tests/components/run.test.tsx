@@ -37,7 +37,20 @@ import {
 } from '@/views/RunView';
 import { loadFixture } from '../helpers';
 import { ActiveView } from '@/views/BenchmarkView';
-import { activeRunId, CreateView, SelectView, showsProgress, SourceCell } from '@/views/SimulationView';
+import { SourceBadge, UseCaseBadge } from '@/components/RunBadges';
+import { pageOf } from '@/components/DataTable';
+import type { RunListEntry } from '@/api/types';
+import {
+  activeRunId,
+  completedRuns,
+  createdParts,
+  CreateView,
+  filterRuns,
+  NO_FILTER,
+  progressShare,
+  RunsTable,
+  SelectView,
+} from '@/views/SimulationView';
 
 vi.mock('react-router', () => ({
   Link: (props: { to: string; className?: string; children?: ReactNode }) =>
@@ -490,16 +503,133 @@ describe('W-11 run form', () => {
   });
 });
 
-describe('W-10 history', () => {
-  it('offers Progress only while a run is active, and for a failed run (its error is there)', () => {
-    expect(RUN_STATUSES.filter(showsProgress)).toEqual([
-      'queued',
-      'preparing',
-      'starting',
-      'running',
-      'formatting',
-      'failed',
-    ]);
+describe('W-10 history (ADR 0027)', () => {
+  const entry = (runId: string, patch: Partial<RunListEntry> = {}): RunListEntry => ({
+    runId,
+    createdAt: '2026-11-26T09:12:00.000Z',
+    status: 'succeeded',
+    environments: ['matlab', 'python'],
+    instanceCount: 20,
+    algorithms: [],
+    phasesSeconds: {},
+    ...patch,
+  });
+  const A = entry('01KB9M4T2CQ8D5ZK1RHV7NXE3B', { useCase: 'cargo_loading' });
+  const B = entry('01KB8R1V6NB3W9QX4JT2MKD7FA', {
+    source: 'upload',
+    fileName: 'run.json',
+    createdAt: '2026-11-20T10:00:00.000Z',
+  });
+  const RUNNING = entry('01KBA3ZQ7HX4M2NPR8T6VW0YC5', { status: 'running', useCase: 'cutting_stock' });
+  const FAILED = entry('01KB2H6K1SN9V4BQ7XM3RZT8EC', { status: 'failed' });
+
+  it('keeps succeeded runs and the run in progress; failed and cancelled ones leave', () => {
+    expect(completedRuns([A, B, RUNNING, FAILED], RUNNING.runId)).toEqual([A, B, RUNNING]);
+    expect(completedRuns([A, RUNNING], null)).toEqual([A]); // a running row that is not the caller's current run
+    expect(RUN_STATUSES).toContain('cancelled');
+  });
+
+  it('filters by id (any case, any part), created day, source and use case', () => {
+    const all = [A, B];
+    expect(filterRuns(all, NO_FILTER)).toEqual(all);
+    expect(filterRuns(all, { ...NO_FILTER, id: '9m4t' })).toEqual([A]);
+    expect(filterRuns(all, { ...NO_FILTER, from: '2026-11-21' })).toEqual([A]);
+    expect(filterRuns(all, { ...NO_FILTER, to: '2026-11-20' })).toEqual([B]);
+    expect(filterRuns(all, { ...NO_FILTER, source: 'upload' })).toEqual([B]);
+    expect(filterRuns(all, { ...NO_FILTER, source: 'simulation' })).toEqual([A]); // no source = a simulation
+    expect(filterRuns(all, { ...NO_FILTER, useCase: 'cargo_loading' })).toEqual([A]);
+    expect(filterRuns(all, { ...NO_FILTER, useCase: 'none' })).toEqual([B]);
+  });
+
+  it('pages rows and clamps a page past the end', () => {
+    const rows = Array.from({ length: 23 }, (_, i) => i);
+    expect(pageOf(rows, 0, 10)).toEqual({ rows: rows.slice(0, 10), page: 0, count: 3 });
+    expect(pageOf(rows, 9, 10)).toEqual({ rows: [20, 21, 22], page: 2, count: 3 });
+    expect(pageOf([], 0, 10)).toEqual({ rows: [], page: 0, count: 1 });
+  });
+
+  it('measures progress over every environment of the run', () => {
+    const run = {
+      request: { environments: ['matlab', 'python'], instances: { count: 10 } },
+      envs: {
+        matlab: { instancesDone: 2, instancesTotal: 10 },
+        python: { instancesDone: 8, instancesTotal: 10 },
+      },
+    } as unknown as PublicRun;
+    expect(progressShare(run)).toBe(0.5);
+    expect(progressShare({ ...run, envs: {} })).toBe(0);
+  });
+
+  it('writes Created as a short day over the time', () => {
+    const now = new Date(2026, 10, 27, 16, 0).getTime();
+    const words = { today: 'Today', yesterday: 'Yesterday' };
+    expect(createdParts(new Date(2026, 10, 27, 9, 12).toISOString(), now, 'en-GB', words)).toEqual({
+      day: 'Today',
+      time: '09:12',
+    });
+    expect(createdParts(new Date(2026, 10, 26, 18, 30).toISOString(), now, 'en-GB', words).day).toBe(
+      'Yesterday',
+    );
+    expect(createdParts(new Date(2026, 10, 20, 8, 0).toISOString(), now, 'en-GB', words).day).toBe('20 Nov');
+    expect(createdParts(new Date(2025, 0, 3, 8, 0).toISOString(), now, 'en-GB', words).day).toBe(
+      '3 Jan 2025',
+    );
+  });
+
+  it('renders the table: id first, progress on the running row, active row tinted, select only on other rows', () => {
+    const html = render(
+      <RunsTable
+        rows={[RUNNING, A, B]}
+        none={false}
+        activeId={A.runId}
+        inProgress={RUNNING.runId}
+        progress={0.62}
+        busy={false}
+        onSelect={() => undefined}
+        onDetails={() => undefined}
+        onDownload={() => undefined}
+        onDelete={() => undefined}
+        now={Date.parse('2026-11-27T16:00:00.000Z')}
+      />,
+    );
+    expect(html.indexOf('>Run<')).toBeLessThan(html.indexOf('>Use case<'));
+    expect(html).toContain('role="progressbar"');
+    expect(html).toContain('aria-valuenow="62"');
+    expect(html).toContain('class="w10-progress" style="width:62%"');
+    expect(html.match(/aria-current="true"/g)).toHaveLength(1);
+    expect(html).toMatch(/aria-current="true" class="bg-highlight\/12 font-semibold group"/);
+    expect(html).toContain('Active run');
+    // B can be selected (button + pointer row); A is active; the running row cannot be selected.
+    expect(html.match(/Select as active run/g)).toHaveLength(1);
+    expect(html.match(/cursor-pointer/g)).toHaveLength(1);
+    expect(html.match(/aria-haspopup="menu"/g)).toHaveLength(3);
+    expect(html).toContain('aria-label="Actions for run HV7NXE3B"'); // the random end of the id
+    expect(html).toContain('Showing 1 to 3 of 3');
+    expect(html).toContain('Cargo-ship loading');
+  });
+
+  it('says why the list is empty: no run yet, or no match', () => {
+    const table = (none: boolean) =>
+      render(
+        <RunsTable
+          rows={[]}
+          none={none}
+          inProgress={null}
+          progress={null}
+          busy={false}
+          onSelect={() => undefined}
+          onDetails={() => undefined}
+          onDownload={() => undefined}
+          onDelete={() => undefined}
+        />,
+      );
+    expect(table(true)).toContain('No run yet');
+    expect(table(false)).toContain('No run matches these filters.');
+  });
+
+  it('shows the use case with its icon, or None', () => {
+    expect(render(<UseCaseBadge id="cutting_stock" />)).toContain('Cutting stock');
+    expect(render(<UseCaseBadge id={undefined} />)).toContain('None');
   });
 
   it('highlights the run open as the active dataset, and only that one', () => {
@@ -529,14 +659,15 @@ describe('W-10 run files from this computer (ADR 0022)', () => {
     expect(render(<SelectView />, { ...signedIn, user: null })).not.toContain('id="W-15-title"'); // sign-in gate
   });
 
-  it('Source tells a simulation from an uploaded file, with its name', () => {
-    const cell = (entry: { source?: 'simulation' | 'upload'; fileName?: string }) =>
-      render(<SourceCell entry={entry} />);
+  it('Source tells a simulation from an uploaded file (with its name) and a showcase run', () => {
+    const cell = (entry: { source?: 'simulation' | 'upload' | 'showcase'; fileName?: string }) =>
+      render(<SourceBadge entry={entry} />);
     expect(cell({})).toContain('Simulation');
     expect(cell({ source: 'simulation' })).toContain('Simulation');
     const upload = cell({ source: 'upload', fileName: 'run-18-11-26-19-32.json' });
     expect(upload).toContain('Uploaded');
     expect(upload).toContain('title="run-18-11-26-19-32.json"');
+    expect(cell({ source: 'showcase' })).toContain('Showcase');
   });
 
   it('marks the row of the active dataset: opened file name first, then the server block of the file', () => {

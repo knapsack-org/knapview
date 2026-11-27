@@ -225,6 +225,8 @@ export interface RunListEntry {
   source?: 'simulation' | 'upload' | 'showcase';
   /** Uploads only: the name of the uploaded file. */
   fileName?: string;
+  /** `request.use_case` (ADR 0026); absent for uploads and runs without one. */
+  useCase?: UseCaseId;
 }
 
 export interface RunList {

@@ -118,6 +118,44 @@ summary {
   }
 }
 
+/* W-10: progress of the run in progress, behind its id cell; a light sweep shows it is live (none with reduced motion). */
+.w10-progress {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--color-highlight) 16%, transparent);
+  transition: width 600ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.w10-progress::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--color-highlight) 24%, transparent),
+    transparent
+  );
+  animation: w10-sweep 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+@keyframes w10-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .w10-progress {
+    transition: none;
+  }
+  .w10-progress::after {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;

@@ -134,6 +134,16 @@ describe('API client', () => {
     const impl = (async () => new Response(null, { status: 202 })) as unknown as typeof fetch;
     await expect(makeApi(() => null, 'http://h/api/v1', impl).cancelRun('R')).resolves.toBeUndefined();
   });
+
+  it('deletes a run with DELETE /runs/{id} and an empty 204 (ADR 0027)', async () => {
+    const calls: [string, RequestInit | undefined][] = [];
+    const impl = (async (url: string, init?: RequestInit) => {
+      calls.push([url, init]);
+      return new Response(null, { status: 204 });
+    }) as unknown as typeof fetch;
+    await expect(makeApi(() => 't', 'http://h/api/v1', impl).deleteRun('01KB9M4T')).resolves.toBeUndefined();
+    expect(calls).toEqual([['http://h/api/v1/runs/01KB9M4T', expect.objectContaining({ method: 'DELETE' })]]);
+  });
 });
 
 describe('ApiError', () => {
