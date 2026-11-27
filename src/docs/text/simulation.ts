@@ -214,12 +214,47 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Use case',
           value:
-            'A dropdown above the instance settings: Custom (no use case, the default) or one of two use cases: cargo loading (parcels on a truck, weakly correlated, 1 weight unit = 1 kg) and cutting stock (orders cut from one bar, strongly correlated, 1 unit = 1 cm). Picking one fills in its preset; it fixes some settings (a lock, no slider) and limits others to a range (a band on the slider, the range as caption); a status line says what it changed. The request carries `use_case`, and the server rejects values outside its rules at their field. An empty block at the bottom of the instances will hold an animation of the use case.',
+            'A dropdown above the instance settings: Custom (no use case, the default) or one of two use cases: cargo loading (parcels on a truck, weakly correlated, 1 weight unit = 1 kg) and cutting stock (orders cut from one bar, strongly correlated, 1 unit = 1 cm). Picking one fills in its preset; it fixes some settings (a lock, no slider) and limits others to a range (the slider then runs from the range’s minimum to its maximum, the range as caption); a status line says what it changed. The request carries `use_case`, and the server rejects values outside its rules at their field. An empty block at the bottom of the instances will hold an animation of the use case.',
         },
         {
           name: 'Instances',
           value:
-            'The generator settings in one strip (the server draws the `seed` of each run); each value is typed in place, with a slider under it: `count` (1 to 100), `min_items` < `max_items` on one track with two handles that cannot cross (1 to 200), `max_coefficient` (1 to 1000), `capacity_ratio` (strictly between 0 and 1). A second strip sets the correlation: the `families` to generate (checkboxes, at least one, rotated in the order shown), `weak_noise_ratio` and `strong_offset_ratio` (0 to 1, times `max_coefficient`). Defaults: 100 instances of 10 to 48 items, the three families, both ratios 0.1.',
+            'The generator settings in two strips (the server draws the `seed` of each run); each value is typed in place, with a slider under it that runs over the run limits, or over the use case range when there is one. Defaults: 100 instances of 10 to 48 items, the three families, both ratios 0.1. Each setting below.',
+        },
+        {
+          name: 'Count',
+          value:
+            '`count`, 1 to 100: how many instances the run generates. Every algorithm solves each of them.',
+        },
+        {
+          name: 'Items per instance',
+          value:
+            '`min_items` < `max_items`, 1 to 200, on one track with two handles that cannot cross: the number of items of the first and of the last instance; sizes grow linearly in between, so later instances are bigger.',
+        },
+        {
+          name: 'Max coefficient',
+          value:
+            '`max_coefficient`, 1 to 1000: the largest weight. Weights are drawn uniformly from 1 to this value, and values follow from the family. A larger value makes capacities larger, so `dp` (whose cost is items × capacity) gets slower.',
+        },
+        {
+          name: 'Capacity ratio',
+          value:
+            '`capacity_ratio`, strictly between 0 and 1: the knapsack capacity as a share of the total weight of the instance (capacity = ⌊ratio × Σ weights⌋). 0.5 means about half the items fit.',
+        },
+        {
+          name: 'Families',
+          value:
+            '`families`, at least one: how an item’s value relates to its weight. Uncorrelated: value drawn on its own, 1 to `max_coefficient`. Weakly correlated: value = weight plus a small random noise. Strongly correlated: value = weight plus a fixed offset (the hardest for branch and bound). Instances take the checked families in turn, in the order shown.',
+        },
+        {
+          name: 'Weak noise ratio',
+          value:
+            '`weak_noise_ratio`, 0 to 1: for weakly correlated instances, the noise is drawn from −a to a with a = ⌊ratio × `max_coefficient`⌋. 0 gives value = weight.',
+        },
+        {
+          name: 'Strong offset ratio',
+          value:
+            '`strong_offset_ratio`, 0 to 1: for strongly correlated instances, every value is its weight plus ⌊ratio × `max_coefficient`⌋.',
         },
         {
           name: 'Environments',
@@ -254,12 +289,46 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Cas d’usage',
           value:
-            'Une liste au-dessus des réglages des instances : Personnalisé (aucun cas d’usage, par défaut) ou l’un des deux cas d’usage : chargement de fret (des colis dans un camion, faiblement corrélés, 1 unité de poids = 1 kg) et découpe de barres (des commandes coupées dans une barre, fortement corrélées, 1 unité = 1 cm). En choisir un remplit ses valeurs prédéfinies ; il fixe certains réglages (un cadenas, pas de curseur) et en limite d’autres à une plage (une bande sur le curseur, la plage en légende) ; une ligne d’état dit ce qu’il a changé. La requête porte `use_case`, et le serveur refuse les valeurs hors de ses règles, à leur champ. Un bloc vide en bas des instances accueillera une animation du cas d’usage.',
+            'Une liste au-dessus des réglages des instances : Personnalisé (aucun cas d’usage, par défaut) ou l’un des deux cas d’usage : chargement de fret (des colis dans un camion, faiblement corrélés, 1 unité de poids = 1 kg) et découpe de barres (des commandes coupées dans une barre, fortement corrélées, 1 unité = 1 cm). En choisir un remplit ses valeurs prédéfinies ; il fixe certains réglages (un cadenas, pas de curseur) et en limite d’autres à une plage (le curseur va alors du minimum au maximum de la plage, la plage en légende) ; une ligne d’état dit ce qu’il a changé. La requête porte `use_case`, et le serveur refuse les valeurs hors de ses règles, à leur champ. Un bloc vide en bas des instances accueillera une animation du cas d’usage.',
         },
         {
           name: 'Instances',
           value:
-            'Les réglages du générateur sur une seule bande (le serveur tire la `seed` de chaque run) ; chaque valeur se saisit sur place, avec un curseur dessous : `count` (1 à 100), `min_items` < `max_items` sur une piste à deux poignées qui ne peuvent pas se croiser (1 à 200), `max_coefficient` (1 à 1000), `capacity_ratio` (strictement entre 0 et 1). Une deuxième bande règle la corrélation : les `families` à générer (cases à cocher, au moins une, alternées dans l’ordre affiché), `weak_noise_ratio` et `strong_offset_ratio` (0 à 1, multipliés par `max_coefficient`). Par défaut : 100 instances de 10 à 48 objets, les trois familles, les deux ratios à 0,1.',
+            'Les réglages du générateur sur deux bandes (le serveur tire la `seed` de chaque run) ; chaque valeur se saisit sur place, avec un curseur dessous qui couvre les limites du run, ou la plage du cas d’usage s’il y en a une. Par défaut : 100 instances de 10 à 48 objets, les trois familles, les deux ratios à 0,1. Chaque réglage ci-dessous.',
+        },
+        {
+          name: 'Nombre',
+          value: '`count`, 1 à 100 : combien d’instances le run génère. Chaque algorithme les résout toutes.',
+        },
+        {
+          name: 'Objets par instance',
+          value:
+            '`min_items` < `max_items`, 1 à 200, sur une piste à deux poignées qui ne peuvent pas se croiser : le nombre d’objets de la première et de la dernière instance ; la taille croît linéairement entre les deux, les dernières instances sont donc les plus grandes.',
+        },
+        {
+          name: 'Coefficient max',
+          value:
+            '`max_coefficient`, 1 à 1000 : le poids le plus grand. Les poids sont tirés uniformément de 1 à cette valeur, et les valeurs en découlent selon la famille. Une valeur plus grande donne des capacités plus grandes, donc un `dp` (dont le coût est objets × capacité) plus lent.',
+        },
+        {
+          name: 'Ratio de capacité',
+          value:
+            '`capacity_ratio`, strictement entre 0 et 1 : la capacité du sac en part du poids total de l’instance (capacité = ⌊ratio × Σ poids⌋). 0,5 signifie qu’environ la moitié des objets tient.',
+        },
+        {
+          name: 'Familles',
+          value:
+            '`families`, au moins une : le lien entre la valeur d’un objet et son poids. Non corrélée : valeur tirée seule, de 1 à `max_coefficient`. Faiblement corrélée : valeur = poids plus un petit bruit aléatoire. Fortement corrélée : valeur = poids plus un décalage fixe (la plus difficile pour le branch and bound). Les instances prennent les familles cochées à tour de rôle, dans l’ordre affiché.',
+        },
+        {
+          name: 'Ratio du bruit faible',
+          value:
+            '`weak_noise_ratio`, 0 à 1 : pour les instances faiblement corrélées, le bruit est tiré de −a à a avec a = ⌊ratio × `max_coefficient`⌋. 0 donne valeur = poids.',
+        },
+        {
+          name: 'Ratio du décalage fort',
+          value:
+            '`strong_offset_ratio`, 0 à 1 : pour les instances fortement corrélées, chaque valeur vaut son poids plus ⌊ratio × `max_coefficient`⌋.',
         },
         {
           name: 'Environnements',
