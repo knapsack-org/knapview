@@ -554,7 +554,6 @@ export function W16Hardness({ run }: P) {
 }
 
 function Loaded({ run }: { run: Run }) {
-  const { t } = useLabels();
   const bounds = useMemo(() => {
     const ns = run.instances.map((i) => i.n);
     return { min: Math.min(...ns), max: Math.max(...ns) };
@@ -570,7 +569,7 @@ function Loaded({ run }: { run: Run }) {
   const instances = useMemo(() => filterInstances(run, filter), [run, filter]);
   return (
     <div className="space-y-6">
-      <PageTitle intro={t('page.instances.intro')} hint={t('page.instances.hint')} selection />
+      <PageTitle selection />
       <W40Filters run={run} filter={filter} initial={initial} onChange={setFilter} shown={instances.length} />
       <W42Matrix run={run} instances={instances} />
       <W41Table run={run} instances={instances} />
@@ -587,12 +586,10 @@ export function InstancesView() {
 
 /** Instances, Correlation: the families (W-60) and the weight/capacity check (W-61). */
 export function CorrelationView() {
-  const { t } = useLabels();
   const { active } = useRuns();
   if (!active) return <EmptyState />;
   return (
     <div className="space-y-6">
-      <PageTitle intro={t('page.correlation.intro')} hint={t('page.correlation.hint')} />
       <Grid>
         <W14Families run={active.run} />
         <W16Hardness run={active.run} />

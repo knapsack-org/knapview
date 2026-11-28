@@ -9,11 +9,12 @@ export function UseCaseBadge({ id }: { id?: UseCaseId | null }) {
   const { t } = useT();
   if (!id) return <span className="text-muted-foreground">{t('w10.useCase.none')}</span>;
   return (
-    <span className="text-foreground inline-flex items-center gap-2 whitespace-nowrap">
-      <span aria-hidden="true" className="bg-secondary grid size-6 place-items-center rounded-md">
+    <span className="text-foreground inline-flex items-center gap-2">
+      <span aria-hidden="true" className="bg-secondary grid size-6 shrink-0 place-items-center rounded-md">
         <Icon name={USE_CASE_ICON[id]} size={16} />
       </span>
-      {t(`uc.${id}.label`)}
+      {/* Wraps in a narrow cell (W-10 sets the width) rather than widening the table. */}
+      <span className="leading-tight whitespace-normal">{t(`uc.${id}.label`)}</span>
     </span>
   );
 }

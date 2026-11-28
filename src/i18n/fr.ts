@@ -67,9 +67,6 @@ export const fr: Record<Key, string> = {
   'nav.select': 'Choisir',
   'nav.active': 'Actif',
   'page.create.title': 'Créer un jeu de données',
-  'page.create.intro': 'Que voulez-vous lancer ?',
-  'page.create.hint':
-    'W-11 lance un nouveau run sur le serveur, W-12 le suit en direct et W-13 rend son résultat actif ou le télécharge. Un run à la fois par utilisateur.',
   'page.create.noServer':
     'Les runs se lancent sur le serveur knapsack, auquel ce site n’est pas relié. Chargez plutôt un fichier de résultats sur la page Choisir.',
   'page.create.guest':
@@ -77,13 +74,7 @@ export const fr: Record<Key, string> = {
   'page.create.viewer':
     'Votre compte peut consulter les runs mais pas lancer de simulations ni importer de fichiers de run. Demandez un compte pro ou premium.',
   'page.select.title': 'Choisir un jeu de données',
-  'page.select.intro': 'Quel run voulez-vous analyser ?',
-  'page.select.hint':
-    'W-10 liste les simulations lancées sur le serveur et les fichiers de run chargés depuis votre ordinateur ; ouvrez-en un réussi dans Knapview.',
   'page.active.title': 'Jeu de données actif',
-  'page.active.intro': 'Quel jeu de données les pages d’analyse utilisent-elles, et sur quelles instances ?',
-  'page.active.hint':
-    'W-14 montre le jeu de données actif comme W-11 montre un nouveau run : les réglages des instances, l’environnement utilisé par les pages d’analyse et les algorithmes qu’elles affichent. W-22 donne les tailles des instances.',
   'w14.envHint':
     'Les pages d’analyse utilisent l’environnement choisi. Chargez un run de l’autre sur la page Choisir pour changer ou comparer.',
   'cfg.env.file': 'Fichier',
@@ -226,14 +217,9 @@ export const fr: Record<Key, string> = {
   'col.timeVsRef': 'Temps / {ref}',
 
   'page.settings.title': 'Paramètres',
-  'page.settings.intro': 'Choisissez la langue et le thème de couleurs.',
-  'page.settings.hint': 'Enregistrés dans ce navigateur, ils valent pour toutes les pages.',
   'notFound.intro': "Cette page n'existe pas. L'adresse est peut-être mal saisie, ou la page a été déplacée.",
   'notFound.back': 'Aller au jeu de données actif',
   'page.docs.title': 'Documentation des widgets',
-  'page.docs.intro': 'Ce que montre chaque widget, et pourquoi il est dessiné ainsi.',
-  'page.docs.hint':
-    "Les entrées suivent les pages. Chacune donne le but du widget, les données derrière lui et les raisons de son type de graphique ; la flèche d'une entrée ramène à son widget.",
   'docs.contents': 'Widgets',
   'docs.todo': 'Pas encore rédigé.',
   'w14.name': 'Jeu de données actif',
@@ -253,34 +239,15 @@ export const fr: Record<Key, string> = {
   'page.selection': '{shown} algorithmes affichés sur {total}.',
   'page.selectionChange': 'Modifier dans W-14',
   'page.algorithms.title': 'Algorithmes',
-  'page.algorithms.intro': 'Comment les algorithmes se comparent-ils en qualité et en temps ?',
-  'page.algorithms.hint':
-    "W-20 résume le run, tous les algorithmes compris. W-30 résume chaque algorithme, W-31 place la qualité face au temps et W-32 classe par vitesse. Puis les issues (W-33), la dispersion de l'écart (W-34), le temps (W-35), le passage à l'échelle selon la taille (W-36), la vue par famille (W-37 pour l'écart, W-38 pour le temps), la mémoire (W-39) et les opérations (W-40). W-41 donne les réglages avec lesquels chaque algorithme a tourné. Cliquez sur la puce d'un algorithme pour ouvrir son détail.",
   'page.algorithm.title': "Détail d'un algorithme",
-  'page.algorithm.intro': "Comment un algorithme se comporte-t-il d'une instance à l'autre ?",
-  'page.algorithm.hint':
-    "Choisissez l'algorithme dans W-50. Ses écarts (W-51), son temps selon la taille (W-52) et ses résultats par famille (W-53) viennent d'abord ; W-54 montre ce qui est propre à la méthode et W-55 les instances qui lui ont été les plus difficiles.",
   'page.algorithm.hidden':
     "L'algorithme « {id} » est masqué (voir W-14 sur la page Actif) ; le premier affiché est montré.",
   'page.algorithm.unknown': "L'algorithme « {id} » n'est pas dans ce run ; le premier est affiché.",
   'page.instances.title': 'Instances',
-  'page.instances.intro': 'Sur quelles instances les algorithmes réussissent-ils ou peinent-ils ?',
-  'page.instances.hint':
-    "Réduisez l'ensemble avec les filtres (W-62) ; la matrice instance × algorithme (W-64) et le tableau (W-63) suivent. Les familles et le contrôle de difficulté sont sur la page Corrélation. Cliquez sur une instance pour ouvrir son détail.",
   'page.correlation.title': 'Corrélation',
-  'page.correlation.intro':
-    'Comment les instances sont-elles construites, et leur capacité est-elle serrée ?',
-  'page.correlation.hint':
-    "W-60 compte les instances par famille et W-61 place leur poids total face à la capacité. Cliquez sur un point pour ouvrir l'instance.",
   'page.instance.title': "Détail d'une instance",
-  'page.instance.intro': "Qu'a fait chaque algorithme sur une instance ?",
-  'page.instance.hint':
-    "L'instance et ses objets (W-70, W-71 ; précédente et suivante dans W-70), les objets pris par chaque algorithme (W-72) et le remplissage du sac (W-73), puis les résultats et les temps (W-74, W-75) et les détails des algorithmes (W-76).",
   'page.instance.unknown': "L'instance « {id} » n'est pas dans ce run ; la première est affichée.",
   'page.qubo.title': 'Comparer les algorithmes',
-  'page.qubo.intro': 'Comment les formulations QUBO se comparent-elles entre elles et aux méthodes exactes ?',
-  'page.qubo.hint':
-    'Choisissez les variantes A et B : W-80 à W-82 les opposent, W-83 à W-88 examinent le modèle et sa recherche (taille, temps, effort, réalisabilité, mémoire), et W-89 les mesure aux méthodes exactes.',
   'page.qubo.none':
     "Aucun algorithme de type QUBO n'est affiché : le run n'en contient pas, ou ils sont masqués dans W-20.",
   'page.qubo.single':
@@ -288,9 +255,6 @@ export const fr: Record<Key, string> = {
   'page.qubo.variantA': 'Variante A',
   'page.qubo.variantB': 'Variante B',
   'page.compare.title': 'Comparer les environnements',
-  'page.compare.intro': 'Les benchmarks MATLAB et Python concordent-ils, et lequel est le plus rapide ?',
-  'page.compare.hint':
-    "Vérifiez d'abord que les deux runs sont comparables (W-90) et ont trouvé les mêmes résultats (W-91, différences dans W-92) ; comparez ensuite leur vitesse (W-93, W-94) et leurs environnements (W-95).",
   'page.compare.needBoth': 'Cette page demande un run MATLAB et un run Python.',
   'page.compare.notSameRun':
     'Les runs MATLAB et Python chargés ne sont pas le même jeu de données. Ouvrez un run fait dans les deux environnements pour les comparer.',
@@ -523,6 +487,7 @@ export const fr: Record<Key, string> = {
   'w10.useCase': 'Cas d’usage',
   'w10.useCase.none': 'Aucun',
   'w10.envs': 'Environnements',
+  'w10.envs.short': 'Env.',
   'w10.instances': 'Instances',
   'w10.actions': 'Actions',
   'w10.today': 'Aujourd’hui',
@@ -633,7 +598,6 @@ export const fr: Record<Key, string> = {
   'cfg.inst.familiesCaption': 'alternées dans cet ordre',
   'cfg.inst.weak': 'Ratio du bruit faible',
   'cfg.inst.strong': 'Ratio du décalage fort',
-  'cfg.seed': 'Graine {seed}',
   'w11.err.fixed': "Le cas d'usage fixe {value}.",
   'cfg.uc.label': "Cas d'usage",
   'cfg.uc.fixed': 'Fixé',
@@ -641,8 +605,6 @@ export const fr: Record<Key, string> = {
   'cfg.uc.notice': '{name} a fixé {fixed} réglages et limité {ranged} autres à une plage.',
   'cfg.uc.noticeCustom': 'Chaque réglage est de nouveau libre dans les limites du run.',
   'cfg.uc.summary': 'Résumé des instances',
-  'cfg.uc.range': "Plage du cas d'usage",
-  'cfg.uc.thisRun': 'Ce run',
   'uc.custom.label': 'Personnalisé',
   'uc.custom.desc': "Aucun cas d'usage : chaque réglage est libre dans les limites du run.",
   'uc.custom.tagline': 'Chaque réglage est à vous, dans les limites du run.',
@@ -675,11 +637,9 @@ export const fr: Record<Key, string> = {
   'cfg.env.show': 'Afficher les détails',
   'cfg.env.hide': 'Masquer les détails',
   'cfg.env.computerOf': 'Machine pour {name}',
+  'cfg.algo.column': 'Algorithme',
   'cfg.algo.selected': '{n} sur {total} choisis',
   'cfg.algo.count': '{n} algorithmes',
-  'cfg.algo.view': 'Affichage',
-  'cfg.algo.minimal': 'Minimal',
-  'cfg.algo.advanced': 'Avancé',
   'cfg.algo.selectAll': 'Tout choisir',
   'cfg.algo.clear': 'Effacer',
   'cfg.algo.always': 'Toujours exécuté',

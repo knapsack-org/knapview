@@ -124,24 +124,6 @@ export function DefTable({
   );
 }
 
-/** Intro and page-level controls; the page title itself is the h1 of the top bar (Shell). */
-/** Widget ids in a hint ("W-30") become links to that widget, in the monospace of its header's id pill. */
-function WidgetRefs({ text }: { text: string }) {
-  return text.split(/(W-\d\d)/).map((part, i) =>
-    i % 2 ? (
-      <a
-        key={i}
-        href={`#${part}-title`}
-        className="text-foreground font-mono text-[0.9em] font-medium whitespace-nowrap underline decoration-dotted underline-offset-[3px] hover:decoration-solid"
-      >
-        {part}
-      </a>
-    ) : (
-      <Fragment key={i}>{part}</Fragment>
-    ),
-  );
-}
-
 /** "4 of 5 algorithms shown", on the analysis pages while W-14 hides some. */
 function SelectionNote() {
   const { t } = useT();
@@ -150,7 +132,7 @@ function SelectionNote() {
   const total = activeFull?.run.algorithms.length ?? 0;
   if (shown === total) return null;
   return (
-    <p className="text-foreground mt-3 flex flex-wrap items-center gap-x-2 text-sm">
+    <p className="text-foreground flex flex-wrap items-center gap-x-2 text-sm">
       <span className="bg-warning size-1.5 rounded-full" aria-hidden="true" />
       {t('page.selection', { shown, total })}
       <Link
@@ -164,33 +146,13 @@ function SelectionNote() {
 }
 
 /**
- * Page introduction: a lead sentence (the question the page answers), a hint on how to read it whose widget
- * ids link to the widgets, and on the analysis pages (`selection`) a note while W-14 hides algorithms.
+ * Above the first widget (the page title is the h1 of the top bar): on the analysis pages (`selection`) a note while
+ * W-14 hides algorithms, and page-level controls. Renders nothing when it has neither.
  */
-export function PageTitle({
-  intro,
-  hint,
-  selection,
-  children,
-}: {
-  intro?: string;
-  hint?: string;
-  selection?: boolean;
-  children?: ReactNode;
-}) {
+export function PageTitle({ selection, children }: { selection?: boolean; children?: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-      {intro && (
-        <div className="max-w-3xl min-w-0">
-          <p className="text-foreground text-xl font-medium tracking-tight text-pretty">{intro}</p>
-          {hint && (
-            <p className="text-muted-foreground mt-2 text-sm/6 text-pretty">
-              <WidgetRefs text={hint} />
-            </p>
-          )}
-          {selection && <SelectionNote />}
-        </div>
-      )}
+    <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 empty:hidden">
+      {selection && <SelectionNote />}
       {children && <div className="max-w-full min-w-0">{children}</div>}
     </div>
   );

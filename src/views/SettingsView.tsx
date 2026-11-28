@@ -1,5 +1,5 @@
 import { useAuth } from '@/auth/AuthProvider';
-import { PageTitle, Select } from '@/components/bits';
+import { Select } from '@/components/bits';
 import type { Locale } from '@/domain/format';
 import type { Key } from '@/i18n/en';
 import { useT } from '@/i18n/useT';
@@ -107,7 +107,6 @@ export function SettingsView() {
   const palette = usePalette();
   return (
     <div className="space-y-6">
-      <PageTitle intro={t('page.settings.intro')} hint={t('page.settings.hint')} />
       <AccountSection />
 
       <section aria-labelledby="settings-theme" className={card}>

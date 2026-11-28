@@ -374,7 +374,7 @@ describe('W-11 run form', () => {
     expect(html).toMatch(
       /<input type="checkbox"[^>]*disabled=""[^>]*aria-label="Dynamic Programming 0-1" checked=""/,
     );
-    expect(html).toMatch(/aria-pressed="true" aria-label="Minimal"/); // chips and checkboxes, no settings yet
+    expect(html).toMatch(/aria-expanded="false" title="Show details"/); // chips and checkboxes, no settings yet
     expect(html).not.toContain('>schedule<'); // nested groups keep their defaults
   });
 
@@ -486,7 +486,7 @@ describe('W-11 run form', () => {
     );
     expect(html).toContain('aria-label="GNU Octave logo"');
     expect(html).not.toContain('numpy'); // Minimal: logo and name only
-    expect(html).toMatch(/aria-pressed="true" aria-label="Minimal"/);
+    expect(html.match(/aria-expanded="false" title="Show details"/g)).toHaveLength(2); // both tables collapsed
     expect(html).toMatch(/(\d+) of \1 selected/); // every catalog algorithm is chosen at first
     expect(html).not.toContain('>seed<');
     // The instances summary sits right above the button; the old one-line summary is gone (ADR 0026).
@@ -601,7 +601,7 @@ describe('W-10 history (ADR 0027)', () => {
     expect(html).toMatch(/aria-current="true" class="bg-highlight\/12 font-semibold group"/);
     expect(html).toContain('Active run');
     // B can be selected (button + pointer row); A is active; the running row cannot be selected.
-    expect(html.match(/Select as active run/g)).toHaveLength(1);
+    expect(html.match(/aria-label="Select as active run"/g)).toHaveLength(1); // icon button, the label is its name
     expect(html.match(/cursor-pointer/g)).toHaveLength(1);
     expect(html.match(/aria-haspopup="menu"/g)).toHaveLength(3);
     expect(html).toContain('aria-label="Actions for run HV7NXE3B"'); // the random end of the id
@@ -919,6 +919,6 @@ describe('W-11 use case (ADR 0026)', () => {
     const html = render(<InstanceSummary useCase="cutting_stock" {...props} />);
     expect(html).toContain('>Cutting stock<');
     expect(html.match(/fixed by the use case/g)).toHaveLength(3);
-    expect(html).toContain('Use case range');
+    expect(html).not.toContain('Use case range'); // no legend under the scales
   });
 });

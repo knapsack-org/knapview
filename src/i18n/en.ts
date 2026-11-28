@@ -64,9 +64,6 @@ export const en = {
   'nav.select': 'Select',
   'nav.active': 'Active',
   'page.create.title': 'Create a dataset',
-  'page.create.intro': 'What do you want to run?',
-  'page.create.hint':
-    'W-11 starts a new run on the server, W-12 follows it live and W-13 makes its result the active dataset or downloads it. One run at a time per user.',
   'page.create.noServer':
     'Runs are started on the knapsack server, which this site is not connected to. Load a result file on the Select page instead.',
   'page.create.guest':
@@ -74,13 +71,7 @@ export const en = {
   'page.create.viewer':
     'Your account can view runs but cannot run simulations or upload run files. Ask for a pro or premium account.',
   'page.select.title': 'Select a dataset',
-  'page.select.intro': 'Which run do you want to analyse?',
-  'page.select.hint':
-    'W-10 lists the simulations run on the server and the run files loaded from your computer; open a succeeded one in Knapview.',
   'page.active.title': 'Active dataset',
-  'page.active.intro': 'Which dataset do the analysis pages use, and on which instances?',
-  'page.active.hint':
-    'W-14 shows the active dataset as W-11 shows a new run: its instance settings, the environment the analysis pages use and the algorithms they show. W-22 gives the instance sizes.',
   'w14.envHint':
     'The analysis pages use the chosen environment. Load a run of the other one on the Select page to switch or compare.',
   'cfg.env.file': 'File',
@@ -221,14 +212,9 @@ export const en = {
   'col.timeVsRef': 'Time vs {ref}',
 
   'page.settings.title': 'Settings',
-  'page.settings.intro': 'Choose the language and the colour theme.',
-  'page.settings.hint': 'Saved in this browser; they apply to every page.',
   'notFound.intro': 'This page does not exist. The address may be mistyped or the page may have moved.',
   'notFound.back': 'Go to the active dataset',
   'page.docs.title': 'Widget documentation',
-  'page.docs.intro': 'What each widget shows, and why it is drawn that way.',
-  'page.docs.hint':
-    "Entries follow the pages. Each gives the widget's goal, the data behind it and the reasons for its chart type; the arrow of an entry leads back to its widget.",
   'docs.contents': 'Widgets',
   'docs.todo': 'Not written yet.',
   'w14.name': 'Active dataset',
@@ -248,42 +234,21 @@ export const en = {
   'page.selection': '{shown} of {total} algorithms shown.',
   'page.selectionChange': 'Change in W-14',
   'page.algorithms.title': 'Algorithms',
-  'page.algorithms.intro': 'How do the algorithms compare on quality and on time?',
-  'page.algorithms.hint':
-    'W-20 sums up the run, every algorithm included. W-30 sums up each algorithm, W-31 plots quality against time and W-32 ranks by speed. Then the outcomes (W-33), the spread of the gap (W-34), the time (W-35), scaling with instance size (W-36), the per-family view (W-37 for the gap, W-38 for the time), memory (W-39) and operations (W-40). W-41 gives the settings each algorithm ran with. Click an algorithm chip to open its detail.',
   'page.algorithm.title': 'Algorithm detail',
-  'page.algorithm.intro': 'How does one algorithm behave across the instances?',
-  'page.algorithm.hint':
-    'Pick the algorithm in W-50. Its gaps (W-51), its time against instance size (W-52) and its results per family (W-53) come first; W-54 shows what is specific to the method and W-55 the instances it found hardest.',
   'page.algorithm.hidden':
     'Algorithm "{id}" is hidden (see W-14 on the Active page); showing the first shown one.',
   'page.algorithm.unknown': 'Algorithm "{id}" is not in this run; showing the first one.',
   'page.instances.title': 'Instances',
-  'page.instances.intro': 'On which instances do the algorithms succeed or struggle?',
-  'page.instances.hint':
-    'Narrow the set with the filters (W-62); the instance × algorithm matrix (W-64) and the table (W-63) follow. The families and the hardness check are on the Correlation page. Click an instance to open its detail.',
   'page.correlation.title': 'Correlation',
-  'page.correlation.intro': 'How are the instances built, and how tight is their capacity?',
-  'page.correlation.hint':
-    'W-60 counts the instances per family and W-61 plots their total weight against the capacity. Click a point to open the instance.',
   'page.instance.title': 'Instance detail',
-  'page.instance.intro': 'What did each algorithm do on one instance?',
-  'page.instance.hint':
-    'The instance and its items (W-70, W-71; previous and next in W-70), the items each algorithm took (W-72) and how full the knapsack is (W-73), then the results and times (W-74, W-75) and the algorithm details (W-76).',
   'page.instance.unknown': 'Instance "{id}" is not in this run; showing the first one.',
   'page.qubo.title': 'Compare Algorithms',
-  'page.qubo.intro': 'How do the QUBO formulations compare with each other and with the exact methods?',
-  'page.qubo.hint':
-    'Choose variants A and B: W-80 to W-82 set them against each other, W-83 to W-88 look at the model and its search (size, time, effort, feasibility, memory), and W-89 measures them against the exact methods.',
   'page.qubo.none': 'No QUBO-type algorithm is shown: the run has none, or they are hidden in W-20.',
   'page.qubo.single':
     'Only one QUBO variant is selected: the head-to-head widgets need two different variants.',
   'page.qubo.variantA': 'Variant A',
   'page.qubo.variantB': 'Variant B',
   'page.compare.title': 'Compare Environments',
-  'page.compare.intro': 'Do the MATLAB and Python benchmarks agree, and which one is faster?',
-  'page.compare.hint':
-    'First check that the two runs are comparable (W-90) and found the same results (W-91, differences in W-92); then compare their speed (W-93, W-94) and their environments (W-95).',
   'page.compare.needBoth': 'This page needs both a MATLAB run and a Python run.',
   'page.compare.notSameRun':
     'The MATLAB and Python runs loaded are not the same dataset. Open a run made in both environments to compare them.',
@@ -510,6 +475,7 @@ export const en = {
   'w10.useCase': 'Use case',
   'w10.useCase.none': 'None',
   'w10.envs': 'Environments',
+  'w10.envs.short': 'Env.',
   'w10.instances': 'Instances',
   'w10.actions': 'Actions',
   'w10.today': 'Today',
@@ -617,7 +583,6 @@ export const en = {
   'cfg.inst.familiesCaption': 'rotated in this order',
   'cfg.inst.weak': 'Weak noise ratio',
   'cfg.inst.strong': 'Strong offset ratio',
-  'cfg.seed': 'Seed {seed}',
   'w11.err.fixed': 'The use case fixes {value}.',
   'cfg.uc.label': 'Use case',
   'cfg.uc.fixed': 'Fixed',
@@ -625,8 +590,6 @@ export const en = {
   'cfg.uc.notice': '{name} fixed {fixed} settings and limited {ranged} others to a range.',
   'cfg.uc.noticeCustom': 'Every setting is free again within the run limits.',
   'cfg.uc.summary': 'Instances summary',
-  'cfg.uc.range': 'Use case range',
-  'cfg.uc.thisRun': 'This run',
   'uc.custom.label': 'Custom',
   'uc.custom.desc': 'No use case: every setting is free within the run limits.',
   'uc.custom.tagline': 'Every setting is yours, within the run limits.',
@@ -659,11 +622,9 @@ export const en = {
   'cfg.env.show': 'Show details',
   'cfg.env.hide': 'Hide details',
   'cfg.env.computerOf': 'Computer for {name}',
+  'cfg.algo.column': 'Algorithm',
   'cfg.algo.selected': '{n} of {total} selected',
   'cfg.algo.count': '{n} algorithms',
-  'cfg.algo.view': 'Display mode',
-  'cfg.algo.minimal': 'Minimal',
-  'cfg.algo.advanced': 'Advanced',
   'cfg.algo.selectAll': 'Select all',
   'cfg.algo.clear': 'Clear',
   'cfg.algo.always': 'Always run',

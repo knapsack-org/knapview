@@ -464,7 +464,7 @@ export function AlgorithmView() {
   const algo = wanted && run.algorithms.includes(wanted) ? wanted : run.algorithms[0];
   return (
     <div className="space-y-6">
-      <PageTitle intro={t('page.algorithm.intro')} hint={t('page.algorithm.hint')} selection />
+      <PageTitle selection />
       {wanted && wanted !== algo && (
         <Notice tone="warning">
           {t(

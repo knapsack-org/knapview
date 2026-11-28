@@ -445,7 +445,7 @@ export function InstanceView() {
   const inst = found ?? run.instances[0];
   return (
     <div className="space-y-6">
-      <PageTitle intro={t('page.instance.intro')} hint={t('page.instance.hint')} selection />
+      <PageTitle selection />
       {wanted !== null && !found && (
         <Notice tone="warning">{t('page.instance.unknown', { id: wanted })}</Notice>
       )}
