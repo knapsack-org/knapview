@@ -70,25 +70,36 @@ export interface UseCase {
   /** Filled in when the use case is picked; passes `rules`. */
   preset: RequestInstances & { correlation: Correlation };
 }
-// Same values as the contracts (change them there first). Units are in the `uc.<id>.desc` texts: cargo 1 kg / 4 €,
-// cutting 1 cm / 2 €; capacity = capacity_ratio × total weight.
+// Same values as the contracts (change them there first). Units are in the `uc.<id>.desc` texts: cargo 1 item = 125
+// containers, 1 unit = 12.5 t; cutting 1 cm / 2 €; capacity = capacity_ratio × total weight.
+export const CARGO_SHIPS = [
+  { id: 'feeder', maxItems: 8, capacity_ratio: 0.7 },
+  { id: 'panamax', maxItems: 40, capacity_ratio: 0.75 },
+  { id: 'ulcv', maxItems: 194, capacity_ratio: 0.5 },
+] as const;
+/** The first ship that holds `maxItems`; above them all, the biggest. */
+export const cargoShip = (maxItems: number) =>
+  CARGO_SHIPS.find((s) => maxItems <= s.maxItems) ?? CARGO_SHIPS[2];
+/** The rules of use case `id` for a run of up to `maxItems` items (cargo loading: the ship sets the capacity ratio). */
+export const rulesFor = (id: UseCaseId, maxItems: number): UseCase['rules'] =>
+  id === 'cargo_loading'
+    ? { ...USE_CASES[id].rules, capacity_ratio: { value: cargoShip(maxItems).capacity_ratio } }
+    : USE_CASES[id].rules;
 export const USE_CASES: Record<UseCaseId, UseCase> = {
   cargo_loading: {
     rules: {
       count: { min: 10, max: 50 },
-      items: { min: 40, max: 200 },
-      max_coefficient: { value: 500 },
-      capacity_ratio: { value: 0.5 },
-      weak_noise_ratio: { min: 0.1, max: 0.3 },
+      items: { min: 2, max: 194 },
+      max_coefficient: { value: 305 },
     },
-    families: ['weakly_correlated'],
+    families: ['uncorrelated'],
     preset: {
       count: 20,
-      min_items: 40,
-      max_items: 200,
-      max_coefficient: 500,
-      capacity_ratio: 0.5,
-      correlation: { families: ['weakly_correlated'], weak_noise_ratio: 0.2, strong_offset_ratio: 0.1 },
+      min_items: 2,
+      max_items: 40,
+      max_coefficient: 305,
+      capacity_ratio: 0.75,
+      correlation: { families: ['uncorrelated'], weak_noise_ratio: 0.1, strong_offset_ratio: 0.1 },
     },
   },
   cutting_stock: {

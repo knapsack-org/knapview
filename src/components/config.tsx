@@ -3,6 +3,8 @@ import {
   FAMILIES,
   LIMITS,
   USE_CASES,
+  cargoShip,
+  rulesFor,
   VISIBLE_USE_CASE_IDS,
   type Environment,
   type Family,
@@ -87,8 +89,11 @@ export interface CorrelationValues {
 export type CorrelationKey = 'families' | 'weak_noise_ratio' | 'strong_offset_ratio';
 
 /** The use-case rule of a setting; null = free within the run limits. */
-export const ruleOf = (useCase: UseCaseId | null, key: UseCaseRuleKey): UseCaseRule | null =>
-  (useCase && USE_CASES[useCase].rules[key]) || null;
+export const ruleOf = (
+  useCase: UseCaseId | null,
+  key: UseCaseRuleKey,
+  maxItems: string | number,
+): UseCaseRule | null => (useCase && rulesFor(useCase, Number(maxItems))[key]) || null;
 const isFixed = (r: UseCaseRule | null): r is { value: number } => r !== null && 'value' in r;
 const isRange = (r: UseCaseRule | null): r is { min: number; max: number } => r !== null && 'min' in r;
 const pctOf = (v: number, b: { min: number; max: number }) =>
@@ -433,8 +438,11 @@ const ucLabel = (t: Translate, id: UseCaseId | null) => t((id ? `uc.${id}.label`
 const ucDesc = (t: Translate, id: UseCaseId | null) => t((id ? `uc.${id}.desc` : 'uc.custom.desc') as Key);
 const ucKey = (id: UseCaseId | null, part: 'tagline' | 'unit') => `uc.${id ?? 'custom'}.${part}` as Key;
 
-/** The weight unit of a use case's story, for the capacity line; Custom has none. */
-const UNIT: Record<UseCaseId, 'kg' | 'cm'> = { cargo_loading: 'kg', cutting_stock: 'cm' };
+/** One weight unit of a use case's story, in the capacity line's unit (125 containers × 100 kg in t; cm in m). */
+const UNIT: Record<UseCaseId, { size: number; suffix: string }> = {
+  cargo_loading: { size: 12.5, suffix: ' t' },
+  cutting_stock: { size: 0.01, suffix: ' m' },
+};
 
 /**
  * Expected knapsack capacity of one simulation, for the fewest and the most items: ratio × items × mean weight. The
@@ -455,10 +463,10 @@ function CapacityLine({ values, useCase }: { values: InstanceValues; useCase: Us
   const { t, f } = useT();
   const range = capacityRange(values);
   const unit = useCase ? UNIT[useCase] : null;
-  // Weights in kg read as tonnes, lengths in cm as metres; the unit comes once, after the range.
-  const scale = unit === 'kg' ? 1000 : unit === 'cm' ? 100 : 1;
-  const suffix = unit === 'kg' ? ' t' : unit === 'cm' ? ' m' : '';
-  const text = (x: number) => (unit ? f.num(x / scale, 1) : f.int(Math.round(x)));
+  // The unit comes once, after the range.
+  const suffix = unit?.suffix ?? '';
+  const text = (x: number) => (unit ? f.num(x * unit.size, 1) : f.int(Math.round(x)));
+  const maxItems = numberOrNull(values.max_items);
   return (
     <>
       <p className="bg-muted text-foreground mt-1 flex items-center gap-2 rounded-md px-2.5 py-2 text-sm">
@@ -471,6 +479,9 @@ function CapacityLine({ values, useCase }: { values: InstanceValues; useCase: Us
         </strong>
       </p>
       <p className="text-muted-foreground text-sm">{t('cfg.capacity.hint')}</p>
+      {useCase === 'cargo_loading' && maxItems !== null && (
+        <p className="text-foreground text-sm">{t(`cfg.ship.${cargoShip(maxItems).id}`)}</p>
+      )}
     </>
   );
 }
@@ -494,7 +505,7 @@ function UseCaseField({
   const pick = (id: UseCaseId | null) => {
     onChange(id);
     if (!id) return setNotice(t('cfg.uc.noticeCustom'));
-    const rules = Object.values(USE_CASES[id].rules);
+    const rules = Object.values(rulesFor(id, USE_CASES[id].preset.max_items));
     const fixed = rules.filter((r) => 'value' in r).length + (USE_CASES[id].families ? 1 : 0);
     const ranged = rules.filter((r) => 'min' in r).length;
     setNotice(t('cfg.uc.notice', { name: ucLabel(t, id), fixed, ranged }));
@@ -611,7 +622,7 @@ export function InstanceConfig(props: InstanceConfigProps) {
     const r = sliderBounds(b, rule);
     return isFixed(rule) ? t('cfg.uc.fixed') : t('cfg.range', { min: f.num(r.min), max: f.num(r.max) });
   };
-  const rule = (key: UseCaseRuleKey) => ruleOf(useCase, key);
+  const rule = (key: UseCaseRuleKey) => ruleOf(useCase, key, values.max_items);
   const famFixed = !!useCase && !!USE_CASES[useCase].families;
   return (
     <div className="@container space-y-4">
@@ -750,7 +761,7 @@ export function InstanceSummary({
   const cell = (key: UseCaseRuleKey, label: string, b: Bounds, raw: (string | number)[]) => {
     const nums = raw.map(numberOrNull);
     const text = nums.map((n) => show(n, b)).join(` ${t('cfg.to')} `);
-    return { key, label, b, nums, text, rule: ruleOf(useCase, key) };
+    return { key, label, b, nums, text, rule: ruleOf(useCase, key, values.max_items) };
   };
   const cells = [
     cell('count', t('cfg.inst.count'), B.count, [values.count]),
