@@ -21,7 +21,7 @@ import {
   type UseCaseId,
 } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
-import { Notice, PageTitle } from '@/components/bits';
+import { Notice } from '@/components/bits';
 import { InstanceSummary, LOGOS } from '@/components/config';
 import { DataTable, type Column } from '@/components/DataTable';
 import { Icon, type IconName } from '@/components/Icon';
@@ -277,7 +277,12 @@ export function RunsTable(props: RunsTableProps) {
       key: 'useCase',
       header: t('w10.useCase'),
       value: (r) => (r.useCase ? t(`uc.${r.useCase}.label`) : null),
-      cell: (r) => <UseCaseBadge id={r.useCase} />,
+      // Long names wrap to a second line (rows already have two, see Created) instead of widening the table.
+      cell: (r) => (
+        <span className="block max-w-44">
+          <UseCaseBadge id={r.useCase} />
+        </span>
+      ),
     },
     {
       key: 'created',
@@ -302,6 +307,8 @@ export function RunsTable(props: RunsTableProps) {
     {
       key: 'envs',
       header: t('w10.envs'),
+      // The column holds two logos: a short header keeps it that narrow.
+      headerNode: <span title={t('w10.envs')}>{t('w10.envs.short')}</span>,
       value: (r) => r.environments.join(', '),
       cell: (r) => <EnvLogos envs={r.environments} />,
     },
@@ -335,10 +342,11 @@ export function RunsTable(props: RunsTableProps) {
                 type="button"
                 disabled={busy}
                 onClick={() => props.onSelect(r)}
-                className="text-foreground hover:bg-accent inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 font-medium opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100 disabled:opacity-50 motion-reduce:transition-none"
+                aria-label={t('w10.select')}
+                title={t('w10.select')}
+                className="text-foreground hover:bg-accent inline-flex size-8 items-center justify-center rounded-md opacity-0 transition-opacity duration-150 group-hover:opacity-100 focus-visible:opacity-100 disabled:opacity-50 motion-reduce:transition-none"
               >
-                <Icon name="run" size={14} />
-                {t('w10.select')}
+                <Icon name="run" size={16} />
               </button>
             )}
             <RowMenu
@@ -598,7 +606,6 @@ function RunDetails({
             useCase={entry.useCase ?? null}
             values={instances}
             correlation={instances.correlation ?? DEFAULT_CORRELATION}
-            footnote={t('cfg.seed', { seed: run!.request.seed })}
           />
         ) : (
           !error && <p className="text-muted-foreground">{t('common.loading')}</p>
@@ -924,7 +931,6 @@ export function CreateView() {
         : null;
   return (
     <div className="space-y-6">
-      <PageTitle intro={t('page.create.intro')} hint={t('page.create.hint')} />
       {locked ? (
         <Notice tone="info">
           <span className="inline-flex items-center gap-2">
@@ -954,13 +960,11 @@ export function CreateView() {
  * browser (W-15).
  */
 export function SelectView() {
-  const { t } = useLabels();
   const auth = useAuth();
   const [failures, setFailures] = useState<Failure[]>([]);
   const server = auth.enabled;
   return (
     <div className="space-y-6">
-      <PageTitle intro={t('page.select.intro')} hint={t('page.select.hint')} />
       {server ? (
         <W03ServerRuns />
       ) : (

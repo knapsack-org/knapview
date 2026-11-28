@@ -525,13 +525,12 @@ export function W13Ranking({ run }: P) {
 }
 
 export function AlgorithmsView() {
-  const { t } = useLabels();
   const { active, activeFull } = useRuns();
   if (!active || !activeFull) return <EmptyState />;
   const { run } = active;
   return (
     <div className="space-y-6">
-      <PageTitle intro={t('page.algorithms.intro')} hint={t('page.algorithms.hint')} selection />
+      <PageTitle selection />
       <W10RunSummary run={activeFull.run} />
       <W20SummaryTable run={run} />
       <Grid>

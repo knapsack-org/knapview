@@ -529,7 +529,7 @@ function Loaded({ run }: { run: Run }) {
   if (variants.length === 0) {
     return (
       <div className="space-y-6">
-        <PageTitle intro={t('page.qubo.intro')} hint={t('page.qubo.hint')} selection />
+        <PageTitle selection />
         <Notice tone="warning">{t('page.qubo.none')}</Notice>
       </div>
     );
@@ -539,7 +539,7 @@ function Loaded({ run }: { run: Run }) {
   const options = variants.map((v) => ({ value: v, label: `${algoShort(v)} — ${algoLabel(run, v)}` }));
   return (
     <div className="space-y-6">
-      <PageTitle intro={t('page.qubo.intro')} hint={t('page.qubo.hint')} selection>
+      <PageTitle selection>
         <div className="flex flex-wrap gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <Select label={t('page.qubo.variantA')} value={a} options={options} onChange={setA} />

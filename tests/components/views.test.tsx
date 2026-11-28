@@ -70,10 +70,9 @@ describe('pages show their widgets for the active run (FR-05)', () => {
     expect(html).not.toContain('type="checkbox"');
   });
 
-  it('page intro: a lead question and a hint whose widget ids link to the widgets', () => {
+  it('pages start with their first widget: no intro or hint above it', () => {
     const html = render(<AlgorithmsView />, [python]);
-    expect(html).toContain('How do the algorithms compare on quality and on time?');
-    expect(html).toMatch(/<a href="#W-30-title"[^>]*>W-30<\/a>/);
+    expect(html).not.toContain('How do the algorithms compare on quality and on time?');
     expect(html).not.toContain('algorithms shown.'); // nothing hidden: no selection note
   });
 
@@ -137,8 +136,7 @@ describe('pages show their widgets for the active run (FR-05)', () => {
   it('Active: W-14 in the W-11 layout, instances read only, one environment, one checkbox per algorithm', () => {
     const html = render(<ActiveView />, [matlab]);
     const w14 = html.slice(html.indexOf('id="W-14-title"'), html.indexOf('id="W-22-title"'));
-    for (const text of ['Instances', 'Environments', 'Algorithms', '10 to 48', 'Seed 2026'])
-      expect(w14).toContain(text);
+    for (const text of ['Instances', 'Environments', 'Algorithms', '10 to 48']) expect(w14).toContain(text);
     const radios = w14.match(/<input type="radio"[^>]*>/g) ?? [];
     expect(radios).toHaveLength(1); // only the loaded environment (MATLAB), chosen; Python has no column
     expect(radios[0]).toContain('checked=""');
@@ -408,7 +406,7 @@ describe('configuration components (W-14, W-41, W-95)', () => {
     expect(render(<Shell>x</Shell>, [matlab, python])).toContain('href="/compare/environments"');
   });
 
-  it('W-14: the instance settings in one read-only strip, with the seed under it', () => {
+  it('W-14: the instance settings in one read-only strip, without the seed or a legend', () => {
     const w21 = between(render(<ActiveView />, [python]), 'id="W-14-title"', '>Environments</h3>');
     for (const text of [
       'Instances',
@@ -416,22 +414,24 @@ describe('configuration components (W-14, W-41, W-95)', () => {
       '10 to 48',
       'Max coefficient',
       'Capacity ratio',
-      'Seed 2026',
     ])
       expect(w21).toContain(text);
     expect(w21).not.toContain('<input');
+    for (const text of ['Seed', 'Use case range', 'This run']) expect(w21).not.toContain(text);
   });
 
-  it('W-41: Minimal view by default (chips only); Advanced shows every algorithm with its settings as run, nested ones dotted', () => {
+  it('W-41: a row per algorithm, collapsed by default (chip and name); expanded shows the settings as run, nested ones dotted', () => {
     const html = render(<AlgorithmsView />, [matlab]);
     const w41 = html.slice(html.indexOf('id="W-41-title"'));
-    expect(w41).toMatch(/aria-pressed="true" aria-label="Minimal"/);
-    expect(w41).not.toContain('data-algo="');
+    expect(w41).toMatch(/aria-expanded="false" title="Show details"/); // the Algorithm cell is the switch
+    expect(w41.match(/data-algo="/g)).toHaveLength(matlab.run.algorithms.length);
+    expect(w41).toContain('Dynamic Programming 0-1');
+    expect(w41).not.toContain('>max_nodes<');
     const adv = render(
       <AlgorithmsConfig mode="read_only" items={algoItemsOfRun(matlab.run)} defaultView="advanced" />,
       [matlab],
     );
-    expect(adv).toMatch(/aria-pressed="true" aria-label="Advanced"/);
+    expect(adv).toMatch(/aria-expanded="true" title="Hide details"/);
     expect(adv.match(/data-algo="/g)).toHaveLength(matlab.run.algorithms.length);
     expect(adv).toContain('>tabu.mode<');
     expect(adv).toContain('>max_nodes<');

@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react';
+import { Fragment, useId, useState, type ReactNode } from 'react';
 import {
   FAMILIES,
   LIMITS,
@@ -64,9 +64,6 @@ const numOf = (text: string | number, fallback: number) => {
   return Number.isFinite(n) ? n : fallback;
 };
 
-const card = 'border-border bg-card';
-const tileOn = 'border-primary shadow-[inset_0_0_0_1px_var(--color-primary)]';
-const tileOff = 'border-dashed bg-transparent';
 /** The value of a strip cell, typed in place: no box, a dashed underline that turns solid on focus. */
 const inlineInput =
   'h-9 w-full min-w-0 border-0 border-b border-dashed border-input bg-transparent p-0 text-xl font-semibold tracking-tight text-foreground tabular-nums focus-visible:border-solid focus-visible:border-foreground aria-[invalid=true]:border-destructive';
@@ -748,12 +745,10 @@ export function InstanceSummary({
   useCase,
   values,
   correlation,
-  footnote,
 }: {
   useCase: UseCaseId | null;
   values: InstanceValues;
   correlation: CorrelationValues;
-  footnote?: ReactNode;
 }) {
   const { t, f } = useT();
   const B = INSTANCE_BOUNDS;
@@ -820,23 +815,8 @@ export function InstanceSummary({
               <FamilyChip key={id} id={id} />
             ))}
           </span>
-          <span className="flex-1" />
-          <span className="text-muted-foreground inline-flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-            <span className="inline-flex items-center gap-1.5">
-              <span
-                aria-hidden="true"
-                className="bg-highlight/20 ring-highlight/55 inline-block h-[9px] w-[18px] rounded-[3px] ring-1 ring-inset"
-              />
-              {t('cfg.uc.range')}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span aria-hidden="true" className="bg-foreground inline-block h-3.5 w-[3px] rounded-sm" />
-              {t('cfg.uc.thisRun')}
-            </span>
-          </span>
         </div>
       </section>
-      {footnote && <p className="text-muted-foreground text-sm">{footnote}</p>}
     </div>
   );
 }
@@ -1233,32 +1213,6 @@ type AlgorithmsConfigProps = { items: AlgoItem[]; defaultView?: View } & (
 
 type View = 'minimal' | 'advanced';
 
-/** Display-mode selector: one icon button per mode (the name is its tooltip and accessible label). */
-function ViewToggle({ view, onChange }: { view: View; onChange: (v: View) => void }) {
-  const { t } = useT();
-  return (
-    <div
-      role="group"
-      aria-label={t('cfg.algo.view')}
-      className="border-border bg-muted inline-flex rounded-lg border p-0.5"
-    >
-      {(['minimal', 'advanced'] as const).map((v) => (
-        <button
-          key={v}
-          type="button"
-          aria-pressed={view === v}
-          aria-label={t(v === 'minimal' ? 'cfg.algo.minimal' : 'cfg.algo.advanced')}
-          title={t(v === 'minimal' ? 'cfg.algo.minimal' : 'cfg.algo.advanced')}
-          onClick={() => onChange(v)}
-          className="text-muted-foreground aria-pressed:bg-card aria-pressed:text-foreground inline-flex size-7 items-center justify-center rounded-md aria-pressed:shadow-xs"
-        >
-          <Icon name={v === 'minimal' ? 'view-minimal' : 'view-advanced'} size={16} />
-        </button>
-      ))}
-    </div>
-  );
-}
-
 function Stats({ settings }: { settings: [string, unknown][] }) {
   return (
     <ul className="flex flex-wrap gap-x-4 gap-y-1">
@@ -1272,7 +1226,11 @@ function Stats({ settings }: { settings: [string, unknown][] }) {
   );
 }
 
-/** Chips and checkboxes in Minimal view (the default), a bento of cards in Advanced view. */
+/**
+ * The layout of EnvironmentsConfig turned a quarter (a run has up to a dozen algorithms, too many for columns): one
+ * row per algorithm, the first header cell is the display switch. Collapsed: chip and name, only as wide as its
+ * content; expanded: the settings, and an Edit button per row when a form is given (it opens under the row).
+ */
 export function AlgorithmsConfig(props: AlgorithmsConfigProps) {
   const { t } = useT();
   const [view, setView] = useState<View>(props.defaultView ?? 'minimal');
@@ -1282,116 +1240,154 @@ export function AlgorithmsConfig(props: AlgorithmsConfigProps) {
   const count = select
     ? t('cfg.algo.selected', { n: props.items.filter(isOn).length, total: props.items.length })
     : t('cfg.algo.count', { n: props.items.length });
-
-  const toggle = (a: AlgoItem, className = checkbox) =>
-    select && (
-      <input
-        type="checkbox"
-        className={className}
-        checked={isOn(a)}
-        disabled={a.reference}
-        aria-label={a.label}
-        onChange={(e) => select.onToggle(a.id, e.target.checked)}
-      />
-    );
+  const minimal = view === 'minimal';
+  const editable = !minimal && !!select?.editor;
+  const span = 2 + (minimal ? 0 : 1) + (editable ? 1 : 0);
+  const pad = minimal ? 'px-3 py-2' : 'px-4 py-3';
+  const cell = minimal ? 'px-3 py-1.5' : 'px-4 py-2';
 
   return (
-    <div className="@container space-y-3">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <span className="text-muted-foreground text-sm">{count}</span>
-        <span className="flex-1" />
-        <ViewToggle view={view} onChange={setView} />
-        {select && (
-          <>
-            <button type="button" className={ghost} onClick={select.onSelectAll}>
-              {t('cfg.algo.selectAll')}
-            </button>
-            <button type="button" className={ghost} onClick={select.onClear}>
-              {t('cfg.algo.clear')}
-            </button>
-          </>
-        )}
-      </div>
-      {select?.hint && <p className="text-muted-foreground text-sm">{select.hint}</p>}
-      {select?.error && <p className="text-destructive text-sm">{select.error}</p>}
-
-      {view === 'minimal' ? (
-        <ul className="flex flex-wrap gap-2">
-          {props.items.map((a) => (
-            <li key={a.id}>
-              {select ? (
-                <label
-                  className={`inline-flex h-10 items-center gap-2.5 rounded-lg border px-3 ${isOn(a) ? 'border-border bg-card' : `border-border ${tileOff}`}`}
+    <div className="space-y-2">
+      <div className={`border-border overflow-x-auto rounded-xl border ${minimal ? 'w-fit max-w-full' : ''}`}>
+        <table
+          className={`border-collapse text-sm ${minimal ? 'w-auto' : 'w-full min-w-[40rem] table-fixed'}`}
+        >
+          <colgroup>
+            <col className={minimal ? '' : 'w-40'} />
+            <col className={minimal ? '' : 'w-72'} />
+            {!minimal && <col />}
+            {editable && <col className="w-48" />}
+          </colgroup>
+          <thead>
+            <tr className="border-border border-b">
+              <th scope="col" className={`${pad} text-left font-normal`}>
+                {/* The column label is the display-mode switch: a disclosure for the settings. */}
+                <button
+                  type="button"
+                  aria-expanded={!minimal}
+                  title={t(minimal ? 'cfg.env.show' : 'cfg.env.hide')}
+                  onClick={() => setView(minimal ? 'advanced' : 'minimal')}
+                  className={`inline-flex w-full items-center justify-between gap-2 rounded-md pr-2 pl-2.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 ${
+                    minimal
+                      ? 'bg-muted text-muted-foreground hover:bg-accent hover:text-foreground h-7 shadow-[inset_0_0_0_1px_var(--color-accent)]'
+                      : 'bg-accent text-foreground h-8'
+                  }`}
                 >
-                  {toggle(a)}
+                  {t('cfg.algo.column')}
+                  <Icon name={minimal ? 'chevron-down' : 'chevron-up'} size={16} />
+                </button>
+              </th>
+              <th
+                scope="col"
+                colSpan={span - 1}
+                className={`border-border border-l ${pad} text-left font-normal`}
+              >
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span className="text-muted-foreground whitespace-nowrap">{count}</span>
+                  {select && (
+                    <span className="ml-auto inline-flex gap-1">
+                      <button type="button" className={ghost} onClick={select.onSelectAll}>
+                        {t('cfg.algo.selectAll')}
+                      </button>
+                      <button type="button" className={ghost} onClick={select.onClear}>
+                        {t('cfg.algo.clear')}
+                      </button>
+                    </span>
+                  )}
+                </div>
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-border divide-y">
+            {props.items.map((a) => {
+              const on = isOn(a);
+              const open = editable && on && editing === a.id;
+              const changed = select?.changed?.(a.id) ?? 0;
+              const errors = select?.errors?.(a.id) ?? 0;
+              const tint = select && on ? 'bg-muted' : '';
+              const chip = select ? (
+                <label className="inline-flex items-center gap-2.5">
+                  <input
+                    type="checkbox"
+                    className={checkbox}
+                    checked={on}
+                    disabled={a.reference}
+                    aria-label={a.label}
+                    onChange={(e) => select.onToggle(a.id, e.target.checked)}
+                  />
                   <AlgoChip id={a.id} />
                 </label>
               ) : (
-                <span className="border-border bg-card inline-flex h-10 items-center rounded-lg border px-2.5">
-                  <AlgoChip id={a.id} />
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <div className="grid [grid-auto-flow:dense] grid-cols-1 gap-3 @lg:grid-cols-2 @4xl:grid-cols-4">
-          {props.items.map((a) => {
-            const on = isOn(a);
-            const open = select?.editor !== undefined && on && editing === a.id;
-            const changed = select?.changed?.(a.id) ?? 0;
-            const errors = select?.errors?.(a.id) ?? 0;
-            const span = open
-              ? '@lg:col-span-2 @4xl:row-span-2'
-              : a.settings.length >= 4
-                ? '@lg:col-span-2'
-                : '';
-            return (
-              <div
-                key={a.id}
-                data-algo={a.id}
-                className={`flex min-w-0 flex-col gap-2.5 rounded-xl border p-4 ${span} ${select ? (on ? tileOn : `border-border ${tileOff}`) : card}`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <AlgoChip id={a.id} />
-                  {a.reference ? (
-                    <span className="text-muted-foreground inline-flex items-center gap-2 text-sm">
-                      {t(select ? 'cfg.algo.always' : 'cfg.algo.reference')}
-                      {toggle(a)}
-                    </span>
-                  ) : (
-                    toggle(a)
-                  )}
-                </div>
-                <span className={`leading-snug ${on ? 'text-foreground' : 'text-muted-foreground'}`}>
-                  {a.label}
-                </span>
-                {open ? select?.editor?.(a.id) : <Stats settings={a.settings} />}
-                {select?.editor && on && a.settings.length > 0 && (
-                  <div className="mt-auto flex items-center justify-between gap-2 pt-1">
-                    <span className="text-muted-foreground text-sm">
-                      {errors > 0 ? (
-                        <span className="text-destructive">{t('cfg.algo.errors', { n: errors })}</span>
-                      ) : changed > 0 ? (
-                        t('cfg.algo.changed', { n: changed })
-                      ) : null}
-                    </span>
-                    <button
-                      type="button"
-                      className={ghost}
-                      aria-expanded={open}
-                      aria-label={open ? undefined : t('cfg.algo.edit', { name: a.label })}
-                      onClick={() => setEditing(open ? null : a.id)}
+                <AlgoChip id={a.id} />
+              );
+              return (
+                <Fragment key={a.id}>
+                  <tr data-algo={a.id}>
+                    <th
+                      scope="row"
+                      className={`${cell} text-left align-top font-normal whitespace-nowrap ${select && on ? 'bg-accent shadow-[inset_2px_0_0_var(--color-primary)]' : ''}`}
                     >
-                      {t(open ? 'cfg.algo.done' : 'cfg.algo.editShort')}
-                    </button>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
+                      {chip}
+                    </th>
+                    <td
+                      className={`border-border border-l ${cell} align-top leading-snug ${tint} ${on ? 'text-foreground' : 'text-muted-foreground'}`}
+                    >
+                      {a.label}
+                      {a.reference && (
+                        // Its own line when expanded, so the narrower name column does not break the name.
+                        <span className={`text-muted-foreground whitespace-nowrap ${minimal ? '' : 'block'}`}>
+                          {minimal && ' · '}
+                          {t(select ? 'cfg.algo.always' : 'cfg.algo.reference')}
+                        </span>
+                      )}
+                    </td>
+                    {!minimal && (
+                      <td className={`border-border border-l ${cell} align-top ${tint}`}>
+                        <Stats settings={a.settings} />
+                      </td>
+                    )}
+                    {editable && (
+                      <td className={`border-border border-l ${cell} align-top ${tint}`}>
+                        {on && a.settings.length > 0 && (
+                          <div className="flex items-center justify-end gap-2">
+                            <span className="text-muted-foreground text-sm">
+                              {errors > 0 ? (
+                                <span className="text-destructive">
+                                  {t('cfg.algo.errors', { n: errors })}
+                                </span>
+                              ) : changed > 0 ? (
+                                t('cfg.algo.changed', { n: changed })
+                              ) : null}
+                            </span>
+                            <button
+                              type="button"
+                              className={`${ghost} -my-1.5`}
+                              aria-expanded={open}
+                              aria-label={open ? undefined : t('cfg.algo.edit', { name: a.label })}
+                              onClick={() => setEditing(open ? null : a.id)}
+                            >
+                              {t(open ? 'cfg.algo.done' : 'cfg.algo.editShort')}
+                            </button>
+                          </div>
+                        )}
+                      </td>
+                    )}
+                  </tr>
+                  {open && (
+                    <tr>
+                      <td colSpan={span} className="bg-card px-4 py-3">
+                        {select?.editor?.(a.id)}
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {select?.error && <p className="text-destructive text-sm">{select.error}</p>}
+      {select?.hint && <p className="text-muted-foreground text-sm">{select.hint}</p>}
     </div>
   );
 }

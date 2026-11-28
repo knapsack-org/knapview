@@ -1,6 +1,6 @@
 import { DEFAULT_CORRELATION, runUseCase } from '@/api/types';
 import { Histogram } from '@/charts/Histogram';
-import { AlgoChip, Bar, EmptyState, Notice, PageTitle } from '@/components/bits';
+import { AlgoChip, Bar, EmptyState, Notice } from '@/components/bits';
 import {
   AlgorithmsConfig,
   EnvironmentsConfig,
@@ -151,7 +151,6 @@ export function W02ActiveDataset() {
             useCase={runUseCase(run)}
             values={run.instance_config}
             correlation={run.instance_config.correlation ?? DEFAULT_CORRELATION}
-            footnote={t('cfg.seed', { seed: run.instance_config.seed })}
           />
           <UseCasePreview useCase={runUseCase(run)} />
         </section>
@@ -213,11 +212,9 @@ export function W15Sizes({ run }: P) {
 
 /** Active: the dataset the analysis pages use (W-14), then the sizes of its instances (W-22). */
 export function ActiveView() {
-  const { t } = useLabels();
   const { active, ready } = useRuns();
   return (
     <div className="space-y-6">
-      <PageTitle intro={t('page.active.intro')} hint={t('page.active.hint')} />
       {ready ? <W02ActiveDataset /> : <EmptyState />}
       {active && <W15Sizes run={active.run} />}
     </div>

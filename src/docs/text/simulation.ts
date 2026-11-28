@@ -73,7 +73,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Instances',
           value:
-            'Read only, the instances summary of W-11: the use case of the run (`server.request.use_case`; Custom for an uploaded or CLI file), then each value of `instance_config` and its `correlation` block (`count`, `min_items` to `max_items`, `max_coefficient`, `capacity_ratio`, `weak_noise_ratio`, `strong_offset_ratio`) on a scale of the run limits, with the band its use case allows and a lock on what it fixes; the `families` as chips in their rotation order (a run file without the block shows the defaults it was generated with); the `seed` under it, and the empty use-case animation block below.',
+            'Read only, the instances summary of W-11: the use case of the run (`server.request.use_case`; Custom for an uploaded or CLI file), then each value of `instance_config` and its `correlation` block (`count`, `min_items` to `max_items`, `max_coefficient`, `capacity_ratio`, `weak_noise_ratio`, `strong_offset_ratio`) on a scale of the run limits, with the band its use case allows and a lock on what it fixes; the `families` as chips in their rotation order (a run file without the block shows the defaults it was generated with); and the empty use-case animation block below.',
         },
         {
           name: 'Environments',
@@ -102,7 +102,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Instances',
           value:
-            'En lecture seule, le résumé des instances de W-11 : le cas d’usage du run (`server.request.use_case` ; Personnalisé pour un fichier importé ou CLI), puis chaque valeur de `instance_config` et de son bloc `correlation` (`count`, `min_items` à `max_items`, `max_coefficient`, `capacity_ratio`, `weak_noise_ratio`, `strong_offset_ratio`) sur une échelle des limites du run, avec la plage que permet son cas d’usage et un cadenas sur ce qu’il fixe ; les `families` en puces dans leur ordre d’alternance (un fichier de run sans ce bloc affiche les valeurs par défaut avec lesquelles il a été généré) ; la `seed` dessous, et le bloc vide de l’animation du cas d’usage en bas.',
+            'En lecture seule, le résumé des instances de W-11 : le cas d’usage du run (`server.request.use_case` ; Personnalisé pour un fichier importé ou CLI), puis chaque valeur de `instance_config` et de son bloc `correlation` (`count`, `min_items` à `max_items`, `max_coefficient`, `capacity_ratio`, `weak_noise_ratio`, `strong_offset_ratio`) sur une échelle des limites du run, avec la plage que permet son cas d’usage et un cadenas sur ce qu’il fixe ; les `families` en puces dans leur ordre d’alternance (un fichier de run sans ce bloc affiche les valeurs par défaut avec lesquelles il a été généré) ; et le bloc vide de l’animation du cas d’usage en bas.',
         },
         {
           name: 'Environnements',
@@ -158,7 +158,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Actions menu',
           value:
-            '“...” on each row: Details (dialog with the run date, use case, source, run time per environment from its result files, and the instance settings with the seed), Download JSON (its files, as in W-13), Delete run. Download and Delete wait for a run in progress to end; the active run cannot be deleted (select another run first), nor can a showcase run.',
+            '“...” on each row: Details (dialog with the run date, use case, source, run time per environment from its result files, and the instance settings), Download JSON (its files, as in W-13), Delete run. Download and Delete wait for a run in progress to end; the active run cannot be deleted (select another run first), nor can a showcase run.',
         },
         {
           name: 'Delete',
@@ -213,7 +213,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Menu d’actions',
           value:
-            '« ... » sur chaque ligne : Détails (fenêtre avec la date du run, le cas d’usage, la source, la durée par environnement tirée de ses fichiers de résultat, et les réglages des instances avec la graine), Télécharger le JSON (ses fichiers, comme dans W-13), Supprimer le run. Téléchargement et suppression attendent la fin d’un run en cours ; le run actif ne peut pas être supprimé (choisissez d’abord un autre run), un run de démonstration non plus.',
+            '« ... » sur chaque ligne : Détails (fenêtre avec la date du run, le cas d’usage, la source, la durée par environnement tirée de ses fichiers de résultat, et les réglages des instances), Télécharger le JSON (ses fichiers, comme dans W-13), Supprimer le run. Téléchargement et suppression attendent la fin d’un run en cours ; le run actif ne peut pas être supprimé (choisissez d’abord un autre run), un run de démonstration non plus.',
         },
         {
           name: 'Suppression',
