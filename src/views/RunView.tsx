@@ -10,6 +10,7 @@ import {
   PHASES,
   PROBLEM_TYPES,
   USE_CASES,
+  cargoShip,
   isTerminalStatus,
   type AlgorithmCatalog,
   type AlgorithmEntry,
@@ -159,6 +160,14 @@ export function applyUseCase(form: RunForm, id: UseCaseId | null): RunForm {
   };
 }
 
+/** One typed instance value; in cargo loading the item maximum picks the ship, which sets the capacity ratio. */
+export function setInstance(form: RunForm, key: keyof RequestInstances, value: string): RunForm {
+  const instances = { ...form.instances, [key]: value };
+  if (form.useCase === 'cargo_loading' && key === 'max_items' && Number(value) >= 1)
+    instances.capacity_ratio = String(cargoShip(Number(value)).capacity_ratio);
+  return { ...form, instances };
+}
+
 /** The use-case rule a request path follows (the server checks the same, contracts `useCaseIssues`). */
 const USE_CASE_PATHS: [string, UseCaseRuleKey][] = [
   ['instances.count', 'count'],
@@ -288,7 +297,7 @@ export function buildRequest(
     'instances.correlation.strong_offset_ratio': strong,
   };
   for (const [path, key] of USE_CASE_PATHS) {
-    const rule = ruleOf(form.useCase, key);
+    const rule = ruleOf(form.useCase, key, form.instances.max_items);
     const v = typed[path];
     if (!rule || v === null || v === undefined || errors.some((e) => e.path === path)) continue;
     if ('value' in rule ? v !== rule.value : v < rule.min || v > rule.max)
@@ -486,7 +495,7 @@ export function W80Form({
                 weak_noise_ratio: errorAt('instances.correlation.weak_noise_ratio'),
                 strong_offset_ratio: errorAt('instances.correlation.strong_offset_ratio'),
               }}
-              onChange={(k, v) => setForm((f) => ({ ...f, instances: { ...f.instances, [k]: v } }))}
+              onChange={(k, v) => setForm((f) => setInstance(f, k, v))}
             />
           </fieldset>
 

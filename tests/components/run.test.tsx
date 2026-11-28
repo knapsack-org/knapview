@@ -27,6 +27,7 @@ import {
   accountBounds,
   accountCatalog,
   applyUseCase,
+  setInstance,
   buildRequest,
   formLocked,
   initialForm,
@@ -825,19 +826,31 @@ describe('W-11 use case (ADR 0026)', () => {
     expect(buildRequest(back, catalog).request).not.toHaveProperty('use_case');
   });
 
+  it('cargo loading: the item maximum picks the ship and its capacity ratio', () => {
+    const form = applyUseCase(custom, 'cargo_loading');
+    expect(form.instances.capacity_ratio).toBe('0.75');
+    for (const [max, ratio] of [
+      ['8', '0.7'],
+      ['9', '0.75'],
+      ['40', '0.75'],
+      ['41', '0.5'],
+    ] as const) {
+      const next = setInstance(form, 'max_items', max);
+      expect(next.instances.capacity_ratio).toBe(ratio);
+      expect(buildRequest(next, catalog).errors).toEqual([]);
+    }
+    expect(setInstance(form, 'max_items', '').instances.capacity_ratio).toBe('0.75');
+    expect(setInstance(custom, 'max_items', '200').instances.capacity_ratio).toBe('0.5');
+  });
+
   it('checks the use case rules at their field, after the run limits', () => {
     const form = applyUseCase(custom, 'cargo_loading');
     form.instances = { ...form.instances, count: '60', max_coefficient: '900', max_items: '201' };
-    form.correlation = { ...form.correlation, weak_noise_ratio: '0.5' };
     expect(buildRequest(form, catalog).errors).toEqual([
       { path: 'instances.max_items', key: 'w11.err.range', params: { min: 1, max: 200 } },
       { path: 'instances.count', key: 'w11.err.range', params: { min: 10, max: 50 } },
-      { path: 'instances.max_coefficient', key: 'w11.err.fixed', params: { value: 500 } },
-      {
-        path: 'instances.correlation.weak_noise_ratio',
-        key: 'w11.err.range',
-        params: { min: 0.1, max: 0.3 },
-      },
+      { path: 'instances.max_coefficient', key: 'w11.err.fixed', params: { value: 305 } },
+      { path: 'instances.capacity_ratio', key: 'w11.err.fixed', params: { value: 0.5 } },
     ]);
   });
 
@@ -865,30 +878,29 @@ describe('W-11 use case (ADR 0026)', () => {
       /<input type="radio" class="sr-only" name="[^"]+" checked=""\/>.*?Cargo-ship loading/,
     );
     expect(html).not.toContain('Cutting stock');
-    expect(html).toContain('Heavier containers usually pay more');
+    expect(html).toContain('value does not follow weight');
     // Run, then Each simulation; the capacity in tonnes under the capacity ratio.
     expect(html.indexOf('>Run</h4>')).toBeLessThan(html.indexOf('>Each simulation</h4>'));
     expect(html).toContain('Number of simulations');
     expect(html).toContain('Number of items per simulation');
-    expect(html).toMatch(/Capacity<\/span><strong[^>]*>≈ 5 to 25(\.1)? t</);
+    expect(html).toMatch(/Capacity<\/span><strong[^>]*>≈ 2,868.8 to 57,375 t</);
     expect(html).toMatch(/role="status"/);
     expect(html).not.toMatch(/aria-label="max_coefficient"/); // fixed: no slider
     expect(html).not.toMatch(/aria-label="capacity_ratio"/);
     // A use-case range is the slider's own min and max, not a band on the run limits.
     expect(html).toMatch(/type="range" aria-label="count"[^>]*min="10" max="50" step="1"/);
-    expect(html).toMatch(/aria-label="min_items"[^>]*min="40" max="200"/);
-    expect(html).toMatch(/aria-label="correlation.weak_noise_ratio"[^>]*min="0.1" max="0.3"/);
+    expect(html).toMatch(/aria-label="min_items"[^>]*min="2" max="194"/);
     expect(html).toContain('10 to 50');
     // Max coefficient, capacity ratio, and a lock on each of the 3 family cards.
     expect(html.match(/fixed by the use case/g)).toHaveLength(5);
-    // Family cards locked by the use case: 3 disabled checkboxes, only Weakly correlated checked; its ratio is
-    // usable, the strong offset ratio is shown disabled with a note.
+    // Family cards locked by the use case: 3 disabled checkboxes, only Uncorrelated checked; both ratios
+    // are shown disabled with a note.
     const boxes = [...html.matchAll(/<input type="checkbox"[^>]*>/g)].map((m) => m[0]);
     expect(boxes).toHaveLength(3);
     expect(boxes.every((b) => b.includes('disabled=""'))).toBe(true);
     expect(boxes.filter((b) => b.includes('checked=""'))).toHaveLength(1);
     expect(html).toMatch(/aria-label="correlation.strong_offset_ratio"[^>]*disabled=""/);
-    expect(html).not.toMatch(/aria-label="correlation.weak_noise_ratio"[^>]*disabled=""/);
+    expect(html).toMatch(/aria-label="correlation.weak_noise_ratio"[^>]*disabled=""/);
     expect(html).toContain('Used only when Strongly correlated is selected.');
     expect(html).toContain('data-use-case="cargo_loading"');
   });
