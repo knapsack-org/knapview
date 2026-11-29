@@ -10,7 +10,6 @@ import {
   PHASES,
   PROBLEM_TYPES,
   USE_CASES,
-  cargoShip,
   isTerminalStatus,
   type AlgorithmCatalog,
   type AlgorithmEntry,
@@ -39,9 +38,11 @@ import {
   INSTANCE_BOUNDS,
   InstanceConfig,
   InstanceSummary,
+  isFixed,
   ruleOf,
   SettingRow,
   SettingToggle,
+  withUseCaseItems,
   type Bounds,
 } from '@/components/config';
 import { Icon } from '@/components/Icon';
@@ -144,14 +145,28 @@ export function initialForm(catalog: AlgorithmCatalog): RunForm {
   };
 }
 
-/** Picking a use case fills in its preset (ADR 0026, D4); Custom keeps the values and frees them. */
+/**
+ * Picking a use case fills in its preset (ADR 0026, D4); Custom keeps the values and frees them, except an item range
+ * above the run limit (cargo loading, ADR 0032), which goes back to the defaults. A preset without a capacity ratio
+ * (a ship in items) leaves the typed ratio for Custom.
+ */
 export function applyUseCase(form: RunForm, id: UseCaseId | null): RunForm {
-  if (!id) return { ...form, useCase: null };
+  if (!id) {
+    if (Number(form.instances.max_items) <= LIMITS.maxItems) return { ...form, useCase: null };
+    const { min_items, max_items } = DEFAULT_INSTANCE_CONFIG;
+    return {
+      ...form,
+      useCase: null,
+      instances: { ...form.instances, min_items: String(min_items), max_items: String(max_items) },
+    };
+  }
   const p = USE_CASES[id].preset;
   return {
     ...form,
     useCase: id,
-    instances: Object.fromEntries(INSTANCE_FIELDS.map((k) => [k, String(p[k])])) as RunForm['instances'],
+    instances: Object.fromEntries(
+      INSTANCE_FIELDS.map((k) => [k, String(p[k] ?? form.instances[k])]),
+    ) as RunForm['instances'],
     correlation: {
       families: [...p.correlation.families],
       weak_noise_ratio: String(p.correlation.weak_noise_ratio),
@@ -160,13 +175,11 @@ export function applyUseCase(form: RunForm, id: UseCaseId | null): RunForm {
   };
 }
 
-/** One typed instance value; in cargo loading the item maximum picks the ship, which sets the capacity ratio. */
-export function setInstance(form: RunForm, key: keyof RequestInstances, value: string): RunForm {
-  const instances = { ...form.instances, [key]: value };
-  if (form.useCase === 'cargo_loading' && key === 'max_items' && Number(value) >= 1)
-    instances.capacity_ratio = String(cargoShip(Number(value)).capacity_ratio);
-  return { ...form, instances };
-}
+/** One typed instance value. */
+export const setInstance = (form: RunForm, key: keyof RequestInstances, value: string): RunForm => ({
+  ...form,
+  instances: { ...form.instances, [key]: value },
+});
 
 /** The use-case rule a request path follows (the server checks the same, contracts `useCaseIssues`). */
 const USE_CASE_PATHS: [string, UseCaseRuleKey][] = [
@@ -229,6 +242,12 @@ export function accountBounds(
   };
 }
 
+/** The algorithms a use case offers (ADR 0032: cargo loading runs only those fast enough at its size); all without a list. */
+export function offeredAlgorithms(algos: AlgorithmEntry[], useCase: UseCaseId | null): AlgorithmEntry[] {
+  const allowed = useCase ? USE_CASES[useCase].algorithms : undefined;
+  return allowed ? algos.filter((a) => allowed.includes(a.id)) : algos;
+}
+
 /** The catalog an account may run (ADR 0028): its environments only, without its blocked algorithms. */
 export function accountCatalog(
   catalog: AlgorithmCatalog,
@@ -265,8 +284,12 @@ export function buildRequest(
 ): { request: RunRequestInput | null; errors: FormError[] } {
   const errors: FormError[] = [];
   if (form.environments.length === 0) errors.push({ path: 'environments', key: 'w11.err.environments' });
+  bounds = withUseCaseItems(form.useCase, bounds);
+  // ADR 0032: a ship fixed in items replaces the capacity ratio, which is then neither checked nor sent.
+  const ship = ruleOf(form.useCase, 'capacity_items');
+  const fields = isFixed(ship) ? INSTANCE_FIELDS.filter((k) => k !== 'capacity_ratio') : INSTANCE_FIELDS;
   const instances: Partial<RequestInstances> = {};
-  for (const k of INSTANCE_FIELDS) {
+  for (const k of fields) {
     const v = readNumber(form.instances[k], `instances.${k}`, errors, bounds[k]);
     if (v !== null) instances[k] = v;
   }
@@ -292,12 +315,12 @@ export function buildRequest(
   );
 
   const typed: Record<string, number | null | undefined> = {
-    ...Object.fromEntries(INSTANCE_FIELDS.map((k) => [`instances.${k}`, instances[k]])),
+    ...Object.fromEntries(fields.map((k) => [`instances.${k}`, instances[k]])),
     'instances.correlation.weak_noise_ratio': weak,
     'instances.correlation.strong_offset_ratio': strong,
   };
   for (const [path, key] of USE_CASE_PATHS) {
-    const rule = ruleOf(form.useCase, key, form.instances.max_items);
+    const rule = ruleOf(form.useCase, key);
     const v = typed[path];
     if (!rule || v === null || v === undefined || errors.some((e) => e.path === path)) continue;
     if ('value' in rule ? v !== rule.value : v < rule.min || v > rule.max)
@@ -308,7 +331,7 @@ export function buildRequest(
       );
   }
 
-  const algos = catalogAlgorithms(catalog);
+  const algos = offeredAlgorithms(catalogAlgorithms(catalog), form.useCase);
   const selected = algos.filter((a) => a.reference || form.algorithms.includes(a.id));
   if (!selected.some((a) => !a.reference)) errors.push({ path: 'algorithms', key: 'w11.err.algorithms' });
   const algorithm_config: Record<string, Record<string, unknown>> = {};
@@ -340,6 +363,7 @@ export function buildRequest(
       ...(Object.keys(computers).length > 0 ? { computers } : {}),
       instances: {
         ...instances,
+        ...(isFixed(ship) ? { capacity_items: ship.value } : {}),
         correlation: {
           families,
           weak_noise_ratio: weak ?? undefined,
@@ -377,6 +401,7 @@ export function W80Form({
   const [form, setForm] = useState(() => capInstances(initialForm(catalog), bounds));
   const [errors, setErrors] = useState<FormError[]>([]);
   const algos = catalogAlgorithms(catalog);
+  const offered = offeredAlgorithms(algos, form.useCase);
   const errorAt = (path: string) => {
     const e = errors.find((x) => x.path === path);
     return e ? t(e.key, e.params) : undefined;
@@ -472,7 +497,9 @@ export function W80Form({
             <InstanceConfig
               values={form.instances}
               useCase={form.useCase}
-              onUseCase={(id) => setForm((f) => capInstances(applyUseCase(f, id), bounds))}
+              onUseCase={(id) =>
+                setForm((f) => capInstances(applyUseCase(f, id), withUseCaseItems(id, bounds)))
+              }
               bounds={bounds}
               correlation={form.correlation}
               onCorrelation={(c) =>
@@ -534,7 +561,7 @@ export function W80Form({
             <legend className="text-foreground mb-3 text-sm font-semibold">{t('w11.algorithms')}</legend>
             <AlgorithmsConfig
               mode="select"
-              items={algos.map((a) => ({
+              items={offered.map((a) => ({
                 id: a.id,
                 label: a.label,
                 reference: a.reference,
@@ -542,7 +569,7 @@ export function W80Form({
               }))}
               selected={form.algorithms}
               onToggle={(id, on) => setForm((f) => ({ ...f, algorithms: toggle(f.algorithms, id, on) }))}
-              onSelectAll={() => setForm((f) => ({ ...f, algorithms: algos.map((a) => a.id) }))}
+              onSelectAll={() => setForm((f) => ({ ...f, algorithms: offered.map((a) => a.id) }))}
               onClear={() => setForm((f) => ({ ...f, algorithms: [] }))}
               editor={editor}
               changed={(id) =>
@@ -550,7 +577,14 @@ export function W80Form({
                   .length
               }
               errors={(id) => errors.filter((e) => e.path.startsWith(`algorithm_config.${id}.`)).length}
-              hint={t('w11.algorithmsHint')}
+              hint={
+                offered.length < algos.length && form.useCase
+                  ? `${t('w11.algorithmsHint')} ${t('w11.algorithms.useCase', {
+                      name: t(`uc.${form.useCase}.label` as Key),
+                      list: offered.map((a) => a.label).join(', '),
+                    })}`
+                  : t('w11.algorithmsHint')
+              }
               error={errorAt('algorithms')}
             />
           </fieldset>

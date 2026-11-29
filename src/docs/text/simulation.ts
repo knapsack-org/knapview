@@ -245,7 +245,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Use case',
           value:
-            'Cards above the instance settings, one per use case: Cargo-ship loading (a container ship, uncorrelated, 1 item = 125 containers, 1 weight unit = 12.5 t; `max_items` picks the ship and with it the capacity ratio: up to 8 feeder 0.7, 9 to 40 Panamax 0.75, the preset, 41 and more ultra-large 0.5) and Custom (no use case, the default). Each card has an icon, the name, one line, the unit and the families it fixes; the chosen card’s story is below. Cutting stock is hidden for now (runs that used it still read with its name). Picking one fills in its preset; it fixes some settings (a lock, no slider) and limits others to a range (the slider then runs from the range’s minimum to its maximum, the range as caption); a status line says what it changed. The request carries `use_case`, and the server rejects values outside its rules at their field. An empty block at the bottom of the instances will hold an animation of the use case.',
+            'Cards above the instance settings, one per use case: Cargo-ship loading (one Panamax, uncorrelated, 1 item = one 40 ft container, 1 weight unit = 100 kg; each simulation offers 2,001 to 3,000 containers and the ship takes the weight of 2,000 average ones, `capacity_items` in place of the capacity ratio; it runs only the algorithms fast enough at that size) and Custom (no use case, the default). Each card has an icon, the name, one line, the unit and the families it fixes; the chosen card’s story is below. Cutting stock is hidden for now (runs that used it still read with its name). Picking one fills in its preset; it fixes some settings (a lock, no slider) and limits others to a range (the slider then runs from the range’s minimum to its maximum, the range as caption); a status line says what it changed. The request carries `use_case`, and the server rejects values outside its rules at their field. An empty block at the bottom of the instances will hold an animation of the use case.',
         },
         {
           name: 'Instances',
@@ -270,7 +270,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Capacity ratio',
           value:
-            '`capacity_ratio`, strictly between 0 and 1: the knapsack capacity as a share of the total weight of the instance (capacity = ⌊ratio × Σ weights⌋). 0.5 means about half the items fit. Under it, Capacity gives the expected range for the fewest and the most items (ratio × items × mean weight, the mean weight being (1 + `max_coefficient`) / 2), in tonnes for Cargo-ship loading and without a unit for Custom.',
+            '`capacity_ratio`, strictly between 0 and 1: the knapsack capacity as a share of the total weight of the instance (capacity = ⌊ratio × Σ weights⌋). 0.5 means about half the items fit. Under it, Capacity gives the expected range for the fewest and the most items (ratio × items × mean weight, the mean weight being (1 + `max_coefficient`) / 2), without a unit for Custom. Cargo-ship loading shows Ship capacity instead: 2,000 containers, fixed (`capacity_items`, capacity = ⌊2,000 × Σ weights / items⌋), and its capacity in tonnes (2,000 × mean weight).',
         },
         {
           name: 'Families',
@@ -325,7 +325,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Cas d’usage',
           value:
-            'Des cartes au-dessus des réglages des instances, une par cas d’usage : Chargement de porte-conteneurs (un porte-conteneurs, non corrélé, 1 objet = 125 conteneurs, 1 unité de poids = 12,5 t ; `max_items` choisit le navire et donc le ratio de capacité : jusqu’à 8 feeder 0,7, de 9 à 40 Panamax 0,75, par défaut, 41 et plus géant 0,5) et Personnalisé (aucun cas d’usage, par défaut). Chaque carte porte une icône, le nom, une ligne, l’unité et les familles qu’elle fixe ; l’histoire de la carte choisie est dessous. La découpe de barres est masquée pour l’instant (les runs qui l’ont utilisée gardent son nom). En choisir un remplit ses valeurs prédéfinies ; il fixe certains réglages (un cadenas, pas de curseur) et en limite d’autres à une plage (le curseur va alors du minimum au maximum de la plage, la plage en légende) ; une ligne d’état dit ce qu’il a changé. La requête porte `use_case`, et le serveur refuse les valeurs hors de ses règles, à leur champ. Un bloc vide en bas des instances accueillera une animation du cas d’usage.',
+            'Des cartes au-dessus des réglages des instances, une par cas d’usage : Chargement de porte-conteneurs (un Panamax, non corrélé, 1 objet = un conteneur de 40 pieds, 1 unité de poids = 100 kg ; chaque simulation propose de 2 001 à 3 000 conteneurs et le navire prend le poids de 2 000 conteneurs moyens, `capacity_items` à la place du ratio de capacité ; il ne lance que les algorithmes assez rapides à cette taille) et Personnalisé (aucun cas d’usage, par défaut). Chaque carte porte une icône, le nom, une ligne, l’unité et les familles qu’elle fixe ; l’histoire de la carte choisie est dessous. La découpe de barres est masquée pour l’instant (les runs qui l’ont utilisée gardent son nom). En choisir un remplit ses valeurs prédéfinies ; il fixe certains réglages (un cadenas, pas de curseur) et en limite d’autres à une plage (le curseur va alors du minimum au maximum de la plage, la plage en légende) ; une ligne d’état dit ce qu’il a changé. La requête porte `use_case`, et le serveur refuse les valeurs hors de ses règles, à leur champ. Un bloc vide en bas des instances accueillera une animation du cas d’usage.',
         },
         {
           name: 'Instances',
@@ -350,7 +350,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Ratio de capacité',
           value:
-            '`capacity_ratio`, strictement entre 0 et 1 : la capacité du sac en part du poids total de l’instance (capacité = ⌊ratio × Σ poids⌋). 0,5 signifie qu’environ la moitié des objets tient. Dessous, Capacité donne la plage attendue pour le moins et le plus d’objets (ratio × objets × poids moyen, le poids moyen étant (1 + `max_coefficient`) / 2), en tonnes pour le chargement de porte-conteneurs et sans unité pour Personnalisé.',
+            '`capacity_ratio`, strictement entre 0 et 1 : la capacité du sac en part du poids total de l’instance (capacité = ⌊ratio × Σ poids⌋). 0,5 signifie qu’environ la moitié des objets tient. Dessous, Capacité donne la plage attendue pour le moins et le plus d’objets (ratio × objets × poids moyen, le poids moyen étant (1 + `max_coefficient`) / 2), sans unité pour Personnalisé. Le chargement de porte-conteneurs affiche à la place Capacité du navire : 2 000 conteneurs, fixe (`capacity_items`, capacité = ⌊2 000 × Σ poids / objets⌋), et sa capacité en tonnes (2 000 × poids moyen).',
         },
         {
           name: 'Familles',

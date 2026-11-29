@@ -62,43 +62,45 @@ export const VISIBLE_USE_CASE_IDS: readonly UseCaseId[] = ['cargo_loading'];
 export type UseCaseRule = { min: number; max: number } | { value: number };
 /** `items` bounds both `min_items` and `max_items`; the ratios are the `correlation` ones. */
 export type UseCaseRuleKey =
-  'count' | 'items' | 'max_coefficient' | 'capacity_ratio' | 'weak_noise_ratio' | 'strong_offset_ratio';
+  | 'count'
+  | 'items'
+  | 'max_coefficient'
+  | 'capacity_ratio'
+  | 'capacity_items'
+  | 'weak_noise_ratio'
+  | 'strong_offset_ratio';
 export interface UseCase {
   rules: Partial<Record<UseCaseRuleKey, UseCaseRule>>;
   /** Fixed families, in this rotation order; absent = free. */
   families?: Family[];
-  /** Filled in when the use case is picked; passes `rules`. */
-  preset: RequestInstances & { correlation: Correlation };
+  /** The algorithms its runs may use, the reference included; absent = every catalog algorithm (ADR 0032). */
+  algorithms?: string[];
+  /** Filled in when the use case is picked; passes `rules`. One capacity rule of the two. */
+  preset: Omit<RequestInstances, 'capacity_ratio'> & {
+    capacity_ratio?: number;
+    capacity_items?: number;
+    correlation: Correlation;
+  };
 }
-// Same values as the contracts (change them there first). Units are in the `uc.<id>.desc` texts: cargo 1 item = 125
-// containers, 1 unit = 12.5 t; cutting 1 cm / 2 €; capacity = capacity_ratio × total weight.
-export const CARGO_SHIPS = [
-  { id: 'feeder', maxItems: 8, capacity_ratio: 0.7 },
-  { id: 'panamax', maxItems: 40, capacity_ratio: 0.75 },
-  { id: 'ulcv', maxItems: 194, capacity_ratio: 0.5 },
-] as const;
-/** The first ship that holds `maxItems`; above them all, the biggest. */
-export const cargoShip = (maxItems: number) =>
-  CARGO_SHIPS.find((s) => maxItems <= s.maxItems) ?? CARGO_SHIPS[2];
-/** The rules of use case `id` for a run of up to `maxItems` items (cargo loading: the ship sets the capacity ratio). */
-export const rulesFor = (id: UseCaseId, maxItems: number): UseCase['rules'] =>
-  id === 'cargo_loading'
-    ? { ...USE_CASES[id].rules, capacity_ratio: { value: cargoShip(maxItems).capacity_ratio } }
-    : USE_CASES[id].rules;
+// Same values as the contracts (change them there first). Units are in the `uc.<id>.desc` texts: cargo 1 item = one
+// 40 ft container, 1 unit = 100 kg, the ship takes the weight of 2,000 average containers (ADR 0032); cutting
+// 1 cm / 2 €, capacity = capacity_ratio × total weight.
 export const USE_CASES: Record<UseCaseId, UseCase> = {
   cargo_loading: {
     rules: {
       count: { min: 10, max: 50 },
-      items: { min: 2, max: 194 },
+      items: { min: 2001, max: 3000 },
       max_coefficient: { value: 305 },
+      capacity_items: { value: 2000 },
     },
     families: ['uncorrelated'],
+    algorithms: ['bnb', 'dp', 'ga', 'greedy', 'ilp'],
     preset: {
       count: 20,
-      min_items: 2,
-      max_items: 40,
+      min_items: 2001,
+      max_items: 3000,
       max_coefficient: 305,
-      capacity_ratio: 0.75,
+      capacity_items: 2000,
       correlation: { families: ['uncorrelated'], weak_noise_ratio: 0.1, strong_offset_ratio: 0.1 },
     },
   },
@@ -121,6 +123,12 @@ export const USE_CASES: Record<UseCaseId, UseCase> = {
     },
   },
 };
+
+/** The most items a request may ask for: LIMITS.maxItems, or more where a use case sets its own range (ADR 0032). */
+export const MAX_ITEMS = Math.max(
+  LIMITS.maxItems,
+  ...Object.values(USE_CASES).map((u) => (u.rules.items && 'max' in u.rules.items ? u.rules.items.max : 0)),
+);
 
 const isUseCaseId = (v: unknown): v is UseCaseId => USE_CASE_IDS.includes(v as UseCaseId);
 /** The use case a run was requested with (`server.request.use_case`); none for uploads, CLI files and old runs. */
@@ -149,7 +157,7 @@ export interface RunRequestInput {
   computers?: Partial<Record<Environment, ComputerId>>;
   /** Drawn by the server when absent; the stored `RunRequest.seed` tells which one was used. */
   seed?: number;
-  instances?: Partial<RequestInstances> & { correlation?: Partial<Correlation> };
+  instances?: Partial<RequestInstances> & { capacity_items?: number; correlation?: Partial<Correlation> };
   /** Absent = every catalog algorithm; the reference `dp` is always added by the server. */
   algorithms?: string[];
   algorithm_config?: Record<string, RequestAlgorithmConfig>;
@@ -161,7 +169,8 @@ export interface RunRequest {
   environments: Environment[];
   computers?: Partial<Record<Environment, ComputerId>>;
   seed: number;
-  instances: RequestInstances;
+  /** One capacity rule of the two (ADR 0032). */
+  instances: Omit<RequestInstances, 'capacity_ratio'> & { capacity_ratio?: number; capacity_items?: number };
   algorithms?: string[];
   algorithm_config: Record<string, RequestAlgorithmConfig>;
 }

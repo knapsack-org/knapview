@@ -2,9 +2,8 @@ import { Fragment, useId, useState, type ReactNode } from 'react';
 import {
   FAMILIES,
   LIMITS,
+  MAX_ITEMS,
   USE_CASES,
-  cargoShip,
-  rulesFor,
   VISIBLE_USE_CASE_IDS,
   type Environment,
   type Family,
@@ -52,6 +51,16 @@ export const INSTANCE_BOUNDS: Record<keyof RequestInstances, Bounds> = {
 };
 /** `correlation.weak_noise_ratio` and `correlation.strong_offset_ratio`: 0 ≤ r ≤ 1. */
 export const CORRELATION_RATIO: Bounds = { min: 0, max: 1, integer: false };
+/** Items of a use case that sets its own range (ADR 0032): above LIMITS.maxItems and every account's cap. */
+const USE_CASE_ITEMS: Bounds = { min: 1, max: MAX_ITEMS, integer: true };
+/** The instance bounds while a use case is picked: its item range replaces the run and account caps on items. */
+export const withUseCaseItems = (
+  useCase: UseCaseId | null,
+  bounds: Record<keyof RequestInstances, Bounds>,
+): Record<keyof RequestInstances, Bounds> =>
+  useCase && USE_CASES[useCase].rules.items
+    ? { ...bounds, min_items: USE_CASE_ITEMS, max_items: USE_CASE_ITEMS }
+    : bounds;
 
 /** Slider bounds: an exclusive bound moves in by one step. */
 function sliderRange({ min, max, integer, exclusiveMin, exclusiveMax }: Bounds) {
@@ -76,7 +85,11 @@ const ghost =
 // ---------------------------------------------------------------------------------------------------------------
 // instance-configuration (edit) and its read-only summary (ADR 0026)
 
-type InstanceValues = Record<keyof RequestInstances, string | number>;
+/** As typed (W-11) or stored (W-14); a run has one capacity rule of the two (ADR 0032). */
+type InstanceValues = Omit<Record<keyof RequestInstances, string | number>, 'capacity_ratio'> & {
+  capacity_ratio?: string | number;
+  capacity_items?: number;
+};
 /** The correlation block as shown or typed (ratios as text in edit). */
 export interface CorrelationValues {
   families: string[];
@@ -86,12 +99,9 @@ export interface CorrelationValues {
 export type CorrelationKey = 'families' | 'weak_noise_ratio' | 'strong_offset_ratio';
 
 /** The use-case rule of a setting; null = free within the run limits. */
-export const ruleOf = (
-  useCase: UseCaseId | null,
-  key: UseCaseRuleKey,
-  maxItems: string | number,
-): UseCaseRule | null => (useCase && rulesFor(useCase, Number(maxItems))[key]) || null;
-const isFixed = (r: UseCaseRule | null): r is { value: number } => r !== null && 'value' in r;
+export const ruleOf = (useCase: UseCaseId | null, key: UseCaseRuleKey): UseCaseRule | null =>
+  (useCase && USE_CASES[useCase].rules[key]) || null;
+export const isFixed = (r: UseCaseRule | null): r is { value: number } => r !== null && 'value' in r;
 const isRange = (r: UseCaseRule | null): r is { min: number; max: number } => r !== null && 'min' in r;
 const pctOf = (v: number, b: { min: number; max: number }) =>
   Math.min(100, Math.max(0, ((v - b.min) / (b.max - b.min)) * 100));
@@ -435,27 +445,29 @@ const ucLabel = (t: Translate, id: UseCaseId | null) => t((id ? `uc.${id}.label`
 const ucDesc = (t: Translate, id: UseCaseId | null) => t((id ? `uc.${id}.desc` : 'uc.custom.desc') as Key);
 const ucKey = (id: UseCaseId | null, part: 'tagline' | 'unit') => `uc.${id ?? 'custom'}.${part}` as Key;
 
-/** One weight unit of a use case's story, in the capacity line's unit (125 containers × 100 kg in t; cm in m). */
+/** One weight unit of a use case's story, in the capacity line's unit (100 kg in t; cm in m). */
 const UNIT: Record<UseCaseId, { size: number; suffix: string }> = {
-  cargo_loading: { size: 12.5, suffix: ' t' },
+  cargo_loading: { size: 0.1, suffix: ' t' },
   cutting_stock: { size: 0.01, suffix: ' m' },
 };
 
 /**
- * Expected knapsack capacity of one simulation, for the fewest and the most items: ratio × items × mean weight. The
- * generator draws weights uniformly from 1 to the max coefficient, so the mean weight is (1 + max) / 2; a drawn
- * instance lands near, not on, this value. null while a value is not a number yet.
+ * Expected knapsack capacity of one simulation, for the fewest and the most items: ratio × items × mean weight, or
+ * with `capacity_items` that many items × mean weight for any item count (ADR 0032). The generator draws weights
+ * uniformly from 1 to the max coefficient, so the mean weight is (1 + max) / 2; a drawn instance lands near, not on,
+ * this value. null while a value is not a number yet.
  */
 export function capacityRange(v: InstanceValues): { lo: number; hi: number } | null {
-  const [ratio, min, max, coef] = [v.capacity_ratio, v.min_items, v.max_items, v.max_coefficient].map(
-    numberOrNull,
-  );
-  if (ratio === null || min === null || max === null || coef === null) return null;
+  const [min, max, coef] = [v.min_items, v.max_items, v.max_coefficient].map(numberOrNull);
+  if (coef === null) return null;
   const mean = (1 + coef) / 2;
+  if (v.capacity_items !== undefined) return { lo: v.capacity_items * mean, hi: v.capacity_items * mean };
+  const ratio = v.capacity_ratio === undefined ? null : numberOrNull(v.capacity_ratio);
+  if (ratio === null || min === null || max === null) return null;
   return { lo: ratio * min * mean, hi: ratio * max * mean };
 }
 
-/** "Capacity ≈ 5 to 25.1 t" under the capacity ratio, in the use case's unit (tonnes, metres) or without one. */
+/** "Capacity ≈ 5 to 25.1 t" under the capacity cell, in the use case's unit (tonnes, metres) or without one. */
 function CapacityLine({ values, useCase }: { values: InstanceValues; useCase: UseCaseId | null }) {
   const { t, f } = useT();
   const range = capacityRange(values);
@@ -463,7 +475,11 @@ function CapacityLine({ values, useCase }: { values: InstanceValues; useCase: Us
   // The unit comes once, after the range.
   const suffix = unit?.suffix ?? '';
   const text = (x: number) => (unit ? f.num(x * unit.size, 1) : f.int(Math.round(x)));
-  const maxItems = numberOrNull(values.max_items);
+  const value =
+    range &&
+    (range.lo === range.hi
+      ? t('cfg.capacity.one', { value: text(range.lo) })
+      : t('cfg.capacity.value', { lo: text(range.lo), hi: text(range.hi) }));
   return (
     <>
       <p className="bg-muted text-foreground mt-1 flex items-center gap-2 rounded-md px-2.5 py-2 text-sm">
@@ -471,14 +487,13 @@ function CapacityLine({ values, useCase }: { values: InstanceValues; useCase: Us
           <Icon name="scale" size={16} />
         </span>
         <span className="text-muted-foreground">{t('cfg.capacity')}</span>
-        <strong className="font-semibold tabular-nums">
-          {range ? `${t('cfg.capacity.value', { lo: text(range.lo), hi: text(range.hi) })}${suffix}` : '–'}
-        </strong>
+        <strong className="font-semibold tabular-nums">{value ? `${value}${suffix}` : '–'}</strong>
       </p>
-      <p className="text-muted-foreground text-sm">{t('cfg.capacity.hint')}</p>
-      {useCase === 'cargo_loading' && maxItems !== null && (
-        <p className="text-foreground text-sm">{t(`cfg.ship.${cargoShip(maxItems).id}`)}</p>
-      )}
+      <p className="text-muted-foreground text-sm">
+        {values.capacity_items === undefined
+          ? t('cfg.capacity.hint')
+          : t('cfg.capacity.hintShip', { n: f.int(values.capacity_items) })}
+      </p>
     </>
   );
 }
@@ -502,7 +517,7 @@ function UseCaseField({
   const pick = (id: UseCaseId | null) => {
     onChange(id);
     if (!id) return setNotice(t('cfg.uc.noticeCustom'));
-    const rules = Object.values(rulesFor(id, USE_CASES[id].preset.max_items));
+    const rules = Object.values(USE_CASES[id].rules);
     const fixed = rules.filter((r) => 'value' in r).length + (USE_CASES[id].families ? 1 : 0);
     const ranged = rules.filter((r) => 'min' in r).length;
     setNotice(t('cfg.uc.notice', { name: ucLabel(t, id), fixed, ranged }));
@@ -614,13 +629,16 @@ function SettingsBlock({ title, hint, children }: { title: string; hint?: string
 export function InstanceConfig(props: InstanceConfigProps) {
   const { t, f } = useT();
   const { values, useCase, errors } = props;
-  const B = props.bounds ?? INSTANCE_BOUNDS;
+  const B = withUseCaseItems(useCase, props.bounds ?? INSTANCE_BOUNDS);
   const caption = (rule: UseCaseRule | null, b: Bounds) => {
     const r = sliderBounds(b, rule);
     return isFixed(rule) ? t('cfg.uc.fixed') : t('cfg.range', { min: f.num(r.min), max: f.num(r.max) });
   };
-  const rule = (key: UseCaseRuleKey) => ruleOf(useCase, key, values.max_items);
+  const rule = (key: UseCaseRuleKey) => ruleOf(useCase, key);
   const famFixed = !!useCase && !!USE_CASES[useCase].families;
+  // ADR 0032: a use case that fixes the ship's capacity in items shows it in place of the capacity ratio.
+  const ship = rule('capacity_items');
+  const capacityValues = isFixed(ship) ? { ...values, capacity_items: ship.value } : values;
   return (
     <div className="@container space-y-4">
       <UseCaseField value={useCase} onChange={props.onUseCase} />
@@ -664,18 +682,32 @@ export function InstanceConfig(props: InstanceConfigProps) {
             error={errors?.max_coefficient}
             onChange={(v) => props.onChange('max_coefficient', v)}
           />
-          <EditCell
-            wide
-            name="capacity_ratio"
-            label={t('cfg.inst.ratio')}
-            caption={caption(rule('capacity_ratio'), B.capacity_ratio)}
-            value={String(values.capacity_ratio)}
-            bounds={B.capacity_ratio}
-            rule={rule('capacity_ratio')}
-            error={errors?.capacity_ratio}
-            onChange={(v) => props.onChange('capacity_ratio', v)}
-            extra={<CapacityLine values={values} useCase={useCase} />}
-          />
+          {isFixed(ship) ? (
+            <EditCell
+              wide
+              name="capacity_items"
+              label={t('cfg.inst.ship')}
+              caption={t('cfg.uc.fixed')}
+              value={t('cfg.inst.shipValue', { n: f.int(ship.value) })}
+              bounds={USE_CASE_ITEMS}
+              rule={ship}
+              onChange={() => undefined}
+              extra={<CapacityLine values={capacityValues} useCase={useCase} />}
+            />
+          ) : (
+            <EditCell
+              wide
+              name="capacity_ratio"
+              label={t('cfg.inst.ratio')}
+              caption={caption(rule('capacity_ratio'), B.capacity_ratio)}
+              value={String(values.capacity_ratio)}
+              bounds={B.capacity_ratio}
+              rule={rule('capacity_ratio')}
+              error={errors?.capacity_ratio}
+              onChange={(v) => props.onChange('capacity_ratio', v)}
+              extra={<CapacityLine values={values} useCase={useCase} />}
+            />
+          )}
         </div>
         <FamilyCards
           value={props.correlation}
@@ -751,18 +783,23 @@ export function InstanceSummary({
   correlation: CorrelationValues;
 }) {
   const { t, f } = useT();
-  const B = INSTANCE_BOUNDS;
+  const B = withUseCaseItems(useCase, INSTANCE_BOUNDS);
   const show = (n: number | null, b: Bounds) => (n === null ? '–' : b.integer ? f.int(n) : f.num(n, 3));
-  const cell = (key: UseCaseRuleKey, label: string, b: Bounds, raw: (string | number)[]) => {
-    const nums = raw.map(numberOrNull);
+  const cell = (key: UseCaseRuleKey, label: string, b: Bounds, raw: (string | number | undefined)[]) => {
+    const nums = raw.map((v) => (v === undefined ? null : numberOrNull(v)));
     const text = nums.map((n) => show(n, b)).join(` ${t('cfg.to')} `);
-    return { key, label, b, nums, text, rule: ruleOf(useCase, key, values.max_items) };
+    return { key, label, b, nums, text, rule: ruleOf(useCase, key) };
   };
+  // The ship's capacity in items: stored in the run, or fixed by the use case in W-11 (ADR 0032).
+  const ship = ruleOf(useCase, 'capacity_items');
+  const shipItems = values.capacity_items ?? (isFixed(ship) ? ship.value : undefined);
   const cells = [
     cell('count', t('cfg.inst.count'), B.count, [values.count]),
-    cell('items', t('cfg.inst.items'), ITEMS, [values.min_items, values.max_items]),
+    cell('items', t('cfg.inst.items'), B.max_items, [values.min_items, values.max_items]),
     cell('max_coefficient', t('cfg.inst.maxCoef'), B.max_coefficient, [values.max_coefficient]),
-    cell('capacity_ratio', t('cfg.inst.ratio'), B.capacity_ratio, [values.capacity_ratio]),
+    shipItems === undefined
+      ? cell('capacity_ratio', t('cfg.inst.ratio'), B.capacity_ratio, [values.capacity_ratio])
+      : cell('capacity_items', t('cfg.inst.ship'), USE_CASE_ITEMS, [shipItems]),
     cell('weak_noise_ratio', t('cfg.inst.weak'), CORRELATION_RATIO, [correlation.weak_noise_ratio]),
     cell('strong_offset_ratio', t('cfg.inst.strong'), CORRELATION_RATIO, [correlation.strong_offset_ratio]),
   ];
