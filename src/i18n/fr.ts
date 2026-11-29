@@ -618,6 +618,9 @@ export const fr: Record<Key, string> = {
     'Marc charge un porte-conteneurs Panamax qui prend 2 000 conteneurs de 40 pieds (environ 4 000 EVP). Chaque simulation propose de 2 001 à 3 000 conteneurs de 0,1 à 30,5 t : il en reste toujours sur le quai. Le fret se paie au conteneur : la valeur ne suit pas le poids.',
   'uc.cargo_loading.tagline': 'Remplir un Panamax ; plus de conteneurs attendent qu’il ne peut en prendre.',
   'uc.cargo_loading.unit': '1 objet = 1 conteneur',
+  'scene3d.alt':
+    'Scène portuaire : un porte-conteneurs Panamax au mouillage qui prend {ship} conteneurs, {n} conteneurs en attente sur le parc et un chariot porte-conteneurs garé.',
+  'scene3d.pause': 'Mettre l’animation en pause',
   'uc.cutting_stock.tagline': 'Découper des commandes dans une barre en gâchant le moins de bois.',
   'uc.cutting_stock.unit': '1 unité = 1 cm ou 2 €',
   'uc.cutting_stock.label': 'Découpe de barres',
