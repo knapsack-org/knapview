@@ -124,7 +124,9 @@ export const InstanceConfigSchema = z
     min_items: z.number(),
     max_items: z.number(),
     max_coefficient: z.number(),
-    capacity_ratio: z.number(),
+    /** One of the two capacity rules: a share of the total weight, or the weight of that many average items (ADR 0032). */
+    capacity_ratio: z.number().optional(),
+    capacity_items: z.number().optional(),
     /** Absent in files written before ADR 0023 (2026-11-26): the defaults (DEFAULT_CORRELATION). */
     correlation: z
       .object({

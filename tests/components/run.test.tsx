@@ -826,31 +826,33 @@ describe('W-11 use case (ADR 0026)', () => {
     expect(buildRequest(back, catalog).request).not.toHaveProperty('use_case');
   });
 
-  it('cargo loading: the item maximum picks the ship and its capacity ratio', () => {
+  it('cargo loading: a ship of 2,000 containers sent as capacity_items, 2,001 to 3,000 items for any account (ADR 0032)', () => {
     const form = applyUseCase(custom, 'cargo_loading');
-    expect(form.instances.capacity_ratio).toBe('0.75');
-    for (const [max, ratio] of [
-      ['8', '0.7'],
-      ['9', '0.75'],
-      ['40', '0.75'],
-      ['41', '0.5'],
-    ] as const) {
-      const next = setInstance(form, 'max_items', max);
-      expect(next.instances.capacity_ratio).toBe(ratio);
-      expect(buildRequest(next, catalog).errors).toEqual([]);
-    }
-    expect(setInstance(form, 'max_items', '').instances.capacity_ratio).toBe('0.75');
-    expect(setInstance(custom, 'max_items', '200').instances.capacity_ratio).toBe('0.5');
+    expect([form.instances.min_items, form.instances.max_items]).toEqual(['2001', '3000']);
+    const { request, errors } = buildRequest(form, catalog);
+    expect(errors).toEqual([]);
+    expect(request?.instances).toMatchObject({ min_items: 2001, max_items: 3000, capacity_items: 2000 });
+    expect(request?.instances).not.toHaveProperty('capacity_ratio');
+    // Only the algorithms the use case offers, whatever the form had selected.
+    expect([...request!.algorithms!].sort()).toEqual(
+      USE_CASES.cargo_loading.algorithms!.filter((id) => request!.algorithms!.includes(id)).sort(),
+    );
+    expect(request!.algorithms!.every((id) => USE_CASES.cargo_loading.algorithms!.includes(id))).toBe(true);
+    // A pro account caps Custom at 100 items, not the cargo range.
+    const pro = accountBounds(PRO.rules);
+    expect(buildRequest(form, catalog, pro).errors).toEqual([]);
+    expect(buildRequest(setInstance(form, 'max_items', '3001'), catalog, pro).errors).toEqual([
+      { path: 'instances.max_items', key: 'w11.err.range', params: { min: 1, max: 3000 } },
+    ]);
   });
 
   it('checks the use case rules at their field, after the run limits', () => {
     const form = applyUseCase(custom, 'cargo_loading');
-    form.instances = { ...form.instances, count: '60', max_coefficient: '900', max_items: '201' };
+    form.instances = { ...form.instances, count: '60', max_coefficient: '900', min_items: '2000' };
     expect(buildRequest(form, catalog).errors).toEqual([
-      { path: 'instances.max_items', key: 'w11.err.range', params: { min: 1, max: 200 } },
       { path: 'instances.count', key: 'w11.err.range', params: { min: 10, max: 50 } },
+      { path: 'instances.min_items', key: 'w11.err.range', params: { min: 2001, max: 3000 } },
       { path: 'instances.max_coefficient', key: 'w11.err.fixed', params: { value: 305 } },
-      { path: 'instances.capacity_ratio', key: 'w11.err.fixed', params: { value: 0.5 } },
     ]);
   });
 
@@ -858,6 +860,11 @@ describe('W-11 use case (ADR 0026)', () => {
     const v = { count: 20, min_items: 40, max_items: 200, max_coefficient: 500, capacity_ratio: 0.5 };
     expect(capacityRange(v)).toEqual({ lo: 0.5 * 40 * 250.5, hi: 0.5 * 200 * 250.5 });
     expect(capacityRange({ ...v, capacity_ratio: '' })).toBeNull();
+    // A ship in items: that many average items, whatever the item count (ADR 0032).
+    expect(capacityRange({ ...v, capacity_ratio: undefined, capacity_items: 2000 })).toEqual({
+      lo: 2000 * 250.5,
+      hi: 2000 * 250.5,
+    });
   });
 
   it('edit: fixed values are text with a lock, bounded ones keep their slider and caption the range', () => {
@@ -883,15 +890,19 @@ describe('W-11 use case (ADR 0026)', () => {
     expect(html.indexOf('>Run</h4>')).toBeLessThan(html.indexOf('>Each simulation</h4>'));
     expect(html).toContain('Number of simulations');
     expect(html).toContain('Number of items per simulation');
-    expect(html).toMatch(/Capacity<\/span><strong[^>]*>≈ 2,868.8 to 57,375 t</);
+    // The ship in place of the capacity ratio: 2,000 containers, 2,000 × 153 × 100 kg.
+    expect(html).toContain('Ship capacity');
+    expect(html).toContain('2,000 containers');
+    expect(html).toMatch(/Capacity<\/span><strong[^>]*>≈ 30,600 t</);
     expect(html).toMatch(/role="status"/);
     expect(html).not.toMatch(/aria-label="max_coefficient"/); // fixed: no slider
     expect(html).not.toMatch(/aria-label="capacity_ratio"/);
+    expect(html).not.toMatch(/aria-label="capacity_items"/);
     // A use-case range is the slider's own min and max, not a band on the run limits.
     expect(html).toMatch(/type="range" aria-label="count"[^>]*min="10" max="50" step="1"/);
-    expect(html).toMatch(/aria-label="min_items"[^>]*min="2" max="194"/);
+    expect(html).toMatch(/aria-label="min_items"[^>]*min="2001" max="3000"/);
     expect(html).toContain('10 to 50');
-    // Max coefficient, capacity ratio, and a lock on each of the 3 family cards.
+    // Max coefficient, ship capacity, and a lock on each of the 3 family cards.
     expect(html.match(/fixed by the use case/g)).toHaveLength(5);
     // Family cards locked by the use case: 3 disabled checkboxes, only Uncorrelated checked; both ratios
     // are shown disabled with a note.
