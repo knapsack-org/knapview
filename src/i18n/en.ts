@@ -602,6 +602,9 @@ export const en = {
     'Marc loads a Panamax container ship that takes 2,000 forty-foot containers (about 4,000 TEU). Each simulation offers 2,001 to 3,000 containers of 0.1 to 30.5 t, so some always stay on the quay. Freight is paid per container, so value does not follow weight.',
   'uc.cargo_loading.tagline': 'Fill a Panamax; more containers wait than it can take.',
   'uc.cargo_loading.unit': '1 item = 1 container',
+  'scene3d.alt':
+    'Port scene: a Panamax container ship at anchor that takes {ship} containers, {n} containers waiting in the yard and a parked reach stacker.',
+  'scene3d.pause': 'Pause animation',
   'uc.cutting_stock.tagline': 'Cut orders from one bar and waste the least wood.',
   'uc.cutting_stock.unit': '1 unit = 1 cm or 2 €',
   'uc.cutting_stock.label': 'Cutting stock',

@@ -5,10 +5,10 @@ import {
   AlgorithmsConfig,
   EnvironmentsConfig,
   InstanceSummary,
-  UseCasePreview,
   algoItemsOfRun,
   envInfoOfRun,
 } from '@/components/config';
+import { Simulation3dView } from '@/components/simulation-3d/simulation-3d-view';
 import { DataTable, type Column } from '@/components/DataTable';
 import { Icon } from '@/components/Icon';
 import { WidgetCard } from '@/components/WidgetCard';
@@ -152,7 +152,7 @@ export function W02ActiveDataset() {
             values={run.instance_config}
             correlation={run.instance_config.correlation ?? DEFAULT_CORRELATION}
           />
-          <UseCasePreview useCase={runUseCase(run)} />
+          <Simulation3dView useCase={runUseCase(run)} maxItems={run.instance_config.max_items} />
         </section>
         <section>
           {/* The table's first cell names the section; the heading stays for screen readers. */}

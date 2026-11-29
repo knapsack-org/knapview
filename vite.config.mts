@@ -13,9 +13,12 @@ export default defineConfig({
     },
   ],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
-  // Libraries in their own chunk: it keeps its hash (and the browser cache) across app-only deploys.
+  // Libraries in their own chunk: it keeps its hash (and the browser cache) across app-only deploys. three stays out:
+  // only the lazy 3D scene uses it (ADR 0031).
   build: {
-    rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'vendor', test: /node_modules/ }] } } },
+    rolldownOptions: {
+      output: { codeSplitting: { groups: [{ name: 'vendor', test: /node_modules[\\/](?!three[\\/])/ }] } },
+    },
   },
   // Port 3000: knapsack-server's local CORS origin and the mock OIDC callbacks expect it.
   server: { port: 3000, strictPort: true },

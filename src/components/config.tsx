@@ -14,6 +14,7 @@ import {
 } from '@/api/types';
 import { AlgoChip, FamilyChip } from '@/components/bits';
 import { Icon } from '@/components/Icon';
+import { Simulation3dView } from '@/components/simulation-3d/simulation-3d-view';
 import { flatten, show } from '@/data/normalize';
 import type { Run } from '@/data/schema';
 import { algoShort } from '@/domain/colors';
@@ -582,17 +583,6 @@ function UseCaseField({
   );
 }
 
-/** The empty block for the use-case animation (Three.js, next iteration); `data-use-case` is its input. */
-export function UseCasePreview({ useCase }: { useCase: UseCaseId | null }) {
-  return (
-    <div
-      aria-hidden="true"
-      data-use-case={useCase ?? 'custom'}
-      className="border-input bg-muted mt-2 aspect-[3/1] w-full rounded-xl border border-dashed"
-    />
-  );
-}
-
 type InstanceConfigProps = {
   values: InstanceValues;
   correlation: CorrelationValues;
@@ -718,7 +708,7 @@ export function InstanceConfig(props: InstanceConfigProps) {
           onChange={props.onCorrelation}
         />
       </SettingsBlock>
-      <UseCasePreview useCase={useCase} />
+      <Simulation3dView useCase={useCase} maxItems={numberOrNull(values.max_items)} />
     </div>
   );
 }
