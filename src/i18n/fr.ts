@@ -129,6 +129,7 @@ export const fr: Record<Key, string> = {
   'theme.select': 'Palette',
 
   'common.loading': 'Chargement…',
+  'common.retry': 'Réessayer',
   'common.noData': 'Aucune donnée',
   'common.yes': 'oui',
   'common.no': 'non',
@@ -184,7 +185,6 @@ export const fr: Record<Key, string> = {
   'axis.value': 'Valeur',
 
   'col.algorithm': 'Algorithme',
-  'col.method': 'Méthode',
   'col.exact': 'Exact',
   'col.optimal': 'Optimaux',
   'col.proven': 'Optimum prouvé',
@@ -249,7 +249,7 @@ export const fr: Record<Key, string> = {
   'page.instance.unknown': "L'instance « {id} » n'est pas dans ce run ; la première est affichée.",
   'page.qubo.title': 'Comparer les algorithmes',
   'page.qubo.none':
-    "Aucun algorithme de type QUBO n'est affiché : le run n'en contient pas, ou ils sont masqués dans W-20.",
+    "Aucun algorithme de type QUBO n'est affiché : le run n'en contient pas, ou ils sont masqués dans W-14.",
   'page.qubo.single':
     'Une seule variante QUBO est sélectionnée : les widgets de face-à-face demandent deux variantes différentes.',
   'page.qubo.variantA': 'Variante A',
@@ -282,17 +282,7 @@ export const fr: Record<Key, string> = {
     'Pas encore de jeu de données. Ouvrez un run depuis l’historique ou chargez un fichier de résultats, sur la page Choisir.',
   'w14.algorithmsHint': 'Les pages d’analyse montrent les algorithmes cochés.',
 
-  'w20.title': 'Synthèse du run',
-  'w20.unitInstances': 'instances',
-  'w20.unitTime': 'de durée totale',
-  'w20.unitAlgorithms': 'algorithmes',
-  'w20.hiddenCount': '{n} masqués',
-  'w20.type': 'Type',
-  'w20.ok': 'Synthèse cohérente',
-  'w20.issues': '{n} chiffres de synthèse diffèrent',
-  'w20.inconsistent': '{n} chiffres de synthèse diffèrent des valeurs recalculées à partir des instances :',
-
-  'w41.title': 'Configuration des algorithmes',
+  'w30.inconsistent': '{n} chiffres de synthèse diffèrent des valeurs recalculées à partir des instances :',
 
   'w31.title': "Qualité des solutions et temps d'exécution",
   'w31.subtitle': 'Un point par algorithme. Plus bas est meilleur sur les deux axes.',
@@ -352,6 +342,8 @@ export const fr: Record<Key, string> = {
   'w62.histogram':
     "Instances par tranche de taille, de {min} à {max} objets ; en foncé, celles qui passent les autres filtres ; l'intervalle choisi est encadré.",
   'w63.title': 'Instances',
+  'w63.gaps': 'Les colonnes des algorithmes donnent l’écart de chacun à l’optimum.',
+  'w63.page.nav': 'Pages d’instances',
   'w63.empty': 'Aucune instance ne correspond aux filtres.',
   'w64.title': 'Matrice instance × algorithme',
   'w64.subtitle': "Plus foncé signifie plus grand. Cliquez sur une colonne pour ouvrir l'instance.",
@@ -512,8 +504,8 @@ export const fr: Record<Key, string> = {
   'w10.upload.viewer': 'Votre compte ne peut pas importer de fichiers de run',
   'w10.guest':
     'Vous visitez en invité : ces runs de démonstration sont en lecture seule. Connectez-vous pour lancer et importer les vôtres.',
-  'w10.uploadShort': 'Charger des fichiers',
   'w10.uploading': 'Envoi…',
+  'w10.reload': 'Recharger les runs',
   'w10.progress': 'Progression du run',
   'w10.select': 'Choisir comme run actif',
   'w10.activeRun': 'Run actif',

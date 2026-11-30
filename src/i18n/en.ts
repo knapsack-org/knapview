@@ -125,6 +125,7 @@ export const en = {
   'theme.select': 'Palette',
 
   'common.loading': 'Loading…',
+  'common.retry': 'Try again',
   'common.noData': 'No data',
   'common.yes': 'yes',
   'common.no': 'no',
@@ -179,7 +180,6 @@ export const en = {
   'axis.value': 'Value',
 
   'col.algorithm': 'Algorithm',
-  'col.method': 'Method',
   'col.exact': 'Exact',
   'col.optimal': 'Optimal',
   'col.proven': 'Proven optimal',
@@ -243,7 +243,7 @@ export const en = {
   'page.instance.title': 'Instance detail',
   'page.instance.unknown': 'Instance "{id}" is not in this run; showing the first one.',
   'page.qubo.title': 'Compare Algorithms',
-  'page.qubo.none': 'No QUBO-type algorithm is shown: the run has none, or they are hidden in W-20.',
+  'page.qubo.none': 'No QUBO-type algorithm is shown: the run has none, or they are hidden in W-14.',
   'page.qubo.single':
     'Only one QUBO variant is selected: the head-to-head widgets need two different variants.',
   'page.qubo.variantA': 'Variant A',
@@ -274,17 +274,7 @@ export const en = {
   'w14.empty': 'No dataset yet. Open a run from History, or load a result file, on the Select page.',
   'w14.algorithmsHint': 'The analysis pages show the checked algorithms.',
 
-  'w20.title': 'Run summary',
-  'w20.unitInstances': 'instances',
-  'w20.unitTime': 'total run time',
-  'w20.unitAlgorithms': 'algorithms',
-  'w20.hiddenCount': '{n} hidden',
-  'w20.type': 'Type',
-  'w20.ok': 'Summary consistent',
-  'w20.issues': '{n} summary figures differ',
-  'w20.inconsistent': '{n} summary figures differ from the values recomputed from the instances:',
-
-  'w41.title': 'Algorithms configuration',
+  'w30.inconsistent': '{n} summary figures differ from the values recomputed from the instances:',
 
   'w31.title': 'Solution quality vs execution time',
   'w31.subtitle': 'One point per algorithm. Lower is better on both axes.',
@@ -344,6 +334,8 @@ export const en = {
   'w62.histogram':
     'Instances per size band, {min} to {max} items; dark: those that pass the other filters; the chosen range is boxed.',
   'w63.title': 'Instances',
+  'w63.gaps': 'The algorithm columns show each algorithm’s gap to the optimum.',
+  'w63.page.nav': 'Pages of instances',
   'w63.empty': 'No instance matches the filters.',
   'w64.title': 'Instance × algorithm matrix',
   'w64.subtitle': 'Darker means larger. Click a column to open the instance.',
@@ -499,8 +491,8 @@ export const en = {
   'w10.upload.viewer': 'Your account cannot upload run files',
   'w10.guest':
     'You are visiting as a guest: these showcase runs are read only. Sign in to run and upload your own.',
-  'w10.uploadShort': 'Load run files',
   'w10.uploading': 'Uploading…',
+  'w10.reload': 'Reload runs',
   'w10.progress': 'Run progress',
   'w10.select': 'Select as active run',
   'w10.activeRun': 'Active run',

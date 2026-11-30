@@ -1,6 +1,6 @@
 import { DEFAULT_CORRELATION, runUseCase } from '@/api/types';
 import { Histogram } from '@/charts/Histogram';
-import { AlgoChip, Bar, EmptyState, Notice } from '@/components/bits';
+import { EmptyState } from '@/components/bits';
 import {
   AlgorithmsConfig,
   EnvironmentsConfig,
@@ -9,123 +9,11 @@ import {
   envInfoOfRun,
 } from '@/components/config';
 import { Simulation3dView } from '@/components/simulation-3d/simulation-3d-view';
-import { DataTable, type Column } from '@/components/DataTable';
-import { Icon } from '@/components/Icon';
 import { WidgetCard } from '@/components/WidgetCard';
 import type { Run } from '@/data/schema';
-import { INSTANCE, algoColor } from '@/domain/colors';
-import { consistency } from '@/domain/selectors';
-import { Link, ROUTES, algorithmHref } from '@/lib/nav';
+import { INSTANCE } from '@/domain/colors';
 import { useRuns } from '@/state/RunsProvider';
 import { useLabels } from './common';
-
-interface P {
-  run: Run;
-}
-
-/**
- * W-20 — run facts and consistency in the header, then a scoreboard with one row per algorithm (FR-10).
- * `run` holds every algorithm; the ones the analysis pages show are chosen in W-14 on the Dataset page.
- */
-export function W10RunSummary({ run }: P) {
-  const { t, f } = useLabels();
-  const { active } = useRuns();
-  const n = run.instances.length;
-  const issues = consistency(run);
-  const s = (a: string) => run.summary.algorithms[a];
-  const ok = issues.length === 0;
-  const fact = (value: string, unit: string) => (
-    <span>
-      <span className="text-foreground font-semibold tabular-nums">{value}</span> {unit}
-    </span>
-  );
-  const columns: Column<string>[] = [
-    {
-      key: 'id',
-      header: t('col.algorithm'),
-      value: (a) => a,
-      cell: (a) => (
-        <Link href={algorithmHref(a)} className="rounded-sm underline-offset-2 hover:underline">
-          <AlgoChip id={a} />
-        </Link>
-      ),
-    },
-    { key: 'type', header: t('w20.type'), value: (a) => (s(a)?.exact ? t('w50.exact') : t('w50.heuristic')) },
-    {
-      key: 'opt',
-      header: t('col.optimal'),
-      value: (a) => s(a)?.num_optimal ?? null,
-      cell: (a) => (
-        <div className="flex min-w-40 items-center gap-3">
-          <div className="flex-1">
-            <Bar value={n > 0 ? (s(a)?.num_optimal ?? 0) / n : 0} color={algoColor(a)} />
-          </div>
-          <span className="whitespace-nowrap tabular-nums">
-            {f.int(s(a)?.num_optimal)} / {f.int(n)}
-          </span>
-        </div>
-      ),
-    },
-    {
-      key: 'meanGap',
-      header: t('col.meanGap'),
-      align: 'right',
-      value: (a) => s(a)?.mean_gap_percent ?? null,
-      cell: (a) => f.pct(s(a)?.mean_gap_percent),
-    },
-    {
-      key: 'medTime',
-      header: t('col.medianTime'),
-      align: 'right',
-      value: (a) => s(a)?.median_wall_time_s ?? null,
-      cell: (a) => f.dur(s(a)?.median_wall_time_s),
-    },
-  ];
-  return (
-    <WidgetCard id="W-20" kind="plain" title={t('w20.title')}>
-      <div className="text-muted-foreground mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-        {fact(f.int(n), t('w20.unitInstances'))}
-        {fact(f.dur(run.summary.total_time_seconds), t('w20.unitTime'))}
-        {fact(f.int(run.algorithms.length), t('w20.unitAlgorithms'))}
-        {active && active.run.algorithms.length < run.algorithms.length && (
-          <Link
-            href={`${ROUTES.active}#W-14-title`}
-            className="hover:text-foreground underline underline-offset-2"
-          >
-            {t('w20.hiddenCount', { n: run.algorithms.length - active.run.algorithms.length })}
-          </Link>
-        )}
-        <span
-          className={`inline-flex items-center gap-1.5 font-medium ${ok ? 'text-success' : 'text-warning'}`}
-        >
-          <Icon name={ok ? 'check' : 'alert'} size={16} />
-          {ok ? t('w20.ok') : t('w20.issues', { n: issues.length })}
-        </span>
-      </div>
-      <DataTable
-        columns={columns}
-        rows={run.algorithms}
-        rowKey={(a) => a}
-        sortLabel={t('common.sortBy')}
-        empty={t('common.noData')}
-      />
-      {!ok && (
-        <div className="mt-3">
-          <Notice tone="warning">
-            {t('w20.inconsistent', { n: issues.length })}{' '}
-            {issues
-              .slice(0, 6)
-              .map(
-                (i) =>
-                  `${i.algo ? `${i.algo}.` : ''}${i.field}: ${f.num(i.summary, 6)} ≠ ${f.num(i.computed, 6)}`,
-              )
-              .join(' · ')}
-          </Notice>
-        </div>
-      )}
-    </WidgetCard>
-  );
-}
 
 /**
  * W-14 — the active dataset in the layout of W-11: its instances (read only), the environment the analysis pages
@@ -186,8 +74,8 @@ export function W02ActiveDataset() {
   );
 }
 
-/** W-22 — distribution of the instance sizes. */
-export function W15Sizes({ run }: P) {
+/** W-22 — distribution of the instance sizes. Hidden since 2026-11-30 (backlog T6): no page shows it. */
+export function W15Sizes({ run }: { run: Run }) {
   const { t, f, noData } = useLabels();
   return (
     <WidgetCard
@@ -210,13 +98,8 @@ export function W15Sizes({ run }: P) {
   );
 }
 
-/** Active: the dataset the analysis pages use (W-14), then the sizes of its instances (W-22). */
+/** Active: the dataset the analysis pages use (W-14). */
 export function ActiveView() {
-  const { active, ready } = useRuns();
-  return (
-    <div className="space-y-6">
-      {ready ? <W02ActiveDataset /> : <EmptyState />}
-      {active && <W15Sizes run={active.run} />}
-    </div>
-  );
+  const { ready } = useRuns();
+  return <div className="space-y-6">{ready ? <W02ActiveDataset /> : <EmptyState />}</div>;
 }

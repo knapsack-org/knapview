@@ -72,6 +72,34 @@ export function Bar({ value, color = 'var(--color-foreground)' }: { value: numbe
   );
 }
 
+/** Placeholder block while content loads; it stays still with reduced motion. `Loading` around it speaks for it. */
+export function Skeleton({ className = '' }: { className?: string }) {
+  return <div aria-hidden="true" className={`bg-accent rounded-md motion-safe:animate-pulse ${className}`} />;
+}
+
+/** A loading area: announced once, with skeletons in the shape of what comes so that nothing jumps. */
+export function Loading({ children, className = '' }: { children: ReactNode; className?: string }) {
+  const { t } = useT();
+  return (
+    <div aria-busy="true" className={className}>
+      <span role="status" className="sr-only">
+        {t('common.loading')}
+      </span>
+      {children}
+    </div>
+  );
+}
+
+/** While the code of a page loads: the shape of its first widgets. */
+export function PageSkeleton() {
+  return (
+    <Loading className="space-y-6">
+      <Skeleton className="h-64 rounded-xl" />
+      <Skeleton className="h-48 rounded-xl" />
+    </Loading>
+  );
+}
+
 /** Neutral pill for a category word next to a title (e.g. Exact / Heuristic). */
 export function Badge({ children }: { children: ReactNode }) {
   return (

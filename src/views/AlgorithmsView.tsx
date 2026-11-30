@@ -2,31 +2,44 @@ import { BarChart } from '@/charts/BarChart';
 import { BoxPlot } from '@/charts/BoxPlot';
 import { LineChart } from '@/charts/LineChart';
 import { ScatterChart } from '@/charts/ScatterChart';
-import { AlgoChip, EmptyState, Grid, PageTitle } from '@/components/bits';
-import { AlgorithmsConfig, algoItemsOfRun } from '@/components/config';
+import { AlgoChip, Bar, EmptyState, Grid, Notice, PageTitle } from '@/components/bits';
 import { DataTable, tableData, type Column } from '@/components/DataTable';
 import { WidgetCard } from '@/components/WidgetCard';
 import type { Run } from '@/data/schema';
 import { STATUS, algoColor, algoShape } from '@/domain/colors';
-import { algoLabel, familyStats, outcome, rows, sizeBins, timeBySize, wallTime } from '@/domain/selectors';
+import {
+  algoLabel,
+  consistency,
+  familyStats,
+  outcome,
+  rows,
+  sizeBins,
+  timeBySize,
+  wallTime,
+} from '@/domain/selectors';
 import { finite } from '@/domain/stats';
 import { Link, algorithmHref } from '@/lib/nav';
 import { useRuns } from '@/state/RunsProvider';
-import { W10RunSummary } from './BenchmarkView';
 import { algoCategories, algoChipLabel, algoGroupLabel, algoSeries, useLabels } from './common';
 
 interface P {
   run: Run;
 }
 
-/** W-30 — summary table, one row per algorithm. */
-export function W20SummaryTable({ run }: P) {
+/**
+ * W-30 — summary table, one row per algorithm. Its figures come from the run summary: a warning says when they differ
+ * from the instances (FR-10), checked on `full`, the run with the algorithms W-14 hides too.
+ */
+export function W20SummaryTable({ run, full }: P & { full: Run }) {
   const { t, f, yesNo } = useLabels();
+  const n = run.instances.length;
+  const issues = consistency(full);
   const s = (a: string) => run.summary.algorithms[a];
   const columns: Column<string>[] = [
     {
       key: 'id',
       header: t('col.algorithm'),
+      sticky: true,
       value: (a) => a,
       cell: (a) => (
         <Link href={algorithmHref(a)} className="rounded-sm underline-offset-2 hover:underline">
@@ -34,7 +47,6 @@ export function W20SummaryTable({ run }: P) {
         </Link>
       ),
     },
-    { key: 'label', header: t('col.method'), value: (a) => algoLabel(run, a) },
     {
       key: 'exact',
       header: t('col.exact'),
@@ -44,9 +56,17 @@ export function W20SummaryTable({ run }: P) {
     {
       key: 'opt',
       header: t('col.optimal'),
-      align: 'right',
       value: (a) => s(a)?.num_optimal ?? null,
-      cell: (a) => f.int(s(a)?.num_optimal),
+      cell: (a) => (
+        <div className="flex min-w-36 items-center gap-3">
+          <div className="flex-1">
+            <Bar value={n > 0 ? (s(a)?.num_optimal ?? 0) / n : 0} color={algoColor(a)} />
+          </div>
+          <span>
+            {f.int(s(a)?.num_optimal)} / {f.int(n)}
+          </span>
+        </div>
+      ),
     },
     {
       key: 'proven',
@@ -110,14 +130,35 @@ export function W20SummaryTable({ run }: P) {
       align: 'right',
       value: (a) => s(a)?.mean_operations ?? null,
       cell: (a) =>
-        s(a)?.mean_operations == null
-          ? f.na
-          : `${f.num(s(a)?.mean_operations, 0)} ${s(a)?.operations_unit ?? ''}`,
+        s(a)?.mean_operations == null ? (
+          f.na
+        ) : (
+          // The unit on its own line: the widest column would otherwise decide how far the table scrolls.
+          <>
+            {f.num(s(a)?.mean_operations, 0)}
+            <span className="block leading-tight">{s(a)?.operations_unit ?? ''}</span>
+          </>
+        ),
     },
   ];
   return (
     <WidgetCard id="W-30" kind="table" title={t('w30.title')} data={tableData(columns, run.algorithms)}>
+      {issues.length > 0 && (
+        <div className="mb-3">
+          <Notice tone="warning">
+            {t('w30.inconsistent', { n: issues.length })}{' '}
+            {issues
+              .slice(0, 6)
+              .map(
+                (i) =>
+                  `${i.algo ? `${i.algo}.` : ''}${i.field}: ${f.num(i.summary, 6)} ≠ ${f.num(i.computed, 6)}`,
+              )
+              .join(' · ')}
+          </Notice>
+        </div>
+      )}
       <DataTable
+        roomy
         columns={columns}
         rows={run.algorithms}
         rowKey={(a) => a}
@@ -430,17 +471,6 @@ export function W38Operations({ run }: P) {
   );
 }
 
-/** Keys of the per-algorithm settings blocks of `parameters`: every algorithm block has `repeats`. */
-/** W-41 — the settings each algorithm ran with (the seed and the instance settings are in W-14). */
-export function W23AlgorithmsConfig({ run }: P) {
-  const { t } = useLabels();
-  return (
-    <WidgetCard id="W-41" kind="plain" title={t('w41.title')}>
-      <AlgorithmsConfig mode="read_only" items={algoItemsOfRun(run)} />
-    </WidgetCard>
-  );
-}
-
 /** W-31 — quality vs time, one point per algorithm (headline chart). */
 export function W12QualityVsTime({ run }: P) {
   const { t, f, noData } = useLabels();
@@ -531,8 +561,7 @@ export function AlgorithmsView() {
   return (
     <div className="space-y-6">
       <PageTitle selection />
-      <W10RunSummary run={activeFull.run} />
-      <W20SummaryTable run={run} />
+      <W20SummaryTable run={run} full={activeFull.run} />
       <Grid>
         <W12QualityVsTime run={run} />
         <W13Ranking run={run} />
@@ -553,7 +582,6 @@ export function AlgorithmsView() {
         <W37MedianMemory run={run} />
         <W38Operations run={run} />
       </Grid>
-      <W23AlgorithmsConfig run={run} />
     </div>
   );
 }

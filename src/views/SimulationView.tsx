@@ -21,10 +21,10 @@ import {
   type UseCaseId,
 } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
-import { Notice } from '@/components/bits';
+import { Loading, Notice, Skeleton } from '@/components/bits';
 import { InstanceSummary, LOGOS } from '@/components/config';
 import { DataTable, type Column } from '@/components/DataTable';
-import { Icon, type IconName } from '@/components/Icon';
+import { Icon } from '@/components/Icon';
 import { Modal, RowMenu } from '@/components/Overlays';
 import { SourceBadge, UseCaseBadge } from '@/components/RunBadges';
 import { WidgetCard } from '@/components/WidgetCard';
@@ -407,23 +407,17 @@ export function RunsTable(props: RunsTableProps) {
   );
 }
 
-/** W-10 filter bar: run id, created between two days, source, use case. */
+/** W-10 filters (run id, created between two days, source, use case): the fields of the row W-10 lays out. */
 function RunFilters({ value, onChange }: { value: RunFilter; onChange: (f: RunFilter) => void }) {
   const { t } = useLabels();
   const set = (patch: Partial<RunFilter>) => onChange({ ...value, ...patch });
   const field = 'border-input bg-background text-foreground h-9 rounded-md border px-2.5 text-sm font-normal';
-  const label = 'text-foreground flex flex-col gap-1.5 text-sm font-medium';
-  const sources: { id: RunFilter['source']; label: string; icon?: IconName }[] = [
-    { id: 'all', label: t('w10.filter.all') },
-    { id: 'simulation', label: t('w10.source.simulation'), icon: 'server' },
-    { id: 'upload', label: t('w10.source.upload'), icon: 'fileUp' },
-    { id: 'showcase', label: t('w10.source.showcase'), icon: 'eye' },
-  ];
+  const label = 'text-foreground flex min-w-0 flex-col gap-1.5 text-sm font-medium';
   return (
-    <div className="flex flex-wrap items-end gap-3">
-      <label className={label}>
+    <>
+      <label className={`${label} w-44 @[50rem]:w-auto @[50rem]:flex-1`}>
         {t('w10.filter.id')}
-        <span className={`${field} flex w-44 items-center gap-2`}>
+        <span className={`${field} flex min-w-0 items-center gap-2`}>
           <Icon name="search" size={16} />
           <input
             type="search"
@@ -437,7 +431,7 @@ function RunFilters({ value, onChange }: { value: RunFilter; onChange: (f: RunFi
       {/* min-w-0: a fieldset is as wide as its content by default, too wide for the two date fields on a phone. */}
       <fieldset className="flex max-w-full min-w-0 flex-col gap-1.5">
         <legend className="text-foreground mb-1.5 text-sm font-medium">{t('w10.created')}</legend>
-        <span className="flex flex-wrap items-center gap-2">
+        <span className="flex flex-wrap items-center gap-1.5 @[50rem]:flex-nowrap">
           <label className="sr-only" htmlFor="w10-from">
             {t('w10.filter.from')}
           </label>
@@ -447,7 +441,7 @@ function RunFilters({ value, onChange }: { value: RunFilter; onChange: (f: RunFi
             value={value.from}
             max={value.to || undefined}
             onChange={(e) => set({ from: e.target.value })}
-            className={`${field} min-w-36 flex-1`}
+            className={`${field} w-34`}
           />
           <span aria-hidden="true" className="text-muted-foreground text-sm">
             {t('cfg.to')}
@@ -461,33 +455,31 @@ function RunFilters({ value, onChange }: { value: RunFilter; onChange: (f: RunFi
             value={value.to}
             min={value.from || undefined}
             onChange={(e) => set({ to: e.target.value })}
-            className={`${field} min-w-36 flex-1`}
+            className={`${field} w-34`}
           />
         </span>
       </fieldset>
-      <fieldset className="flex flex-col gap-1.5">
-        <legend className="text-foreground mb-1.5 text-sm font-medium">{t('w10.source')}</legend>
-        <span className="bg-muted flex h-9 gap-0.5 rounded-lg p-[3px]">
-          {sources.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              aria-pressed={value.source === s.id}
-              onClick={() => set({ source: s.id })}
-              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 text-sm ${value.source === s.id ? 'bg-background text-foreground font-medium shadow-xs' : 'text-muted-foreground hover:text-foreground'}`}
-            >
-              {s.icon && <Icon name={s.icon} size={16} />}
-              {s.label}
-            </button>
+      <label className={label}>
+        {t('w10.source')}
+        <select
+          value={value.source}
+          onChange={(e) => set({ source: e.target.value as RunFilter['source'] })}
+          className={`${field} w-34`}
+        >
+          <option value="all">{t('w10.filter.all')}</option>
+          {(['simulation', 'upload', 'showcase'] as const).map((id) => (
+            <option key={id} value={id}>
+              {t(`w10.source.${id}`)}
+            </option>
           ))}
-        </span>
-      </fieldset>
+        </select>
+      </label>
       <label className={label}>
         {t('w10.useCase')}
         <select
           value={value.useCase}
           onChange={(e) => set({ useCase: e.target.value as RunFilter['useCase'] })}
-          className={`${field} w-44`}
+          className={`${field} w-40`}
         >
           <option value="all">{t('w10.filter.allUseCases')}</option>
           {USE_CASE_IDS.map((id) => (
@@ -498,7 +490,22 @@ function RunFilters({ value, onChange }: { value: RunFilter; onChange: (f: RunFi
           <option value="none">{t('w10.useCase.none')}</option>
         </select>
       </label>
-    </div>
+    </>
+  );
+}
+
+/** W-10 while its list loads: a header and a page of rows, as tall as the table and its page bar. */
+function RunsTableSkeleton() {
+  return (
+    <Loading className="space-y-2">
+      <div className="border-border flex h-[560px] flex-col gap-2 overflow-hidden rounded-md border p-2">
+        <Skeleton className="h-7 shrink-0" />
+        {Array.from({ length: W03_ROWS }, (_, i) => (
+          <Skeleton key={i} className="min-h-0 flex-1" />
+        ))}
+      </div>
+      <Skeleton className="ml-auto h-8 w-40" />
+    </Loading>
   );
 }
 
@@ -655,6 +662,8 @@ export function W03ServerRuns() {
   const [inProgress, setInProgress] = useState<string | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** Why the list itself did not load; apart from `error` (uploads, deletes), so only it offers to load it again. */
+  const [listError, setListError] = useState<string | null>(null);
   const [failures, setFailures] = useState<Failure[]>([]);
   const [uploading, setUploading] = useState(false);
   const [filter, setFilter] = useState<RunFilter>(NO_FILTER);
@@ -670,8 +679,9 @@ export function W03ServerRuns() {
         ({ all, active }) => {
           setRows(all);
           setInProgress(active);
+          setListError(null);
         },
-        (e: unknown) => setError(apiMessage(e)),
+        (e: unknown) => setListError(apiMessage(e)),
       ),
     [api, guest],
   );
@@ -745,29 +755,45 @@ export function W03ServerRuns() {
   const outline =
     'border-input bg-background text-foreground hover:bg-accent inline-flex h-9 items-center gap-2 rounded-md border px-3.5 text-sm font-medium disabled:opacity-50';
   const danger =
-    'bg-destructive text-destructive-foreground inline-flex h-9 items-center gap-2 rounded-md px-3.5 text-sm font-medium hover:opacity-90 disabled:opacity-60';
+    'bg-destructive text-background inline-flex h-9 items-center gap-2 rounded-md px-3.5 text-sm font-medium hover:opacity-90 disabled:opacity-60';
   return (
     <WidgetCard id="W-10" kind="plain" title={t('w10.title')}>
       <div className="space-y-3">
         {guest && <Notice tone="info">{t('w10.guest')}</Notice>}
         {(error ?? result.error) && <Notice tone="critical">{error ?? result.error}</Notice>}
-        <LoadFailures failures={failures} />
-        <div className="flex flex-wrap items-end gap-3">
-          <RunFilters value={filter} onChange={setFilter} />
-          <span className="ml-auto flex flex-col items-end gap-1">
+        {listError && (
+          <div className="space-y-2">
+            <Notice tone="critical">{listError}</Notice>
             <button
               type="button"
-              aria-label={t('w10.upload')}
+              onClick={() => {
+                setListError(null);
+                void reload();
+              }}
+              className={outline}
+            >
+              {t('w10.reload')}
+            </button>
+          </div>
+        )}
+        <LoadFailures failures={failures} />
+        {/* One row as soon as the card is wide enough for it (1280 px with the menu open), never a sideways scroll. */}
+        <div className="@container">
+          <div className="flex flex-wrap items-end gap-2 @[50rem]:flex-nowrap">
+            <RunFilters value={filter} onChange={setFilter} />
+            <button
+              type="button"
+              aria-label={t(uploading ? 'w10.uploading' : 'w10.upload')}
+              aria-busy={uploading}
+              aria-describedby={uploadBlocked ? 'w10-upload-blocked' : undefined}
               title={uploadBlocked ?? t('w10.upload')}
               disabled={uploading || !!uploadBlocked}
               onClick={() => picker.current?.click()}
-              className={outline}
+              className={`${outline} ml-auto shrink-0`}
             >
               <Icon name={uploading ? 'pending' : 'load'} size={16} />
-              {uploading ? t('w10.uploading') : t('w10.uploadShort')}
             </button>
-            {uploadBlocked && <span className="text-muted-foreground text-sm">{uploadBlocked}</span>}
-          </span>
+          </div>
           <input
             ref={picker}
             type="file"
@@ -781,11 +807,11 @@ export function W03ServerRuns() {
           />
         </div>
         <div className="flex flex-wrap items-center gap-3 text-sm">
-          <span className="text-muted-foreground">
-            {rows
-              ? t('w10.count', { n: completed.filter((r) => r.status === 'succeeded').length })
-              : t('common.loading')}
-          </span>
+          {rows && (
+            <span className="text-muted-foreground">
+              {t('w10.count', { n: completed.filter((r) => r.status === 'succeeded').length })}
+            </span>
+          )}
           {filtered && (
             <button
               type="button"
@@ -795,10 +821,16 @@ export function W03ServerRuns() {
               {t('w10.clearFilters')}
             </button>
           )}
-          <span role="status" className="text-foreground ml-auto">
-            {status}
+          {uploadBlocked && (
+            <span id="w10-upload-blocked" className="text-muted-foreground ml-auto">
+              {uploadBlocked}
+            </span>
+          )}
+          <span role="status" className="text-foreground ml-auto empty:hidden">
+            {uploading ? t('w10.uploading') : status}
           </span>
         </div>
+        {!rows && !listError && <RunsTableSkeleton />}
         {rows && (
           <RunsTable
             rows={shown}

@@ -12,12 +12,17 @@ export const ALGORITHMS: DocTexts = {
         {
           name: 'Columns',
           value:
-            'Method (`algorithm` label), exact, optimal, proven optimal, feasible, mean and max gap, median, max and total wall time, median working memory, mean operations with their unit.',
+            'Algorithm (its chip stays in view while the table scrolls sideways; the full name shows on hover), exact, optimal as a bar and “k / n”, proven optimal, feasible, mean and max gap, median, max and total wall time, median working memory, mean operations with their unit.',
         },
         { name: 'Sorting', value: 'Click a column header; click again to reverse.' },
         {
           name: 'Missing values',
           value: '“n/a” when the file has `null`, for example mean operations of ILP with GLPK.',
+        },
+        {
+          name: 'Warning',
+          value:
+            'Shown only when the summary differs from the values recomputed from `instances[]` (`num_instances`, `num_optimal`, `num_feasible`, mean and max gap, median time), hidden algorithms included; it lists the figures.',
         },
         { name: 'Exports', value: 'Actions menu → Export: CSV, Excel or LaTeX table.' },
       ],
@@ -38,13 +43,18 @@ export const ALGORITHMS: DocTexts = {
         {
           name: 'Colonnes',
           value:
-            'Méthode (libellé `algorithm`), exact, optimal, optimalité prouvée, réalisable, écart moyen et max, temps médian, max et total, mémoire de travail médiane, opérations moyennes avec leur unité.',
+            'Algorithme (sa puce reste visible quand le tableau défile sur le côté ; le nom complet s’affiche au survol), exact, optimaux en barre et « k / n », optimalité prouvée, réalisable, écart moyen et max, temps médian, max et total, mémoire de travail médiane, opérations moyennes avec leur unité.',
         },
         { name: 'Tri', value: 'Cliquer sur un en-tête de colonne ; cliquer à nouveau pour inverser.' },
         {
           name: 'Valeurs manquantes',
           value:
             '« n/d » quand le fichier contient `null`, par exemple les opérations moyennes de l’ILP avec GLPK.',
+        },
+        {
+          name: 'Avertissement',
+          value:
+            'Affiché seulement quand le résumé diffère des valeurs recalculées depuis `instances[]` (`num_instances`, `num_optimal`, `num_feasible`, écart moyen et max, temps médian), algorithmes masqués compris ; il liste les chiffres.',
         },
         { name: 'Exports', value: 'Menu d’actions → Export : CSV, Excel ou tableau LaTeX.' },
       ],
@@ -473,36 +483,6 @@ export const ALGORITHMS: DocTexts = {
       representation: [
         'Les opérations n’ont pas d’unité commune (DP compte des cellules de table, BnB et ILP des nœuds, QUBO des évaluations de mouvement) : elles ont un tableau et pas d’axe commun.',
         'En dernier sur la page car ces chiffres expliquent le coût, ils ne classent pas les méthodes.',
-      ],
-    },
-  },
-  'W-41': {
-    en: {
-      goal: 'With which settings did each algorithm run? Repeats, node limits, tabu or annealing settings change both times and results.',
-      parameters: [
-        {
-          name: 'Content',
-          value:
-            '`parameters`: one card per algorithm of the run, every setting as `key value` (every card has `repeats`; nested groups are dotted, `tabu.mode`). Display mode, chosen with the two icon buttons: Minimal (the chips only, the default) or Advanced (the cards; an algorithm with four settings or more takes two columns).',
-        },
-      ],
-      representation: [
-        'The same cards as the Algorithms part of W-11, without the checkboxes: a setting is read where it was set.',
-        'Algorithm blocks carry their chip so a setting is tied to its algorithm by colour, as everywhere else.',
-      ],
-    },
-    fr: {
-      goal: 'Avec quels réglages chaque algorithme a-t-il tourné ? Les répétitions, les limites de nœuds, les réglages du tabou ou du recuit changent les temps comme les résultats.',
-      parameters: [
-        {
-          name: 'Contenu',
-          value:
-            '`parameters` : une carte par algorithme du run, chaque réglage en `clé valeur` (chaque carte a `repeats` ; les groupes imbriqués sont pointés, `tabu.mode`). Affichage, choisi avec les deux boutons icônes : minimal (les puces seules, par défaut) ou avancé (les cartes ; un algorithme à quatre réglages ou plus prend deux colonnes).',
-        },
-      ],
-      representation: [
-        'Les mêmes cartes que la partie Algorithmes de W-11, sans les cases : un réglage se lit là où il a été choisi.',
-        'Les blocs d’algorithme portent leur puce : un réglage est rattaché à son algorithme par la couleur, comme partout ailleurs.',
       ],
     },
   },

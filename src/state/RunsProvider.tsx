@@ -16,7 +16,7 @@ interface RunsContextValue {
   activeSlot: Slot | null;
   /** The active run restricted to the selected algorithms: what the analysis pages show. */
   active: LoadedRun | null;
-  /** The active run with every algorithm (W-20 and W-14 list them all). */
+  /** The active run with every algorithm (W-14 lists them all, W-30 checks the summary on it). */
   activeFull: LoadedRun | null;
   /** Slots holding the active dataset: the same server run as the active slot (CLI files, without one, count as one). */
   datasetSlots: Slot[];

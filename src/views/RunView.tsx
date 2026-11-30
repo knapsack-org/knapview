@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, makeApi, type Api } from '@/api/client';
 import { fetchRunFiles } from '@/api/results';
 import {
@@ -29,7 +29,7 @@ import {
   type UseCaseRuleKey,
 } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
-import { AlgoChip, Bar, Notice } from '@/components/bits';
+import { AlgoChip, Bar, Loading, Notice, Skeleton } from '@/components/bits';
 import {
   AlgorithmsConfig,
   CORRELATION_RATIO,
@@ -619,6 +619,25 @@ export function W80Form({
   );
 }
 
+/** W-11 while the catalog or the account loads: the use cases, the two settings blocks, the tables, the summary. */
+function FormSkeleton() {
+  const { t } = useT();
+  return (
+    <WidgetCard id="W-11" kind="plain" title={t('w11.title')} subtitle={t('w11.subtitle')}>
+      <Loading className="space-y-4">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <Skeleton className="h-28 rounded-xl" />
+          <Skeleton className="h-28 rounded-xl" />
+        </div>
+        <Skeleton className="h-32 rounded-xl" />
+        <Skeleton className="h-80 rounded-xl" />
+        <Skeleton className="h-12 w-72 max-w-full rounded-xl" />
+        <Skeleton className="h-56 rounded-xl" />
+      </Loading>
+    </WidgetCard>
+  );
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // W-12 — live progress
 
@@ -933,9 +952,13 @@ export function RunPanels() {
     document.getElementById('W-12-title')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
   }, [live.run]);
 
+  const loadCatalog = useCallback(
+    () => api.algorithms().then(setCatalog, (e: unknown) => setCatalogError(apiMessage(e))),
+    [api],
+  );
   useEffect(() => {
-    api.algorithms().then(setCatalog, (e: unknown) => setCatalogError(apiMessage(e)));
-  }, [api]);
+    void loadCatalog();
+  }, [loadCatalog]);
 
   // A failed run gives its credits back (ADR 0028): read them again once the watched run ends.
   const ended = live.run && isTerminalStatus(live.run.status);
@@ -979,7 +1002,21 @@ export function RunPanels() {
 
   return (
     <>
-      {catalogError && <Notice tone="critical">{catalogError}</Notice>}
+      {catalogError && (
+        <div className="space-y-2">
+          <Notice tone="critical">{catalogError}</Notice>
+          <button
+            type="button"
+            className={button}
+            onClick={() => {
+              setCatalogError(null);
+              void loadCatalog();
+            }}
+          >
+            {t('common.retry')}
+          </button>
+        </div>
+      )}
       {catalog && account !== undefined ? (
         <W80Form
           catalog={accountCatalog(catalog, account?.rules)}
@@ -990,7 +1027,7 @@ export function RunPanels() {
           locked={formLocked({ busy, runId, run: live.run, runError: live.error, checked })}
         />
       ) : (
-        !catalogError && <p className="text-muted-foreground text-sm">{t('common.loading')}</p>
+        !catalogError && <FormSkeleton />
       )}
       {live.error && <Notice tone="critical">{live.error}</Notice>}
       {live.run && (
