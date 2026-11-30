@@ -71,6 +71,8 @@ export const en = {
   'page.create.viewer':
     'Your account can view runs but cannot run simulations or upload run files. Ask for a pro or premium account.',
   'page.select.title': 'Select a dataset',
+  'page.select.needsDataset':
+    'That page shows the results of a dataset, and none is open yet. Select one below first.',
   'page.active.title': 'Active dataset',
   'w14.envHint':
     'The analysis pages use the chosen environment. Load a run of the other one on the Select page to switch or compare.',
@@ -85,6 +87,9 @@ export const en = {
   'nav.instances': 'Instances',
   'nav.correlation': 'Correlation',
   'nav.settings': 'Settings',
+  'nav.why.guest': 'Sign in with a Pro account or higher',
+  'nav.why.viewer': 'Needs a Pro account or higher',
+  'nav.why.dataset': 'Select a dataset first',
   'nav.docs': 'Documentation',
 
   'menu.label': 'Main menu',

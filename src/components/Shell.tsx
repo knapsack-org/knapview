@@ -1,7 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode, type SyntheticEvent } from 'react';
 import { useAuth } from '@/auth/AuthProvider';
 import type { Key } from '@/i18n/en';
 import { useT } from '@/i18n/useT';
+import { dashboardHome, navBlock } from '@/lib/access';
 import { Link, ROUTES, usePathname } from '@/lib/nav';
 import { useRuns } from '@/state/RunsProvider';
 import { Icon, type IconName } from './Icon';
@@ -81,10 +82,12 @@ const iconButton =
 export function Shell({ children }: { children: ReactNode }) {
   const { t } = useT();
   const auth = useAuth();
-  const { comparable } = useRuns();
+  const runs = useRuns();
   const path = clean(usePathname() ?? '/');
   const [collapsed, setCollapsed] = useState(false);
   const [open, setOpen] = useState(false);
+  /** Collapsed menu: why the entry under the pointer or the focus is off, beside it (the menu itself would clip it). */
+  const [tip, setTip] = useState<{ text: string; top: number } | null>(null);
   // ADR 0028: the dashboard is open to guests (signed out); they see the showcase runs and can sign in from the menu.
   const guest = auth.enabled && !auth.user;
 
@@ -100,8 +103,50 @@ export function Shell({ children }: { children: ReactNode }) {
   // The landing page has its own header and footer.
   if (path === ROUTES.home) return <>{children}</>;
 
+  const noDataset = navBlock(ROUTES.algorithms, auth, runs) === 'dataset';
+
   const navLink = (item: NavItem) => {
     const isCurrent = item === current;
+    const why = navBlock(item.href, auth, runs);
+    if (why) {
+      const reason = t(`nav.why.${why}`);
+      const show = (e: SyntheticEvent<HTMLElement>) => {
+        if (!collapsed) return;
+        const box = e.currentTarget.getBoundingClientRect();
+        setTip({ text: `${t(item.key)}: ${reason}`, top: box.top + box.height / 2 });
+      };
+      return (
+        <div key={item.href}>
+          {/* Off but still reachable with the keyboard, so its reason can be read. */}
+          <span
+            role="link"
+            aria-disabled="true"
+            aria-current={isCurrent ? 'page' : undefined}
+            aria-describedby={why === 'dataset' ? 'nav-why-dataset' : 'nav-why-create'}
+            tabIndex={0}
+            onMouseEnter={show}
+            onFocus={show}
+            onMouseLeave={() => setTip(null)}
+            onBlur={() => setTip(null)}
+            className={`text-muted-foreground flex min-h-11 cursor-not-allowed items-center gap-3 rounded-md px-3 text-sm font-medium whitespace-nowrap md:min-h-10 ${collapsed ? 'md:justify-center md:px-0' : ''} ${isCurrent ? 'bg-sidebar-accent' : ''}`}
+          >
+            <Icon name={item.icon} />
+            <span className={collapsed ? 'md:sr-only' : ''}>{t(item.key)}</span>
+            <span className={`ml-auto ${collapsed ? 'md:hidden' : ''}`}>
+              <Icon name="lock" size={14} />
+            </span>
+          </span>
+          {why !== 'dataset' && (
+            <p
+              id="nav-why-create"
+              className={`text-muted-foreground pr-3 pb-1.5 pl-10 text-xs ${collapsed ? 'md:sr-only' : ''}`}
+            >
+              {reason}
+            </p>
+          )}
+        </div>
+      );
+    }
     return (
       <Link
         key={item.href}
@@ -133,7 +178,7 @@ export function Shell({ children }: { children: ReactNode }) {
           className={`flex min-h-11 items-center justify-between gap-2 pl-2 ${collapsed ? 'md:justify-center md:pl-0' : ''}`}
         >
           <Link
-            href={ROUTES.active}
+            href={dashboardHome(auth)}
             onClick={() => setOpen(false)}
             className={`text-sidebar-foreground text-xl font-semibold tracking-tight whitespace-nowrap ${collapsed ? 'md:hidden' : ''}`}
           >
@@ -161,16 +206,26 @@ export function Shell({ children }: { children: ReactNode }) {
         <nav aria-label={t('nav.label')} className="flex flex-col gap-0.5">
           {GROUPS.map((g, i) => (
             <div key={g.label} className={`flex flex-col gap-0.5 ${i > 0 ? 'mt-2' : ''}`}>
+              {/* Once, above the first of the groups that need a dataset. */}
+              {noDataset && i === 1 && (
+                <p
+                  id="nav-why-dataset"
+                  className={`border-sidebar-border text-muted-foreground mx-3 mb-1 border-t pt-2.5 text-xs ${collapsed ? 'md:sr-only' : ''}`}
+                >
+                  {t('nav.why.dataset')}
+                </p>
+              )}
               <p
                 className={`text-muted-foreground px-3 py-1 text-xs font-medium ${collapsed ? 'md:sr-only' : ''}`}
               >
                 {t(g.label)}
               </p>
               {/* Runs are started on the server: without it, Create has nothing to offer. Compare
-                  Environments needs the active dataset in both environments. */}
+                  Environments needs the active dataset in both environments (without any dataset it is off like the
+                  other pages, not hidden). */}
               {g.items
                 .filter((item) => auth.enabled || item.href !== ROUTES.create)
-                .filter((item) => comparable || item.href !== ROUTES.compareEnvironments)
+                .filter((item) => runs.comparable || noDataset || item.href !== ROUTES.compareEnvironments)
                 .map(navLink)}
             </div>
           ))}
@@ -214,6 +269,16 @@ export function Shell({ children }: { children: ReactNode }) {
           )}
         </nav>
       </aside>
+      {tip && (
+        // Read through aria-describedby; this is its visible copy.
+        <div
+          aria-hidden="true"
+          style={{ top: tip.top }}
+          className="border-border bg-card text-card-foreground pointer-events-none fixed left-17 z-50 hidden w-max max-w-72 -translate-y-1/2 rounded-md border px-2.5 py-1.5 text-sm shadow-md md:block"
+        >
+          {tip.text}
+        </div>
+      )}
       {open && (
         <div
           aria-hidden="true"

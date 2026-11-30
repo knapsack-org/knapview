@@ -30,7 +30,7 @@ import { SourceBadge, UseCaseBadge } from '@/components/RunBadges';
 import { WidgetCard } from '@/components/WidgetCard';
 import { parseRun, type LoadedRun, type LoadIssue } from '@/data/load';
 import type { Key } from '@/i18n/en';
-import { ROUTES } from '@/lib/nav';
+import { ROUTES, useNeedsDataset } from '@/lib/nav';
 import { datasetOf, useRuns } from '@/state/RunsProvider';
 import { useLabels } from './common';
 import { apiMessage, ENV_LABEL, RunPanels, useApi, useRunResult } from './RunView';
@@ -992,11 +992,18 @@ export function CreateView() {
  * browser (W-15).
  */
 export function SelectView() {
+  const { t } = useLabels();
   const auth = useAuth();
+  const { active } = useRuns();
+  // Sent here by a page that needs a dataset; the history keeps that after a reload, so it also asks for one missing.
+  const sentHere = useNeedsDataset() && !active;
   const [failures, setFailures] = useState<Failure[]>([]);
   const server = auth.enabled;
   return (
     <div className="space-y-6">
+      <div role="status" className="empty:hidden">
+        {sentHere && <Notice tone="info">{t('page.select.needsDataset')}</Notice>}
+      </div>
       {server ? (
         <W03ServerRuns />
       ) : (

@@ -21,6 +21,7 @@ import type { LoadedRun } from '@/data/load';
 import { DataTable } from '@/components/DataTable';
 import { capacityRange, InstanceConfig, InstanceSummary } from '@/components/config';
 import { Shell } from '@/components/Shell';
+import { dashboardHome, navBlock, NEEDS_DATASET } from '@/lib/access';
 import { LanguageProvider } from '@/i18n/useT';
 import { datasetOf, RunsProvider, slotAfterOpen } from '@/state/RunsProvider';
 import {
@@ -109,6 +110,58 @@ function render(view: ReactNode, auth?: AuthValue): string {
 
 afterEach(() => vi.unstubAllEnvs());
 
+describe('menu access (backlog T3)', () => {
+  const entry = (html: string, label: string) =>
+    html.match(
+      new RegExp(`<(?:a|span role="link")[^>]*>(?:(?!</a>).)*?<span class="">${label}</span>`, 's'),
+    )?.[0] ?? '';
+
+  it('a guest: Create is off with its reason, and the title leads to Select', () => {
+    const html = render(<Shell>x</Shell>, { ...signedIn, user: null, token: () => null });
+    expect(html).not.toContain('href="/dataset/run"');
+    expect(html).toMatch(
+      /role="link" aria-disabled="true"[^>]*aria-describedby="nav-why-create" tabindex="0"/,
+    );
+    expect(html).toMatch(/id="nav-why-create"[^>]*>Sign in with a Pro account or higher</);
+    expect(html).toMatch(/<a [^>]*href="\/dataset\/select"[^>]*>Knapview<\/a>/);
+  });
+
+  it('a viewer: Create needs an account; a Pro account, or one the server could not tell, has it', () => {
+    const viewer = { ...signedIn, account: { type: 'viewer' as const, rules: null, credits: null } };
+    expect(render(<Shell>x</Shell>, viewer)).toMatch(
+      /id="nav-why-create"[^>]*>Needs a Pro account or higher</,
+    );
+    for (const account of [PRO, null, undefined]) {
+      const html = render(<Shell>x</Shell>, { ...signedIn, account });
+      expect(html).toContain('href="/dataset/run"');
+      expect(html).not.toContain('nav-why-create');
+      expect(html).toMatch(/<a [^>]*href="\/dataset\/active"[^>]*>Knapview<\/a>/);
+    }
+  });
+
+  it('no dataset: the analysis pages are off, Compare Environments included, with one reason for all', () => {
+    const html = render(<Shell>x</Shell>, signedIn);
+    expect(html.match(/id="nav-why-dataset"/g)).toHaveLength(1);
+    expect(html.match(/aria-describedby="nav-why-dataset"/g)).toHaveLength(7);
+    for (const href of NEEDS_DATASET) expect(html).not.toContain(`href="${href}"`);
+    expect(entry(html, 'Environments')).toContain('aria-disabled="true"');
+  });
+
+  it('blocks nothing that is not known yet', () => {
+    const none = { ready: true, active: null };
+    const loading = { enabled: true, ready: false, user: null, account: undefined };
+    expect(navBlock('/dataset/run', loading, none)).toBeNull();
+    expect(dashboardHome(loading)).toBe('/dataset/active');
+    expect(navBlock('/algorithms', loading, { ready: false, active: null })).toBeNull();
+    expect(navBlock('/algorithms', loading, none)).toBe('dataset');
+    expect(navBlock('/algorithms', loading, { ready: true, active: {} })).toBeNull();
+    // Without the server there are no accounts: Create is hidden, not blocked.
+    expect(navBlock('/dataset/run', { ...loading, enabled: false, ready: true }, none)).toBeNull();
+    for (const open of ['/dataset/select', '/dataset/active', '/settings', '/docs'])
+      expect(navBlock(open, { ...loading, ready: true }, none)).toBeNull();
+  });
+});
+
 describe('server UI hidden without VITE_API_BASE (plan P9)', () => {
   it('no sign-in button, no Server runs', () => {
     vi.stubEnv('VITE_API_BASE', '');
@@ -137,7 +190,7 @@ describe('server UI hidden without VITE_API_BASE (plan P9)', () => {
     expect(guest).toContain('dashboard');
     expect(guest).toContain('Guest');
     expect(guest).toContain('href="/#sign-in"');
-    expect(guest).toContain('href="/dataset/run"'); // Create stays in the menu, locked on its page
+    expect(guest).toContain('href="/dataset/run"'); // the stored session is not read yet: nothing is locked
     const pro = render(<Shell>dashboard</Shell>, { ...signedIn, account: PRO });
     expect(pro).toContain('href="/dataset/run"');
     expect(pro).toContain('Pro');
@@ -233,7 +286,9 @@ describe('server UI hidden without VITE_API_BASE (plan P9)', () => {
     expect(at('/dataset/run')).toBeGreaterThan(-1);
     expect(at('/dataset/run')).toBeLessThan(at('/dataset/select'));
     expect(at('/dataset/select')).toBeLessThan(at('/dataset/active'));
-    expect(at('/dataset/active')).toBeLessThan(at('/algorithms'));
+    // No dataset: the analysis entries follow, off, after their reason.
+    expect(at('/dataset/active')).toBeLessThan(menu.indexOf('id="nav-why-dataset"'));
+    expect(at('/algorithms')).toBe(-1);
     vi.stubEnv('VITE_API_BASE', '');
     const local = render(
       <AuthProvider>

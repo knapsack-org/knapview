@@ -74,6 +74,8 @@ export const fr: Record<Key, string> = {
   'page.create.viewer':
     'Votre compte peut consulter les runs mais pas lancer de simulations ni importer de fichiers de run. Demandez un compte pro ou premium.',
   'page.select.title': 'Choisir un jeu de données',
+  'page.select.needsDataset':
+    'Cette page montre les résultats d’un jeu de données, et aucun n’est ouvert. Choisissez-en un ci-dessous.',
   'page.active.title': 'Jeu de données actif',
   'w14.envHint':
     'Les pages d’analyse utilisent l’environnement choisi. Chargez un run de l’autre sur la page Choisir pour changer ou comparer.',
@@ -88,6 +90,9 @@ export const fr: Record<Key, string> = {
   'nav.instances': 'Instances',
   'nav.correlation': 'Corrélation',
   'nav.settings': 'Paramètres',
+  'nav.why.guest': 'Connectez-vous avec un compte Pro ou supérieur',
+  'nav.why.viewer': 'Nécessite un compte Pro ou supérieur',
+  'nav.why.dataset': 'Choisissez d’abord un jeu de données',
   'nav.docs': 'Documentation',
 
   'menu.label': 'Menu principal',
