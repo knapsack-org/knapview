@@ -1,6 +1,8 @@
 import { lazy, type ComponentType } from 'react';
 import { Route, Routes } from 'react-router';
 import { MovedTo } from '@/components/MovedTo';
+import { RequireDataset } from '@/components/RequireDataset';
+import { NEEDS_DATASET } from '@/lib/access';
 import { ROUTES } from '@/lib/nav';
 import { LandingView } from '@/views/LandingView';
 
@@ -43,7 +45,19 @@ export function AppRoutes() {
   return (
     <Routes>
       {Object.entries(PAGES).map(([path, Page]) => (
-        <Route key={path} path={path} element={<Page />} />
+        <Route
+          key={path}
+          path={path}
+          element={
+            NEEDS_DATASET.has(path) ? (
+              <RequireDataset>
+                <Page />
+              </RequireDataset>
+            ) : (
+              <Page />
+            )
+          }
+        />
       ))}
       {/* Old addresses inside the app; CloudFront answers them with a 301 first on the live site. */}
       <Route path="/dataset" element={<MovedTo to="active" />} />

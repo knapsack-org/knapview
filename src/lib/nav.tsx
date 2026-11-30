@@ -18,6 +18,12 @@ export function useQueryParam(name: string): string | null {
   return useSearchParams()[0].get(name);
 }
 
+/** True after `RequireDataset` sent the reader to Select. */
+export function useNeedsDataset(): boolean {
+  const state: unknown = useLocation().state;
+  return typeof state === 'object' && state !== null && 'needsDataset' in state;
+}
+
 /** Programmatic navigation (clicks on chart marks, sign-in returns); `replace` keeps the current entry out of history. */
 export function useNavigate(): (href: string, replace?: boolean) => void {
   const navigate = useRouterNavigate();
