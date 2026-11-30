@@ -58,6 +58,12 @@ export type { Bounds };
 
 const button =
   'inline-flex h-9 items-center rounded-md border border-border bg-background px-3.5 text-sm font-medium text-foreground hover:bg-accent disabled:cursor-not-allowed disabled:opacity-60';
+/**
+ * Start the run: round, on the bottom border of the summary. Opaque in every state, so the border never shows through;
+ * the button and its icon fill on hover and on keyboard focus.
+ */
+const startButton =
+  'absolute bottom-0 left-1/2 inline-flex size-12 -translate-x-1/2 items-center justify-center rounded-full border border-foreground bg-card text-foreground shadow-sm enabled:hover:bg-primary enabled:hover:text-primary-foreground enabled:hover:[&_path]:fill-current enabled:focus-visible:bg-primary enabled:focus-visible:text-primary-foreground enabled:focus-visible:[&_path]:fill-current disabled:cursor-not-allowed disabled:border-input disabled:text-muted-foreground';
 const primary =
   'inline-flex h-9 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60';
 /** The API client of the signed-in user. */
@@ -592,26 +598,43 @@ export function W80Form({
           {errors.length > 0 && <Notice tone="critical">{t('w11.err.summary', { n: errors.length })}</Notice>}
           {submitError && <Notice tone="critical">{submitError}</Notice>}
           {/* The instances as they will run, read once more before the run starts (ADR 0026). */}
-          <InstanceSummary useCase={form.useCase} values={form.instances} correlation={form.correlation} />
-          <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
+          <div className="space-y-2">
+            {/* The button is outside the summary, which would clip it; half of it (pb-6) hangs below the border. */}
+            <div className="relative pb-6">
+              <InstanceSummary
+                floor
+                useCase={form.useCase}
+                values={form.instances}
+                correlation={form.correlation}
+              />
+              <button
+                type="submit"
+                className={startButton}
+                aria-label={t('w11.submit')}
+                title={t('w11.submit')}
+                aria-busy={busy}
+                aria-describedby={credits ? 'w11-credits' : undefined}
+                disabled={busy || overBudget}
+              >
+                {busy ? (
+                  <span className="motion-safe:animate-spin">
+                    <Icon name="pending" size={20} />
+                  </span>
+                ) : (
+                  <Icon name="run" size={20} />
+                )}
+              </button>
+            </div>
             {credits && (
               <p
-                className={`mr-auto text-sm ${overBudget ? 'text-destructive font-medium' : 'text-muted-foreground'}`}
+                id="w11-credits"
+                className={`text-center text-sm ${overBudget ? 'text-destructive font-medium' : 'text-muted-foreground'}`}
                 aria-live="polite"
               >
+                {overBudget && `${t('w11.credits.over')} `}
                 {credits}
               </p>
             )}
-            <button type="submit" className={primary} disabled={busy || overBudget}>
-              {busy ? (
-                t('common.loading')
-              ) : (
-                <>
-                  <Icon name="run" />
-                  {t('w11.submit')}
-                </>
-              )}
-            </button>
           </div>
         </fieldset>
       </form>

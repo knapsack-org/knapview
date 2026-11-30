@@ -114,7 +114,6 @@ function StripCell({
   title,
   error,
   wide,
-  plain,
   children,
 }: {
   label: string;
@@ -124,17 +123,11 @@ function StripCell({
   error?: string;
   /** Spans the row of the two-column strip (the last of three cells). */
   wide?: boolean;
-  /** Inside a family card: no surface or padding of its own, a dashed rule above. */
-  plain?: boolean;
   children: ReactNode;
 }) {
   return (
     <div
-      className={
-        plain
-          ? 'border-border flex min-w-0 flex-col gap-1.5 border-t border-dashed pt-2.5'
-          : `bg-card flex min-w-0 flex-col gap-1.5 px-4 pt-3 pb-3.5 ${wide ? '@2xs:col-span-2 @3xl:col-span-1' : ''}`
-      }
+      className={`bg-card flex min-w-0 flex-col gap-1.5 px-4 pt-3 pb-3.5 ${wide ? '@2xs:col-span-2 @3xl:col-span-1' : ''}`}
     >
       {/* One line: a caption that changes with the use case must not push the cell taller. */}
       <div className="flex min-w-0 items-baseline justify-between gap-x-2 text-sm">
@@ -188,8 +181,6 @@ function EditCell({
   onChange,
   error,
   wide,
-  plain,
-  disabled,
   extra,
 }: {
   name: string;
@@ -201,16 +192,13 @@ function EditCell({
   onChange: (v: string) => void;
   error?: string;
   wide?: boolean;
-  plain?: boolean;
-  /** Shown but not editable (a family ratio while its family is off). */
-  disabled?: boolean;
   /** Below the value (the capacity line under the capacity ratio). */
   extra?: ReactNode;
 }) {
   const id = useId();
   const { step, lo, hi } = sliderRange(sliderBounds(bounds, rule));
   const thumb = Math.min(hi, Math.max(lo, numOf(value, lo)));
-  const cell = { label, caption, title: name, error, wide, plain };
+  const cell = { label, caption, title: name, error, wide };
   if (isFixed(rule))
     return (
       <StripCell {...cell}>
@@ -222,10 +210,9 @@ function EditCell({
     <StripCell {...cell} htmlFor={id}>
       <input
         id={id}
-        className={`${inlineInput} disabled:opacity-50`}
+        className={inlineInput}
         inputMode={bounds.integer ? 'numeric' : 'decimal'}
         value={value}
-        disabled={disabled}
         aria-invalid={!!error}
         onChange={(e) => onChange(e.target.value)}
       />
@@ -238,7 +225,6 @@ function EditCell({
           max={hi}
           step={step}
           value={thumb}
-          disabled={disabled}
           onChange={(e) => onChange(String(Number(Number(e.target.value).toPrecision(3))))}
         />
       </div>
@@ -339,104 +325,126 @@ const FAMILY_RATIO: Partial<Record<Family, 'weak_noise_ratio' | 'strong_offset_r
 };
 
 /**
- * The families as cards in the generator's order: a checkbox each (locked when the use case fixes them), and inside
- * the weakly and strongly correlated cards the ratio that shapes them, usable only while that family is on.
+ * The families as compact tiles in the generator's order: a checkbox, the chip, the name, and the ratio that shapes
+ * the weakly and strongly correlated ones (a field while the family is on, text while it is off). Where a use case
+ * fixes the families, its own stay on and locked, and the others are unavailable, with the reason below.
  * shortcut: the form keeps the generator's order (the benchmarks accept any order); a reorder control is the upgrade
  * if a run ever needs another rotation.
  */
-function FamilyCards({
+function FamilyTiles({
   value,
-  fixed,
+  useCase,
   rule,
   caption,
   errors,
   onChange,
 }: {
   value: CorrelationValues;
-  fixed: boolean;
+  useCase: UseCaseId | null;
   rule: (key: UseCaseRuleKey) => UseCaseRule | null;
   caption: (rule: UseCaseRule | null, b: Bounds) => string;
   errors?: InstanceConfigProps['errors'];
   onChange: (v: CorrelationValues) => void;
 }) {
   const { t, family } = useT();
-  const labelId = useId();
+  const id = useId();
+  const only = useCase ? USE_CASES[useCase].families : undefined;
   return (
     <div className="border-border space-y-2.5 border-t px-4 pt-3 pb-4">
       <div className="flex min-w-0 items-baseline justify-between gap-x-2 text-sm">
-        <span id={labelId} title="correlation.families" className="text-foreground font-medium">
+        <span id={id} title="correlation.families" className="text-foreground font-medium">
           {t('cfg.inst.families')}
         </span>
         <span className="text-muted-foreground min-w-0 truncate">
-          {fixed ? t('cfg.uc.fixed') : t('cfg.inst.familiesCaption')}
+          {only ? t('cfg.uc.fixed') : t('cfg.inst.familiesCaption')}
         </span>
       </div>
-      <div role="group" aria-labelledby={labelId} className="grid grid-cols-1 gap-3 @3xl:grid-cols-3">
-        {FAMILIES.map((id) => {
-          const on = value.families.includes(id);
-          const ratio = FAMILY_RATIO[id];
+      <div role="group" aria-labelledby={id} className="grid grid-cols-1 gap-2 @3xl:grid-cols-3">
+        {FAMILIES.map((fam) => {
+          const on = value.families.includes(fam);
+          const unavailable = !!only && !only.includes(fam);
+          const ratio = FAMILY_RATIO[fam];
+          const ratioRule = ratio ? rule(ratio) : null;
+          const label = ratio && t(ratio === 'weak_noise_ratio' ? 'cfg.fam.noise' : 'cfg.fam.offset');
+          const surface = on
+            ? 'border-foreground bg-accent ring-foreground ring-1'
+            : unavailable
+              ? 'border-border border-dashed'
+              : 'border-border hover:border-muted-foreground';
           return (
             <div
-              key={id}
-              // Off: a plain border and muted surface; the text keeps its contrast, only disabled controls fade.
-              className={`flex min-w-0 flex-col gap-2 rounded-xl border p-3.5 ${on ? 'border-foreground bg-card' : 'border-border bg-muted/40'}`}
+              key={fam}
+              data-family={fam}
+              className={`flex min-h-13 min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-xl border px-3 py-1.5 text-sm ${surface}`}
             >
+              {/* The name keeps its contrast when unavailable: the checkbox, the dashes and the reason say it. */}
               <label
-                className={`text-foreground flex items-center gap-2.5 text-sm font-medium ${fixed ? '' : 'cursor-pointer'}`}
+                className={`flex min-h-9 items-center gap-2 font-medium ${unavailable ? 'text-muted-foreground' : 'text-foreground'} ${only ? '' : 'cursor-pointer'}`}
               >
                 <input
                   type="checkbox"
                   className={checkbox}
                   checked={on}
-                  disabled={fixed}
+                  disabled={!!only}
                   aria-invalid={!!errors?.families}
+                  aria-describedby={unavailable ? `${id}-why` : undefined}
                   onChange={(e) =>
                     onChange({
                       ...value,
                       families: FAMILIES.filter((f) =>
-                        f === id ? e.target.checked : value.families.includes(f),
+                        f === fam ? e.target.checked : value.families.includes(f),
                       ),
                     })
                   }
                 />
                 {/* The short code is a visual cue; the name that follows is what a screen reader reads. */}
                 <span aria-hidden="true">
-                  <FamilyChip id={id} />
+                  <FamilyChip id={fam} />
                 </span>
-                {family(id)}
-                {fixed && (
-                  <span className="text-muted-foreground ml-auto">
+                {family(fam)}
+                {only && on && (
+                  <span className="text-muted-foreground">
                     <Icon name="lock" size={14} />
                     <span className="sr-only">{t('cfg.uc.fixedBy')}</span>
                   </span>
                 )}
               </label>
-              <p className="text-muted-foreground text-sm">{t(`cfg.fam.${id}`)}</p>
-              {ratio && (
-                <>
-                  <EditCell
-                    plain
-                    disabled={!on}
-                    name={`correlation.${ratio}`}
-                    label={t(ratio === 'weak_noise_ratio' ? 'cfg.inst.weak' : 'cfg.inst.strong')}
-                    caption={caption(rule(ratio), CORRELATION_RATIO)}
+              {!ratio ? (
+                <span className="text-muted-foreground">{t('cfg.fam.noRatio')}</span>
+              ) : on && !isFixed(ratioRule) ? (
+                <label
+                  title={`correlation.${ratio} · ${caption(ratioRule, CORRELATION_RATIO)}`}
+                  className="text-muted-foreground flex items-center gap-2"
+                >
+                  {label}
+                  <input
+                    className="border-input bg-background text-foreground aria-[invalid=true]:border-destructive h-8 w-16 rounded-md border px-2 text-right tabular-nums"
+                    inputMode="decimal"
                     value={String(value[ratio])}
-                    bounds={CORRELATION_RATIO}
-                    rule={rule(ratio)}
-                    error={errors?.[ratio]}
-                    onChange={(v) => onChange({ ...value, [ratio]: v })}
+                    aria-invalid={!!errors?.[ratio]}
+                    aria-describedby={errors?.[ratio] ? `${id}-${ratio}` : undefined}
+                    onChange={(e) => onChange({ ...value, [ratio]: e.target.value })}
                   />
-                  {!on && (
-                    <p className="text-muted-foreground text-sm">
-                      {t('cfg.fam.off', { family: family(id) })}
-                    </p>
-                  )}
-                </>
+                </label>
+              ) : (
+                <span className="text-muted-foreground tabular-nums">
+                  {label} {String(value[ratio])}
+                </span>
+              )}
+              {ratio && errors?.[ratio] && (
+                <span id={`${id}-${ratio}`} className="text-destructive w-full pb-1">
+                  {errors[ratio]}
+                </span>
               )}
             </div>
           );
         })}
       </div>
+      {only && (
+        <p id={`${id}-why`} className="text-muted-foreground text-sm">
+          {t('cfg.fam.only', { name: ucLabel(t, useCase), families: only.map(family).join(', ') })}
+        </p>
+      )}
       {errors?.families && <p className="text-destructive text-sm">{errors.families}</p>}
     </div>
   );
@@ -625,10 +633,24 @@ export function InstanceConfig(props: InstanceConfigProps) {
     return isFixed(rule) ? t('cfg.uc.fixed') : t('cfg.range', { min: f.num(r.min), max: f.num(r.max) });
   };
   const rule = (key: UseCaseRuleKey) => ruleOf(useCase, key);
-  const famFixed = !!useCase && !!USE_CASES[useCase].families;
+  // The scene shows the waiting containers, so cargo sets how many there are right under it (backlog T9).
+  const underScene = useCase === 'cargo_loading';
   // ADR 0032: a use case that fixes the ship's capacity in items shows it in place of the capacity ratio.
   const ship = rule('capacity_items');
   const capacityValues = isFixed(ship) ? { ...values, capacity_items: ship.value } : values;
+  const items = (
+    <ItemsCell
+      label={t('cfg.inst.items')}
+      caption={caption(rule('items'), B.max_items)}
+      bounds={B.max_items}
+      min={String(values.min_items)}
+      max={String(values.max_items)}
+      rule={rule('items')}
+      error={errors?.min_items ?? errors?.max_items}
+      onMin={(v) => props.onChange('min_items', v)}
+      onMax={(v) => props.onChange('max_items', v)}
+    />
+  );
   return (
     <div className="@container space-y-4">
       <UseCaseField value={useCase} onChange={props.onUseCase} />
@@ -650,18 +672,10 @@ export function InstanceConfig(props: InstanceConfigProps) {
         </div>
       </SettingsBlock>
       <SettingsBlock title={t('cfg.block.sim')} hint={t('cfg.block.simHint')}>
-        <div className="bg-border grid grid-cols-1 gap-px @2xs:grid-cols-2 @3xl:grid-cols-[1.5fr_1fr_1.2fr]">
-          <ItemsCell
-            label={t('cfg.inst.items')}
-            caption={caption(rule('items'), B.max_items)}
-            bounds={B.max_items}
-            min={String(values.min_items)}
-            max={String(values.max_items)}
-            rule={rule('items')}
-            error={errors?.min_items ?? errors?.max_items}
-            onMin={(v) => props.onChange('min_items', v)}
-            onMax={(v) => props.onChange('max_items', v)}
-          />
+        <div
+          className={`bg-border grid grid-cols-1 gap-px @2xs:grid-cols-2 ${underScene ? '' : '@3xl:grid-cols-[1.5fr_1fr_1.2fr]'}`}
+        >
+          {!underScene && items}
           <EditCell
             name="max_coefficient"
             label={t('cfg.inst.maxCoef')}
@@ -674,7 +688,7 @@ export function InstanceConfig(props: InstanceConfigProps) {
           />
           {isFixed(ship) ? (
             <EditCell
-              wide
+              wide={!underScene}
               name="capacity_items"
               label={t('cfg.inst.ship')}
               caption={t('cfg.uc.fixed')}
@@ -699,9 +713,9 @@ export function InstanceConfig(props: InstanceConfigProps) {
             />
           )}
         </div>
-        <FamilyCards
+        <FamilyTiles
           value={props.correlation}
-          fixed={famFixed}
+          useCase={useCase}
           rule={rule}
           caption={caption}
           errors={errors}
@@ -709,6 +723,7 @@ export function InstanceConfig(props: InstanceConfigProps) {
         />
       </SettingsBlock>
       <Simulation3dView useCase={useCase} maxItems={numberOrNull(values.max_items)} />
+      {underScene && <div className="border-border overflow-hidden rounded-xl border">{items}</div>}
     </div>
   );
 }
@@ -760,17 +775,21 @@ function RangeScale({
 }
 
 /**
- * The instance settings read at a glance (W-11 above the submit button, W-14 read only): the use case, each value on
- * its run-limit scale inside the band the use case allows, a lock on what it fixes, and the families.
+ * The instance settings read at a glance (W-11 above the start button, W-14 and the W-10 details read only): the use
+ * case and the families, then each value on its run-limit scale inside the band the use case allows, with a lock on
+ * what it fixes. The ends of the scales are for screen readers only. `floor` leaves room for a button that sits on the
+ * bottom border.
  */
 export function InstanceSummary({
   useCase,
   values,
   correlation,
+  floor = false,
 }: {
   useCase: UseCaseId | null;
   values: InstanceValues;
   correlation: CorrelationValues;
+  floor?: boolean;
 }) {
   const { t, f } = useT();
   const B = withUseCaseItems(useCase, INSTANCE_BOUNDS);
@@ -801,50 +820,40 @@ export function InstanceSummary({
     </span>
   );
   return (
-    <div className="space-y-2">
-      <section
-        aria-label={t('cfg.uc.summary')}
-        className="border-border bg-card @container overflow-hidden rounded-xl border"
-      >
-        <div className="border-border flex min-w-0 flex-wrap items-baseline gap-x-6 gap-y-1 border-b px-6 py-3.5">
-          <span className="text-muted-foreground text-sm">{t('cfg.uc.label')}</span>
-          <h4 className="text-foreground text-base font-semibold">{ucLabel(t, useCase)}</h4>
-          <span
-            className="text-muted-foreground min-w-0 flex-1 basis-60 truncate text-sm"
-            title={ucDesc(t, useCase)}
-          >
-            {ucDesc(t, useCase)}
-          </span>
-        </div>
-        <dl className="bg-border grid grid-cols-1 gap-px @lg:grid-cols-2 @3xl:grid-cols-3">
-          {cells.map((c) => (
-            <div key={c.key} className="bg-card flex min-w-0 flex-col gap-2 px-5 pt-3 pb-2.5">
-              <div className="flex min-w-0 items-baseline justify-between gap-3">
-                <dt className="text-muted-foreground text-sm whitespace-nowrap">{c.label}</dt>
-                <dd className="text-foreground inline-flex items-center gap-1.5 text-base font-semibold whitespace-nowrap tabular-nums">
-                  {isFixed(c.rule) && lock}
-                  {c.text}
-                </dd>
-              </div>
-              <RangeScale values={c.nums} bounds={c.b} rule={c.rule} />
-              <div className="text-muted-foreground flex justify-between text-sm tabular-nums">
-                <span>{f.num(c.b.min)}</span>
-                <span>{f.num(c.b.max)}</span>
-              </div>
-            </div>
-          ))}
-        </dl>
-        <div className="border-border flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 border-t px-5 py-3">
+    <section
+      aria-label={t('cfg.uc.summary')}
+      className="border-border bg-card @container overflow-hidden rounded-xl border"
+    >
+      <div className="border-border flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 border-b px-4 py-2">
+        <span className="text-muted-foreground text-sm">{t('cfg.uc.label')}</span>
+        <h4 className="text-foreground text-sm font-semibold">{ucLabel(t, useCase)}</h4>
+        <span className="ml-auto flex flex-wrap items-center gap-1.5">
           <span className="text-muted-foreground text-sm">{t('cfg.inst.families')}</span>
           {famFixed && lock}
-          <span className="flex flex-wrap gap-1.5">
-            {correlation.families.map((id) => (
-              <FamilyChip key={id} id={id} />
-            ))}
-          </span>
-        </div>
-      </section>
-    </div>
+          {correlation.families.map((id) => (
+            <FamilyChip key={id} id={id} />
+          ))}
+        </span>
+      </div>
+      <dl className="bg-border grid grid-cols-1 gap-px @md:grid-cols-2 @3xl:grid-cols-3 @7xl:grid-cols-6">
+        {cells.map((c) => (
+          <div key={c.key} className="bg-card flex min-w-0 flex-col gap-1 px-4 py-1.5">
+            <div className="flex min-w-0 items-baseline justify-between gap-2">
+              <dt className="text-muted-foreground text-sm">{c.label}</dt>
+              <dd className="text-foreground inline-flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap tabular-nums">
+                {isFixed(c.rule) && lock}
+                {c.text}
+                <span className="sr-only">
+                  {t('cfg.range.sr', { min: f.num(c.b.min), max: f.num(c.b.max) })}
+                </span>
+              </dd>
+            </div>
+            <RangeScale values={c.nums} bounds={c.b} rule={c.rule} />
+          </div>
+        ))}
+      </dl>
+      {floor && <div aria-hidden="true" className="h-7" />}
+    </section>
   );
 }
 

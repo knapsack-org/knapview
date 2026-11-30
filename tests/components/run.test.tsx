@@ -255,6 +255,16 @@ describe('server UI hidden without VITE_API_BASE (plan P9)', () => {
       />,
     );
     expect(off).toMatch(/<button type="submit"[^>]*disabled=""/);
+    // The start button is an icon: named, and described by the credit line, which says why it is off.
+    expect(off).toMatch(
+      /<button type="submit"[^>]*aria-label="Start the run"[^>]*aria-describedby="w11-credits"/,
+    );
+    expect(off).toMatch(/id="w11-credits"[^>]*>Not enough credits\. /);
+    expect(html).not.toContain('Not enough credits');
+    const sending = render(
+      <W80Form catalog={narrowed} onSubmit={() => undefined} busy submitError={null} account={PRO} />,
+    );
+    expect(sending).toMatch(/<button type="submit"[^>]*aria-busy="true"[^>]*disabled=""/);
     const admin = render(
       <W80Form
         catalog={serverCatalog}
@@ -438,7 +448,7 @@ describe('W-11 run form', () => {
     expect(html).not.toContain('>schedule<'); // nested groups keep their defaults
   });
 
-  it('shows the correlation strip: three checked families and two ratio sliders (ADR 0023)', () => {
+  it('shows the families as tiles: three checked, each with its ratio (ADR 0023, backlog T8)', () => {
     const html = render(
       <W80Form catalog={catalog} onSubmit={() => undefined} busy={false} submitError={null} />,
     );
@@ -451,11 +461,16 @@ describe('W-11 run form', () => {
       'Uncorrelated',
       'Weakly correlated',
       'Strongly correlated',
-      'Weak noise ratio',
-      'Strong offset ratio',
+      'Noise ratio',
+      'Offset ratio',
+      'No ratio',
     ])
-      expect(html).toContain(text);
-    expect(html).toMatch(/type="range" aria-label="correlation.weak_noise_ratio"[^>]*min="0" max="1"/);
+      expect(families).toContain(text);
+    expect(families.match(/inputMode="decimal"/gi)).toHaveLength(2); // both ratios can be typed
+    expect(families).not.toContain('type="range"'); // minimal display: no slider (backlog T8)
+    expect(families.match(/data-family="[a-z_]+" class="[^"]*\bborder-foreground bg-accent\b/g)).toHaveLength(
+      3,
+    );
   });
 
   it('capped instance settings are sliders within their bounds, beside a field for an exact value', () => {
@@ -945,7 +960,17 @@ describe('W-11 use case (ADR 0026)', () => {
       /<input type="radio" class="sr-only" name="[^"]+" checked=""\/>.*?Cargo-ship loading/,
     );
     expect(html).not.toContain('Cutting stock');
-    expect(html).toContain('value does not follow weight');
+    // The story states the knapsack problem; the capacity is a weight, not a number of containers.
+    expect(html).toContain('their total weight stays within the ship’s capacity');
+    expect(html).toContain('the capacity is the weight of 2,000 average ones');
+    // The items range comes after the scene, outside Each simulation.
+    expect(html.indexOf('aria-label="min_items"')).toBeGreaterThan(
+      html.indexOf('data-use-case="cargo_loading"'),
+    );
+    // Its family is on and locked; the two others are unavailable and say why.
+    const why = /<p id="([^"]+-why)"[^>]*>Cargo-ship loading only offers: Uncorrelated\.<\/p>/.exec(html)![1];
+    expect(html.split(`aria-describedby="${why}"`)).toHaveLength(3);
+    expect(html.match(/data-family="[a-z_]+" class="[^"]*\bborder-dashed\b/g)).toHaveLength(2);
     // Run, then Each simulation; the capacity in tonnes under the capacity ratio.
     expect(html.indexOf('>Run</h4>')).toBeLessThan(html.indexOf('>Each simulation</h4>'));
     expect(html).toContain('Number of simulations');
@@ -962,17 +987,16 @@ describe('W-11 use case (ADR 0026)', () => {
     expect(html).toMatch(/type="range" aria-label="count"[^>]*min="10" max="50" step="1"/);
     expect(html).toMatch(/aria-label="min_items"[^>]*min="2001" max="3000"/);
     expect(html).toContain('10 to 50');
-    // Max coefficient, ship capacity, and a lock on each of the 3 family cards.
-    expect(html.match(/fixed by the use case/g)).toHaveLength(5);
-    // Family cards locked by the use case: 3 disabled checkboxes, only Uncorrelated checked; both ratios
-    // are shown disabled with a note.
+    // A lock on the max coefficient, the ship capacity and the one family on offer.
+    expect(html.match(/fixed by the use case/g)).toHaveLength(3);
+    // Family tiles: 3 disabled checkboxes, only Uncorrelated checked; the ratios are text, with no field.
     const boxes = [...html.matchAll(/<input type="checkbox"[^>]*>/g)].map((m) => m[0]);
     expect(boxes).toHaveLength(3);
     expect(boxes.every((b) => b.includes('disabled=""'))).toBe(true);
     expect(boxes.filter((b) => b.includes('checked=""'))).toHaveLength(1);
-    expect(html).toMatch(/aria-label="correlation.strong_offset_ratio"[^>]*disabled=""/);
-    expect(html).toMatch(/aria-label="correlation.weak_noise_ratio"[^>]*disabled=""/);
-    expect(html).toContain('Used only when Strongly correlated is selected.');
+    expect(html).toMatch(/>Noise ratio 0\.1<\/span>/);
+    expect(html).toMatch(/>Offset ratio 0\.1<\/span>/);
+    expect(html).not.toContain('title="correlation.weak_noise_ratio');
     expect(html).toContain('data-use-case="cargo_loading"');
   });
 
