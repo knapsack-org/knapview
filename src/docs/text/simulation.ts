@@ -83,7 +83,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Algorithms',
           value:
-            'Select: the cards of W-41 with a checkbox (Minimal view: checkbox and chip). Unchecked algorithms leave the Algorithms, Instances and Compare pages (both runs); W-20 keeps every row. The reference algorithm (`reference_algorithm`, `dp`) is always checked. The choice is remembered in this browser.',
+            'Select: one row per algorithm with a checkbox, its chip and its name; the “Algorithm” header cell shows the settings each one ran with. Unchecked algorithms leave the Algorithms, Instances and Compare pages (both runs). The reference algorithm (`reference_algorithm`, `dp`) is always checked. The choice is remembered in this browser.',
         },
         {
           name: 'Empty',
@@ -112,7 +112,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Algorithmes',
           value:
-            'Choix : les cartes de W-41 avec une case (affichage minimal : case et puce). Les algorithmes décochés quittent les pages Algorithmes, Instances et Comparer (les deux runs) ; W-20 garde toutes ses lignes. L’algorithme de référence (`reference_algorithm`, `dp`) est toujours coché. Le choix est mémorisé dans ce navigateur.',
+            'Choix : une ligne par algorithme avec une case, sa puce et son nom ; la cellule d’en-tête « Algorithme » affiche les réglages de chacun. Les algorithmes décochés quittent les pages Algorithmes, Instances et Comparer (les deux runs). L’algorithme de référence (`reference_algorithm`, `dp`) est toujours coché. Le choix est mémorisé dans ce navigateur.',
         },
         {
           name: 'Vide',
@@ -168,12 +168,12 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Load',
           value:
-            '“Load run files” picks one or more `.json` run files. Each is checked here as in W-15 (`schema_version` 4, every field typed; problems listed with their JSON path), then stored on the server (`POST /runs/uploads`) as a succeeded run with a new id; the list reloads. The file must hold its instances. It is not opened: select it on its row.',
+            'The load button at the end of the filters picks one or more `.json` run files. Each is checked here as in W-15 (`schema_version` 4, every field typed; problems listed with their JSON path), then stored on the server (`POST /runs/uploads`) as a succeeded run with a new id; the list reloads. The file must hold its instances. It is not opened: select it on its row.',
         },
         {
           name: 'Accounts',
           value:
-            'A guest (not signed in) sees the showcase runs (source Showcase, eye icon), read only, and can open or download them; “Load run files” is off with “Sign in to upload run files”. A signed-in account without a type (viewer) cannot upload either. Showcase runs are never deleted from here.',
+            'A guest (not signed in) sees the showcase runs (source Showcase, eye icon), read only, and can open or download them; the load button is off with “Sign in to upload run files”. A signed-in account without a type (viewer) cannot upload either. Showcase runs are never deleted from here.',
         },
       ],
       representation: [
@@ -223,12 +223,12 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Chargement',
           value:
-            '« Charger des fichiers » choisit un ou plusieurs fichiers de run `.json`. Chacun est vérifié ici comme dans W-15 (`schema_version` 4, chaque champ typé ; problèmes listés avec leur chemin JSON), puis enregistré sur le serveur (`POST /runs/uploads`) comme run réussi avec un nouvel identifiant ; la liste se recharge. Le fichier doit contenir ses instances. Il n’est pas ouvert : choisissez-le sur sa ligne.',
+            'Le bouton de chargement, au bout des filtres, choisit un ou plusieurs fichiers de run `.json`. Chacun est vérifié ici comme dans W-15 (`schema_version` 4, chaque champ typé ; problèmes listés avec leur chemin JSON), puis enregistré sur le serveur (`POST /runs/uploads`) comme run réussi avec un nouvel identifiant ; la liste se recharge. Le fichier doit contenir ses instances. Il n’est pas ouvert : choisissez-le sur sa ligne.',
         },
         {
           name: 'Comptes',
           value:
-            'Un invité (non connecté) voit les runs de démonstration (source Démonstration, icône œil), en lecture seule, et peut les ouvrir ou les télécharger ; « Charger des fichiers » est désactivé avec « Connectez-vous pour importer des fichiers de run ». Un compte connecté sans type (lecteur) ne peut pas importer non plus. Les runs de démonstration ne sont jamais supprimés d’ici.',
+            'Un invité (non connecté) voit les runs de démonstration (source Démonstration, icône œil), en lecture seule, et peut les ouvrir ou les télécharger ; le bouton de chargement est désactivé avec « Connectez-vous pour importer des fichiers de run ». Un compte connecté sans type (lecteur) ne peut pas importer non plus. Les runs de démonstration ne sont jamais supprimés d’ici.',
         },
       ],
       representation: [
@@ -315,7 +315,7 @@ export const SIMULATION: DocTexts = {
       ],
       representation: [
         'The fields come from the catalog, so a new algorithm or setting appears without a Knapview change.',
-        'The same components show the settings of a run in W-14 (the instances summary, and select), W-41 and W-95, so a value reads the same way before and after the run.',
+        'The same components show the settings of a run in W-14 (the instances summary, and select) and W-95, so a value reads the same way before and after the run.',
         'Each error is shown under its field before anything is sent, with the bound that was broken; server errors (queue full, runs disabled) are shown above the button.',
       ],
     },
@@ -395,7 +395,7 @@ export const SIMULATION: DocTexts = {
       ],
       representation: [
         'Les champs viennent du catalogue : un nouvel algorithme ou réglage apparaît sans modifier Knapview.',
-        'Les mêmes composants montrent les réglages d’un run dans W-14 (le résumé des instances, et choix), W-41 et W-95 : une valeur se lit de la même façon avant et après le run.',
+        'Les mêmes composants montrent les réglages d’un run dans W-14 (le résumé des instances, et choix) et W-95 : une valeur se lit de la même façon avant et après le run.',
         'Chaque erreur s’affiche sous son champ avant tout envoi, avec la borne dépassée ; les erreurs du serveur (file pleine, runs désactivés) s’affichent au-dessus du bouton.',
       ],
     },

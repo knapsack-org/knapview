@@ -13,6 +13,8 @@ export interface Column<T> {
   /** Formatted cell; defaults to the raw value. */
   cell?: (row: T) => ReactNode;
   sortable?: boolean;
+  /** Stays at the left while the table scrolls sideways (the first column only; not with a see-through `currentClass`). */
+  sticky?: boolean;
 }
 
 export function tableData<T>(columns: Column<T>[], rows: T[]): TableData {
@@ -41,6 +43,14 @@ export function pageOf<T>(rows: T[], page: number, size: number): { rows: T[]; p
   return { rows: rows.slice(p * size, p * size + size), page: p, count };
 }
 
+/** Page numbers to show (0-based): all up to 7, else the first, the last and those around `page`; null = a gap. */
+export function pageNumbers(count: number, page: number): (number | null)[] {
+  const all = Array.from({ length: count }, (_, i) => i);
+  if (count <= 7) return all;
+  const kept = all.filter((i) => i === 0 || i === count - 1 || Math.abs(i - page) <= 1);
+  return kept.flatMap((n, i) => (i > 0 && n - kept[i - 1] > 1 ? [null, n] : [n]));
+}
+
 /** A click that lands on a control inside the row belongs to that control, not to the row. */
 const onControl = (e: MouseEvent) =>
   !!(e.target as Element).closest('button, a, input, select, label, [role="menu"]');
@@ -66,6 +76,7 @@ export function DataTable<T>({
   onRowClick,
   pageSize,
   pageLabels,
+  roomy = false,
 }: {
   columns: Column<T>[];
   rows: T[];
@@ -84,6 +95,8 @@ export function DataTable<T>({
   /** Pages of this many rows with a page bar below (needs `pageLabels`); `maxHeight` is then the box's fixed height. */
   pageSize?: number;
   pageLabels?: PageLabels;
+  /** More space around the cells; text headers wrap (a chip keeps its arrow beside it), so the columns take no more width than their values need. */
+  roomy?: boolean;
 }) {
   const [sort, setSort] = useState<Sort | null>(initialSort ?? null);
   const [page, setPage] = useState(0);
@@ -113,6 +126,11 @@ export function DataTable<T>({
   const paging = pageSize && pageLabels ? pageSize : undefined;
   const paged = paging ? pageOf(sorted, page, paging) : { rows: sorted, page: 0, count: 1 };
 
+  const sticky = columns.some((c) => c.sticky);
+  // The edge is a shadow: a collapsed border would scroll away from a sticky cell. One pixel out on the left: at a
+  // fractional screen scale (150 %) the box's border rounds, and the cells behind showed through the gap.
+  const stick = 'sticky -left-px shadow-[1px_0_0_var(--color-border)]';
+
   const table = (
     <div
       className="border-border overflow-auto rounded-md border"
@@ -129,12 +147,12 @@ export function DataTable<T>({
                   key={c.key}
                   scope="col"
                   aria-sort={active ? (sort.dir === 1 ? 'ascending' : 'descending') : undefined}
-                  className={`border-border text-foreground border-b px-2 py-1.5 font-semibold whitespace-nowrap ${c.align === 'right' ? 'text-right' : 'text-left'}`}
+                  className={`border-border text-foreground border-b font-semibold ${roomy ? `px-2.5 py-2 align-bottom ${c.headerNode ? 'whitespace-nowrap' : ''}` : 'px-2 py-1.5 whitespace-nowrap'} ${c.sticky ? `bg-muted z-20 ${stick}` : ''} ${c.align === 'right' ? 'text-right' : 'text-left'}`}
                 >
                   {sortable ? (
                     <button
                       type="button"
-                      className="hover:underline"
+                      className={`hover:underline ${c.align === 'right' ? 'text-right' : 'text-left'}`}
                       title={`${sortLabel} ${c.header}`}
                       onClick={() => toggle(c.key)}
                     >
@@ -167,7 +185,8 @@ export function DataTable<T>({
                 key={rowKey(row)}
                 aria-current={isCurrent ? 'true' : undefined}
                 className={[
-                  isCurrent ? currentClass : 'odd:bg-background hover:bg-accent',
+                  // A sticky cell inherits the row's colour, so the row needs one of its own to hide what scrolls under it.
+                  isCurrent ? currentClass : `${sticky ? 'bg-card' : ''} odd:bg-background hover:bg-accent`,
                   onRowClick && 'group',
                   click && 'cursor-pointer',
                 ]
@@ -178,7 +197,7 @@ export function DataTable<T>({
                 {columns.map((c) => (
                   <td
                     key={c.key}
-                    className={`border-border text-muted-foreground border-b px-2 py-1 whitespace-nowrap tabular-nums ${c.align === 'right' ? 'text-right' : 'text-left'}`}
+                    className={`border-border text-muted-foreground border-b whitespace-nowrap tabular-nums ${roomy ? 'px-2.5 py-2' : 'px-2 py-1'} ${c.sticky ? `z-[1] bg-inherit ${stick}` : ''} ${c.align === 'right' ? 'text-right' : 'text-left'}`}
                   >
                     {c.cell ? c.cell(row) : (c.value(row) ?? '')}
                   </td>
@@ -210,20 +229,26 @@ export function DataTable<T>({
         >
           <Icon name="prev" size={16} />
         </button>
-        {Array.from({ length: paged.count }, (_, i) => (
-          <button
-            key={i}
-            type="button"
-            className={[pgButton, i === paged.page && 'border-input bg-background border font-semibold']
-              .filter(Boolean)
-              .join(' ')}
-            aria-label={pageLabels.page(i + 1)}
-            aria-current={i === paged.page ? 'page' : undefined}
-            onClick={() => setPage(i)}
-          >
-            {i + 1}
-          </button>
-        ))}
+        {pageNumbers(paged.count, paged.page).map((i, at) =>
+          i === null ? (
+            <span key={`gap-${at}`} aria-hidden="true" className="text-muted-foreground px-1">
+              …
+            </span>
+          ) : (
+            <button
+              key={i}
+              type="button"
+              className={[pgButton, i === paged.page && 'border-input bg-background border font-semibold']
+                .filter(Boolean)
+                .join(' ')}
+              aria-label={pageLabels.page(i + 1)}
+              aria-current={i === paged.page ? 'page' : undefined}
+              onClick={() => setPage(i)}
+            >
+              {i + 1}
+            </button>
+          ),
+        )}
         <button
           type="button"
           className={pgButton}

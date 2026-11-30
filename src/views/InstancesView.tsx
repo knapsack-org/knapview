@@ -392,7 +392,8 @@ function W41Table({ run, instances }: { run: Run; instances: Instance[] }) {
       header: `${t('col.gapOf')} ${a}`,
       headerNode: (
         <>
-          {t('col.gapOf')} <AlgoChip id={a} />
+          <span className="sr-only">{t('col.gapOf')} </span>
+          <AlgoChip id={a} />
         </>
       ),
       align: 'right',
@@ -417,13 +418,24 @@ function W41Table({ run, instances }: { run: Run; instances: Instance[] }) {
   ];
   return (
     <WidgetCard id="W-63" kind="table" title={t('w63.title')} data={tableData(columns, instances)}>
+      <p className="text-muted-foreground mb-2 text-sm">{t('w63.gaps')}</p>
       <DataTable
+        roomy
         columns={columns}
         rows={instances}
         rowKey={(i) => String(i.id)}
         maxHeight={460}
         sortLabel={t('common.sortBy')}
         empty={t('w63.empty')}
+        pageSize={25}
+        pageLabels={{
+          nav: t('w63.page.nav'),
+          range: (from, to, total) =>
+            t('w10.page.range', { from: f.int(from), to: f.int(to), n: f.int(total) }),
+          prev: t('w10.page.prev'),
+          next: t('w10.page.next'),
+          page: (n) => t('w10.page.n', { n }),
+        }}
       />
     </WidgetCard>
   );

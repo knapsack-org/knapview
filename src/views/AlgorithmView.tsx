@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { Histogram } from '@/charts/Histogram';
 import { ScatterChart } from '@/charts/ScatterChart';
 import {
@@ -227,6 +228,7 @@ export function W33FamilyTable({ run, algo }: P) {
   return (
     <WidgetCard id="W-53" kind="table" title={t('w53.title')} data={tableData(columns, data)}>
       <DataTable
+        roomy
         columns={columns}
         rows={data}
         rowKey={(r) => r.family}
@@ -269,7 +271,17 @@ export function W34Specifics({ run, algo }: P) {
       key: 'key',
       header: t('col.field'),
       value: (r) => r.key,
-      cell: (r) => <span className="font-mono">{r.key}</span>,
+      // Field names are long: they may break after an underscore.
+      cell: (r) => (
+        <span className="font-mono whitespace-normal">
+          {r.key.split(/(?<=_)/).map((part, i) => (
+            <Fragment key={i}>
+              {part}
+              <wbr />
+            </Fragment>
+          ))}
+        </span>
+      ),
     },
     { key: 'count', header: t('axis.instances'), align: 'right', value: (r) => r.count },
     {
@@ -369,6 +381,7 @@ export function W34Specifics({ run, algo }: P) {
             </Notice>
           )}
           <DataTable
+            roomy
             columns={columns}
             rows={stats}
             rowKey={(r) => r.key}
@@ -445,6 +458,7 @@ export function W35Hardest({ run, algo }: P) {
   return (
     <WidgetCard id="W-55" kind="table" title={t('w55.title')} data={tableData(columns, hardest)}>
       <DataTable
+        roomy
         columns={columns}
         rows={hardest}
         rowKey={(r) => String(r.inst.id)}

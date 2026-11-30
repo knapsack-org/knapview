@@ -86,7 +86,8 @@ export const INSTANCES: DocTexts = {
         },
         {
           name: 'Sorting',
-          value: 'Click a column header; click again to reverse. The table scrolls inside the card.',
+          value:
+            'Click a column header; click again to reverse. 25 instances per page, in a box that scrolls inside the card.',
         },
         { name: 'Exports', value: 'Actions menu → Export: CSV, Excel or LaTeX table of the filtered rows.' },
       ],

@@ -33,7 +33,7 @@ export function Modal({
       onClose={onClose}
       onClick={(e) => e.target === ref.current && ref.current?.close()} // a click on the backdrop
       // Header and footer stay; only the body scrolls when the dialog is taller than the window.
-      className="bg-popover text-popover-foreground m-auto max-h-[calc(100dvh-2rem)] w-[min(40rem,calc(100vw-2rem))] flex-col rounded-lg p-0 shadow-lg backdrop:bg-black/45 open:flex"
+      className="bg-card text-card-foreground m-auto max-h-[calc(100dvh-2rem)] w-[min(40rem,calc(100vw-2rem))] flex-col rounded-lg p-0 shadow-lg backdrop:bg-black/45 open:flex"
     >
       <div className="flex shrink-0 items-start gap-3 px-6 pt-5 pb-4">
         <div className="min-w-0 flex-1 space-y-1">
@@ -134,7 +134,7 @@ export function RowMenu({ label, items }: { label: string; items: RowMenuItem[] 
           role="menu"
           aria-label={label}
           style={{ position: 'fixed', top: at.top, right: at.right }}
-          className="border-border bg-popover z-40 w-56 rounded-lg border p-1 text-left font-normal shadow-md"
+          className="border-border bg-card z-40 w-56 rounded-lg border p-1 text-left font-normal shadow-md"
           onKeyDown={(e) => {
             const act = { ArrowDown: () => move(1), ArrowUp: () => move(-1), Escape: close, Tab: close }[
               e.key

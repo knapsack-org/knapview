@@ -24,7 +24,7 @@ import { useT, type Translate } from '@/i18n/useT';
 
 /**
  * The three configuration components of a run (instances, environments, algorithms), shared by W-11 (edit and
- * select), W-14 (read_only and select), W-41 and W-95 (read_only). Environments and algorithms keep one layout in
+ * select), W-14 (read_only and select) and W-95 (read_only). Environments and algorithms keep one layout in
  * every state: a value is a field in edit, text in read_only, and select adds a checkbox (or a radio button) in front.
  * Instances are edited with `InstanceConfig` and shown read only by `InstanceSummary` (ADR 0026), which W-11 also
  * shows above its submit button.
@@ -1196,7 +1196,7 @@ export function EnvironmentsConfig(props: EnvironmentsConfigProps) {
 // ---------------------------------------------------------------------------------------------------------------
 // algorithms-configuration (select + edit, read_only)
 
-/** The algorithms of a run with the settings they ran with, nested groups dotted (W-14, W-41). */
+/** The algorithms of a run with the settings they ran with, nested groups dotted (W-14). */
 export const algoItemsOfRun = (run: Run): AlgoItem[] =>
   run.algorithms.map((id) => {
     const info = run.algorithm_info.find((a) => a.id === id);

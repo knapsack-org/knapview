@@ -153,8 +153,13 @@ describe('server UI hidden without VITE_API_BASE (plan P9)', () => {
     expect(guestSelect).toContain('id="W-10-title"');
     expect(guestSelect).toContain('visiting as a guest');
     expect(guestSelect).toMatch(
-      /aria-label="Load run files from this computer" title="Sign in to upload run files" disabled=""/,
+      /aria-label="Load run files from this computer"[^>]*aria-describedby="w10-upload-blocked"[^>]*disabled=""/,
     );
+    expect(guestSelect).toMatch(/id="w10-upload-blocked"[^>]*>Sign in to upload run files</); // said, not only a tooltip
+    // Until the list is here: a skeleton, neither a count nor an "empty" message.
+    expect(guestSelect).toMatch(/aria-busy="true"[^>]*><span role="status"[^>]*>Loading…</);
+    expect(guestSelect).not.toMatch(/Completed runs|No run yet|Reload runs/);
+    expect(render(<CreateView />, signedIn)).toMatch(/id="W-11-title"[\s\S]*role="status"[^>]*>Loading…</);
     const guestCreate = render(<CreateView />, { ...signedIn, user: null });
     expect(guestCreate).not.toContain('id="W-11-title"');
     expect(guestCreate).toContain('needs a pro, premium or administrator account');

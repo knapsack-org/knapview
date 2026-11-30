@@ -8,7 +8,7 @@ import type { Locale } from '@/domain/format';
 import { LanguageProvider } from '@/i18n/useT';
 import { RunsProvider, showOnly } from '@/state/RunsProvider';
 import { AlgorithmView } from '@/views/AlgorithmView';
-import { AlgorithmsView } from '@/views/AlgorithmsView';
+import { AlgorithmsView, W20SummaryTable } from '@/views/AlgorithmsView';
 import { ActiveView } from '@/views/BenchmarkView';
 import { CompareView } from '@/views/CompareView';
 import { CorrelationView, filterInstances, InstancesView, type InstanceFilter } from '@/views/InstancesView';
@@ -20,7 +20,8 @@ import { DocsView } from '@/views/DocsView';
 import { WIDGET_DOCS } from '@/docs/widgets';
 import { en } from '@/i18n/en';
 import { PALETTES, PALETTE_BOOT_SCRIPT } from '@/state/palette-boot';
-import { ChipText } from '@/components/bits';
+import { ChipText, PageSkeleton } from '@/components/bits';
+import { DataTable, pageNumbers } from '@/components/DataTable';
 import { Shell } from '@/components/Shell';
 import { AlgorithmsConfig, EnvironmentsConfig, algoItemsOfRun, envInfoOfRun } from '@/components/config';
 import { loadFixture } from '../helpers';
@@ -52,20 +53,45 @@ const widgetIds = (html: string): string[] =>
 const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => `W-${from + i}`);
 
 describe('pages show their widgets for the active run (FR-05)', () => {
-  it('Active: W-14, W-22; Select: W-15 (W-10 only signed in)', () => {
-    expect(widgetIds(render(<ActiveView />, [python]))).toEqual(['W-14', 'W-22']);
+  it('Active: W-14 (W-22 is hidden); Select: W-15 (W-10 only signed in)', () => {
+    expect(widgetIds(render(<ActiveView />, [python]))).toEqual(['W-14']);
     expect(widgetIds(render(<SelectView />, [python]))).toEqual(['W-15']);
   });
 
-  it('Algorithms: W-20 run summary first', () => {
+  it('Algorithms: W-30 first, the optimal count as a bar with its figures, no Method column', () => {
     const html = render(<AlgorithmsView />, [python]);
-    expect(html).toContain('44 / 100'); // QUBO optimal count
-    expect(html).toContain('Summary consistent');
-    expect(html).toMatch(/>100<\/span> instances/); // run facts in the header line
-    expect(html.match(/>Heuristic</g)).toHaveLength(8); // one scoreboard row per heuristic: FPTAS, GA, Greedy, Ising, QC, QUBO A, QUBO B, SA
+    const w30 = html.slice(html.indexOf('id="W-30-title"'), html.indexOf('id="W-31-title"'));
+    expect(w30).toContain('44 / 100'); // QUBO optimal count
+    expect(w30).toMatch(/style="width:44%;background:/); // its bar
+    expect(w30).not.toContain('>Method');
+    expect(w30).not.toContain('summary figures differ'); // the reference run is consistent
   });
 
-  it('Algorithms: W-20 lists every algorithm and has no selection checkboxes (they are in W-14)', () => {
+  it('W-30 keeps its Algorithm column in view: every row has a colour of its own for the sticky cell', () => {
+    const html = render(<W20SummaryTable run={python.run} full={python.run} />, [python]);
+    const rows = python.run.algorithms.length;
+    expect(html.match(/<td class="[^"]*\bbg-inherit sticky -left-px\b/g)).toHaveLength(rows);
+    expect(html.match(/<tr class="bg-card odd:bg-background hover:bg-accent"/g)).toHaveLength(rows);
+    expect(html.match(/<th scope="col" class="[^"]*\bbg-muted z-20 sticky -left-px\b/g)).toHaveLength(1);
+  });
+
+  it('W-30 warns when the summary differs from the instances, also for an algorithm hidden in W-14', () => {
+    const { run } = python;
+    const wrong = {
+      ...run,
+      summary: {
+        ...run.summary,
+        algorithms: { ...run.summary.algorithms, sa: { ...run.summary.algorithms.sa!, num_optimal: 99 } },
+      },
+    };
+    const shown = showOnly(wrong, new Set(['sa']));
+    expect(shown.algorithms).not.toContain('sa');
+    const html = render(<W20SummaryTable run={shown} full={wrong} />, [python]);
+    expect(html).toContain('1 summary figures differ');
+    expect(html).toContain('sa.num_optimal: 99 ≠');
+  });
+
+  it('Algorithms: no selection checkboxes (they are in W-14)', () => {
     const html = render(<AlgorithmsView />, [python]);
     expect(html).not.toContain('type="checkbox"');
   });
@@ -76,8 +102,8 @@ describe('pages show their widgets for the active run (FR-05)', () => {
     expect(html).not.toContain('algorithms shown.'); // nothing hidden: no selection note
   });
 
-  it('Algorithms: W-20, W-30 to W-41', () => {
-    expect(widgetIds(render(<AlgorithmsView />, [python])).sort()).toEqual(['W-20', ...range(30, 41)]);
+  it('Algorithms: W-30 to W-40 (W-20 and W-41 are retired)', () => {
+    expect(widgetIds(render(<AlgorithmsView />, [python])).sort()).toEqual(range(30, 40));
   });
 
   it('Algorithm detail: W-50 to W-55, for the algorithm named in the query string', () => {
@@ -135,7 +161,7 @@ describe('pages show their widgets for the active run (FR-05)', () => {
 
   it('Active: W-14 in the W-11 layout, instances read only, one environment, one checkbox per algorithm', () => {
     const html = render(<ActiveView />, [matlab]);
-    const w14 = html.slice(html.indexOf('id="W-14-title"'), html.indexOf('id="W-22-title"'));
+    const w14 = html.slice(html.indexOf('id="W-14-title"'));
     for (const text of ['Instances', 'Environments', 'Algorithms', '10 to 48']) expect(w14).toContain(text);
     const radios = w14.match(/<input type="radio"[^>]*>/g) ?? [];
     expect(radios).toHaveLength(1); // only the loaded environment (MATLAB), chosen; Python has no column
@@ -177,9 +203,9 @@ describe('empty states and active run (FR-04)', () => {
 describe('language (FR-07)', () => {
   it('renders the pages in French', () => {
     const html = render(<AlgorithmsView />, [python], 'fr');
-    expect(html).toContain('Synthèse du run');
+    expect(html).toContain('Synthèse par algorithme');
     expect(render(<InstancesView />, [python], 'fr')).toContain('title="Fortement corrélées"'); // family chip tooltip
-    expect(html).not.toContain('Run summary');
+    expect(html).not.toContain('Summary per algorithm');
   });
 });
 
@@ -276,7 +302,7 @@ describe('algorithm chips', () => {
     const html = render(<AlgorithmsView />, [python]) + render(<InstancesView />, [python]);
     expect(html).toMatch(
       /<span data-chip="" title="Branch and Bound \(Dantzig Bound, Depth-First\)"[^>]*>BnB<\/span>/,
-    ); // W-20 tile chip, full name on hover
+    ); // W-30 chip, full name on hover
     expect(html).toContain('>QUBO B</text>'); // chart chip
     expect(html).toContain('<title>QUBO B + Tabu Search (slack-optimal)</title>'); // chart chip hover text
     expect(html).toContain('<title>Strongly correlated</title>'); // family chip in a chart
@@ -293,8 +319,8 @@ describe('widget documentation', () => {
   const docLinks = (html: string) => [...html.matchAll(/href="\/docs#(W-\d\d)"/g)].map((m) => m[1]);
 
   it('every widget links to its entry from its info button', () => {
-    expect(docLinks(render(<ActiveView />, [python]))).toEqual(['W-14', 'W-22']); // page order
-    expect(docLinks(render(<AlgorithmsView />, [python])).sort()).toEqual(['W-20', ...range(30, 41)]);
+    expect(docLinks(render(<ActiveView />, [python]))).toEqual(['W-14']);
+    expect(docLinks(render(<AlgorithmsView />, [python])).sort()).toEqual(range(30, 40));
     expect(docLinks(render(<SelectView />, [matlab]))).toEqual(['W-15']);
   });
 
@@ -311,11 +337,19 @@ describe('widget documentation', () => {
       for (const id of widgetIds(render(view, [python], 'en', search))) expect(ids).toContain(id);
   });
 
+  it('no entry or text names a hidden or retired widget', () => {
+    for (const id of ['W-20', 'W-22', 'W-41']) {
+      expect(WIDGET_DOCS.map((d) => d.id)).not.toContain(id);
+      for (const locale of ['en', 'fr'] as const) expect(render(<DocsView />, [], locale)).not.toContain(id);
+      expect(JSON.stringify(en)).not.toContain(id);
+    }
+  });
+
   it('each entry has goal, parameters, representation and a link back to its widget; scaffolds say so', () => {
     const html = render(<DocsView />, []);
     for (const [id, route] of [
       ['W-32', '/algorithms'],
-      ['W-22', '/dataset/active'],
+      ['W-14', '/dataset/active'],
     ]) {
       expect(html).toContain(`id="${id}"`);
       expect(html).toContain(`href="${route}#${id}-title"`);
@@ -354,11 +388,52 @@ describe('widget card', () => {
   });
 
   it('a widget with nothing to export or toggle has no actions button', () => {
-    expect(render(<ActiveView />, [python])).not.toContain('Actions for W-20');
+    expect(render(<ActiveView />, [python])).not.toContain('Actions for W-14');
   });
 
   it('clickable chart marks are flagged for the hover cue', () => {
     expect(render(<InstancesView />, [python])).toContain('data-clickable'); // W-64 heatmap columns open the instance
+  });
+});
+
+describe('tables and loading', () => {
+  it('page numbers: all up to 7, else the ends and those around the current page', () => {
+    expect(pageNumbers(1, 0)).toEqual([0]);
+    expect(pageNumbers(7, 3)).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    expect(pageNumbers(40, 0)).toEqual([0, 1, null, 39]);
+    expect(pageNumbers(40, 20)).toEqual([0, null, 19, 20, 21, null, 39]);
+    expect(pageNumbers(40, 39)).toEqual([0, null, 38, 39]);
+  });
+
+  it('W-63 shows 25 instances per page; its algorithm headers are chips that still say Gap', () => {
+    const html = render(<InstancesView />, [python]);
+    const w63 = html.slice(html.indexOf('id="W-63-title"'));
+    expect(w63).toContain('Showing 1 to 25 of 100');
+    expect(w63.match(/href="\/instances\/details\?id=/g)).toHaveLength(25);
+    expect(w63).toMatch(/<span class="sr-only">Gap <\/span><span data-chip=""/);
+  });
+
+  it('only a table that asks for it gets the sticky column and the larger cells', () => {
+    const html = render(
+      <DataTable
+        columns={[{ key: 'id', header: 'Id', value: (r: { id: string }) => r.id }]}
+        rows={[{ id: 'a' }]}
+        rowKey={(r) => r.id}
+        sortLabel="Sort by"
+        empty=""
+      />,
+      [],
+    );
+    expect(html).not.toMatch(/-left-px|bg-card|px-2\.5/);
+    expect(html).toContain('px-2 py-1');
+  });
+
+  it('a loading page says so once, and its blocks stay out of the way', () => {
+    const html = render(<PageSkeleton />, []);
+    expect(html).toContain('aria-busy="true"');
+    expect(html.match(/role="status"[^>]*>Loading…</g)).toHaveLength(1);
+    expect(html.match(/aria-hidden="true"/g)).toHaveLength(2);
+    expect(html).not.toMatch(/(?<!motion-safe:)animate-pulse/);
   });
 });
 
@@ -383,7 +458,7 @@ describe('showOnly keeps the algorithms selected in W-14', () => {
   });
 });
 
-describe('configuration components (W-14, W-41, W-95)', () => {
+describe('configuration components (W-14, W-95)', () => {
   const between = (html: string, from: string, to: string) =>
     html.slice(html.indexOf(from), html.indexOf(to));
 
@@ -420,13 +495,13 @@ describe('configuration components (W-14, W-41, W-95)', () => {
     for (const text of ['Seed', 'Use case range', 'This run']) expect(w21).not.toContain(text);
   });
 
-  it('W-41: a row per algorithm, collapsed by default (chip and name); expanded shows the settings as run, nested ones dotted', () => {
-    const html = render(<AlgorithmsView />, [matlab]);
-    const w41 = html.slice(html.indexOf('id="W-41-title"'));
-    expect(w41).toMatch(/aria-expanded="false" title="Show details"/); // the Algorithm cell is the switch
-    expect(w41.match(/data-algo="/g)).toHaveLength(matlab.run.algorithms.length);
-    expect(w41).toContain('Dynamic Programming 0-1');
-    expect(w41).not.toContain('>max_nodes<');
+  it('W-14: a row per algorithm, collapsed by default (chip and name); expanded shows the settings as run, nested ones dotted', () => {
+    const html = render(<ActiveView />, [matlab]);
+    const algos = html.slice(html.indexOf('>Algorithms</h3>'));
+    expect(algos).toMatch(/aria-expanded="false" title="Show details"/); // the Algorithm cell is the switch
+    expect(algos.match(/data-algo="/g)).toHaveLength(matlab.run.algorithms.length);
+    expect(algos).toContain('Dynamic Programming 0-1');
+    expect(algos).not.toContain('>max_nodes<');
     const adv = render(
       <AlgorithmsConfig mode="read_only" items={algoItemsOfRun(matlab.run)} defaultView="advanced" />,
       [matlab],
