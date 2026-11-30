@@ -15,7 +15,7 @@ import { CorrelationView, filterInstances, InstancesView, type InstanceFilter } 
 import { InstanceView } from '@/views/InstanceView';
 import { SelectView } from '@/views/SimulationView';
 import { QuboView } from '@/views/QuboView';
-import { SettingsView } from '@/views/SettingsView';
+import { SettingsView, settingsTab, tabForKey } from '@/views/SettingsView';
 import { DocsView } from '@/views/DocsView';
 import { WIDGET_DOCS } from '@/docs/widgets';
 import { en } from '@/i18n/en';
@@ -257,6 +257,39 @@ describe('shell and settings', () => {
     expect(html).not.toContain('aria-label="Active run"'); // the run is chosen in W-14 only
   });
 
+  it('Settings: five tabs, the one in the address selected and shown; an unknown one opens General', () => {
+    const html = render(<SettingsView />, [], 'en', 'tab=appearance');
+    expect(html.match(/role="tab"/g)).toHaveLength(5);
+    expect(html.match(/aria-selected="true"/g)).toHaveLength(1);
+    expect(html).toMatch(
+      /id="settings-tab-appearance"[^>]*aria-selected="true" aria-controls="settings-panel" tabindex="0"/,
+    );
+    expect(html).toMatch(/id="settings-panel" role="tabpanel" aria-labelledby="settings-tab-appearance"/);
+    expect(html).not.toContain('name="language"');
+    for (const v of [null, '', 'nope']) expect(settingsTab(v)).toBe('general');
+    expect(render(<SettingsView />, [], 'en', 'tab=nope')).toContain('name="language"');
+  });
+
+  it('Settings: Simulation, Upgrade and About say they are empty, in both languages', () => {
+    for (const [tab, en, fr] of [
+      ['simulation', 'No simulation settings yet', 'Aucun réglage de simulation'],
+      ['upgrade', 'Nothing to upgrade yet', 'Aucune mise à niveau'],
+      ['about', 'Nothing to read yet', 'Rien à lire'],
+    ]) {
+      expect(render(<SettingsView />, [], 'en', `tab=${tab}`)).toContain(en);
+      expect(render(<SettingsView />, [], 'fr', `tab=${tab}`)).toContain(fr);
+    }
+  });
+
+  it('Settings: the arrow keys wrap around, Home and End go to the ends, other keys do nothing', () => {
+    expect(tabForKey('general', 'ArrowRight')).toBe('appearance');
+    expect(tabForKey('about', 'ArrowRight')).toBe('general');
+    expect(tabForKey('general', 'ArrowLeft')).toBe('about');
+    expect(tabForKey('upgrade', 'Home')).toBe('general');
+    expect(tabForKey('upgrade', 'End')).toBe('about');
+    for (const key of ['Tab', 'Enter', 'ArrowDown', 'toString']) expect(tabForKey('general', key)).toBeNull();
+  });
+
   it('offers both languages, the current one checked', () => {
     const html = render(<SettingsView />, [], 'fr');
     expect(html).toContain('English');
@@ -267,7 +300,7 @@ describe('shell and settings', () => {
 
 describe('themes', () => {
   it('offers the 20 palettes in a dropdown, the default one selected while prerendering', () => {
-    const html = render(<SettingsView />, []);
+    const html = render(<SettingsView />, [], 'en', 'tab=appearance');
     expect(html.match(/<option /g)).toHaveLength(20);
     expect(html).toMatch(/<option value="zinc-minimal" selected="">Zinc Minimal<\/option>/);
     expect(html).toContain('>Espresso Gold</option>');
