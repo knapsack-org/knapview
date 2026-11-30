@@ -260,7 +260,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Number of items per simulation',
           value:
-            '`min_items` < `max_items`, 1 to 200, on one track with two handles that cannot cross: the number of items of the first and of the last instance; sizes grow linearly in between, so later instances are bigger.',
+            '`min_items` < `max_items`, 1 to 200, on one track with two handles that cannot cross: the number of items of the first and of the last instance; sizes grow linearly in between, so later instances are bigger. For Cargo-ship loading (2,001 to 3,000) it sits under the 3D scene, whose yard follows the maximum.',
         },
         {
           name: 'Max coefficient',
@@ -275,17 +275,17 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Families',
           value:
-            '`families`, at least one: how an item’s value relates to its weight. Uncorrelated: value drawn on its own, 1 to `max_coefficient`. Weakly correlated: value = weight plus a small random noise. Strongly correlated: value = weight plus a fixed offset (the hardest for branch and bound). Instances take the checked families in turn, in the order shown. One card per family, with a checkbox (locked when the use case fixes the families) and a line on what it does; the weakly and strongly correlated cards hold their ratio.',
+            '`families`, at least one: how an item’s value relates to its weight. Uncorrelated: value drawn on its own, 1 to `max_coefficient`. Weakly correlated: value = weight plus a small random noise. Strongly correlated: value = weight plus a fixed offset (the hardest for branch and bound). Instances take the checked families in turn, in the order shown. One tile per family: a checkbox, the chip, the name and its ratio; a selected tile is tinted. When the use case fixes the families, they stay selected with a lock, the others are unavailable, and a line says why.',
         },
         {
           name: 'Weak noise ratio',
           value:
-            'In the Weakly correlated card, usable only while that family is checked. `weak_noise_ratio`, 0 to 1: for weakly correlated instances, the noise is drawn from −a to a with a = ⌊ratio × `max_coefficient`⌋. 0 gives value = weight.',
+            '“Noise ratio” in the Weakly correlated tile: a field while that family is checked, text otherwise. `weak_noise_ratio`, 0 to 1: for weakly correlated instances, the noise is drawn from −a to a with a = ⌊ratio × `max_coefficient`⌋. 0 gives value = weight.',
         },
         {
           name: 'Strong offset ratio',
           value:
-            'In the Strongly correlated card, usable only while that family is checked. `strong_offset_ratio`, 0 to 1: for strongly correlated instances, every value is its weight plus ⌊ratio × `max_coefficient`⌋.',
+            '“Offset ratio” in the Strongly correlated tile: a field while that family is checked, text otherwise. `strong_offset_ratio`, 0 to 1: for strongly correlated instances, every value is its weight plus ⌊ratio × `max_coefficient`⌋.',
         },
         {
           name: 'Environments',
@@ -300,7 +300,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Account',
           value:
-            'Only an administrator, premium or pro account runs (a guest is asked to sign in, a viewer is told why not). The account caps the sliders (pro: at most 50 instances and 100 items) and leaves out what it may not run (pro: Python only, without `ising` and `qc`), said in a note above the form. A line beside Run gives its cost, instances × environments credits, and what is left this week (renewed Monday 00:00 UTC); Run is off when the cost is higher. Administrators have unlimited credits. A failed run gives its credits back.',
+            'Only an administrator, premium or pro account runs (a guest is asked to sign in, a viewer is told why not). The account caps the sliders (pro: at most 50 instances and 100 items) and leaves out what it may not run (pro: Python only, without `ising` and `qc`), said in a note above the form. A line under the start button gives its cost, instances × environments credits, and what is left this week (renewed Monday 00:00 UTC); the button is off, with “Not enough credits”, when the cost is higher. Administrators have unlimited credits. A failed run gives its credits back.',
         },
         {
           name: 'One run at a time',
@@ -310,7 +310,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Request',
           value:
-            'Only settings changed from their defaults are sent (`algorithm_config`); the server validates the request again and answers with problem details on an error. Above Start the run, the instances summary shows the settings as they will run (the same component as W-14).',
+            'Only settings changed from their defaults are sent (`algorithm_config`); the server validates the request again and answers with problem details on an error. The instances summary shows the settings as they will run (the same component as W-14); the round play button on its bottom border starts the run.',
         },
       ],
       representation: [
@@ -340,7 +340,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Nombre d’objets par simulation',
           value:
-            '`min_items` < `max_items`, 1 à 200, sur une piste à deux poignées qui ne peuvent pas se croiser : le nombre d’objets de la première et de la dernière instance ; la taille croît linéairement entre les deux, les dernières instances sont donc les plus grandes.',
+            '`min_items` < `max_items`, 1 à 200, sur une piste à deux poignées qui ne peuvent pas se croiser : le nombre d’objets de la première et de la dernière instance ; la taille croît linéairement entre les deux, les dernières instances sont donc les plus grandes. Pour le chargement de porte-conteneurs (2 001 à 3 000), elle est sous la scène 3D, dont le parc suit le maximum.',
         },
         {
           name: 'Coefficient max',
@@ -355,17 +355,17 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Familles',
           value:
-            '`families`, au moins une : le lien entre la valeur d’un objet et son poids. Non corrélée : valeur tirée seule, de 1 à `max_coefficient`. Faiblement corrélée : valeur = poids plus un petit bruit aléatoire. Fortement corrélée : valeur = poids plus un décalage fixe (la plus difficile pour le branch and bound). Les instances prennent les familles cochées à tour de rôle, dans l’ordre affiché. Une carte par famille, avec une case (verrouillée quand le cas d’usage fixe les familles) et une ligne sur son effet ; les cartes faiblement et fortement corrélées portent leur ratio.',
+            '`families`, au moins une : le lien entre la valeur d’un objet et son poids. Non corrélée : valeur tirée seule, de 1 à `max_coefficient`. Faiblement corrélée : valeur = poids plus un petit bruit aléatoire. Fortement corrélée : valeur = poids plus un décalage fixe (la plus difficile pour le branch and bound). Les instances prennent les familles cochées à tour de rôle, dans l’ordre affiché. Une tuile par famille : une case, la puce, le nom et son ratio ; une tuile choisie est teintée. Quand le cas d’usage fixe les familles, elles restent choisies avec un cadenas, les autres sont indisponibles et une ligne dit pourquoi.',
         },
         {
           name: 'Ratio du bruit faible',
           value:
-            'Dans la carte Faiblement corrélée, utilisable seulement quand cette famille est cochée. `weak_noise_ratio`, 0 à 1 : pour les instances faiblement corrélées, le bruit est tiré de −a à a avec a = ⌊ratio × `max_coefficient`⌋. 0 donne valeur = poids.',
+            '« Ratio de bruit » dans la tuile Faiblement corrélée : un champ quand cette famille est cochée, du texte sinon. `weak_noise_ratio`, 0 à 1 : pour les instances faiblement corrélées, le bruit est tiré de −a à a avec a = ⌊ratio × `max_coefficient`⌋. 0 donne valeur = poids.',
         },
         {
           name: 'Ratio du décalage fort',
           value:
-            'Dans la carte Fortement corrélée, utilisable seulement quand cette famille est cochée. `strong_offset_ratio`, 0 à 1 : pour les instances fortement corrélées, chaque valeur vaut son poids plus ⌊ratio × `max_coefficient`⌋.',
+            '« Ratio de décalage » dans la tuile Fortement corrélée : un champ quand cette famille est cochée, du texte sinon. `strong_offset_ratio`, 0 à 1 : pour les instances fortement corrélées, chaque valeur vaut son poids plus ⌊ratio × `max_coefficient`⌋.',
         },
         {
           name: 'Environnements',
@@ -380,7 +380,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Compte',
           value:
-            'Seul un compte administrateur, premium ou pro lance des runs (un invité est invité à se connecter, un lecteur apprend pourquoi non). Le compte plafonne les curseurs (pro : au plus 50 instances et 100 objets) et retire ce qu’il ne peut pas lancer (pro : Python uniquement, sans `ising` ni `qc`), indiqué dans une note au-dessus du formulaire. Une ligne à côté de Lancer donne son coût, instances × environnements crédits, et ce qu’il reste cette semaine (renouvelés le lundi à 00:00 UTC) ; Lancer est désactivé si le coût dépasse. Les administrateurs ont des crédits illimités. Un run en échec rend ses crédits.',
+            'Seul un compte administrateur, premium ou pro lance des runs (un invité est invité à se connecter, un lecteur apprend pourquoi non). Le compte plafonne les curseurs (pro : au plus 50 instances et 100 objets) et retire ce qu’il ne peut pas lancer (pro : Python uniquement, sans `ising` ni `qc`), indiqué dans une note au-dessus du formulaire. Une ligne sous le bouton de lancement donne son coût, instances × environnements crédits, et ce qu’il reste cette semaine (renouvelés le lundi à 00:00 UTC) ; le bouton est désactivé, avec « Crédits insuffisants », si le coût dépasse. Les administrateurs ont des crédits illimités. Un run en échec rend ses crédits.',
         },
         {
           name: 'Un run à la fois',

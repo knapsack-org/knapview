@@ -556,6 +556,7 @@ export const fr: Record<Key, string> = {
   'w11.account.none': 'aucun',
   'w11.credits.line':
     'Ce run coûte {cost} crédits · {left} sur {weekly} restants cette semaine · renouvelés {reset}',
+  'w11.credits.over': 'Crédits insuffisants.',
   'w11.credits.unlimited': 'Crédits illimités',
   'w11.err.integer': 'Saisissez un nombre entier.',
   'w11.err.number': 'Saisissez un nombre.',
@@ -585,16 +586,17 @@ export const fr: Record<Key, string> = {
   'cfg.capacity.hint': 'Ratio de capacité × poids total des objets, pour le moins et le plus d’objets.',
   'cfg.capacity.hintShip':
     'Le poids de {n} conteneurs moyens de chaque simulation, quel que soit leur nombre.',
-  'cfg.fam.uncorrelated': 'Valeur et poids sont tirés séparément.',
-  'cfg.fam.weakly_correlated': 'La valeur suit le poids, avec du bruit.',
-  'cfg.fam.strongly_correlated': 'La valeur est le poids plus un décalage fixe.',
-  'cfg.fam.off': 'Utilisé seulement si {family} est choisie.',
   'cfg.inst.maxCoef': 'Coefficient max',
   'cfg.inst.ratio': 'Ratio de capacité',
   'cfg.inst.ship': 'Capacité du navire',
   'cfg.inst.shipValue': '{n} conteneurs',
   'cfg.range': '{min} à {max}',
   'cfg.to': 'à',
+  'cfg.fam.noise': 'Ratio de bruit',
+  'cfg.fam.offset': 'Ratio de décalage',
+  'cfg.fam.noRatio': 'Aucun ratio',
+  'cfg.fam.only': '{name} ne propose que : {families}.',
+  'cfg.range.sr': '(échelle de {min} à {max})',
   'cfg.inst.families': 'Familles',
   'cfg.inst.familiesCaption': 'alternées dans cet ordre',
   'cfg.inst.weak': 'Ratio du bruit faible',
@@ -612,7 +614,7 @@ export const fr: Record<Key, string> = {
   'uc.custom.unit': 'Sans unité',
   'uc.cargo_loading.label': 'Chargement de porte-conteneurs',
   'uc.cargo_loading.desc':
-    'Marc charge un porte-conteneurs Panamax qui prend 2 000 conteneurs de 40 pieds (environ 4 000 EVP). Chaque simulation propose de 2 001 à 3 000 conteneurs de 0,1 à 30,5 t : il en reste toujours sur le quai. Le fret se paie au conteneur : la valeur ne suit pas le poids.',
+    'Vous avez un navire et plus de conteneurs qu’il ne peut en porter. Chaque conteneur a un poids et une valeur : ce que rapporte son transport. Choisissez les conteneurs à charger pour que leur valeur totale soit la plus élevée possible et que leur poids total ne dépasse pas la capacité du navire. Chaque conteneur est soit chargé entier, soit laissé à quai, et ne peut être chargé qu’une fois. Chaque simulation propose de 2 001 à 3 000 conteneurs ; la capacité correspond au poids de 2 000 conteneurs moyens.',
   'uc.cargo_loading.tagline': 'Remplir un Panamax ; plus de conteneurs attendent qu’il ne peut en prendre.',
   'uc.cargo_loading.unit': '1 objet = 1 conteneur',
   'scene3d.alt':

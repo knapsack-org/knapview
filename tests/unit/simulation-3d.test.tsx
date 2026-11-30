@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import {
   createSimulation3dSceneCargoShip,
   deckSlots,
+  LAND_Y,
   PER_BOX,
   SHIP,
   waveHeight,
@@ -47,6 +48,32 @@ describe('cargo ship scene', () => {
     expect(slots.length).toBeGreaterThan(500);
     expect(slots.every((p) => Math.abs(p.z) + 2.44 / 2 <= SHIP.beam / 2)).toBe(true);
     expect(slots.every((p) => Math.abs(p.x) <= SHIP.length / 2)).toBe(true);
+  });
+
+  it('draws the truck at twice its size: on the quay, clear of a full yard, whole in both frames', () => {
+    const view = createSimulation3dSceneCargoShip({ maxItems: 3000 });
+    const truck = get<THREE.Mesh>(view.scene, 'truck');
+    expect(truck.scale.toArray()).toEqual([2, 2, 2]);
+    view.scene.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(truck);
+    expect(box.min.y).toBeCloseTo(LAND_Y, 3); // wheels on the ground
+    // 120 boxes (3,000 containers): the 40 ft boxes (12.19 m) end before the truck begins.
+    const yardEnd = Math.max(...yardSlots(120).map((p) => p.x)) + 12.19 / 2;
+    expect(yardEnd).toBeLessThan(box.min.x - 5);
+    for (const [w, h] of [
+      [1200, 400],
+      [400, 300],
+    ]) {
+      view.resize(w, h);
+      view.camera.updateMatrixWorld(true);
+      for (const x of [box.min.x, box.max.x])
+        for (const y of [box.min.y, box.max.y])
+          for (const z of [box.min.z, box.max.z]) {
+            const p = new THREE.Vector3(x, y, z).project(view.camera);
+            expect(Math.max(Math.abs(p.x), Math.abs(p.y)), `${w}x${h} (${x}, ${y}, ${z})`).toBeLessThan(1);
+          }
+    }
+    view.dispose();
   });
 
   it('moves the sea and the clouds, not the truck, and the same time gives the same picture', () => {

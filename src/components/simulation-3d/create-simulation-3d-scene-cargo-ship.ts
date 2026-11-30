@@ -65,7 +65,8 @@ const SHIP_STERN_X = 415;
 const SHIP_Z = -550;
 const SHIP_YAW = 0.08;
 export const YARD = { x0: -100, z0: 70, rows: 6, tiers: 4, gapX: 1.0, gapZ: 0.35 };
-const TRUCK = { x: 74, z: 82 };
+/** Drawn at twice its size, so it reads as a loader beside the stacks (backlog T9); all the rest is to scale. */
+export const TRUCK = { x: 74, z: 82, scale: 2 };
 const SUN = { elevation: 4.2, azimuth: -21, distance: 7000, size: 260 };
 
 const COLORS = {
@@ -369,7 +370,7 @@ function buildLand(): THREE.Mesh {
   return land;
 }
 
-/** A 45 t reach stacker (Kalmar DRG450-60S5 sizes), front and spreader towards -x, parked with the boom down. */
+/** A 45 t reach stacker (Kalmar DRG450-60S5 proportions), front and spreader towards -x, parked with the boom down. */
 function buildTruck(): THREE.Mesh {
   const wheel = (x: number, z: number, r = 0.82): [THREE.BufferGeometry, string] => [
     new THREE.CylinderGeometry(r, r, 0.55, 12).rotateX(Math.PI / 2).translate(x, r, z),
@@ -402,6 +403,7 @@ function buildTruck(): THREE.Mesh {
   );
   truck.name = 'truck';
   truck.position.set(TRUCK.x, LAND_Y, TRUCK.z);
+  truck.scale.setScalar(TRUCK.scale); // the wheels stand on y = 0, so it stays on the ground
   truck.castShadow = truck.receiveShadow = true;
   return truck;
 }
