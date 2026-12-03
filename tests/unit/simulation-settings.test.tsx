@@ -130,7 +130,8 @@ describe('number of simulations', () => {
     expect(countChoices(100, null)).toEqual([10, 50, 100]);
     expect(countChoices(50, null)).toEqual([10, 50]);
     expect(countChoices(0, null)).toEqual([]);
-    expect(countChoices(100, 'cargo_loading')).toEqual([10, 50]); // the server allows 10 to 50 today
+    expect(countChoices(100, 'cargo_loading')).toEqual([10, 50, 100]); // 10 to 100 (S3)
+    expect(countChoices(50, 'cargo_loading')).toEqual([10, 50]);
     expect(countChoices(100, 'cutting_stock')).toEqual([50, 100]); // 20 to 100
   });
 
@@ -138,7 +139,7 @@ describe('number of simulations', () => {
     expect(effectiveCount(50, 100, null)).toBe(50);
     expect(effectiveCount(100, 50, null)).toBe(50);
     expect(effectiveCount(100, 10, null)).toBe(10);
-    expect(effectiveCount(100, 100, 'cargo_loading')).toBe(50);
+    expect(effectiveCount(100, 100, 'cargo_loading')).toBe(100);
     expect(effectiveCount(10, 100, 'cutting_stock')).toBe(50);
     expect(effectiveCount(100, 5, null)).toBeNull();
     expect(effectiveCount(100, 10, 'cutting_stock')).toBeNull();
@@ -252,8 +253,11 @@ describe('run page', () => {
       '50 simulations: your account allows up to 50 (your setting: 100).',
     );
     saveRunDraft('alice', { ...initialForm(catalog), useCase: 'cargo_loading' });
+    expect(planOf(form('alice', me('premium', PREMIUM)))).not.toContain('your setting'); // cargo allows 100
+    save('alice', { count: 10 });
+    saveRunDraft('alice', { ...initialForm(catalog), useCase: 'cutting_stock' });
     expect(planOf(form('alice', me('premium', PREMIUM)))).toContain(
-      '50 simulations: Cargo-ship loading allows 10 to 50 (your setting: 100).',
+      '50 simulations: Cutting stock allows 20 to 100 (your setting: 10).',
     );
   });
 
