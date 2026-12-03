@@ -8,14 +8,7 @@ import { DataTable, tableData, type Column } from '@/components/DataTable';
 import { WidgetCard } from '@/components/WidgetCard';
 import type { Instance, Run } from '@/data/schema';
 import { algoColor, algoShort, familyColor, familyShape } from '@/domain/colors';
-import {
-  families,
-  instanceById,
-  slowestAlgo,
-  sumWeights,
-  trivialInstances,
-  wallTime,
-} from '@/domain/selectors';
+import { families, slowestAlgo, sumWeights, trivialInstances, wallTime } from '@/domain/selectors';
 import { countBy } from '@/domain/stats';
 import { Link, instanceHref, useNavigate } from '@/lib/nav';
 import { useRuns } from '@/state/RunsProvider';
@@ -446,8 +439,10 @@ function W42Matrix({ run, instances }: { run: Run; instances: Instance[] }) {
   const { t, f, noData } = useLabels();
   const go = useNavigate();
   const [metric, setMetric] = useState<'gap' | 'time'>('gap');
+  // One lookup per cell: searching the instances for each of them grows with the square of their number.
+  const byId = useMemo(() => new Map(instances.map((i) => [String(i.id), i])), [instances]);
   const valueOf = (a: string, id: string): number | null => {
-    const res = instanceById(run, Number(id))?.results[a];
+    const res = byId.get(id)?.results[a];
     return metric === 'gap' ? (res?.gap_percent ?? null) : wallTime(res);
   };
   const format = metric === 'gap' ? (v: number) => f.pct(v) : f.dur;

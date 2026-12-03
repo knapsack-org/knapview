@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/api/client';
 import {
+  ENVIRONMENTS,
   PROBLEM_TYPES,
   RUN_STATUSES,
   USE_CASE_IDS,
@@ -24,6 +25,7 @@ import { Shell } from '@/components/Shell';
 import { dashboardHome, navBlock, NEEDS_DATASET } from '@/lib/access';
 import { LanguageProvider } from '@/i18n/useT';
 import { datasetOf, RunsProvider, slotAfterOpen } from '@/state/RunsProvider';
+import { DEFAULT_SETTINGS, runPlan, type RunPlan } from '@/state/simulation-settings';
 import {
   accountBounds,
   accountCatalog,
@@ -33,6 +35,7 @@ import {
   formLocked,
   initialForm,
   isRunInProgress,
+  type RunForm,
   W80Form,
   W81Progress,
   W82Result,
@@ -71,16 +74,30 @@ const catalog = readCatalog('catalog.json');
 /** knapsack-server lane/b `test/fixtures/catalog/catalog.{matlab,python}.json`: the real `GET /algorithms` shape (C1, D9). */
 const serverCatalog = readCatalog('catalog-server.json');
 
-/** `GET /me` of a pro account (first values of ADR 0028). */
+/** The request of a form, with the plan of the default settings unless one is given (ADR 0034). */
+const build = (
+  form: RunForm,
+  cat: AlgorithmCatalog,
+  bounds?: Parameters<typeof buildRequest>[3],
+  plan: RunPlan = runPlan(
+    DEFAULT_SETTINGS,
+    ENVIRONMENTS.filter((env) => cat[env]),
+    null,
+    form.useCase,
+  ),
+) => buildRequest(form, cat, plan, bounds);
+
+/** `GET /me` of a pro account (ADR 0028, 0033). */
 const PRO: MeResponse = {
   type: 'pro',
   rules: {
     weeklyCredits: 500,
-    maxInstances: 50,
+    maxInstances: 100,
     maxItems: 100,
     maxCoefficient: 1000,
     blockedAlgorithms: ['ising', 'qc'],
-    environments: ['python'],
+    environments: ['matlab', 'python'],
+    computers: ['c7g.xlarge-spot'],
   },
   credits: { weekly: 500, used: 50, remaining: 450, resetsAt: '2026-11-30T00:00:00.000Z' },
 };
@@ -225,24 +242,27 @@ describe('server UI hidden without VITE_API_BASE (plan P9)', () => {
     );
   });
 
-  it('a pro account: sliders capped, Octave and blocked algorithms left out, the credit line, Run off beyond the credits', () => {
+  it('a pro account: sliders capped, blocked algorithms left out, the credit line, Run off beyond the credits', () => {
     const narrowed = accountCatalog(serverCatalog, PRO.rules);
-    expect(Object.keys(narrowed)).toEqual(['python']);
+    expect(Object.keys(narrowed)).toEqual(['matlab', 'python']);
+    expect(Object.keys(accountCatalog(serverCatalog, { ...PRO.rules!, environments: ['python'] }))).toEqual([
+      'python',
+    ]);
     expect(narrowed.python!.algorithms.map((a) => a.id)).not.toContain('ising');
     const bounds = accountBounds(PRO.rules);
-    expect([bounds.count.max, bounds.max_items.max, bounds.max_coefficient.max]).toEqual([50, 100, 1000]);
+    expect([bounds.max_items.max, bounds.max_coefficient.max]).toEqual([100, 1000]);
     const tooMany = {
       ...initialForm(narrowed),
-      instances: { ...initialForm(narrowed).instances, count: '60' },
+      instances: { ...initialForm(narrowed).instances, max_items: '101' },
     };
-    expect(buildRequest(tooMany, narrowed, bounds).errors.map((e) => e.path)).toEqual(['instances.count']);
+    expect(build(tooMany, narrowed, bounds).errors.map((e) => e.path)).toEqual(['instances.max_items']);
 
     const html = render(
       <W80Form catalog={narrowed} onSubmit={() => undefined} busy={false} submitError={null} account={PRO} />,
     );
-    expect(html).toContain('Your Pro account runs on Python only; algorithms left out: ising, qc.');
-    // The default 100 instances come down to the cap: 50 × 1 environment = 50 credits.
-    expect(html).toContain('This run costs 50 credits · 450 of 500 left this week');
+    expect(html).toContain('Not available to your Pro account: ising, qc.');
+    // The default: 100 simulations × 2 environments = 200 credits.
+    expect(html).toContain('This run costs 200 credits · 450 of 500 left this week');
     expect(html).not.toMatch(/<button type="submit"[^>]*disabled=""/);
     const broke = { ...PRO, credits: { ...PRO.credits!, used: 480, remaining: 20 } };
     const off = render(
@@ -279,14 +299,13 @@ describe('server UI hidden without VITE_API_BASE (plan P9)', () => {
             maxInstances: 100,
             maxItems: 200,
             blockedAlgorithms: [],
-            environments: ['matlab', 'python'],
           },
           credits: null,
         }}
       />,
     );
     expect(admin).toContain('Unlimited credits');
-    expect(admin).not.toContain('algorithms left out');
+    expect(admin).not.toContain('Not available to your');
   });
 
   it('the Dataset group lists Create, Select and Active; Create only where runs can be started', () => {
@@ -312,7 +331,7 @@ describe('server UI hidden without VITE_API_BASE (plan P9)', () => {
 
 describe('W-11 with the server catalog', () => {
   it('builds a valid default request; nested and text settings keep their defaults', () => {
-    const { request, errors } = buildRequest(initialForm(serverCatalog), serverCatalog);
+    const { request, errors } = build(initialForm(serverCatalog), serverCatalog);
     expect(errors).toEqual([]);
     expect(request?.algorithms?.[0]).toBe('dp');
     expect(request?.algorithm_config).toEqual({});
@@ -322,12 +341,14 @@ describe('W-11 with the server catalog', () => {
 
   it('sends only the non-default computers of the chosen environments (ADR 0029)', () => {
     const form = initialForm(serverCatalog);
-    expect(buildRequest(form, serverCatalog).request).not.toHaveProperty('computers');
-    form.environments = ['python'];
-    form.computers = { matlab: 'c7g.4xlarge-spot', python: 'c7g.xlarge-on-demand' };
-    expect(buildRequest(form, serverCatalog).request?.computers).toEqual({ python: 'c7g.xlarge-on-demand' });
-    form.computers = { python: 'c7g.xlarge-spot' }; // the default is never sent
-    expect(buildRequest(form, serverCatalog).request).not.toHaveProperty('computers');
+    const computers = (chosen: RunPlan['computers']) =>
+      build(form, serverCatalog, undefined, { count: 10, environments: ['python'], computers: chosen })
+        .request;
+    expect(build(form, serverCatalog).request).not.toHaveProperty('computers');
+    const chosen = computers({ matlab: 'c7g.4xlarge-spot', python: 'c7g.xlarge-on-demand' });
+    expect(chosen?.computers).toEqual({ python: 'c7g.xlarge-on-demand' });
+    expect(chosen).toMatchObject({ environments: ['python'], instances: { count: 10 } });
+    expect(computers({ python: 'c7g.xlarge-spot' })).not.toHaveProperty('computers'); // the default is never sent
   });
 
   it('applies an exclusive minimum and an inclusive maximum separately (ilp.time_limit_s: 0 < t <= 300)', () => {
@@ -342,10 +363,10 @@ describe('W-11 with the server catalog', () => {
     }
     const form = initialForm(cat);
     form.config.ilp = { ...form.config.ilp, time_limit_s: '300' };
-    expect(buildRequest(form, cat).request?.algorithm_config).toEqual({ ilp: { time_limit_s: 300 } });
+    expect(build(form, cat).request?.algorithm_config).toEqual({ ilp: { time_limit_s: 300 } });
     for (const bad of ['0', '301']) {
       form.config.ilp = { ...form.config.ilp, time_limit_s: bad };
-      expect(buildRequest(form, cat).errors).toEqual([
+      expect(build(form, cat).errors).toEqual([
         { path: 'algorithm_config.ilp.time_limit_s', key: 'w11.err.gtLe', params: { min: 0, max: 300 } },
       ]);
     }
@@ -353,7 +374,7 @@ describe('W-11 with the server catalog', () => {
 
   it('sends the correlation block and checks it (ADR 0023)', () => {
     const form = initialForm(serverCatalog);
-    expect(buildRequest(form, serverCatalog).request?.instances?.correlation).toEqual({
+    expect(build(form, serverCatalog).request?.instances?.correlation).toEqual({
       families: ['uncorrelated', 'weakly_correlated', 'strongly_correlated'],
       weak_noise_ratio: 0.1,
       strong_offset_ratio: 0.1,
@@ -363,13 +384,13 @@ describe('W-11 with the server catalog', () => {
       weak_noise_ratio: '0',
       strong_offset_ratio: '0.25',
     };
-    expect(buildRequest(form, serverCatalog).request?.instances?.correlation).toEqual({
+    expect(build(form, serverCatalog).request?.instances?.correlation).toEqual({
       families: ['uncorrelated', 'strongly_correlated'], // the generator's order
       weak_noise_ratio: 0,
       strong_offset_ratio: 0.25,
     });
     form.correlation = { families: [], weak_noise_ratio: '1.5', strong_offset_ratio: '0.1' };
-    expect(buildRequest(form, serverCatalog).errors).toEqual([
+    expect(build(form, serverCatalog).errors).toEqual([
       { path: 'instances.correlation.families', key: 'w11.err.families' },
       { path: 'instances.correlation.weak_noise_ratio', key: 'w11.err.range', params: { min: 0, max: 1 } },
     ]);
@@ -378,7 +399,7 @@ describe('W-11 with the server catalog', () => {
   it('applies the repeats bound of the schema', () => {
     const form = initialForm(serverCatalog);
     form.config.ilp = { repeats: '6' };
-    expect(buildRequest(form, serverCatalog).errors).toEqual([
+    expect(build(form, serverCatalog).errors).toEqual([
       { path: 'algorithm_config.ilp.repeats', key: 'w11.err.range', params: { min: 1, max: 5 } },
     ]);
   });
@@ -421,7 +442,7 @@ describe('W-11 one run at a time', () => {
     const locked = form(true);
     expect(locked).toContain('A run is in progress: the form unlocks when it ends.');
     expect(locked).toMatch(/<fieldset disabled="" class="min-w-0 space-y-8">.*<button type="submit"/s);
-    expect(locked).toContain('value="100"'); // count stays visible
+    expect(locked).toMatch(/Number of simulations <strong[^>]*>100</); // the run settings stay visible
     const open = form(false);
     expect(open).not.toContain('<fieldset disabled');
     expect(open).not.toContain('A run is in progress');
@@ -434,13 +455,7 @@ describe('W-11 run form', () => {
       <W80Form catalog={catalog} onSubmit={() => undefined} busy={false} submitError={null} />,
     );
     const labels = [...html.matchAll(/<input type="checkbox"[^>]*aria-label="([^"]+)"/g)].map((m) => m[1]);
-    expect(labels).toEqual([
-      'MATLAB',
-      'Python',
-      'Dynamic Programming 0-1',
-      'Branch and Bound',
-      'QUBO with Simulated Annealing',
-    ]);
+    expect(labels).toEqual(['Dynamic Programming 0-1', 'Branch and Bound', 'QUBO with Simulated Annealing']);
     expect(html).toMatch(
       /<input type="checkbox"[^>]*disabled=""[^>]*aria-label="Dynamic Programming 0-1" checked=""/,
     );
@@ -477,7 +492,7 @@ describe('W-11 run form', () => {
     const html = render(
       <W80Form catalog={catalog} onSubmit={() => undefined} busy={false} submitError={null} />,
     );
-    expect(html).toMatch(/type="range" aria-label="count"[^>]*min="1" max="100" step="1" value="100"/);
+    expect(html).not.toContain('aria-label="count"'); // in Settings (ADR 0034)
     expect(html).toMatch(/aria-label="max_coefficient"[^>]*min="1" max="1000"/);
     expect(html).toMatch(/aria-label="capacity_ratio"[^>]*min="0.01" max="0.99"/); // exclusive 0 and 1
     const at = (text: string) => {
@@ -485,8 +500,9 @@ describe('W-11 run form', () => {
       expect(i, text).toBeGreaterThan(-1);
       return i;
     };
-    expect(at('aria-label="count"')).toBeLessThan(at('>MATLAB<')); // instances, then environments
-    expect(at('>MATLAB<')).toBeLessThan(at('Dynamic Programming 0-1'));
+    // Instances, then algorithms, then what Settings decided.
+    expect(at('aria-label="capacity_ratio"')).toBeLessThan(at('Dynamic Programming 0-1'));
+    expect(at('Dynamic Programming 0-1')).toBeLessThan(at('aria-label="Run settings"'));
   });
 
   it('min_items and max_items share one slider with two handles; min must stay below max', () => {
@@ -499,13 +515,11 @@ describe('W-11 run form', () => {
     expect(html).toContain('<svg'); // the play icon of the submit button
     const form = initialForm(catalog);
     form.instances = { ...form.instances, min_items: '48', max_items: '48' };
-    expect(buildRequest(form, catalog).errors).toEqual([
-      { path: 'instances.min_items', key: 'w11.err.minMax' },
-    ]);
+    expect(build(form, catalog).errors).toEqual([{ path: 'instances.min_items', key: 'w11.err.minMax' }]);
   });
 
   it('defaults give a valid request; unchanged settings are not sent', () => {
-    const { request, errors } = buildRequest(initialForm(catalog), catalog);
+    const { request, errors } = build(initialForm(catalog), catalog);
     expect(errors).toEqual([]);
     expect(request).toEqual({
       environments: ['matlab', 'python'],
@@ -530,7 +544,7 @@ describe('W-11 run form', () => {
     const form = initialForm(catalog);
     form.config.qubo = { ...form.config.qubo, repeats: '3', penalty_scale: '2.5', greedy_repair: false };
     form.algorithms = ['qubo'];
-    const { request } = buildRequest(form, catalog);
+    const { request } = build(form, catalog);
     expect(request?.algorithms).toEqual(['dp', 'qubo']);
     expect(request?.algorithm_config).toEqual({
       qubo: { repeats: 3, penalty_scale: 2.5, greedy_repair: false },
@@ -539,14 +553,14 @@ describe('W-11 run form', () => {
 
   it('reports every invalid field with its rule', () => {
     const form = initialForm(catalog);
-    form.environments = [];
-    form.instances = { ...form.instances, count: '101', min_items: '50', capacity_ratio: '1' };
+    form.instances = { ...form.instances, min_items: '50', capacity_ratio: '1' };
     form.config.qubo = { ...form.config.qubo, repeats: '6', steps_factor: '0', penalty_scale: '0' };
-    const { request, errors } = buildRequest(form, catalog);
+    const none: RunPlan = { count: null, environments: [], computers: {} };
+    const { request, errors } = build(form, catalog, undefined, none);
     expect(request).toBeNull();
     expect(Object.fromEntries(errors.map((e) => [e.path, e.key]))).toEqual({
       environments: 'w11.err.environments',
-      'instances.count': 'w11.err.range',
+      'instances.count': 'w11.err.noCount',
       'instances.min_items': 'w11.err.minMax',
       'instances.capacity_ratio': 'w11.err.between',
       'algorithm_config.qubo.repeats': 'w11.err.range',
@@ -555,13 +569,13 @@ describe('W-11 run form', () => {
     });
   });
 
-  it('environments are table columns with their interpreter; algorithms and environments open in the Minimal view; the button comes last', () => {
+  it('algorithms open in the Minimal view; environments are only named; the button comes last', () => {
     const html = render(
       <W80Form catalog={serverCatalog} onSubmit={() => undefined} busy={false} submitError={null} />,
     );
-    expect(html).toContain('aria-label="GNU Octave logo"');
-    expect(html).not.toContain('numpy'); // Minimal: logo and name only
-    expect(html.match(/aria-expanded="false" title="Show details"/g)).toHaveLength(2); // both tables collapsed
+    expect(html).not.toContain('aria-label="GNU Octave logo"'); // the table is in Settings (ADR 0034)
+    expect(html).toContain('>MATLAB, Python</strong>');
+    expect(html.match(/aria-expanded="false" title="Show details"/g)).toHaveLength(1);
     expect(html).toMatch(/(\d+) of \1 selected/); // every catalog algorithm is chosen at first
     expect(html).not.toContain('>seed<');
     // The instances summary sits right above the button; the old one-line summary is gone (ADR 0026).
@@ -575,7 +589,7 @@ describe('W-11 run form', () => {
   it('needs one algorithm besides the reference', () => {
     const form = initialForm(catalog);
     form.algorithms = [];
-    expect(buildRequest(form, catalog).errors).toEqual([{ path: 'algorithms', key: 'w11.err.algorithms' }]);
+    expect(build(form, catalog).errors).toEqual([{ path: 'algorithms', key: 'w11.err.algorithms' }]);
   });
 });
 
@@ -882,29 +896,30 @@ describe('W-11 use case (ADR 0026)', () => {
 
   it('starts on Custom and sends no use case', () => {
     expect(custom.useCase).toBeNull();
-    expect(buildRequest(custom, catalog).request).not.toHaveProperty('use_case');
+    expect(build(custom, catalog).request).not.toHaveProperty('use_case');
   });
 
   it.each(USE_CASE_IDS)('%s: picking it fills in its preset, a valid request that names it', (id) => {
     const form = applyUseCase(custom, id);
-    const { request, errors } = buildRequest(form, catalog);
+    const { request, errors } = build(form, catalog);
     expect(errors).toEqual([]);
     expect(request?.use_case).toBe(id);
-    const { correlation, ...rest } = USE_CASES[id].preset;
-    expect(request?.instances).toEqual({ ...rest, correlation });
+    // The number of simulations is the choice nearest to the saved 100 that the use case allows, not the preset's.
+    const count = id === 'cargo_loading' ? 10 : 100;
+    expect(request?.instances).toEqual({ ...USE_CASES[id].preset, count });
   });
 
   it('Custom again keeps the values and frees them', () => {
     const back = applyUseCase(applyUseCase(custom, 'cargo_loading'), null);
     expect(back.useCase).toBeNull();
-    expect(back.instances.count).toBe('20');
-    expect(buildRequest(back, catalog).request).not.toHaveProperty('use_case');
+    expect(back.instances.max_coefficient).toBe('305');
+    expect(build(back, catalog).request).not.toHaveProperty('use_case');
   });
 
   it('cargo loading: a ship of 2,000 containers sent as capacity_items, 2,001 to 3,000 items for any account (ADR 0032)', () => {
     const form = applyUseCase(custom, 'cargo_loading');
     expect([form.instances.min_items, form.instances.max_items]).toEqual(['2001', '3000']);
-    const { request, errors } = buildRequest(form, catalog);
+    const { request, errors } = build(form, catalog);
     expect(errors).toEqual([]);
     expect(request?.instances).toMatchObject({ min_items: 2001, max_items: 3000, capacity_items: 2000 });
     expect(request?.instances).not.toHaveProperty('capacity_ratio');
@@ -915,16 +930,17 @@ describe('W-11 use case (ADR 0026)', () => {
     expect(request!.algorithms!.every((id) => USE_CASES.cargo_loading.algorithms!.includes(id))).toBe(true);
     // A pro account caps Custom at 100 items, not the cargo range.
     const pro = accountBounds(PRO.rules);
-    expect(buildRequest(form, catalog, pro).errors).toEqual([]);
-    expect(buildRequest(setInstance(form, 'max_items', '3001'), catalog, pro).errors).toEqual([
+    expect(build(form, catalog, pro).errors).toEqual([]);
+    expect(build(setInstance(form, 'max_items', '3001'), catalog, pro).errors).toEqual([
       { path: 'instances.max_items', key: 'w11.err.range', params: { min: 1, max: 3000 } },
     ]);
   });
 
   it('checks the use case rules at their field, after the run limits', () => {
     const form = applyUseCase(custom, 'cargo_loading');
-    form.instances = { ...form.instances, count: '60', max_coefficient: '900', min_items: '2000' };
-    expect(buildRequest(form, catalog).errors).toEqual([
+    form.instances = { ...form.instances, max_coefficient: '900', min_items: '2000' };
+    const plan: RunPlan = { count: 60, environments: ['python'], computers: {} };
+    expect(build(form, catalog, undefined, plan).errors).toEqual([
       { path: 'instances.count', key: 'w11.err.range', params: { min: 10, max: 50 } },
       { path: 'instances.min_items', key: 'w11.err.range', params: { min: 2001, max: 3000 } },
       { path: 'instances.max_coefficient', key: 'w11.err.fixed', params: { value: 305 } },
@@ -971,9 +987,9 @@ describe('W-11 use case (ADR 0026)', () => {
     const why = /<p id="([^"]+-why)"[^>]*>Cargo-ship loading only offers: Uncorrelated\.<\/p>/.exec(html)![1];
     expect(html.split(`aria-describedby="${why}"`)).toHaveLength(3);
     expect(html.match(/data-family="[a-z_]+" class="[^"]*\bborder-dashed\b/g)).toHaveLength(2);
-    // Run, then Each simulation; the capacity in tonnes under the capacity ratio.
-    expect(html.indexOf('>Run</h4>')).toBeLessThan(html.indexOf('>Each simulation</h4>'));
-    expect(html).toContain('Number of simulations');
+    // Each simulation only (the number of simulations is in Settings); the capacity in tonnes under the ratio.
+    expect(html).toContain('>Each simulation</h4>');
+    expect(html).not.toContain('Number of simulations');
     expect(html).toContain('Number of items per simulation');
     // The ship in place of the capacity ratio: 2,000 containers, 2,000 × 153 × 100 kg.
     expect(html).toContain('Ship capacity');
@@ -984,9 +1000,7 @@ describe('W-11 use case (ADR 0026)', () => {
     expect(html).not.toMatch(/aria-label="capacity_ratio"/);
     expect(html).not.toMatch(/aria-label="capacity_items"/);
     // A use-case range is the slider's own min and max, not a band on the run limits.
-    expect(html).toMatch(/type="range" aria-label="count"[^>]*min="10" max="50" step="1"/);
     expect(html).toMatch(/aria-label="min_items"[^>]*min="2001" max="3000"/);
-    expect(html).toContain('10 to 50');
     // A lock on the max coefficient, the ship capacity and the one family on offer.
     expect(html.match(/fixed by the use case/g)).toHaveLength(3);
     // Family tiles: 3 disabled checkboxes, only Uncorrelated checked; the ratios are text, with no field.

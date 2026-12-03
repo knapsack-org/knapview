@@ -14,7 +14,6 @@ import {
   type AlgorithmCatalog,
   type AlgorithmEntry,
   COMPUTERS,
-  type ComputerId,
   DEFAULT_COMPUTER,
   type Environment,
   type JsonSchema,
@@ -34,7 +33,6 @@ import {
   AlgorithmsConfig,
   CORRELATION_RATIO,
   ENV_LABEL,
-  EnvironmentsConfig,
   INSTANCE_BOUNDS,
   InstanceConfig,
   InstanceSummary,
@@ -50,8 +48,19 @@ import { WidgetCard } from '@/components/WidgetCard';
 import { download } from '@/export/csv';
 import type { Key } from '@/i18n/en';
 import { useT, type Translate } from '@/i18n/useT';
-import { ROUTES, useNavigate, useQueryParam } from '@/lib/nav';
+import { Link, ROUTES, useNavigate, useQueryParam } from '@/lib/nav';
+import { runDraft, saveRunDraft } from '@/state/run-draft';
 import { datasetOf, slotAfterOpen, useRuns } from '@/state/RunsProvider';
+import {
+  accountMaxCount,
+  DEFAULT_SETTINGS,
+  effectiveCount,
+  runPlan,
+  useSimulationSettings,
+  type AlgorithmValues,
+  type RunPlan,
+  type SimulationSettings,
+} from '@/state/simulation-settings';
 
 export { ENV_LABEL };
 export type { Bounds };
@@ -79,30 +88,33 @@ export const apiMessage = (e: unknown): string =>
 // ---------------------------------------------------------------------------------------------------------------
 // W-11 — run form
 
+/** The instance settings of the form; the number of simulations comes from Settings (ADR 0034). */
 const INSTANCE_FIELDS = [
-  'count',
   'min_items',
   'max_items',
   'max_coefficient',
   'capacity_ratio',
 ] as const satisfies readonly (keyof RequestInstances)[];
+type InstanceField = (typeof INSTANCE_FIELDS)[number];
 
-export interface RunForm {
-  /** ADR 0026: null = Custom (no use case, nothing sent). */
-  useCase: UseCaseId | null;
-  environments: Environment[];
-  /** ADR 0029: the chosen worker computer per environment; unset = the default. */
-  computers: Partial<Record<Environment, ComputerId>>;
-  instances: Record<keyof RequestInstances, string>;
-  /** `instances.correlation`, ratios as typed. */
-  correlation: { families: string[]; weak_noise_ratio: string; strong_offset_ratio: string };
+/** Selected algorithms, and every editable setting as typed (numbers as text). */
+export interface AlgorithmChoice {
   algorithms: string[];
-  /** Edited settings per algorithm, as typed (numbers as text). */
   config: Record<string, Record<string, string | boolean>>;
 }
 
+export interface RunForm extends AlgorithmChoice {
+  /** ADR 0026: null = Custom (no use case, nothing sent). */
+  useCase: UseCaseId | null;
+  instances: Record<InstanceField, string>;
+  /** `instances.correlation`, ratios as typed. */
+  correlation: { families: string[]; weak_noise_ratio: string; strong_offset_ratio: string };
+  /** The algorithms were changed for this run; until then they follow Settings. */
+  ownAlgorithms: boolean;
+}
+
 export interface FormError {
-  /** `instances.count`, `algorithm_config.qubo.repeats`, … */
+  /** `instances.min_items`, `algorithm_config.qubo.repeats`, … */
   path: string;
   key: Key;
   params?: Record<string, string | number>;
@@ -127,12 +139,36 @@ export const editableConfig = (entry: AlgorithmEntry): [string, number | boolean
     (e): e is [string, number | boolean] => typeof e[1] === 'number' || typeof e[1] === 'boolean',
   );
 
-export function initialForm(catalog: AlgorithmCatalog): RunForm {
+const asTyped = (value: number | boolean): string | boolean =>
+  typeof value === 'boolean' ? value : String(value);
+
+/** The algorithms a new run starts with: the user's choices in Settings where the catalog still allows them. */
+export function algorithmDefaults(catalog: AlgorithmCatalog, settings: SimulationSettings): AlgorithmChoice {
   const algos = catalogAlgorithms(catalog);
+  const saved = (a: AlgorithmEntry, k: string, def: number | boolean) => {
+    const v = settings.config[a.id]?.[k];
+    if (v === undefined || typeof v !== typeof def) return def;
+    if (typeof v === 'boolean' || typeof def === 'boolean') return v;
+    const bounds = settingBounds(k, def, configSchema(catalog, a.id)?.properties?.[k] ?? {});
+    return readNumber(String(v), '', [], bounds) ?? def;
+  };
+  return {
+    algorithms: algos.filter((a) => a.reference || !settings.off.includes(a.id)).map((a) => a.id),
+    config: Object.fromEntries(
+      algos.map((a) => [
+        a.id,
+        Object.fromEntries(editableConfig(a).map(([k, def]) => [k, asTyped(saved(a, k, def))])),
+      ]),
+    ),
+  };
+}
+
+export function initialForm(
+  catalog: AlgorithmCatalog,
+  settings: SimulationSettings = DEFAULT_SETTINGS,
+): RunForm {
   return {
     useCase: null,
-    environments: ENVIRONMENTS.filter((env) => catalog[env]),
-    computers: {},
     instances: Object.fromEntries(
       INSTANCE_FIELDS.map((k) => [k, String(DEFAULT_INSTANCE_CONFIG[k])]),
     ) as RunForm['instances'],
@@ -141,20 +177,15 @@ export function initialForm(catalog: AlgorithmCatalog): RunForm {
       weak_noise_ratio: String(DEFAULT_CORRELATION.weak_noise_ratio),
       strong_offset_ratio: String(DEFAULT_CORRELATION.strong_offset_ratio),
     },
-    algorithms: algos.map((a) => a.id),
-    config: Object.fromEntries(
-      algos.map((a) => [
-        a.id,
-        Object.fromEntries(editableConfig(a).map(([k, v]) => [k, typeof v === 'boolean' ? v : String(v)])),
-      ]),
-    ),
+    ...algorithmDefaults(catalog, settings),
+    ownAlgorithms: false,
   };
 }
 
 /**
  * Picking a use case fills in its preset (ADR 0026, D4); Custom keeps the values and frees them, except an item range
  * above the run limit (cargo loading, ADR 0032), which goes back to the defaults. A preset without a capacity ratio
- * (a ship in items) leaves the typed ratio for Custom.
+ * (a ship in items) leaves the typed ratio for Custom. The number of simulations is not the form's (ADR 0034).
  */
 export function applyUseCase(form: RunForm, id: UseCaseId | null): RunForm {
   if (!id) {
@@ -182,7 +213,7 @@ export function applyUseCase(form: RunForm, id: UseCaseId | null): RunForm {
 }
 
 /** One typed instance value. */
-export const setInstance = (form: RunForm, key: keyof RequestInstances, value: string): RunForm => ({
+export const setInstance = (form: RunForm, key: InstanceField, value: string): RunForm => ({
   ...form,
   instances: { ...form.instances, [key]: value },
 });
@@ -271,6 +302,18 @@ export function accountCatalog(
   );
 }
 
+/** The algorithms the account may not use, said once (ADR 0028); null when there are none. */
+export function useBlockedAlgorithms(account: MeResponse | null | undefined): string | null {
+  const { t } = useT();
+  const ids = account?.rules?.blockedAlgorithms ?? [];
+  return account && ids.length > 0
+    ? t('w11.account.blocked', {
+        type: t(`account.type.${account.type}` as Key),
+        blocked: ids.join(', '),
+      })
+    : null;
+}
+
 /** Instance values above the account's caps come down to them (the defaults and some use-case presets are higher). */
 function capInstances(form: RunForm, bounds: Record<keyof RequestInstances, Bounds>): RunForm {
   const instances = { ...form.instances };
@@ -282,19 +325,45 @@ function capInstances(form: RunForm, bounds: Record<keyof RequestInstances, Boun
   return { ...form, instances };
 }
 
+/** The valid settings that differ from their defaults; the invalid ones go to `errors`. */
+export function changedSettings(
+  algos: AlgorithmEntry[],
+  config: AlgorithmChoice['config'],
+  catalog: AlgorithmCatalog,
+  errors: FormError[],
+): AlgorithmValues {
+  const changed: AlgorithmValues = {};
+  for (const a of algos) {
+    const props = configSchema(catalog, a.id)?.properties ?? {};
+    for (const [k, def] of editableConfig(a)) {
+      const typed = config[a.id]?.[k];
+      // A default is never sent, so the benchmark's own value stands (greedy repeats 20 > LIMITS.maxRepeats).
+      if (typed === undefined || typed === asTyped(def)) continue;
+      const path = `algorithm_config.${a.id}.${k}`;
+      let v: number | boolean | null;
+      if (typeof def === 'boolean') v = typed === true;
+      else v = readNumber(String(typed), path, errors, settingBounds(k, def, props[k] ?? {}));
+      if (v !== null && v !== def) (changed[a.id] ??= {})[k] = v;
+    }
+  }
+  return changed;
+}
+
 /** Validate the form (the API checks again) and build the request; only edited algorithm settings are sent. */
 export function buildRequest(
   form: RunForm,
   catalog: AlgorithmCatalog,
+  plan: RunPlan,
   bounds: Record<keyof RequestInstances, Bounds> = INSTANCE_BOUNDS,
 ): { request: RunRequestInput | null; errors: FormError[] } {
   const errors: FormError[] = [];
-  if (form.environments.length === 0) errors.push({ path: 'environments', key: 'w11.err.environments' });
+  if (plan.environments.length === 0) errors.push({ path: 'environments', key: 'w11.err.environments' });
+  if (plan.count === null) errors.push({ path: 'instances.count', key: 'w11.err.noCount' });
   bounds = withUseCaseItems(form.useCase, bounds);
   // ADR 0032: a ship fixed in items replaces the capacity ratio, which is then neither checked nor sent.
   const ship = ruleOf(form.useCase, 'capacity_items');
   const fields = isFixed(ship) ? INSTANCE_FIELDS.filter((k) => k !== 'capacity_ratio') : INSTANCE_FIELDS;
-  const instances: Partial<RequestInstances> = {};
+  const instances: Partial<RequestInstances> = { count: plan.count ?? undefined };
   for (const k of fields) {
     const v = readNumber(form.instances[k], `instances.${k}`, errors, bounds[k]);
     if (v !== null) instances[k] = v;
@@ -321,6 +390,7 @@ export function buildRequest(
   );
 
   const typed: Record<string, number | null | undefined> = {
+    'instances.count': plan.count,
     ...Object.fromEntries(fields.map((k) => [`instances.${k}`, instances[k]])),
     'instances.correlation.weak_noise_ratio': weak,
     'instances.correlation.strong_offset_ratio': strong,
@@ -340,32 +410,19 @@ export function buildRequest(
   const algos = offeredAlgorithms(catalogAlgorithms(catalog), form.useCase);
   const selected = algos.filter((a) => a.reference || form.algorithms.includes(a.id));
   if (!selected.some((a) => !a.reference)) errors.push({ path: 'algorithms', key: 'w11.err.algorithms' });
-  const algorithm_config: Record<string, Record<string, unknown>> = {};
-  for (const a of selected) {
-    const props = configSchema(catalog, a.id)?.properties ?? {};
-    for (const [k, def] of editableConfig(a)) {
-      const typed = form.config[a.id]?.[k];
-      // A default is never sent, so the benchmark's own value stands (greedy repeats 20 > LIMITS.maxRepeats).
-      if (typed === undefined || typed === (typeof def === 'boolean' ? def : String(def))) continue;
-      const path = `algorithm_config.${a.id}.${k}`;
-      let v: number | boolean | null;
-      if (typeof def === 'boolean') v = typed === true;
-      else v = readNumber(String(typed), path, errors, settingBounds(k, def, props[k] ?? {}));
-      if (v !== null && v !== def) (algorithm_config[a.id] ??= {})[k] = v;
-    }
-  }
+  const algorithm_config = changedSettings(selected, form.config, catalog, errors);
   if (errors.length > 0) return { request: null, errors };
   // Only a chosen environment's non-default computer is sent.
   const computers = Object.fromEntries(
-    form.environments.flatMap((env) => {
-      const id = form.computers[env];
+    plan.environments.flatMap((env) => {
+      const id = plan.computers[env];
       return id && id !== DEFAULT_COMPUTER ? [[env, id]] : [];
     }),
   );
   return {
     request: {
       ...(form.useCase ? { use_case: form.useCase } : {}),
-      environments: form.environments,
+      environments: plan.environments,
       ...(Object.keys(computers).length > 0 ? { computers } : {}),
       instances: {
         ...instances,
@@ -381,6 +438,110 @@ export function buildRequest(
     },
     errors,
   };
+}
+
+/**
+ * The algorithms of a run and their settings (the run page and Settings › Simulation, ADR 0034). `values` are as typed;
+ * `errors` come from `changedSettings` or `buildRequest`.
+ */
+export function AlgorithmsForm({
+  catalog,
+  algos,
+  values,
+  onSelected,
+  onConfig,
+  errors,
+  hint,
+}: {
+  catalog: AlgorithmCatalog;
+  /** The algorithms on offer. */
+  algos: AlgorithmEntry[];
+  values: AlgorithmChoice;
+  onSelected: (ids: string[]) => void;
+  onConfig: (id: string, key: string, value: string | boolean) => void;
+  errors: FormError[];
+  hint: string;
+}) {
+  const { t } = useT();
+  const errorAt = (path: string) => {
+    const e = errors.find((x) => x.path === path);
+    return e ? t(e.key, e.params) : undefined;
+  };
+  const byId = (id: string) => algos.find((a) => a.id === id)!;
+  const valueOf = (a: AlgorithmEntry, k: string, def: number | boolean) =>
+    values.config[a.id]?.[k] ?? asTyped(def);
+  const editor = (id: string) => {
+    const a = byId(id);
+    const props = configSchema(catalog, id)?.properties ?? {};
+    return (
+      <div className="grid grid-cols-1 gap-x-6 gap-y-3 md:grid-cols-2">
+        {editableConfig(a).map(([k, def]) =>
+          typeof def === 'boolean' ? (
+            <SettingToggle
+              key={k}
+              name={k}
+              value={valueOf(a, k, def) === true}
+              onChange={(v) => onConfig(id, k, v)}
+            />
+          ) : (
+            <SettingRow
+              key={k}
+              name={k}
+              value={String(valueOf(a, k, def))}
+              defaultValue={String(def)}
+              bounds={settingBounds(k, def, props[k] ?? {})}
+              error={errorAt(`algorithm_config.${id}.${k}`)}
+              onChange={(v) => onConfig(id, k, v)}
+              onReset={() => onConfig(id, k, String(def))}
+            />
+          ),
+        )}
+      </div>
+    );
+  };
+  const others = values.algorithms.filter((id) => !algos.some((a) => a.id === id));
+  return (
+    <AlgorithmsConfig
+      mode="select"
+      items={algos.map((a) => ({
+        id: a.id,
+        label: a.label,
+        reference: a.reference,
+        settings: editableConfig(a).map(([k, def]) => [k, valueOf(a, k, def)] as [string, unknown]),
+      }))}
+      selected={values.algorithms}
+      onToggle={(id, on) =>
+        onSelected(on ? [...values.algorithms, id] : values.algorithms.filter((x) => x !== id))
+      }
+      // Those not on offer (a use case's list) keep their choice.
+      onSelectAll={() => onSelected([...others, ...algos.map((a) => a.id)])}
+      onClear={() => onSelected(others)}
+      editor={editor}
+      changed={(id) =>
+        editableConfig(byId(id)).filter(([k, def]) => valueOf(byId(id), k, def) !== asTyped(def)).length
+      }
+      errors={(id) => errors.filter((e) => e.path.startsWith(`algorithm_config.${id}.`)).length}
+      hint={hint}
+      error={errorAt('algorithms')}
+    />
+  );
+}
+
+/** Why the run uses another number of simulations than the saved one; null when it uses that one. */
+function useCountNote(saved: number, plan: RunPlan, accountMax: number, useCase: UseCaseId | null) {
+  const { t, f } = useT();
+  if (plan.count === null || plan.count === saved) return null;
+  const numbers = { count: f.int(plan.count), saved: f.int(saved) };
+  const rule = useCase ? ruleOf(useCase, 'count') : null;
+  if (!rule || plan.count === effectiveCount(saved, accountMax, null))
+    return t('w11.plan.account', { ...numbers, max: f.int(accountMax) });
+  const [min, max] = 'value' in rule ? [rule.value, rule.value] : [rule.min, rule.max];
+  return t('w11.plan.useCase', {
+    ...numbers,
+    name: t(`uc.${useCase!}.label` as Key),
+    min: f.int(min),
+    max: f.int(max),
+  });
 }
 
 export function W80Form({
@@ -402,9 +563,21 @@ export function W80Form({
   account?: MeResponse | null;
 }) {
   const { t, f, locale } = useT();
-  const { runs } = useRuns();
-  const bounds = accountBounds(account?.rules);
-  const [form, setForm] = useState(() => capInstances(initialForm(catalog), bounds));
+  const userId = useAuth().user?.profile.sub ?? null;
+  const [settings] = useSimulationSettings();
+  const rules = account?.rules;
+  const bounds = accountBounds(rules);
+  const [form, setForm] = useState(() => {
+    // Back from another page: the draft, with the algorithms of Settings unless they were changed for this run.
+    const draft = runDraft(userId);
+    const start = draft
+      ? draft.ownAlgorithms
+        ? draft
+        : { ...draft, ...algorithmDefaults(catalog, settings) }
+      : initialForm(catalog, settings);
+    return capInstances(start, withUseCaseItems(start.useCase, bounds));
+  });
+  useEffect(() => saveRunDraft(userId, form), [userId, form]);
   const [errors, setErrors] = useState<FormError[]>([]);
   const algos = catalogAlgorithms(catalog);
   const offered = offeredAlgorithms(algos, form.useCase);
@@ -412,28 +585,21 @@ export function W80Form({
     const e = errors.find((x) => x.path === path);
     return e ? t(e.key, e.params) : undefined;
   };
-  const toggle = <T,>(list: T[], v: T, on: boolean) => (on ? [...list, v] : list.filter((x) => x !== v));
+  // ADR 0034: the number of simulations, the environments and the computers come from Settings.
+  const plan = runPlan(
+    settings,
+    ENVIRONMENTS.filter((env) => catalog[env]),
+    rules,
+    form.useCase,
+  );
+  const countNote = useCountNote(settings.count, plan, accountMaxCount(rules), form.useCase);
   const submit = () => {
-    const { request, errors: found } = buildRequest(form, catalog, bounds);
+    const { request, errors: found } = buildRequest(form, catalog, plan, bounds);
     setErrors(found);
     if (request) onSubmit(request);
   };
-  const byId = (id: string) => algos.find((a) => a.id === id)!;
-  const asTyped = (def: number | boolean) => (typeof def === 'boolean' ? def : String(def));
-  // ADR 0028: what the account leaves out of the catalog, and what this run costs of the week's credits.
-  const rules = account?.rules;
-  const restricted =
-    rules && (rules.blockedAlgorithms.length > 0 || rules.environments.length < ENVIRONMENTS.length)
-      ? t('w11.account.limits', {
-          type: t(`account.type.${account!.type}` as Key),
-          envs: rules.environments.map((e) => ENV_LABEL[e]).join(', '),
-          blocked: rules.blockedAlgorithms.length
-            ? rules.blockedAlgorithms.join(', ')
-            : t('w11.account.none'),
-        })
-      : null;
-  const count = Number(form.instances.count);
-  const cost = Number.isInteger(count) && count > 0 ? runCost(count, form.environments.length) : null;
+  // ADR 0028: what this run costs of the week's credits.
+  const cost = plan.count === null ? null : runCost(plan.count, plan.environments.length);
   const left = account?.credits?.remaining;
   const overBudget = cost !== null && left !== undefined && cost > left;
   const credits = !account?.rules
@@ -450,39 +616,8 @@ export function W80Form({
             month: 'long',
           }),
         });
-  const valueOf = (a: AlgorithmEntry, k: string, def: number | boolean) =>
-    form.config[a.id]?.[k] ?? asTyped(def);
-  const setConfig = (id: string, k: string, v: string | boolean) =>
-    setForm((f) => ({ ...f, config: { ...f.config, [id]: { ...f.config[id], [k]: v } } }));
-  const editor = (id: string) => {
-    const a = byId(id);
-    const props = configSchema(catalog, id)?.properties ?? {};
-    return (
-      <div className="grid grid-cols-1 gap-x-6 gap-y-3 md:grid-cols-2">
-        {editableConfig(a).map(([k, def]) =>
-          typeof def === 'boolean' ? (
-            <SettingToggle
-              key={k}
-              name={k}
-              value={valueOf(a, k, def) === true}
-              onChange={(v) => setConfig(id, k, v)}
-            />
-          ) : (
-            <SettingRow
-              key={k}
-              name={k}
-              value={String(valueOf(a, k, def))}
-              defaultValue={String(def)}
-              bounds={settingBounds(k, def, props[k] ?? {})}
-              error={errorAt(`algorithm_config.${id}.${k}`)}
-              onChange={(v) => setConfig(id, k, v)}
-              onReset={() => setConfig(id, k, String(def))}
-            />
-          ),
-        )}
-      </div>
-    );
-  };
+  const blocked = useBlockedAlgorithms(account);
+  const computer = (env: Environment) => COMPUTERS.find((c) => c.id === plan.computers[env])?.label;
 
   return (
     <WidgetCard id="W-11" kind="plain" title={t('w11.title')} subtitle={t('w11.subtitle')}>
@@ -495,7 +630,7 @@ export function W80Form({
         }}
       >
         {locked && <Notice tone="info">{t('w11.locked')}</Notice>}
-        {restricted && <Notice tone="info">{restricted}</Notice>}
+        {blocked && <Notice tone="info">{blocked}</Notice>}
         {/* A disabled fieldset disables every control inside it and keeps the values visible. */}
         <fieldset disabled={locked} className="min-w-0 space-y-8">
           <fieldset className="min-w-0 space-y-3">
@@ -519,7 +654,6 @@ export function W80Form({
                 }))
               }
               errors={{
-                count: errorAt('instances.count'),
                 min_items: errorAt('instances.min_items'),
                 max_items: errorAt('instances.max_items'),
                 max_coefficient: errorAt('instances.max_coefficient'),
@@ -533,56 +667,39 @@ export function W80Form({
           </fieldset>
 
           <fieldset className="min-w-0 space-y-3">
-            {/* The table's first cell names the group; the legend stays for screen readers. */}
-            <legend className="sr-only">{t('w11.environments')}</legend>
-            <EnvironmentsConfig
-              mode="select"
-              envs={ENVIRONMENTS.map((env) => ({
-                env,
-                environment: catalog[env]?.environment,
-                created: runs[env]?.run.created,
-                activeDate: true,
-              }))}
-              selected={form.environments}
-              error={errorAt('environments')}
-              computers={
-                // shortcut: only the production build offers computers (local launchers ignore them); a server flag
-                // would be the upgrade if a hosted test environment appears.
-                import.meta.env.PROD
-                  ? {
-                      options: COMPUTERS.map((c) => ({ value: c.id, label: c.label })),
-                      value: form.computers,
-                      onChange: (env, v) =>
-                        setForm((f) => ({ ...f, computers: { ...f.computers, [env]: v as ComputerId } })),
-                    }
-                  : undefined
-              }
-              onToggle={(env, on) =>
-                setForm((f) => ({ ...f, environments: toggle(f.environments, env, on) }))
-              }
-            />
-          </fieldset>
-
-          <fieldset className="min-w-0 space-y-3">
             <legend className="text-foreground mb-3 text-sm font-semibold">{t('w11.algorithms')}</legend>
-            <AlgorithmsConfig
-              mode="select"
-              items={offered.map((a) => ({
-                id: a.id,
-                label: a.label,
-                reference: a.reference,
-                settings: editableConfig(a).map(([k, def]) => [k, valueOf(a, k, def)] as [string, unknown]),
-              }))}
-              selected={form.algorithms}
-              onToggle={(id, on) => setForm((f) => ({ ...f, algorithms: toggle(f.algorithms, id, on) }))}
-              onSelectAll={() => setForm((f) => ({ ...f, algorithms: offered.map((a) => a.id) }))}
-              onClear={() => setForm((f) => ({ ...f, algorithms: [] }))}
-              editor={editor}
-              changed={(id) =>
-                editableConfig(byId(id)).filter(([k, def]) => valueOf(byId(id), k, def) !== asTyped(def))
-                  .length
+            {form.ownAlgorithms && (
+              <p className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                {t('w11.ownAlgorithms')}
+                <button
+                  type="button"
+                  className="text-highlight underline underline-offset-2"
+                  onClick={() => {
+                    setForm((f) => ({
+                      ...f,
+                      ...algorithmDefaults(catalog, settings),
+                      ownAlgorithms: false,
+                    }));
+                    setErrors((list) => list.filter((e) => !e.path.startsWith('algorithm')));
+                  }}
+                >
+                  {t('w11.useDefaults')}
+                </button>
+              </p>
+            )}
+            <AlgorithmsForm
+              catalog={catalog}
+              algos={offered}
+              values={form}
+              onSelected={(algorithms) => setForm((f) => ({ ...f, algorithms, ownAlgorithms: true }))}
+              onConfig={(id, k, v) =>
+                setForm((f) => ({
+                  ...f,
+                  ownAlgorithms: true,
+                  config: { ...f.config, [id]: { ...f.config[id], [k]: v } },
+                }))
               }
-              errors={(id) => errors.filter((e) => e.path.startsWith(`algorithm_config.${id}.`)).length}
+              errors={errors}
               hint={
                 offered.length < algos.length && form.useCase
                   ? `${t('w11.algorithmsHint')} ${t('w11.algorithms.useCase', {
@@ -591,20 +708,55 @@ export function W80Form({
                     })}`
                   : t('w11.algorithmsHint')
               }
-              error={errorAt('algorithms')}
             />
           </fieldset>
 
           {errors.length > 0 && <Notice tone="critical">{t('w11.err.summary', { n: errors.length })}</Notice>}
           {submitError && <Notice tone="critical">{submitError}</Notice>}
-          {/* The instances as they will run, read once more before the run starts (ADR 0026). */}
           <div className="space-y-2">
+            {/* Read only here: chosen in Settings (ADR 0034). */}
+            <section
+              aria-label={t('w11.plan')}
+              className="border-border text-muted-foreground space-y-1 rounded-xl border px-4 py-2.5 text-sm"
+            >
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+                <span>
+                  {t('cfg.inst.count')}{' '}
+                  <strong className="text-foreground font-semibold tabular-nums">
+                    {plan.count === null ? '–' : f.int(plan.count)}
+                  </strong>
+                </span>
+                <span>
+                  {t('w11.environments')}{' '}
+                  <strong className="text-foreground font-semibold">
+                    {plan.environments
+                      .map((env) =>
+                        // shortcut: local launchers ignore the computer, so only the production build names it.
+                        import.meta.env.PROD ? `${ENV_LABEL[env]} (${computer(env)})` : ENV_LABEL[env],
+                      )
+                      .join(', ') || '–'}
+                  </strong>
+                </span>
+                <Link
+                  href={`${ROUTES.settings}?tab=simulation`}
+                  className="text-highlight ml-auto underline underline-offset-2"
+                >
+                  {t('w11.plan.change')}
+                </Link>
+              </div>
+              <p role="status" className="text-info empty:hidden">
+                {countNote}
+              </p>
+              {plan.count === null && <p className="text-destructive">{t('w11.err.noCount')}</p>}
+              {errorAt('environments') && <p className="text-destructive">{errorAt('environments')}</p>}
+            </section>
+            {/* The instances as they will run, read once more before the run starts (ADR 0026). */}
             {/* The button is outside the summary, which would clip it; half of it (pb-6) hangs below the border. */}
             <div className="relative pb-6">
               <InstanceSummary
                 floor
                 useCase={form.useCase}
-                values={form.instances}
+                values={{ ...form.instances, count: plan.count ?? '' }}
                 correlation={form.correlation}
               />
               <button
@@ -642,7 +794,7 @@ export function W80Form({
   );
 }
 
-/** W-11 while the catalog or the account loads: the use cases, the two settings blocks, the tables, the summary. */
+/** W-11 while the catalog or the account loads: the use cases, the settings, the algorithms, the summary. */
 function FormSkeleton() {
   const { t } = useT();
   return (
@@ -652,7 +804,6 @@ function FormSkeleton() {
           <Skeleton className="h-28 rounded-xl" />
           <Skeleton className="h-28 rounded-xl" />
         </div>
-        <Skeleton className="h-32 rounded-xl" />
         <Skeleton className="h-80 rounded-xl" />
         <Skeleton className="h-12 w-72 max-w-full rounded-xl" />
         <Skeleton className="h-56 rounded-xl" />
@@ -932,14 +1083,44 @@ export function formLocked({
 export const isRunInProgress = (e: unknown): boolean =>
   e instanceof ApiError && e.problem?.type === PROBLEM_TYPES.runInProgress;
 
-export function RunPanels() {
-  const { t } = useT();
+/** The server's algorithm catalog, and a retry when it did not load (it needs a signed-in user). */
+export function useCatalog() {
   const api = useApi();
-  const { account, reloadAccount } = useAuth();
+  const [catalog, setCatalog] = useState<AlgorithmCatalog | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const load = useCallback(
+    () => api.algorithms().then(setCatalog, (e: unknown) => setError(apiMessage(e))),
+    [api],
+  );
+  useEffect(() => {
+    void load();
+  }, [load]);
+  const retry = () => {
+    setError(null);
+    void load();
+  };
+  return { catalog, error, retry };
+}
+
+/** Why the catalog did not load, and the way out. */
+export function CatalogError({ error, retry }: { error: string; retry: () => void }) {
+  const { t } = useT();
+  return (
+    <div className="space-y-2">
+      <Notice tone="critical">{error}</Notice>
+      <button type="button" className={button} onClick={retry}>
+        {t('common.retry')}
+      </button>
+    </div>
+  );
+}
+
+export function RunPanels() {
+  const api = useApi();
+  const { account, reloadAccount, user } = useAuth();
   const navigate = useNavigate();
   const runId = useQueryParam('id');
-  const [catalog, setCatalog] = useState<AlgorithmCatalog | null>(null);
-  const [catalogError, setCatalogError] = useState<string | null>(null);
+  const { catalog, error: catalogError, retry } = useCatalog();
   const [busy, setBusy] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);
@@ -974,14 +1155,6 @@ export function RunPanels() {
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     document.getElementById('W-12-title')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
   }, [live.run]);
-
-  const loadCatalog = useCallback(
-    () => api.algorithms().then(setCatalog, (e: unknown) => setCatalogError(apiMessage(e))),
-    [api],
-  );
-  useEffect(() => {
-    void loadCatalog();
-  }, [loadCatalog]);
 
   // A failed run gives its credits back (ADR 0028): read them again once the watched run ends.
   const ended = live.run && isTerminalStatus(live.run.status);
@@ -1025,23 +1198,10 @@ export function RunPanels() {
 
   return (
     <>
-      {catalogError && (
-        <div className="space-y-2">
-          <Notice tone="critical">{catalogError}</Notice>
-          <button
-            type="button"
-            className={button}
-            onClick={() => {
-              setCatalogError(null);
-              void loadCatalog();
-            }}
-          >
-            {t('common.retry')}
-          </button>
-        </div>
-      )}
+      {catalogError && <CatalogError error={catalogError} retry={retry} />}
       {catalog && account !== undefined ? (
         <W80Form
+          key={user?.profile.sub}
           catalog={accountCatalog(catalog, account?.rules)}
           account={account}
           onSubmit={submit}

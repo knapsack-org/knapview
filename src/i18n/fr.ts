@@ -206,8 +206,21 @@ export const fr: Record<Key, string> = {
   'settings.tab.simulation': 'Simulation',
   'settings.tab.upgrade': 'Mise à niveau',
   'settings.tab.about': 'À propos',
-  'settings.empty.simulation.title': 'Aucun réglage de simulation pour l’instant',
-  'settings.empty.simulation.text': 'Les valeurs par défaut de vos nouveaux runs seront ici.',
+  'settings.sim.count':
+    'Combien de simulations chaque nouveau run génère. Chaque algorithme les résout toutes.',
+  'settings.sim.max': 'Votre compte {type} peut lancer jusqu’à {max} simulations.',
+  'settings.sim.none': 'Lancer des simulations nécessite un compte Pro, Premium ou Administrateur.',
+  'settings.sim.environments': 'Où les nouveaux runs sont résolus. Choisissez-en au moins un.',
+  'settings.sim.algorithms':
+    'Les algorithmes avec lesquels un nouveau run commence, et leurs réglages. Vous pouvez toujours les modifier pour un seul run sur la page Créer.',
+  'settings.sim.saved': 'Les changements sont enregistrés aussitôt dans ce navigateur.',
+  'settings.sim.notSaved':
+    'Les choix en erreur ne sont pas enregistrés. Les derniers choix valides s’appliquent encore.',
+  'settings.sim.guest': 'Connectez-vous avec un compte Pro ou supérieur pour choisir ces réglages.',
+  'settings.sim.viewer':
+    'Votre compte ne peut pas lancer de simulations. Demandez un compte Pro ou Premium pour choisir ces réglages.',
+  'settings.sim.noServer':
+    'Les runs démarrent sur le serveur knapsack, auquel ce site n’est pas connecté : il n’y a rien à choisir ici.',
   'settings.empty.upgrade.title': 'Aucune mise à niveau pour l’instant',
   'settings.empty.upgrade.text': 'Les moyens de changer de type de compte seront ici.',
   'settings.empty.about.title': 'Rien à lire pour l’instant',
@@ -543,10 +556,19 @@ export const fr: Record<Key, string> = {
   'w11.settings': 'Réglages',
   'w11.submit': 'Lancer le run',
   'w11.locked': 'Un run est en cours : le formulaire se débloque quand il se termine.',
-  'w11.account.limits': 'Votre compte {type} lance sur {envs} uniquement ; algorithmes exclus : {blocked}.',
-  'w11.account.none': 'aucun',
   'w11.credits.line':
     'Ce run coûte {cost} crédits · {left} sur {weekly} restants cette semaine · renouvelés {reset}',
+  'w11.account.blocked': 'Non disponibles avec votre compte {type} : {blocked}.',
+  'w11.plan': 'Réglages du run',
+  'w11.plan.change': 'Modifier dans les paramètres',
+  'w11.plan.account':
+    '{count} simulations : votre compte en autorise {max} au plus (votre réglage : {saved}).',
+  'w11.plan.useCase': '{count} simulations : {name} en autorise de {min} à {max} (votre réglage : {saved}).',
+  'w11.ownAlgorithms':
+    'Modifiés pour ce run seulement. Vos valeurs par défaut dans les paramètres ne changent pas.',
+  'w11.useDefaults': 'Utiliser mes valeurs par défaut',
+  'w11.err.noCount':
+    'Aucun nombre de simulations ne convient à la fois à votre compte et à ce cas d’usage. Choisissez un autre cas d’usage.',
   'w11.credits.over': 'Crédits insuffisants.',
   'w11.credits.unlimited': 'Crédits illimités',
   'w11.err.integer': 'Saisissez un nombre entier.',
@@ -566,9 +588,6 @@ export const fr: Record<Key, string> = {
   'w11.err.summary': '{n} champ(s) à corriger avant de lancer le run.',
   'cfg.inst.count': 'Nombre de simulations',
   'cfg.inst.items': 'Nombre d’objets par simulation',
-  'cfg.block.run': 'Run',
-  'cfg.block.runHint':
-    'Chaque simulation est un problème de sac à dos, tiré avec les réglages ci-dessous et résolu par chaque algorithme.',
   'cfg.block.sim': 'Chaque simulation',
   'cfg.block.simHint': 'Objets, valeurs et sac à dos tirés pour chaque simulation',
   'cfg.capacity': 'Capacité',
@@ -616,7 +635,6 @@ export const fr: Record<Key, string> = {
   'uc.cutting_stock.label': 'Découpe de barres',
   'uc.cutting_stock.desc':
     'Léa découpe 6 à 30 commandes d’au plus 2 m dans une barre d’environ 2,4 à 12 m. Le prix est la longueur plus un forfait : gagner le plus, c’est gâcher le moins de bois.',
-  'cfg.env.active': 'Jeu de données actif',
   'cfg.env.created': 'Créé',
   'cfg.env.project': 'Projet',
   'cfg.env.schema': 'Version du schéma',

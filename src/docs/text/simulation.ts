@@ -250,12 +250,12 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Instances',
           value:
-            'The generator settings in two blocks: Run (the number of simulations) and Each simulation (items, max coefficient, capacity ratio, families); the server draws the `seed` of each run; each value is typed in place, with a slider under it that runs over the run limits, or over the use case range when there is one. Defaults: 100 instances of 10 to 48 items, the three families, both ratios 0.1. Each setting below.',
+            'The generator settings of each simulation, in one block: items, max coefficient, capacity ratio, families; the server draws the `seed` of each run. Each value is typed in place, with a slider under it that runs over the run limits, or over the use case range when there is one. Defaults: 10 to 48 items, the three families, both ratios 0.1. The number of simulations, the environments and the computers are chosen in Settings › Simulation (below).',
         },
         {
           name: 'Number of simulations',
           value:
-            '`count`, 1 to 100: how many simulations (instances) the run generates. Every algorithm solves each of them.',
+            '`count`: how many simulations (instances) the run generates; every algorithm solves each of them. Chosen in Settings › Simulation among 10, 100, 500 and 1,000, up to what the account allows (default 100). If the use case does not allow that number, the run takes the largest allowed choice below it, else the smallest, and says so beside the summary; if none fits, the run cannot start.',
         },
         {
           name: 'Number of items per simulation',
@@ -290,7 +290,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Environments',
           value:
-            'One table with a column per environment of the catalog, checked in its header to run it (at least one); the header has the interpreter logo and the name. The Environment button in the first cell (chevron down) shows only the header row, with the interpreter name where it differs (GNU Octave), in a table as narrow as its content; opened (chevron up) it adds rows read across: interpreter and version, libraries such as `numpy` and `scipy`, the date of the active dataset of that environment, the ILP solver and the computer. On the live site the Computer row is a list per environment: `c7g.xlarge` on Spot (the default), on-demand, or a larger `c7g.2xlarge` / `c7g.4xlarge` on Spot; Spot still falls back to on-demand when it has no capacity. Checked columns are tinted. The worker image sets the other attributes.',
+            'Chosen in Settings › Simulation, with the computer of each one, and shown here read only beside the summary with a link to Settings. Settings shows one table with a column per environment of the catalog, checked in its header (at least one), with rows read across: interpreter and version, libraries such as `numpy` and `scipy`, the ILP solver and the computer. On the live site the Computer row is a list of the computers the account may use: `c7g.xlarge` on Spot (the default, the only one for Pro), on-demand, or a larger `c7g.2xlarge` / `c7g.4xlarge` on Spot; Spot still falls back to on-demand when it has no capacity.',
         },
         {
           name: 'Algorithms',
@@ -300,7 +300,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Account',
           value:
-            'Only an administrator, premium or pro account runs (a guest is asked to sign in, a viewer is told why not). The account caps the sliders (pro: at most 50 instances and 100 items) and leaves out what it may not run (pro: Python only, without `ising` and `qc`), said in a note above the form. A line under the start button gives its cost, instances × environments credits, and what is left this week (renewed Monday 00:00 UTC); the button is off, with “Not enough credits”, when the cost is higher. Administrators have unlimited credits. A failed run gives its credits back.',
+            'Only an administrator, premium or pro account runs (a guest is asked to sign in, a viewer is told why not). The account caps the sliders (pro: 100 items) and leaves out what it may not run (pro: without `ising` and `qc`), said in a note above the form; Settings offers only the numbers of simulations it allows. A line under the start button gives the run’s cost, simulations × environments credits, and what is left this week (renewed Monday 00:00 UTC); the button is off, with “Not enough credits”, when the cost is higher. Administrators have unlimited credits. A failed run gives its credits back.',
         },
         {
           name: 'One run at a time',
@@ -310,7 +310,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Request',
           value:
-            'Only settings changed from their defaults are sent (`algorithm_config`); the server validates the request again and answers with problem details on an error. The instances summary shows the settings as they will run (the same component as W-14); the round play button on its bottom border starts the run.',
+            'Only settings changed from their defaults are sent (`algorithm_config`); the server validates the request again and answers with problem details on an error. The algorithms start from Settings › Simulation and can be changed for this run only (“Use my defaults” goes back); the form is kept while the user visits another page, until a reload or a sign-out. The instances summary shows the settings as they will run (the same component as W-14); the round play button on its bottom border starts the run.',
         },
       ],
       representation: [
@@ -330,12 +330,12 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Instances',
           value:
-            'Les réglages du générateur en deux blocs : Run (le nombre de simulations) et Chaque simulation (objets, coefficient max, ratio de capacité, familles) ; le serveur tire la `seed` de chaque run ; chaque valeur se saisit sur place, avec un curseur dessous qui couvre les limites du run, ou la plage du cas d’usage s’il y en a une. Par défaut : 100 instances de 10 à 48 objets, les trois familles, les deux ratios à 0,1. Chaque réglage ci-dessous.',
+            'Les réglages du générateur de chaque simulation, en un bloc : objets, coefficient max, ratio de capacité, familles ; le serveur tire la `seed` de chaque run. Chaque valeur se saisit sur place, avec un curseur dessous qui couvre les limites du run, ou la plage du cas d’usage s’il y en a une. Par défaut : 10 à 48 objets, les trois familles, les deux ratios à 0,1. Le nombre de simulations, les environnements et les machines se choisissent dans Paramètres › Simulation (ci-dessous).',
         },
         {
           name: 'Nombre de simulations',
           value:
-            '`count`, 1 à 100 : combien de simulations (instances) le run génère. Chaque algorithme les résout toutes.',
+            '`count` : combien de simulations (instances) le run génère ; chaque algorithme les résout toutes. Choisi dans Paramètres › Simulation parmi 10, 100, 500 et 1 000, jusqu’à ce que le compte autorise (100 par défaut). Si le cas d’usage n’autorise pas ce nombre, le run prend le plus grand choix autorisé en dessous, sinon le plus petit, et le dit à côté du résumé ; si aucun ne convient, le run ne peut pas démarrer.',
         },
         {
           name: 'Nombre d’objets par simulation',
@@ -370,7 +370,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Environnements',
           value:
-            'Un tableau avec une colonne par environnement du catalogue, cochée dans son en-tête pour l’exécuter (au moins un) ; l’en-tête porte le logo de l’interpréteur et le nom. Le bouton Environnement de la première cellule (chevron vers le bas) n’affiche que la ligne d’en-tête, avec le nom de l’interpréteur quand il diffère (GNU Octave), dans un tableau aussi étroit que son contenu ; ouvert (chevron vers le haut), il ajoute des lignes lues en travers : interpréteur et version, bibliothèques comme `numpy` et `scipy`, la date du jeu de données actif de cet environnement, le solveur ILP et la machine. Sur le site en ligne, la ligne Machine est une liste par environnement : `c7g.xlarge` en Spot (par défaut), à la demande, ou un `c7g.2xlarge` / `c7g.4xlarge` plus grand en Spot ; le Spot repasse à la demande quand il n’a pas de capacité. Les colonnes cochées sont teintées. L’image du worker fixe les autres attributs.',
+            'Choisis dans Paramètres › Simulation, avec la machine de chacun, et affichés ici en lecture seule à côté du résumé, avec un lien vers les paramètres. Les paramètres montrent un tableau avec une colonne par environnement du catalogue, cochée dans son en-tête (au moins une), et des lignes lues en travers : interpréteur et version, bibliothèques comme `numpy` et `scipy`, le solveur ILP et la machine. Sur le site en ligne, la ligne Machine est une liste des machines que le compte peut utiliser : `c7g.xlarge` en Spot (par défaut, la seule pour Pro), à la demande, ou un `c7g.2xlarge` / `c7g.4xlarge` plus grand en Spot ; le Spot repasse à la demande quand il n’a pas de capacité.',
         },
         {
           name: 'Algorithmes',
@@ -380,7 +380,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Compte',
           value:
-            'Seul un compte administrateur, premium ou pro lance des runs (un invité est invité à se connecter, un lecteur apprend pourquoi non). Le compte plafonne les curseurs (pro : au plus 50 instances et 100 objets) et retire ce qu’il ne peut pas lancer (pro : Python uniquement, sans `ising` ni `qc`), indiqué dans une note au-dessus du formulaire. Une ligne sous le bouton de lancement donne son coût, instances × environnements crédits, et ce qu’il reste cette semaine (renouvelés le lundi à 00:00 UTC) ; le bouton est désactivé, avec « Crédits insuffisants », si le coût dépasse. Les administrateurs ont des crédits illimités. Un run en échec rend ses crédits.',
+            'Seul un compte administrateur, premium ou pro lance des runs (un invité est invité à se connecter, un lecteur apprend pourquoi non). Le compte plafonne les curseurs (pro : 100 objets) et retire ce qu’il ne peut pas lancer (pro : sans `ising` ni `qc`), indiqué dans une note au-dessus du formulaire ; les paramètres ne proposent que les nombres de simulations qu’il autorise. Une ligne sous le bouton de lancement donne le coût du run, simulations × environnements crédits, et ce qu’il reste cette semaine (renouvelés le lundi à 00:00 UTC) ; le bouton est désactivé, avec « Crédits insuffisants », si le coût dépasse. Les administrateurs ont des crédits illimités. Un run en échec rend ses crédits.',
         },
         {
           name: 'Un run à la fois',
@@ -390,7 +390,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Requête',
           value:
-            'Seuls les réglages modifiés sont envoyés (`algorithm_config`) ; le serveur valide à nouveau la requête et répond par des « problem details » en cas d’erreur. Au-dessus de Lancer le run, le résumé des instances montre les réglages tels qu’ils vont tourner (le même composant que W-14).',
+            'Seuls les réglages modifiés sont envoyés (`algorithm_config`) ; le serveur valide à nouveau la requête et répond par des « problem details » en cas d’erreur. Les algorithmes partent des Paramètres › Simulation et peuvent être modifiés pour ce run seulement (« Utiliser mes valeurs par défaut » y revient) ; le formulaire est gardé pendant que l’utilisateur visite une autre page, jusqu’à un rechargement ou une déconnexion. Le résumé des instances montre les réglages tels qu’ils tourneront (le même composant que W-14) ; le bouton lecture rond sur son bord inférieur lance le run.',
         },
       ],
       representation: [
