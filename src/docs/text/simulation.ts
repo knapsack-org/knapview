@@ -255,7 +255,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Number of simulations',
           value:
-            '`count`: how many simulations (instances) the run generates; every algorithm solves each of them. Chosen in Settings › Simulation among 10, 100, 500 and 1,000, up to what the account allows (default 100). If the use case does not allow that number, the run takes the largest allowed choice below it, else the smallest, and says so beside the summary; if none fits, the run cannot start.',
+            '`count`: how many simulations (instances) the run generates; every algorithm solves each of them. Chosen in Settings › Simulation among 10, 50 and 100, up to what the account allows (pro: 50; default 100). If the use case does not allow that number, the run takes the largest allowed choice below it, else the smallest, and says so beside the summary; if none fits, the run cannot start.',
         },
         {
           name: 'Number of items per simulation',
@@ -335,7 +335,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Nombre de simulations',
           value:
-            '`count` : combien de simulations (instances) le run génère ; chaque algorithme les résout toutes. Choisi dans Paramètres › Simulation parmi 10, 100, 500 et 1 000, jusqu’à ce que le compte autorise (100 par défaut). Si le cas d’usage n’autorise pas ce nombre, le run prend le plus grand choix autorisé en dessous, sinon le plus petit, et le dit à côté du résumé ; si aucun ne convient, le run ne peut pas démarrer.',
+            '`count` : combien de simulations (instances) le run génère ; chaque algorithme les résout toutes. Choisi dans Paramètres › Simulation parmi 10, 50 et 100, jusqu’à ce que le compte autorise (pro : 50 ; 100 par défaut). Si le cas d’usage n’autorise pas ce nombre, le run prend le plus grand choix autorisé en dessous, sinon le plus petit, et le dit à côté du résumé ; si aucun ne convient, le run ne peut pas démarrer.',
         },
         {
           name: 'Nombre d’objets par simulation',

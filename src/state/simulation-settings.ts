@@ -12,8 +12,11 @@ import {
 } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
 
-/** The numbers of simulations Settings offers. A Knapview rule: the server only checks the maximum (ADR 0034). */
-export const COUNT_CHOICES: readonly number[] = [10, 100, 500, 1000];
+/**
+ * The numbers of simulations Settings offers. A Knapview rule: the server only checks the maximum (ADR 0034). No
+ * account runs more than 100 (ADR 0033, 2026-12-03), so 500 and 1,000 are not offered.
+ */
+export const COUNT_CHOICES: readonly number[] = [10, 50, 100];
 
 /** Algorithm settings that differ from the catalog's defaults, by algorithm. */
 export type AlgorithmValues = Record<string, Record<string, number | boolean>>;

@@ -28,7 +28,7 @@ const catalog = JSON.parse(
 
 const PRO: AccountRules = {
   weeklyCredits: 500,
-  maxInstances: 100,
+  maxInstances: 50,
   maxItems: 100,
   maxCoefficient: 1000,
   blockedAlgorithms: ['ising', 'qc'],
@@ -38,7 +38,7 @@ const PRO: AccountRules = {
 const PREMIUM: AccountRules = {
   ...PRO,
   weeklyCredits: 2000,
-  maxInstances: 1000,
+  maxInstances: 100,
   maxItems: 200,
   blockedAlgorithms: [],
   computers: ['c7g.xlarge-spot', 'c7g.xlarge-on-demand', 'c7g.2xlarge-spot', 'c7g.4xlarge-spot'],
@@ -114,7 +114,7 @@ describe('reading saved settings never fails', () => {
       config: { ga: { repeats: 2, z: true }, sa: {} },
     });
     const whole: SimulationSettings = {
-      count: 500,
+      count: 50,
       environments: ['matlab'],
       computers: { matlab: 'c7g.2xlarge-spot' },
       off: ['qc'],
@@ -126,20 +126,20 @@ describe('reading saved settings never fails', () => {
 
 describe('number of simulations', () => {
   it('offers what the account and the use case allow', () => {
-    expect(countChoices(1000, null)).toEqual([10, 100, 500, 1000]);
-    expect(countChoices(500, null)).toEqual([10, 100, 500]);
-    expect(countChoices(100, null)).toEqual([10, 100]);
+    expect(countChoices(1000, null)).toEqual([10, 50, 100]);
+    expect(countChoices(100, null)).toEqual([10, 50, 100]);
+    expect(countChoices(50, null)).toEqual([10, 50]);
     expect(countChoices(0, null)).toEqual([]);
-    expect(countChoices(1000, 'cargo_loading')).toEqual([10]); // the server allows 10 to 50 today
-    expect(countChoices(1000, 'cutting_stock')).toEqual([100]); // 20 to 100
+    expect(countChoices(100, 'cargo_loading')).toEqual([10, 50]); // the server allows 10 to 50 today
+    expect(countChoices(100, 'cutting_stock')).toEqual([50, 100]); // 20 to 100
   });
 
   it('takes the saved number, else the largest allowed below it, else the smallest allowed', () => {
-    expect(effectiveCount(500, 1000, null)).toBe(500);
-    expect(effectiveCount(1000, 500, null)).toBe(500);
-    expect(effectiveCount(1000, 100, null)).toBe(100);
-    expect(effectiveCount(1000, 1000, 'cargo_loading')).toBe(10);
-    expect(effectiveCount(10, 1000, 'cutting_stock')).toBe(100);
+    expect(effectiveCount(50, 100, null)).toBe(50);
+    expect(effectiveCount(100, 50, null)).toBe(50);
+    expect(effectiveCount(100, 10, null)).toBe(10);
+    expect(effectiveCount(100, 100, 'cargo_loading')).toBe(50);
+    expect(effectiveCount(10, 100, 'cutting_stock')).toBe(50);
     expect(effectiveCount(100, 5, null)).toBeNull();
     expect(effectiveCount(100, 10, 'cutting_stock')).toBeNull();
   });
@@ -148,14 +148,14 @@ describe('number of simulations', () => {
 describe('what the settings make of a run', () => {
   const saved: SimulationSettings = {
     ...DEFAULT_SETTINGS,
-    count: 1000,
+    count: 100,
     environments: ['matlab'],
     computers: { matlab: 'c7g.4xlarge-spot', python: 'gone' },
   };
 
   it('premium: everything that was chosen', () => {
     expect(runPlan(saved, ['matlab', 'python'], PREMIUM, null)).toEqual({
-      count: 1000,
+      count: 100,
       environments: ['matlab'],
       computers: { matlab: 'c7g.4xlarge-spot' },
     });
@@ -164,7 +164,7 @@ describe('what the settings make of a run', () => {
   it('downgraded to pro: the allowed values are used, and the saved ones do not change', () => {
     const before = structuredClone(saved);
     expect(runPlan(saved, ['matlab', 'python'], PRO, null)).toEqual({
-      count: 100,
+      count: 50,
       environments: ['matlab'],
       computers: { matlab: 'c7g.xlarge-spot' },
     });
@@ -185,7 +185,7 @@ describe('what the settings make of a run', () => {
   });
 
   it('without account rules, only the server limit applies', () => {
-    expect(runPlan(saved, ['matlab'], null, null).count).toBe(1000);
+    expect(runPlan(saved, ['matlab'], null, null).count).toBe(100);
   });
 });
 
@@ -236,9 +236,9 @@ describe('run page', () => {
     /<section aria-label="Run settings"[\s\S]*?<\/section>/.exec(html)![0].replace(/<[^>]+>/g, ' ');
 
   it('shows the saved choices read only, with the way to Settings, for each user apart', () => {
-    save('alice', { count: 500, environments: ['python'] });
+    save('alice', { count: 50, environments: ['python'] });
     const alice = form('alice', me('premium', PREMIUM));
-    expect(planOf(alice)).toMatch(/Number of simulations\s+500\s+Environments\s+Python\s+Change in Settings/);
+    expect(planOf(alice)).toMatch(/Number of simulations\s+50\s+Environments\s+Python\s+Change in Settings/);
     expect(alice).toContain('href="/settings?tab=simulation"');
     expect(alice).not.toMatch(/aria-label="(count|MATLAB|Python)"/); // no field for them
     expect(planOf(form('bob', me('premium', PREMIUM)))).toMatch(
@@ -247,13 +247,13 @@ describe('run page', () => {
   });
 
   it('says why the number differs: the account, or the use case', () => {
-    save('alice', { count: 1000 });
+    save('alice', { count: 100 });
     expect(planOf(form('alice', me('pro', PRO)))).toContain(
-      '100 simulations: your account allows up to 100 (your setting: 1,000).',
+      '50 simulations: your account allows up to 50 (your setting: 100).',
     );
     saveRunDraft('alice', { ...initialForm(catalog), useCase: 'cargo_loading' });
     expect(planOf(form('alice', me('premium', PREMIUM)))).toContain(
-      '10 simulations: Cargo-ship loading allows 10 to 50 (your setting: 1,000).',
+      '50 simulations: Cargo-ship loading allows 10 to 50 (your setting: 100).',
     );
   });
 
@@ -300,7 +300,7 @@ describe('run page', () => {
         throw new Error('blocked');
       },
     });
-    expect(planOf(form('alice', me('pro', PRO)))).toMatch(/simulations\s+100/);
+    expect(planOf(form('alice', me('pro', PRO)))).toMatch(/simulations\s+50/);
   });
 });
 
@@ -319,7 +319,7 @@ describe('Settings › Simulation', () => {
     const html = render(<SettingsTab />, value);
     expect(html).toContain(text);
     expect(html.includes('href="/#sign-in"')).toBe(signIn);
-    expect(counts(html)).toHaveLength(4);
+    expect(counts(html)).toHaveLength(3);
     expect(counts(html).every((c) => c.off && !c.on)).toBe(true);
     expect(html).toContain('>Python</p>');
     expect(html).not.toContain('MATLAB');
