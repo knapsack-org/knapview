@@ -88,7 +88,7 @@ export interface UseCase {
 export const USE_CASES: Record<UseCaseId, UseCase> = {
   cargo_loading: {
     rules: {
-      count: { min: 10, max: 50 },
+      count: { min: 10, max: 100 },
       items: { min: 2001, max: 3000 },
       max_coefficient: { value: 305 },
       capacity_items: { value: 2000 },
@@ -96,7 +96,7 @@ export const USE_CASES: Record<UseCaseId, UseCase> = {
     families: ['uncorrelated'],
     algorithms: ['bnb', 'dp', 'ga', 'greedy', 'ilp'],
     preset: {
-      count: 20,
+      count: 10,
       min_items: 2001,
       max_items: 3000,
       max_coefficient: 305,

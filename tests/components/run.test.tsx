@@ -904,9 +904,8 @@ describe('W-11 use case (ADR 0026)', () => {
     const { request, errors } = build(form, catalog);
     expect(errors).toEqual([]);
     expect(request?.use_case).toBe(id);
-    // The number of simulations is the choice nearest to the saved 100 that the use case allows, not the preset's.
-    const count = id === 'cargo_loading' ? 50 : 100;
-    expect(request?.instances).toEqual({ ...USE_CASES[id].preset, count });
+    // The number of simulations is the saved 100 (both use cases allow it), not the preset's.
+    expect(request?.instances).toEqual({ ...USE_CASES[id].preset, count: 100 });
   });
 
   it('Custom again keeps the values and frees them', () => {
@@ -939,9 +938,9 @@ describe('W-11 use case (ADR 0026)', () => {
   it('checks the use case rules at their field, after the run limits', () => {
     const form = applyUseCase(custom, 'cargo_loading');
     form.instances = { ...form.instances, max_coefficient: '900', min_items: '2000' };
-    const plan: RunPlan = { count: 60, environments: ['python'], computers: {} };
+    const plan: RunPlan = { count: 101, environments: ['python'], computers: {} };
     expect(build(form, catalog, undefined, plan).errors).toEqual([
-      { path: 'instances.count', key: 'w11.err.range', params: { min: 10, max: 50 } },
+      { path: 'instances.count', key: 'w11.err.range', params: { min: 10, max: 100 } },
       { path: 'instances.min_items', key: 'w11.err.range', params: { min: 2001, max: 3000 } },
       { path: 'instances.max_coefficient', key: 'w11.err.fixed', params: { value: 305 } },
     ]);
