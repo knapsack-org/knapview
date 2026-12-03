@@ -644,7 +644,7 @@ export const fr: Record<Key, string> = {
   'uc.custom.unit': 'Sans unité',
   'uc.cargo_loading.label': 'Chargement de porte-conteneurs',
   'uc.cargo_loading.desc':
-    'Vous avez un navire et plus de conteneurs qu’il ne peut en porter. Chaque conteneur a un poids et une valeur : ce que rapporte son transport. Choisissez les conteneurs à charger pour que leur valeur totale soit la plus élevée possible et que leur poids total ne dépasse pas la capacité du navire. Chaque conteneur est soit chargé entier, soit laissé à quai, et ne peut être chargé qu’une fois. Chaque simulation propose de 2 001 à 3 000 conteneurs ; la capacité correspond au poids de 2 000 conteneurs moyens.',
+    'Vous avez un navire et plus de conteneurs qu’il ne peut en porter. Chaque conteneur a un poids et une valeur : ce que rapporte son transport. Choisissez les conteneurs à charger pour que leur valeur totale soit la plus élevée possible et que leur poids total ne dépasse pas la capacité du navire. Chaque conteneur est soit chargé entier, soit laissé à quai, et ne peut être chargé qu’une fois. Chaque simulation propose de 80 à 100 conteneurs de 3 t en moyenne ; la capacité correspond au poids de 50 conteneurs moyens.',
   'uc.cargo_loading.tagline': 'Remplir un Panamax ; plus de conteneurs attendent qu’il ne peut en prendre.',
   'uc.cargo_loading.unit': '1 objet = 1 conteneur',
   'scene3d.alt':

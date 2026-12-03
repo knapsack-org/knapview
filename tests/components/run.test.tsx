@@ -911,38 +911,45 @@ describe('W-11 use case (ADR 0026)', () => {
   it('Custom again keeps the values and frees them', () => {
     const back = applyUseCase(applyUseCase(custom, 'cargo_loading'), null);
     expect(back.useCase).toBeNull();
-    expect(back.instances.max_coefficient).toBe('305');
+    expect(back.instances.max_coefficient).toBe('59');
     expect(build(back, catalog).request).not.toHaveProperty('use_case');
   });
 
-  it('cargo loading: a ship of 2,000 containers sent as capacity_items, 2,001 to 3,000 items for any account (ADR 0032)', () => {
+  it('cargo loading: a ship of 50 containers sent as capacity_items, 80 to 100 items of 3 t on average (ADR 0035)', () => {
     const form = applyUseCase(custom, 'cargo_loading');
-    expect([form.instances.min_items, form.instances.max_items]).toEqual(['2001', '3000']);
+    expect([form.instances.min_items, form.instances.max_items, form.instances.max_coefficient]).toEqual([
+      '80',
+      '100',
+      '59',
+    ]);
     const { request, errors } = build(form, catalog);
     expect(errors).toEqual([]);
-    expect(request?.instances).toMatchObject({ min_items: 2001, max_items: 3000, capacity_items: 2000 });
+    expect(request?.instances).toMatchObject({
+      min_items: 80,
+      max_items: 100,
+      max_coefficient: 59,
+      capacity_items: 50,
+    });
     expect(request?.instances).not.toHaveProperty('capacity_ratio');
-    // Only the algorithms the use case offers, whatever the form had selected.
-    expect([...request!.algorithms!].sort()).toEqual(
-      USE_CASES.cargo_loading.algorithms!.filter((id) => request!.algorithms!.includes(id)).sort(),
-    );
-    expect(request!.algorithms!.every((id) => USE_CASES.cargo_loading.algorithms!.includes(id))).toBe(true);
-    // A pro account caps Custom at 100 items, not the cargo range.
+    // Every algorithm the form selected: cargo has no algorithm list any more.
+    expect(USE_CASES.cargo_loading.algorithms).toBeUndefined();
+    expect(request!.algorithms).toEqual(build(custom, catalog).request!.algorithms);
+    // A pro account (100 items) runs the whole cargo range.
     const pro = accountBounds(PRO.rules);
     expect(build(form, catalog, pro).errors).toEqual([]);
-    expect(build(setInstance(form, 'max_items', '3001'), catalog, pro).errors).toEqual([
-      { path: 'instances.max_items', key: 'w11.err.range', params: { min: 1, max: 3000 } },
+    expect(build(setInstance(form, 'max_items', '101'), catalog, pro).errors).toEqual([
+      { path: 'instances.max_items', key: 'w11.err.range', params: { min: 80, max: 100 } },
     ]);
   });
 
   it('checks the use case rules at their field, after the run limits', () => {
     const form = applyUseCase(custom, 'cargo_loading');
-    form.instances = { ...form.instances, max_coefficient: '900', min_items: '2000' };
+    form.instances = { ...form.instances, max_coefficient: '305', min_items: '79' };
     const plan: RunPlan = { count: 101, environments: ['python'], computers: {} };
     expect(build(form, catalog, undefined, plan).errors).toEqual([
       { path: 'instances.count', key: 'w11.err.range', params: { min: 10, max: 100 } },
-      { path: 'instances.min_items', key: 'w11.err.range', params: { min: 2001, max: 3000 } },
-      { path: 'instances.max_coefficient', key: 'w11.err.fixed', params: { value: 305 } },
+      { path: 'instances.min_items', key: 'w11.err.range', params: { min: 80, max: 100 } },
+      { path: 'instances.max_coefficient', key: 'w11.err.fixed', params: { value: 59 } },
     ]);
   });
 
@@ -977,7 +984,7 @@ describe('W-11 use case (ADR 0026)', () => {
     expect(html).not.toContain('Cutting stock');
     // The story states the knapsack problem; the capacity is a weight, not a number of containers.
     expect(html).toContain('their total weight stays within the ship’s capacity');
-    expect(html).toContain('the capacity is the weight of 2,000 average ones');
+    expect(html).toContain('the capacity is the weight of 50 average ones');
     // The items range comes after the scene, outside Each simulation.
     expect(html.indexOf('aria-label="min_items"')).toBeGreaterThan(
       html.indexOf('data-use-case="cargo_loading"'),
@@ -990,16 +997,16 @@ describe('W-11 use case (ADR 0026)', () => {
     expect(html).toContain('>Each simulation</h4>');
     expect(html).not.toContain('Number of simulations');
     expect(html).toContain('Number of items per simulation');
-    // The ship in place of the capacity ratio: 2,000 containers, 2,000 × 153 × 100 kg.
+    // The ship in place of the capacity ratio: 50 containers, 50 × 30 × 100 kg.
     expect(html).toContain('Ship capacity');
-    expect(html).toContain('2,000 containers');
-    expect(html).toMatch(/Capacity<\/span><strong[^>]*>≈ 30,600 t</);
+    expect(html).toContain('50 containers');
+    expect(html).toMatch(/Capacity<\/span><strong[^>]*>≈ 150 t</);
     expect(html).toMatch(/role="status"/);
     expect(html).not.toMatch(/aria-label="max_coefficient"/); // fixed: no slider
     expect(html).not.toMatch(/aria-label="capacity_ratio"/);
     expect(html).not.toMatch(/aria-label="capacity_items"/);
     // A use-case range is the slider's own min and max, not a band on the run limits.
-    expect(html).toMatch(/aria-label="min_items"[^>]*min="2001" max="3000"/);
+    expect(html).toMatch(/aria-label="min_items"[^>]*min="80" max="100"/);
     // A lock on the max coefficient, the ship capacity and the one family on offer.
     expect(html.match(/fixed by the use case/g)).toHaveLength(3);
     // Family tiles: 3 disabled checkboxes, only Uncorrelated checked; the ratios are text, with no field.
@@ -1038,13 +1045,13 @@ describe('W-11 use case (ADR 0026)', () => {
       <InstanceSummary
         {...props}
         useCase="cargo_loading"
-        values={{ ...props.values, count: 20, min_items: 2001, max_items: 3000, max_coefficient: 305 }}
+        values={{ ...props.values, count: 20, min_items: 80, max_items: 100, max_coefficient: 59 }}
       />,
     );
-    expect(cargo).toContain('weight of 2,000 average containers');
+    expect(cargo).toContain('weight of 50 average containers');
     expect(cargo).toContain('The dataset has 20 instances:');
-    expect(cargo).toContain('2,001 to 3,000');
-    expect(cargo).toContain('between 0.1 and 30.5 t');
+    expect(cargo).toContain('80 to 100');
+    expect(cargo).toContain('between 0.1 and 5.9 t');
     expect(cargo).not.toMatch(/\{\w+\}|\*\*/);
   });
 });

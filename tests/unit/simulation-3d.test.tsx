@@ -6,7 +6,7 @@ import {
   createSimulation3dSceneCargoShip,
   deckSlots,
   LAND_Y,
-  PER_BOX,
+  MAX_BOXES,
   SHIP,
   waveHeight,
   YARD,
@@ -19,22 +19,21 @@ import { LanguageProvider } from '@/i18n/useT';
 const get = <T extends THREE.Object3D>(s: THREE.Scene, name: string) => s.getObjectByName(name) as T;
 
 describe('cargo ship scene', () => {
-  it('draws one yard box per 25 containers, rounded up, within 0 to 120', () => {
-    const view = createSimulation3dSceneCargoShip({ maxItems: 3000 });
+  it('draws one yard box per container, within 0 to 100 (ADR 0035)', () => {
+    const view = createSimulation3dSceneCargoShip({ maxItems: 100 });
     const yard = get<THREE.InstancedMesh>(view.scene, 'yard');
-    expect(yard.count).toBe(120);
+    expect(yard.count).toBe(100);
     for (const [n, boxes] of [
-      [2001, 81],
-      [2025, 81],
-      [2026, 82],
+      [80, 80],
+      [90.4, 90],
       [0, 0],
       [-5, 0],
-      [99999, 120],
+      [3000, 100], // an older cargo run (ADR 0032)
     ]) {
       view.setMaxItems(n);
       expect(yard.count).toBe(boxes);
     }
-    expect(PER_BOX).toBe(25);
+    expect(MAX_BOXES).toBe(100);
   });
 
   it('builds a Panamax of the table length, its deck load inside the beam', () => {
@@ -173,10 +172,10 @@ describe('Simulation3dView', () => {
   });
 
   it('draws cargo on a canvas named for screen readers, the dashed block until the first frame', () => {
-    const html = render(<Simulation3dView useCase="cargo_loading" maxItems={2600.4} />);
+    const html = render(<Simulation3dView useCase="cargo_loading" maxItems={90.4} />);
     expect(html).toContain('data-use-case="cargo_loading"');
     expect(html).toMatch(
-      /<canvas role="img" aria-label="Port scene: a Panamax container ship at anchor that takes 2,000 containers, 2,600 containers waiting in the yard and a parked reach stacker\."/,
+      /<canvas role="img" aria-label="Port scene: a Panamax container ship at anchor that takes 50 containers, 90 containers waiting in the yard and a parked reach stacker\."/,
     );
     expect(html).toContain('border-dashed');
     expect(html).not.toContain('<button'); // the pause button comes with the first frame
@@ -185,6 +184,6 @@ describe('Simulation3dView', () => {
         <Simulation3dView useCase="cargo_loading" maxItems={3000} />
       </LanguageProvider>,
     );
-    expect(fr).toMatch(/aria-label="Scène portuaire : [^"]*3\s000 conteneurs en attente/);
+    expect(fr).toMatch(/aria-label="Scène portuaire : [^"]*100 conteneurs en attente/); // an older run, capped
   });
 });

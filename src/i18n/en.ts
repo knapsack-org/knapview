@@ -622,7 +622,7 @@ export const en = {
   'uc.custom.unit': 'No unit',
   'uc.cargo_loading.label': 'Cargo-ship loading',
   'uc.cargo_loading.desc':
-    'You have one ship and more containers than it can carry. Each container has a weight and a value: what its transport pays. Choose which containers to load so that their total value is as high as possible and their total weight stays within the ship’s capacity. Each container is either loaded whole or left on the quay, and can be loaded only once. Each simulation offers 2,001 to 3,000 containers; the capacity is the weight of 2,000 average ones.',
+    'You have one ship and more containers than it can carry. Each container has a weight and a value: what its transport pays. Choose which containers to load so that their total value is as high as possible and their total weight stays within the ship’s capacity. Each container is either loaded whole or left on the quay, and can be loaded only once. Each simulation offers 80 to 100 containers of 3 t on average; the capacity is the weight of 50 average ones.',
   'uc.cargo_loading.tagline': 'Fill a Panamax; more containers wait than it can take.',
   'uc.cargo_loading.unit': '1 item = 1 container',
   'scene3d.alt':
