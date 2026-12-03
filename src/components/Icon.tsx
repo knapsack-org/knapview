@@ -66,12 +66,6 @@ const ICONS = {
     </>
   ),
   run: <path d="M6 3l14 9-14 9V3z" />,
-  pause: (
-    <>
-      <rect x="14" y="4" width="4" height="16" rx="1" />
-      <rect x="6" y="4" width="4" height="16" rx="1" />
-    </>
-  ),
   lock: (
     <>
       <rect x="3" y="11" width="18" height="11" rx="2" />

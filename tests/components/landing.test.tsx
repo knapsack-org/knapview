@@ -42,7 +42,7 @@ describe('landing page', () => {
     const html = render(auth(false, false));
     expect(html).toContain('id="hero-title"');
     expect(html.match(/<li /g)).toHaveLength(5);
-    expect(html).toContain('href="/dataset/select"'); // no server: runs come from files
+    expect(html).toContain('href="/simulation/select"'); // no server: runs come from files
     expect(html).not.toContain('Sign in');
   });
 
@@ -50,9 +50,9 @@ describe('landing page', () => {
     const html = render(auth(true, false));
     expect(html).toContain('href="#sign-in"');
     expect(html).toContain('id="sign-in"');
-    expect(html).not.toContain('href="/dataset/run"');
+    expect(html).not.toContain('href="/simulation/run"');
     // ADR 0028: the guest entry opens the showcase runs (header and hero).
-    expect(html.match(/href="\/dataset\/select"/g)?.length).toBe(2);
+    expect(html.match(/href="\/simulation\/select"/g)?.length).toBe(2);
     expect(html).toContain('Explore as a guest');
     expect(html).not.toContain('id="invite-title"');
     expect(html).toContain('Sign in for more features');
@@ -82,7 +82,7 @@ describe('landing page', () => {
   });
 
   it('signed in: opens the dashboard; French texts', () => {
-    expect(render(auth(true, true))).toContain('href="/dataset/run"');
+    expect(render(auth(true, true))).toContain('href="/simulation/run"');
     expect(render(auth(false, false), 'fr')).toContain('Ouvrir le tableau de bord');
   });
 });

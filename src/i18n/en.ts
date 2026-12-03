@@ -59,21 +59,21 @@ export const en = {
   'landing.footer': 'Knapview shows the results of knapsack-benchmark-matlab and knapsack-benchmark-python.',
 
   'nav.label': 'Pages',
-  'nav.group.dataset': 'Dataset',
+  'nav.group.dataset': 'Simulation',
   'nav.create': 'Create',
   'nav.select': 'Select',
   'nav.active': 'Active',
-  'page.create.title': 'Create a dataset',
+  'page.create.title': 'Create a simulation',
   'page.create.noServer':
     'Runs are started on the knapsack server, which this site is not connected to. Load a result file on the Select page instead.',
   'page.create.guest':
     'Running simulations needs a pro, premium or administrator account. Sign in to run your own.',
   'page.create.viewer':
     'Your account can view runs but cannot run simulations or upload run files. Ask for a pro or premium account.',
-  'page.select.title': 'Select a dataset',
+  'page.select.title': 'Select a simulation',
   'page.select.needsDataset':
-    'That page shows the results of a dataset, and none is open yet. Select one below first.',
-  'page.active.title': 'Active dataset',
+    'That page shows the results of a simulation, and none is open yet. Select one below first.',
+  'page.active.title': 'Active simulation',
   'w14.envHint':
     'The analysis pages use the chosen environment. Load a run of the other one on the Select page to switch or compare.',
   'cfg.env.file': 'File',
@@ -89,7 +89,7 @@ export const en = {
   'nav.settings': 'Settings',
   'nav.why.guest': 'Sign in with a Pro account or higher',
   'nav.why.viewer': 'Needs a Pro account or higher',
-  'nav.why.dataset': 'Select a dataset first',
+  'nav.why.dataset': 'Select a simulation first',
   'nav.docs': 'Documentation',
 
   'menu.label': 'Main menu',
@@ -117,7 +117,7 @@ export const en = {
   'common.sortBy': 'Sort by',
 
   'empty.noRun': 'No run is loaded. Load the JSON output of a benchmark project to see this page.',
-  'empty.goLoad': 'Select a dataset',
+  'empty.goLoad': 'Select a simulation',
 
   'card.scaleLog': 'Log scale',
   'card.scaleLinear': 'Linear scale',
@@ -221,11 +221,11 @@ export const en = {
   'settings.empty.about.text': 'Information about Knapview will be here.',
   'page.settings.title': 'Settings',
   'notFound.intro': 'This page does not exist. The address may be mistyped or the page may have moved.',
-  'notFound.back': 'Go to the active dataset',
+  'notFound.back': 'Go to the active simulation',
   'page.docs.title': 'Widget documentation',
   'docs.contents': 'Widgets',
   'docs.todo': 'Not written yet.',
-  'w14.name': 'Active dataset',
+  'w14.name': 'Active simulation',
   'w50.name': 'Algorithm identity',
   'w70.name': 'Instance header',
   'w80.name': 'Head-to-head',
@@ -279,7 +279,7 @@ export const en = {
   'w15.choose': 'Choose files…',
   'w15.privacy': 'Files are read in your browser only; nothing is uploaded.',
 
-  'w14.empty': 'No dataset yet. Open a run from History, or load a result file, on the Select page.',
+  'w14.empty': 'No simulation yet. Open a run from History, or load a result file, on the Select page.',
   'w14.algorithmsHint': 'The analysis pages show the checked algorithms.',
 
   'w30.inconsistent': '{n} summary figures differ from the values recomputed from the instances:',
@@ -627,7 +627,6 @@ export const en = {
   'uc.cargo_loading.unit': '1 item = 1 container',
   'scene3d.alt':
     'Port scene: a Panamax container ship at anchor that takes {ship} containers, {n} containers waiting in the yard and a parked reach stacker.',
-  'scene3d.pause': 'Pause animation',
   'uc.cutting_stock.tagline': 'Cut orders from one bar and waste the least wood.',
   'uc.cutting_stock.unit': '1 unit = 1 cm or 2 €',
   'uc.cutting_stock.label': 'Cutting stock',

@@ -62,21 +62,21 @@ export const fr: Record<Key, string> = {
     'Knapview affiche les résultats de knapsack-benchmark-matlab et de knapsack-benchmark-python.',
 
   'nav.label': 'Pages',
-  'nav.group.dataset': 'Jeu de données',
+  'nav.group.dataset': 'Simulation',
   'nav.create': 'Créer',
   'nav.select': 'Choisir',
-  'nav.active': 'Actif',
-  'page.create.title': 'Créer un jeu de données',
+  'nav.active': 'Active',
+  'page.create.title': 'Créer une simulation',
   'page.create.noServer':
     'Les runs se lancent sur le serveur knapsack, auquel ce site n’est pas relié. Chargez plutôt un fichier de résultats sur la page Choisir.',
   'page.create.guest':
     'Lancer des simulations demande un compte pro, premium ou administrateur. Connectez-vous pour lancer les vôtres.',
   'page.create.viewer':
     'Votre compte peut consulter les runs mais pas lancer de simulations ni importer de fichiers de run. Demandez un compte pro ou premium.',
-  'page.select.title': 'Choisir un jeu de données',
+  'page.select.title': 'Choisir une simulation',
   'page.select.needsDataset':
-    'Cette page montre les résultats d’un jeu de données, et aucun n’est ouvert. Choisissez-en un ci-dessous.',
-  'page.active.title': 'Jeu de données actif',
+    'Cette page montre les résultats d’une simulation, et aucune n’est ouverte. Choisissez-en une ci-dessous.',
+  'page.active.title': 'Simulation active',
   'w14.envHint':
     'Les pages d’analyse utilisent l’environnement choisi. Chargez un run de l’autre sur la page Choisir pour changer ou comparer.',
   'cfg.env.file': 'Fichier',
@@ -92,7 +92,7 @@ export const fr: Record<Key, string> = {
   'nav.settings': 'Paramètres',
   'nav.why.guest': 'Connectez-vous avec un compte Pro ou supérieur',
   'nav.why.viewer': 'Nécessite un compte Pro ou supérieur',
-  'nav.why.dataset': 'Choisissez d’abord un jeu de données',
+  'nav.why.dataset': 'Choisissez d’abord une simulation',
   'nav.docs': 'Documentation',
 
   'menu.label': 'Menu principal',
@@ -121,7 +121,7 @@ export const fr: Record<Key, string> = {
 
   'empty.noRun':
     "Aucun run n'est chargé. Chargez la sortie JSON d'un projet de benchmark pour voir cette page.",
-  'empty.goLoad': 'Choisir un jeu de données',
+  'empty.goLoad': 'Choisir une simulation',
 
   'card.scaleLog': 'Échelle log',
   'card.scaleLinear': 'Échelle linéaire',
@@ -227,11 +227,11 @@ export const fr: Record<Key, string> = {
   'settings.empty.about.text': 'Les informations sur Knapview seront ici.',
   'page.settings.title': 'Paramètres',
   'notFound.intro': "Cette page n'existe pas. L'adresse est peut-être mal saisie, ou la page a été déplacée.",
-  'notFound.back': 'Aller au jeu de données actif',
+  'notFound.back': 'Aller à la simulation active',
   'page.docs.title': 'Documentation des widgets',
   'docs.contents': 'Widgets',
   'docs.todo': 'Pas encore rédigé.',
-  'w14.name': 'Jeu de données actif',
+  'w14.name': 'Simulation active',
   'w50.name': "Identité de l'algorithme",
   'w70.name': "En-tête de l'instance",
   'w80.name': 'Face-à-face',
@@ -288,7 +288,7 @@ export const fr: Record<Key, string> = {
   'w15.privacy': "Les fichiers sont lus uniquement dans votre navigateur ; rien n'est envoyé.",
 
   'w14.empty':
-    'Pas encore de jeu de données. Ouvrez un run depuis l’historique ou chargez un fichier de résultats, sur la page Choisir.',
+    'Pas encore de simulation. Ouvrez un run depuis l’historique ou chargez un fichier de résultats, sur la page Choisir.',
   'w14.algorithmsHint': 'Les pages d’analyse montrent les algorithmes cochés.',
 
   'w30.inconsistent': '{n} chiffres de synthèse diffèrent des valeurs recalculées à partir des instances :',
@@ -649,7 +649,6 @@ export const fr: Record<Key, string> = {
   'uc.cargo_loading.unit': '1 objet = 1 conteneur',
   'scene3d.alt':
     'Scène portuaire : un porte-conteneurs Panamax au mouillage qui prend {ship} conteneurs, {n} conteneurs en attente sur le parc et un chariot porte-conteneurs garé.',
-  'scene3d.pause': 'Mettre l’animation en pause',
   'uc.cutting_stock.tagline': 'Découper des commandes dans une barre en gâchant le moins de bois.',
   'uc.cutting_stock.unit': '1 unité = 1 cm ou 2 €',
   'uc.cutting_stock.label': 'Découpe de barres',
