@@ -33,10 +33,10 @@ export function useNavigate(): (href: string, replace?: boolean) => void {
 export const ROUTES = {
   /** Landing page, outside the dashboard shell. */
   home: '/',
-  /** Dataset group: start a run, choose the dataset, the active dataset. */
-  create: '/dataset/run',
-  select: '/dataset/select',
-  active: '/dataset/active',
+  /** Simulation group (was Dataset until 2026-12-03): start a run, choose one, the active one. */
+  create: '/simulation/run',
+  select: '/simulation/select',
+  active: '/simulation/active',
   algorithms: '/algorithms',
   algorithm: '/algorithms/details',
   instances: '/instances',

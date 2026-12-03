@@ -60,7 +60,7 @@ import {
 vi.mock('react-router', () => ({
   Link: (props: { to: string; className?: string; children?: ReactNode }) =>
     createElement('a', { href: props.to, className: props.className }, props.children),
-  useLocation: () => ({ pathname: '/dataset/run' }),
+  useLocation: () => ({ pathname: '/simulation/run' }),
   useNavigate: () => () => undefined,
   useSearchParams: () => [new URLSearchParams('')],
 }));
@@ -135,12 +135,12 @@ describe('menu access (backlog T3)', () => {
 
   it('a guest: Create is off with its reason, and the title leads to Select', () => {
     const html = render(<Shell>x</Shell>, { ...signedIn, user: null, token: () => null });
-    expect(html).not.toContain('href="/dataset/run"');
+    expect(html).not.toContain('href="/simulation/run"');
     expect(html).toMatch(
       /role="link" aria-disabled="true"[^>]*aria-describedby="nav-why-create" tabindex="0"/,
     );
     expect(html).toMatch(/id="nav-why-create"[^>]*>Sign in with a Pro account or higher</);
-    expect(html).toMatch(/<a [^>]*href="\/dataset\/select"[^>]*>Knapview<\/a>/);
+    expect(html).toMatch(/<a [^>]*href="\/simulation\/select"[^>]*>Knapview<\/a>/);
   });
 
   it('a viewer: Create needs an account; a Pro account, or one the server could not tell, has it', () => {
@@ -150,9 +150,9 @@ describe('menu access (backlog T3)', () => {
     );
     for (const account of [PRO, null, undefined]) {
       const html = render(<Shell>x</Shell>, { ...signedIn, account });
-      expect(html).toContain('href="/dataset/run"');
+      expect(html).toContain('href="/simulation/run"');
       expect(html).not.toContain('nav-why-create');
-      expect(html).toMatch(/<a [^>]*href="\/dataset\/active"[^>]*>Knapview<\/a>/);
+      expect(html).toMatch(/<a [^>]*href="\/simulation\/active"[^>]*>Knapview<\/a>/);
     }
   });
 
@@ -167,14 +167,14 @@ describe('menu access (backlog T3)', () => {
   it('blocks nothing that is not known yet', () => {
     const none = { ready: true, active: null };
     const loading = { enabled: true, ready: false, user: null, account: undefined };
-    expect(navBlock('/dataset/run', loading, none)).toBeNull();
-    expect(dashboardHome(loading)).toBe('/dataset/active');
+    expect(navBlock('/simulation/run', loading, none)).toBeNull();
+    expect(dashboardHome(loading)).toBe('/simulation/active');
     expect(navBlock('/algorithms', loading, { ready: false, active: null })).toBeNull();
     expect(navBlock('/algorithms', loading, none)).toBe('dataset');
     expect(navBlock('/algorithms', loading, { ready: true, active: {} })).toBeNull();
     // Without the server there are no accounts: Create is hidden, not blocked.
-    expect(navBlock('/dataset/run', { ...loading, enabled: false, ready: true }, none)).toBeNull();
-    for (const open of ['/dataset/select', '/dataset/active', '/settings', '/docs'])
+    expect(navBlock('/simulation/run', { ...loading, enabled: false, ready: true }, none)).toBeNull();
+    for (const open of ['/simulation/select', '/simulation/active', '/settings', '/docs'])
       expect(navBlock(open, { ...loading, ready: true }, none)).toBeNull();
   });
 });
@@ -207,9 +207,9 @@ describe('server UI hidden without VITE_API_BASE (plan P9)', () => {
     expect(guest).toContain('dashboard');
     expect(guest).toContain('Guest');
     expect(guest).toContain('href="/#sign-in"');
-    expect(guest).toContain('href="/dataset/run"'); // the stored session is not read yet: nothing is locked
+    expect(guest).toContain('href="/simulation/run"'); // the stored session is not read yet: nothing is locked
     const pro = render(<Shell>dashboard</Shell>, { ...signedIn, account: PRO });
-    expect(pro).toContain('href="/dataset/run"');
+    expect(pro).toContain('href="/simulation/run"');
     expect(pro).toContain('Pro');
     expect(pro).not.toContain('href="/#sign-in"');
   });
@@ -312,11 +312,11 @@ describe('server UI hidden without VITE_API_BASE (plan P9)', () => {
     const menu = render(<Shell>x</Shell>, signedIn);
     const nav = menu.indexOf('aria-label="Pages"'); // the logo also links to the active dataset
     const at = (href: string) => menu.indexOf(`href="${href}"`, nav);
-    expect(at('/dataset/run')).toBeGreaterThan(-1);
-    expect(at('/dataset/run')).toBeLessThan(at('/dataset/select'));
-    expect(at('/dataset/select')).toBeLessThan(at('/dataset/active'));
+    expect(at('/simulation/run')).toBeGreaterThan(-1);
+    expect(at('/simulation/run')).toBeLessThan(at('/simulation/select'));
+    expect(at('/simulation/select')).toBeLessThan(at('/simulation/active'));
     // No dataset: the analysis entries follow, off, after their reason.
-    expect(at('/dataset/active')).toBeLessThan(menu.indexOf('id="nav-why-dataset"'));
+    expect(at('/simulation/active')).toBeLessThan(menu.indexOf('id="nav-why-dataset"'));
     expect(at('/algorithms')).toBe(-1);
     vi.stubEnv('VITE_API_BASE', '');
     const local = render(
@@ -324,8 +324,8 @@ describe('server UI hidden without VITE_API_BASE (plan P9)', () => {
         <Shell>x</Shell>
       </AuthProvider>,
     );
-    expect(local).not.toContain('href="/dataset/run"');
-    expect(local).toContain('href="/dataset/select"');
+    expect(local).not.toContain('href="/simulation/run"');
+    expect(local).toContain('href="/simulation/select"');
   });
 });
 

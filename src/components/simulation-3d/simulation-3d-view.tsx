@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { USE_CASES, type UseCaseId } from '@/api/types';
-import { Icon } from '@/components/Icon';
 import { useT } from '@/i18n/useT';
 
 const SHIP_ITEMS = USE_CASES.cargo_loading.preset.capacity_items ?? 0;
@@ -33,21 +32,20 @@ export function Simulation3dView({
 /**
  * three and the scene load when the block nears the viewport. The dashed block shows until the first frame, and again
  * for good when WebGL is missing or its context is lost. The loop runs only while the block is on screen, the tab is
- * visible, the animation is not paused and the reader allows motion; otherwise one still frame shows the input.
+ * visible and the reader allows motion; otherwise one still frame shows the input.
  */
 function CargoScene({ items }: { items: number }) {
   const { t, f } = useT();
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [status, setStatus] = useState<'loading' | 'drawn' | 'failed'>('loading');
-  const [paused, setPaused] = useState(false);
   // What the loop reads; `changed` is the running scene's hook, a no-op until it exists.
-  const input = useRef({ items, paused, changed: () => {} });
+  const input = useRef({ items, changed: () => {} });
 
   useEffect(() => {
-    Object.assign(input.current, { items, paused });
+    Object.assign(input.current, { items });
     input.current.changed();
-  }, [items, paused]);
+  }, [items]);
 
   useEffect(() => {
     const box = boxRef.current;
@@ -76,7 +74,7 @@ function CargoScene({ items }: { items: number }) {
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
       let running = false;
       let drawn = false;
-      let sceneT = 0; // seconds of animation, so a pause or a hidden tab never makes it jump
+      let sceneT = 0; // seconds of animation, so a hidden tab never makes it jump
       let last: number | null = null;
       let lastDraw = 0;
 
@@ -94,8 +92,7 @@ function CargoScene({ items }: { items: number }) {
         draw();
       };
       update = () => {
-        const run =
-          !input.current.paused && !reduced.matches && onScreen && document.visibilityState === 'visible';
+        const run = !reduced.matches && onScreen && document.visibilityState === 'visible';
         if (run !== running) {
           running = run;
           last = null;
@@ -175,18 +172,6 @@ function CargoScene({ items }: { items: number }) {
             aria-hidden="true"
             className="border-input bg-muted absolute inset-0 rounded-xl border border-dashed"
           />
-        )}
-        {status === 'drawn' && (
-          <button
-            type="button"
-            aria-pressed={paused}
-            aria-label={t('scene3d.pause')}
-            title={t('scene3d.pause')}
-            onClick={() => setPaused((p) => !p)}
-            className="absolute top-2 right-2 inline-flex size-10 items-center justify-center rounded-md border border-zinc-900/15 bg-white/90 text-zinc-900 hover:bg-white md:size-8"
-          >
-            <Icon name={paused ? 'run' : 'pause'} size={16} />
-          </button>
         )}
       </div>
     </div>

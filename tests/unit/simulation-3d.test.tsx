@@ -178,7 +178,7 @@ describe('Simulation3dView', () => {
       /<canvas role="img" aria-label="Port scene: a Panamax container ship at anchor that takes 50 containers, 90 containers waiting in the yard and a parked reach stacker\."/,
     );
     expect(html).toContain('border-dashed');
-    expect(html).not.toContain('<button'); // the pause button comes with the first frame
+    expect(html).not.toContain('<button'); // no pause button: reduced motion stills the scene
     const fr = renderToStaticMarkup(
       <LanguageProvider initial="fr">
         <Simulation3dView useCase="cargo_loading" maxItems={3000} />

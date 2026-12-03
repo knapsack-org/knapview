@@ -61,6 +61,9 @@ export function AppRoutes() {
       ))}
       {/* Old addresses inside the app; CloudFront answers them with a 301 first on the live site. */}
       <Route path="/dataset" element={<MovedTo to="active" />} />
+      <Route path="/dataset/run" element={<MovedTo to="create" />} />
+      <Route path="/dataset/select" element={<MovedTo to="select" />} />
+      <Route path="/dataset/active" element={<MovedTo to="active" />} />
       <Route path="/simulation" element={<MovedTo to="create" />} />
       <Route path="*" element={<NotFoundView />} />
     </Routes>

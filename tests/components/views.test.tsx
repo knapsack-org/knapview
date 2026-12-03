@@ -31,7 +31,7 @@ const query = vi.hoisted(() => ({ current: '' }));
 vi.mock('react-router', () => ({
   Link: (props: { to: string; className?: string; children?: ReactNode }) =>
     createElement('a', { href: props.to, className: props.className }, props.children),
-  useLocation: () => ({ pathname: '/dataset/active' }),
+  useLocation: () => ({ pathname: '/simulation/active' }),
   useNavigate: () => () => undefined,
   useSearchParams: () => [new URLSearchParams(query.current)],
 }));
@@ -172,7 +172,7 @@ describe('pages show their widgets for the active run (FR-05)', () => {
     expect(boxes).toHaveLength(matlab.run.algorithms.length);
     expect(boxes.filter((b) => b.includes('disabled=""'))).toHaveLength(1); // dp
     expect(w14).not.toContain('>Edit<'); // settings are read only here
-    expect(render(<ActiveView />, [])).toContain('No dataset yet.');
+    expect(render(<ActiveView />, [])).toContain('No simulation yet.');
   });
 });
 
@@ -251,8 +251,8 @@ describe('instance filters (W-62)', () => {
 
 describe('shell and settings', () => {
   it('names the current page in the top bar and lists Settings in the menu', () => {
-    const html = render(<Shell>content</Shell>, [python]); // usePathname is mocked to '/dataset/active'
-    expect(html).toMatch(/<h1[^>]*>Active dataset<\/h1>/);
+    const html = render(<Shell>content</Shell>, [python]); // usePathname is mocked to '/simulation/active'
+    expect(html).toMatch(/<h1[^>]*>Active simulation<\/h1>/);
     expect(html).toContain('href="/settings"');
     expect(html).not.toContain('aria-label="Active run"'); // the run is chosen in W-14 only
   });
@@ -382,7 +382,7 @@ describe('widget documentation', () => {
     const html = render(<DocsView />, []);
     for (const [id, route] of [
       ['W-32', '/algorithms'],
-      ['W-14', '/dataset/active'],
+      ['W-14', '/simulation/active'],
     ]) {
       expect(html).toContain(`id="${id}"`);
       expect(html).toContain(`href="${route}#${id}-title"`);
