@@ -758,6 +758,13 @@ export function W80Form({
                 useCase={form.useCase}
                 values={{ ...form.instances, count: plan.count ?? '' }}
                 correlation={form.correlation}
+                algorithms={offered
+                  .filter((a) => a.reference || form.algorithms.includes(a.id))
+                  .map((a) => a.id)}
+                environments={plan.environments.map((env) => ({
+                  env,
+                  machine: import.meta.env.PROD ? computer(env) : undefined,
+                }))}
               />
               <button
                 type="submit"

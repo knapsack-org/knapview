@@ -73,7 +73,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Instances',
           value:
-            'Read only, the instances summary of W-11: the use case of the run (`server.request.use_case`; Custom for an uploaded or CLI file), then each value of `instance_config` and its `correlation` block (`count`, `min_items` to `max_items`, `max_coefficient`, `capacity_ratio`, `weak_noise_ratio`, `strong_offset_ratio`) on a scale of the run limits, with the band its use case allows and a lock on what it fixes; the `families` as chips in their rotation order (a run file without the block shows the defaults it was generated with); and below, the use-case scene of W-11 for the run’s `max_items` (an empty block for Custom).',
+            'Read only, the instances summary of W-11: the use case of the run (`server.request.use_case`; Custom for an uploaded or CLI file), the `families` as chips in their rotation order (a run file without the block shows the defaults it was generated with); then the problem, the instances and the benchmark in words, with the run’s `count`, `min_items` to `max_items`, `max_coefficient`, `capacity_ratio` (or the ship’s capacity), algorithms and environments (cargo loading has its own bulleted text); and below, the use-case scene of W-11 for the run’s `max_items` (an empty block for Custom).',
         },
         {
           name: 'Environments',
@@ -102,7 +102,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Instances',
           value:
-            'En lecture seule, le résumé des instances de W-11 : le cas d’usage du run (`server.request.use_case` ; Personnalisé pour un fichier importé ou CLI), puis chaque valeur de `instance_config` et de son bloc `correlation` (`count`, `min_items` à `max_items`, `max_coefficient`, `capacity_ratio`, `weak_noise_ratio`, `strong_offset_ratio`) sur une échelle des limites du run, avec la plage que permet son cas d’usage et un cadenas sur ce qu’il fixe ; les `families` en puces dans leur ordre d’alternance (un fichier de run sans ce bloc affiche les valeurs par défaut avec lesquelles il a été généré) ; et en bas, la scène du cas d’usage de W-11 pour le `max_items` du run (un bloc vide pour Personnalisé).',
+            'En lecture seule, le résumé des instances de W-11 : le cas d’usage du run (`server.request.use_case` ; Personnalisé pour un fichier importé ou CLI), puis les `families` en puces dans leur ordre d’alternance (un fichier sans le bloc `correlation` montre les valeurs par défaut de sa génération) ; ensuite le problème, les instances et le benchmark en phrases, avec `count`, `min_items` à `max_items`, `max_coefficient`, `capacity_ratio` (ou la capacité du navire), les algorithmes et les environnements du run (le chargement de porte-conteneurs a son propre texte à puces) ; et en bas, la scène du cas d’usage de W-11 pour le `max_items` du run (un bloc vide pour Personnalisé).',
         },
         {
           name: 'Environnements',

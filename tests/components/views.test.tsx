@@ -514,14 +514,13 @@ describe('configuration components (W-14, W-95)', () => {
     expect(render(<Shell>x</Shell>, [matlab, python])).toContain('href="/compare/environments"');
   });
 
-  it('W-14: the instance settings in one read-only strip, without the seed or a legend', () => {
+  it('W-14: the instance settings in words, read only, without the seed or a legend', () => {
     const w21 = between(render(<ActiveView />, [python]), 'id="W-14-title"', '>Environments</h3>');
     for (const text of [
       'Instances',
-      'Number of items per simulation',
-      '10 to 48',
-      'Max coefficient',
-      'Capacity ratio',
+      '10 to 48 items per instance',
+      'values and weights capped at 100',
+      'The capacity ratio (0.5)',
     ])
       expect(w21).toContain(text);
     expect(w21).not.toContain('<input');

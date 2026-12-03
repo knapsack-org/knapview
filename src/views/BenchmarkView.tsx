@@ -39,6 +39,14 @@ export function W02ActiveDataset() {
             useCase={runUseCase(run)}
             values={run.instance_config}
             correlation={run.instance_config.correlation ?? DEFAULT_CORRELATION}
+            algorithms={run.algorithms}
+            environments={datasetSlots.flatMap((env) => {
+              const loaded = runs[env];
+              const vm = loaded?.run.server?.vm;
+              return loaded
+                ? [{ env, machine: vm ? `${vm.type} · ${vm.market} · ${vm.vcpus} vCPU` : undefined }]
+                : [];
+            })}
           />
           <Simulation3dView useCase={runUseCase(run)} maxItems={run.instance_config.max_items} />
         </section>

@@ -601,16 +601,36 @@ export const fr: Record<Key, string> = {
   'cfg.inst.ship': 'Capacité du navire',
   'cfg.inst.shipValue': '{n} conteneurs',
   'cfg.range': '{min} à {max}',
+  'sum.problem':
+    'Le problème du sac à dos binaire revient à remplir un seul sac : chaque objet y entre en entier ou reste dehors. Le jeu de données synthétique compte {items} objets par instance, dont les valeurs et les poids sont tirés au hasard, avec un maximum de {max}.',
+  'sum.ratio':
+    'Le ratio de capacité ({ratio}) fixe le poids limite par rapport au poids total des objets, ce qui règle la difficulté à tout faire tenir.',
+  'sum.ship': 'Le poids limite est celui de {n} objets moyens.',
+  'sum.benchmark':
+    'Le benchmark exécute {count} simulations, chacune avec de nouveaux objets pour que les cas atypiques ne faussent pas les résultats. À chaque simulation, {algorithms} résolvent la même instance, et l’on compare la qualité de leurs solutions à leur vitesse.',
+  'sum.envs':
+    'Les exécutions utilisent {envs}. Chaque environnement est une configuration standard, ce qui rend ses temps d’exécution comparables, même si le bruit du matériel et du système peut encore les influencer.',
+  'sum.cargo.problem': 'Charger un navire de charge est un problème de sac à dos :',
+  'sum.cargo.ship': 'Le **navire de charge** peut transporter jusqu’au poids de {n} conteneurs moyens.',
+  'sum.cargo.whole': 'Chaque **conteneur** est soit chargé en entier, soit laissé à quai.',
+  'sum.cargo.dataset': 'Le jeu de données compte {count} instances :',
+  'sum.cargo.items': 'Chaque instance contient {items} **conteneurs**.',
+  'sum.cargo.weight':
+    'Chaque conteneur a un **poids** compris entre {min} et {max} t, et une **valeur** : celle de sa marchandise.',
+  'sum.cargo.benchmark': 'Le benchmark exécute une simulation par instance :',
+  'sum.cargo.fresh':
+    'De nouveaux conteneurs à chaque fois évitent que les cas atypiques faussent les résultats.',
+  'sum.cargo.solve':
+    '{algorithms} résolvent la même instance, et nous comparons la qualité des solutions à la vitesse.',
+  'sum.cargo.envs':
+    'Chaque simulation tourne sur {envs}, ce qui rend les temps de chaque environnement comparables.',
   'cfg.to': 'à',
   'cfg.fam.noise': 'Ratio de bruit',
   'cfg.fam.offset': 'Ratio de décalage',
   'cfg.fam.noRatio': 'Aucun ratio',
   'cfg.fam.only': '{name} ne propose que : {families}.',
-  'cfg.range.sr': '(échelle de {min} à {max})',
   'cfg.inst.families': 'Familles',
   'cfg.inst.familiesCaption': 'alternées dans cet ordre',
-  'cfg.inst.weak': 'Ratio du bruit faible',
-  'cfg.inst.strong': 'Ratio du décalage fort',
   'w11.err.fixed': "Le cas d'usage fixe {value}.",
   'cfg.uc.label': "Cas d'usage",
   'cfg.uc.fixed': 'Fixé',

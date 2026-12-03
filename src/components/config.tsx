@@ -12,7 +12,7 @@ import {
   type UseCaseRule,
   type UseCaseRuleKey,
 } from '@/api/types';
-import { AlgoChip, FamilyChip } from '@/components/bits';
+import { AlgoChip, ChipText, FamilyChip } from '@/components/bits';
 import { Icon } from '@/components/Icon';
 import { Simulation3dView } from '@/components/simulation-3d/simulation-3d-view';
 import { flatten, show } from '@/data/normalize';
@@ -104,8 +104,6 @@ export const ruleOf = (useCase: UseCaseId | null, key: UseCaseRuleKey): UseCaseR
   (useCase && USE_CASES[useCase].rules[key]) || null;
 export const isFixed = (r: UseCaseRule | null): r is { value: number } => r !== null && 'value' in r;
 const isRange = (r: UseCaseRule | null): r is { min: number; max: number } => r !== null && 'min' in r;
-const pctOf = (v: number, b: { min: number; max: number }) =>
-  Math.min(100, Math.max(0, ((v - b.min) / (b.max - b.min)) * 100));
 
 function StripCell({
   label,
@@ -723,84 +721,57 @@ const numberOrNull = (v: string | number): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 
-/** One value (or the item range) on the run limits, inside the band its use case allows. */
-function RangeScale({
-  values,
-  bounds,
-  rule,
-}: {
-  values: (number | null)[];
-  bounds: { min: number; max: number };
-  rule: UseCaseRule | null;
-}) {
-  const marks = values.filter((v): v is number => v !== null).map((v) => pctOf(v, bounds));
-  return (
-    <div aria-hidden="true" className="relative h-3.5">
-      <span className="bg-input absolute inset-x-0 top-[7px] h-px" />
-      {isRange(rule) && (
-        <span
-          className="bg-highlight/20 ring-highlight/55 absolute top-[3px] h-[9px] rounded-[3px] ring-1 ring-inset"
-          style={{
-            left: `${pctOf(rule.min, bounds)}%`,
-            width: `${pctOf(rule.max, bounds) - pctOf(rule.min, bounds)}%`,
-          }}
-        />
-      )}
-      {marks.length === 2 && (
-        <span
-          className="bg-foreground absolute top-1.5 h-[3px]"
-          style={{ left: `${marks[0]}%`, width: `${marks[1] - marks[0]}%` }}
-        />
-      )}
-      {marks.map((m, i) => (
-        <span
-          key={i}
-          className="bg-foreground absolute top-0 h-[15px] w-[3px] -translate-x-1/2 rounded-sm"
-          style={{ left: `${m}%` }}
-        />
-      ))}
-    </div>
+/** A translated line whose `**words**` are bold. */
+const bold = (text: string) =>
+  text.split('**').map((part, i) =>
+    i % 2 ? (
+      <strong key={i} className="text-foreground font-semibold">
+        {part}
+      </strong>
+    ) : (
+      part
+    ),
   );
-}
 
 /**
- * The instance settings read at a glance (W-11 above the start button, W-14 and the W-10 details read only): the use
- * case and the families, then each value on its run-limit scale inside the band the use case allows, with a lock on
- * what it fixes. The ends of the scales are for screen readers only. `floor` leaves room for a button that sits on the
- * bottom border.
+ * The run described in words (W-11 above the start button, W-14 and the W-10 details read only): the use case and the
+ * families, then the problem, the instances and the benchmark with the run's own values (backlog T13). Cargo loading
+ * has its own bulleted text. `floor` leaves room for a button that sits on the bottom border.
  */
 export function InstanceSummary({
   useCase,
   values,
   correlation,
+  algorithms,
+  environments,
   floor = false,
 }: {
   useCase: UseCaseId | null;
   values: InstanceValues;
   correlation: CorrelationValues;
+  algorithms: string[];
+  /** The environments of the run, each with its computer when it is known. */
+  environments: { env: Environment; machine?: string }[];
   floor?: boolean;
 }) {
-  const { t, f } = useT();
-  const B = withUseCaseItems(useCase, INSTANCE_BOUNDS);
-  const show = (n: number | null, b: Bounds) => (n === null ? '–' : b.integer ? f.int(n) : f.num(n, 3));
-  const cell = (key: UseCaseRuleKey, label: string, b: Bounds, raw: (string | number | undefined)[]) => {
-    const nums = raw.map((v) => (v === undefined ? null : numberOrNull(v)));
-    const text = nums.map((n) => show(n, b)).join(` ${t('cfg.to')} `);
-    return { key, label, b, nums, text, rule: ruleOf(useCase, key) };
+  const { t, f, locale } = useT();
+  const show = (v: string | number | undefined, integer = true) => {
+    const n = v === undefined ? null : numberOrNull(v);
+    return n === null ? '–' : integer ? f.int(n) : f.num(n, 3);
   };
+  const [min, max] = [show(values.min_items), show(values.max_items)];
+  const items = min === max ? min : `${min} ${t('cfg.to')} ${max}`;
+  const count = show(values.count);
+  const envs =
+    environments.length === 0
+      ? '–'
+      : new Intl.ListFormat(locale).format(
+          environments.map((e) => (e.machine ? `${ENV_LABEL[e.env]} (${e.machine})` : ENV_LABEL[e.env])),
+        );
   // The ship's capacity in items: stored in the run, or fixed by the use case in W-11 (ADR 0032).
   const ship = ruleOf(useCase, 'capacity_items');
   const shipItems = values.capacity_items ?? (isFixed(ship) ? ship.value : undefined);
-  const cells = [
-    cell('count', t('cfg.inst.count'), B.count, [values.count]),
-    cell('items', t('cfg.inst.items'), B.max_items, [values.min_items, values.max_items]),
-    cell('max_coefficient', t('cfg.inst.maxCoef'), B.max_coefficient, [values.max_coefficient]),
-    shipItems === undefined
-      ? cell('capacity_ratio', t('cfg.inst.ratio'), B.capacity_ratio, [values.capacity_ratio])
-      : cell('capacity_items', t('cfg.inst.ship'), USE_CASE_ITEMS, [shipItems]),
-    cell('weak_noise_ratio', t('cfg.inst.weak'), CORRELATION_RATIO, [correlation.weak_noise_ratio]),
-    cell('strong_offset_ratio', t('cfg.inst.strong'), CORRELATION_RATIO, [correlation.strong_offset_ratio]),
-  ];
+  const coef = numberOrNull(values.max_coefficient);
   const famFixed = !!useCase && !!USE_CASES[useCase].families;
   const lock = (
     <span className="text-muted-foreground">
@@ -808,10 +779,22 @@ export function InstanceSummary({
       <span className="sr-only">{t('cfg.uc.fixedBy')}</span>
     </span>
   );
+  const solve = (key: Key) => <ChipText template={t(key, { count })} algos={{ algorithms }} />;
+  const list = 'list-disc space-y-1 pl-5';
+  const group = (head: string, lines: ReactNode[]) => (
+    <li>
+      {head}
+      <ul className={`${list} mt-1`}>
+        {lines.map((line, i) => (
+          <li key={i}>{line}</li>
+        ))}
+      </ul>
+    </li>
+  );
   return (
     <section
       aria-label={t('cfg.uc.summary')}
-      className="border-border bg-card @container overflow-hidden rounded-xl border"
+      className="border-border bg-card overflow-hidden rounded-xl border"
     >
       <div className="border-border flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 border-b px-4 py-2">
         <span className="text-muted-foreground text-sm">{t('cfg.uc.label')}</span>
@@ -824,23 +807,38 @@ export function InstanceSummary({
           ))}
         </span>
       </div>
-      <dl className="bg-border grid grid-cols-1 gap-px @md:grid-cols-2 @3xl:grid-cols-3 @7xl:grid-cols-6">
-        {cells.map((c) => (
-          <div key={c.key} className="bg-card flex min-w-0 flex-col gap-1 px-4 py-1.5">
-            <div className="flex min-w-0 items-baseline justify-between gap-2">
-              <dt className="text-muted-foreground text-sm">{c.label}</dt>
-              <dd className="text-foreground inline-flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap tabular-nums">
-                {isFixed(c.rule) && lock}
-                {c.text}
-                <span className="sr-only">
-                  {t('cfg.range.sr', { min: f.num(c.b.min), max: f.num(c.b.max) })}
-                </span>
-              </dd>
-            </div>
-            <RangeScale values={c.nums} bounds={c.b} rule={c.rule} />
-          </div>
-        ))}
-      </dl>
+      <div className="text-muted-foreground space-y-3 px-4 py-3 text-sm leading-relaxed">
+        {useCase === 'cargo_loading' ? (
+          <ul className={list}>
+            {group(t('sum.cargo.problem'), [
+              bold(t('sum.cargo.ship', { n: show(shipItems) })),
+              bold(t('sum.cargo.whole')),
+            ])}
+            {group(t('sum.cargo.dataset', { count }), [
+              bold(t('sum.cargo.items', { items })),
+              // One unit is 100 kg (ADR 0032).
+              bold(t('sum.cargo.weight', { min: f.num(0.1), max: coef === null ? '–' : f.num(coef / 10) })),
+            ])}
+            {group(t('sum.cargo.benchmark'), [
+              t('sum.cargo.fresh'),
+              solve('sum.cargo.solve'),
+              t('sum.cargo.envs', { envs }),
+            ])}
+          </ul>
+        ) : (
+          <>
+            <p>
+              {t('sum.problem', { items, max: show(values.max_coefficient) })}{' '}
+              {shipItems === undefined
+                ? t('sum.ratio', { ratio: show(values.capacity_ratio, false) })
+                : t('sum.ship', { n: show(shipItems) })}
+            </p>
+            <p>
+              {solve('sum.benchmark')} {t('sum.envs', { envs })}
+            </p>
+          </>
+        )}
+      </div>
       {floor && <div aria-hidden="true" className="h-7" />}
     </section>
   );
