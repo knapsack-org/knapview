@@ -1,5 +1,5 @@
 /**
- * knapsack-server API types, hand-copied from `knapsack-server/libs/contracts/src` (main 6ffcc0e) until
+ * knapsack-server API types, hand-copied from `knapsack-server/libs/contracts/src` (main f6412be) until
  * `pnpm contracts:knapview` generates this file (PLAN §10). Types only: the server validates, Knapview trusts its API.
  */
 
@@ -8,9 +8,9 @@ export const API_PREFIX = '/api/v1';
 export const ENVIRONMENTS = ['matlab', 'python'] as const;
 export type Environment = (typeof ENVIRONMENTS)[number];
 
-/** Run limits (Q11, decisions D3). */
+/** Run limits (Q11, decisions D3); an account may have less (`AccountRules`, ADR 0033). */
 export const LIMITS = {
-  maxInstances: 100,
+  maxInstances: 1000,
   maxItems: 200,
   maxRepeats: 5,
   maxCoefficient: 1000,
@@ -299,6 +299,8 @@ export interface AccountRules {
   maxCoefficient: number;
   blockedAlgorithms: string[];
   environments: Environment[];
+  /** Worker computers it may ask for, `DEFAULT_COMPUTER` always among them (ADR 0033). */
+  computers: ComputerId[];
 }
 /** `GET /api/v1/me`. */
 export interface MeResponse {

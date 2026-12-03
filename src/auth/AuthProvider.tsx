@@ -11,6 +11,7 @@ import {
   type CognitoTokens,
 } from '@/auth/cognito';
 import { ROUTES, useNavigate } from '@/lib/nav';
+import { clearRunDraft } from '@/state/run-draft';
 
 export interface PasswordSignInOptions {
   /** Answer to Cognito's new-password challenge (admin-created users). */
@@ -217,6 +218,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       void manager?.signinRedirect(typeof returnTo === 'string' ? { state: returnTo } : undefined),
     [manager],
   );
+  // Signed out, by the user or by an expired session: the run form kept in memory goes too.
+  useEffect(() => {
+    if (ready && !user) clearRunDraft();
+  }, [ready, user]);
+
   const signOut = useCallback(() => {
     if (!manager) return;
     const refresh = user?.refresh_token;

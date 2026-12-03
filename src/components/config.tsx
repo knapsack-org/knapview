@@ -23,8 +23,8 @@ import type { Key } from '@/i18n/en';
 import { useT, type Translate } from '@/i18n/useT';
 
 /**
- * The three configuration components of a run (instances, environments, algorithms), shared by W-11 (edit and
- * select), W-14 (read_only and select) and W-95 (read_only). Environments and algorithms keep one layout in
+ * The three configuration components of a run: instances (W-11 edit), environments (Settings select, W-14 select,
+ * W-95 read_only) and algorithms (W-11, Settings and W-14 select). Environments and algorithms keep one layout in
  * every state: a value is a field in edit, text in read_only, and select adds a checkbox (or a radio button) in front.
  * Instances are edited with `InstanceConfig` and shown read only by `InstanceSummary` (ADR 0026), which W-11 also
  * shows above its submit button.
@@ -466,7 +466,7 @@ const UNIT: Record<UseCaseId, { size: number; suffix: string }> = {
  * uniformly from 1 to the max coefficient, so the mean weight is (1 + max) / 2; a drawn instance lands near, not on,
  * this value. null while a value is not a number yet.
  */
-export function capacityRange(v: InstanceValues): { lo: number; hi: number } | null {
+export function capacityRange(v: Omit<InstanceValues, 'count'>): { lo: number; hi: number } | null {
   const [min, max, coef] = [v.min_items, v.max_items, v.max_coefficient].map(numberOrNull);
   if (coef === null) return null;
   const mean = (1 + coef) / 2;
@@ -477,7 +477,13 @@ export function capacityRange(v: InstanceValues): { lo: number; hi: number } | n
 }
 
 /** "Capacity ≈ 5 to 25.1 t" under the capacity cell, in the use case's unit (tonnes, metres) or without one. */
-function CapacityLine({ values, useCase }: { values: InstanceValues; useCase: UseCaseId | null }) {
+function CapacityLine({
+  values,
+  useCase,
+}: {
+  values: Omit<InstanceValues, 'count'>;
+  useCase: UseCaseId | null;
+}) {
   const { t, f } = useT();
   const range = capacityRange(values);
   const unit = useCase ? UNIT[useCase] : null;
@@ -592,18 +598,18 @@ function UseCaseField({
 }
 
 type InstanceConfigProps = {
-  values: InstanceValues;
+  values: Omit<InstanceValues, 'count'>;
   correlation: CorrelationValues;
   useCase: UseCaseId | null;
   onUseCase: (id: UseCaseId | null) => void;
-  onChange: (key: keyof RequestInstances, value: string) => void;
+  onChange: (key: Exclude<keyof RequestInstances, 'count'>, value: string) => void;
   onCorrelation: (value: CorrelationValues) => void;
-  errors?: Partial<Record<keyof RequestInstances | CorrelationKey, string>>;
+  errors?: Partial<Record<Exclude<keyof RequestInstances, 'count'> | CorrelationKey, string>>;
   /** Tighter bounds than `INSTANCE_BOUNDS` (the account's caps, ADR 0028). */
   bounds?: Record<keyof RequestInstances, Bounds>;
 };
 
-/** A titled block of setting cells (Run, Each simulation). */
+/** A titled block of setting cells (Each simulation). */
 function SettingsBlock({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   const id = useId();
   return (
@@ -620,9 +626,9 @@ function SettingsBlock({ title, hint, children }: { title: string; hint?: string
 }
 
 /**
- * The generator settings (the seed is the server's, see W-11), led by the use case: a Run block (how many
- * simulations) and an Each simulation block (items, max coefficient, capacity ratio with the capacity it gives, and
- * the families with the ratio each one uses).
+ * The generator settings (the seed is the server's, see W-11), led by the use case: an Each simulation block (items,
+ * max coefficient, capacity ratio with the capacity it gives, and the families with the ratio each one uses). The
+ * number of simulations is in Settings (ADR 0034).
  */
 export function InstanceConfig(props: InstanceConfigProps) {
   const { t, f } = useT();
@@ -654,23 +660,6 @@ export function InstanceConfig(props: InstanceConfigProps) {
   return (
     <div className="@container space-y-4">
       <UseCaseField value={useCase} onChange={props.onUseCase} />
-      <SettingsBlock title={t('cfg.block.run')}>
-        <div className="bg-border grid grid-cols-1 gap-px @xl:grid-cols-[1fr_2fr]">
-          <EditCell
-            name="count"
-            label={t('cfg.inst.count')}
-            caption={caption(rule('count'), B.count)}
-            value={String(values.count)}
-            bounds={B.count}
-            rule={rule('count')}
-            error={errors?.count}
-            onChange={(v) => props.onChange('count', v)}
-          />
-          <p className="bg-card text-muted-foreground flex items-center px-4 py-3 text-sm">
-            {t('cfg.block.runHint')}
-          </p>
-        </div>
-      </SettingsBlock>
       <SettingsBlock title={t('cfg.block.sim')} hint={t('cfg.block.simHint')}>
         <div
           className={`bg-border grid grid-cols-1 gap-px @2xs:grid-cols-2 ${underScene ? '' : '@3xl:grid-cols-[1.5fr_1fr_1.2fr]'}`}
@@ -883,10 +872,8 @@ export interface EnvInfo {
   env: Environment;
   /** The `environment` block of the run file or of the server catalog; absent = not offered by the server. */
   environment?: Record<string, unknown>;
-  /** ISO date: the run file's `created` (read_only) or the active dataset of this environment (select). */
+  /** ISO date: the run file's `created`. */
   created?: string;
-  /** The date is when that environment's active dataset was made (W-11), not when this run was (W-14, W-95). */
-  activeDate?: boolean;
   project?: string;
   /** Name of the loaded file. */
   file?: string;
@@ -981,7 +968,7 @@ function useEnvColumn() {
           ...(created
             ? [
                 {
-                  label: t(info.activeDate ? 'cfg.env.active' : 'cfg.env.created'),
+                  label: t('cfg.env.created'),
                   node: (
                     <>
                       <span className="tabular-nums">{created.date}</span>{' '}
@@ -1025,7 +1012,7 @@ type EnvironmentsConfigProps = { envs: EnvInfo[]; defaultView?: View } & (
       single?: boolean;
       hint?: string;
       error?: string;
-      /** Worker computer per environment (ADR 0029): a dropdown in the Computer row in place of the catalog's text. */
+      /** Worker computer per environment (ADR 0029): a list in the Computer row, or its name when there is one. */
       computers?: {
         options: { value: string; label: string }[];
         value: Partial<Record<Environment, string>>;
@@ -1164,7 +1151,9 @@ export function EnvironmentsConfig(props: EnvironmentsConfigProps) {
                         key={c.info.env}
                         className={`border-border text-foreground border-l px-4 py-1 align-top ${chosen(c.on)}`}
                       >
-                        {row?.id === 'computer' && computers && c.available ? (
+                        {row?.id === 'computer' && computers?.options.length === 1 && c.available ? (
+                          <div className="font-mono text-[13px]">{computers.options[0].label}</div>
+                        ) : row?.id === 'computer' && computers && c.available ? (
                           <select
                             aria-label={t('cfg.env.computerOf', { name: c.name })}
                             className="border-input bg-background text-foreground w-full max-w-72 min-w-0 rounded-md border px-2 py-1 font-mono text-[13px]"

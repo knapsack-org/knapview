@@ -270,9 +270,9 @@ describe('shell and settings', () => {
     expect(render(<SettingsView />, [], 'en', 'tab=nope')).toContain('name="language"');
   });
 
-  it('Settings: Simulation, Upgrade and About say they are empty, in both languages', () => {
+  it('Settings: Upgrade and About say they are empty, Simulation that it needs the server, in both languages', () => {
     for (const [tab, en, fr] of [
-      ['simulation', 'No simulation settings yet', 'Aucun réglage de simulation'],
+      ['simulation', 'not connected to', 'pas connecté'],
       ['upgrade', 'Nothing to upgrade yet', 'Aucune mise à niveau'],
       ['about', 'Nothing to read yet', 'Rien à lire'],
     ]) {

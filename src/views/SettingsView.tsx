@@ -1,11 +1,13 @@
-import type { KeyboardEvent, ReactNode } from 'react';
+import type { KeyboardEvent } from 'react';
 import { useAuth } from '@/auth/AuthProvider';
 import { Select } from '@/components/bits';
+import { SettingsRow } from '@/components/SettingsRow';
 import type { Locale } from '@/domain/format';
 import type { Key } from '@/i18n/en';
 import { useT } from '@/i18n/useT';
 import { ROUTES, useNavigate, useQueryParam } from '@/lib/nav';
 import { PALETTES, setPalette, usePalette, type Palette } from '@/state/palette';
+import { SimulationSettings } from './SimulationSettings';
 
 /** Each language is named in itself, so it can be found whatever the current language. */
 const LANGUAGES: { value: Locale; name: string }[] = [
@@ -39,36 +41,8 @@ const THEMES: Record<Palette, string> = {
 
 const isPalette = (v: string): v is Palette => (PALETTES as readonly string[]).includes(v);
 
-/** One setting: what it is on the left, its control on the right (below it on a narrow screen). */
-function SettingsRow({
-  id,
-  title,
-  description,
-  children,
-}: {
-  id: string;
-  title: string;
-  description: string;
-  children: ReactNode;
-}) {
-  return (
-    <section
-      aria-labelledby={id}
-      className="grid grid-cols-1 gap-x-8 gap-y-3 px-4 py-4 md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] md:items-center md:px-5"
-    >
-      <div>
-        <h2 id={id} className="text-foreground text-sm font-semibold">
-          {title}
-        </h2>
-        <p className="text-muted-foreground mt-0.5 text-sm">{description}</p>
-      </div>
-      <div className="min-w-0">{children}</div>
-    </section>
-  );
-}
-
 /** A tab with nothing to set yet. */
-function TabEmpty({ tab }: { tab: 'simulation' | 'upgrade' | 'about' }) {
+function TabEmpty({ tab }: { tab: 'upgrade' | 'about' }) {
   const { t } = useT();
   return (
     <div className="px-6 py-12 text-center">
@@ -264,6 +238,8 @@ export function SettingsView() {
           <General />
         ) : current === 'appearance' ? (
           <Appearance />
+        ) : current === 'simulation' ? (
+          <SimulationSettings />
         ) : (
           <TabEmpty tab={current} />
         )}
