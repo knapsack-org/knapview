@@ -1016,17 +1016,35 @@ describe('W-11 use case (ADR 0026)', () => {
   it('summary: the use case of a server run, Custom for a file without one', () => {
     const run = loadFixture('python').run;
     expect(runUseCase(run)).toBeNull();
-    const props = { values: run.instance_config, correlation: run.instance_config.correlation! };
+    const props = {
+      values: run.instance_config,
+      correlation: run.instance_config.correlation!,
+      algorithms: ['dp', 'greedy'],
+      environments: [{ env: 'python' as const, machine: 'c7g.xlarge' }, { env: 'matlab' as const }],
+    };
     const plain = render(<InstanceSummary useCase={runUseCase(run)} {...props} />);
     expect(plain).toContain('>Custom<');
     expect(plain).not.toContain('fixed by the use case');
-    expect(plain.match(/<dt/g)).toHaveLength(6);
+    expect(plain).toContain('The binary knapsack problem');
+    expect(plain).toContain('Runs use Python (c7g.xlarge) and MATLAB.');
+    expect(plain).not.toMatch(/\{\w+\}/); // every placeholder is filled
     const served = { ...run, server: { request: { use_case: 'cutting_stock' } } } as unknown as typeof run;
     expect(runUseCase(served)).toBe('cutting_stock');
     expect(runUseCase({ server: { request: { use_case: 'portfolio' } } })).toBeNull(); // a removed placeholder id reads as Custom
     const html = render(<InstanceSummary useCase="cutting_stock" {...props} />);
     expect(html).toContain('>Cutting stock<');
-    expect(html.match(/fixed by the use case/g)).toHaveLength(3);
-    expect(html).not.toContain('Use case range'); // no legend under the scales
+    expect(html.match(/fixed by the use case/g)).toHaveLength(1); // the families
+    const cargo = render(
+      <InstanceSummary
+        {...props}
+        useCase="cargo_loading"
+        values={{ ...props.values, count: 20, min_items: 2001, max_items: 3000, max_coefficient: 305 }}
+      />,
+    );
+    expect(cargo).toContain('weight of 2,000 average containers');
+    expect(cargo).toContain('The dataset has 20 instances:');
+    expect(cargo).toContain('2,001 to 3,000');
+    expect(cargo).toContain('between 0.1 and 30.5 t');
+    expect(cargo).not.toMatch(/\{\w+\}|\*\*/);
   });
 });

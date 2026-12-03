@@ -20,6 +20,7 @@ import {
   type RunListEntry,
   type UseCaseId,
 } from '@/api/types';
+import { COMPUTERS, DEFAULT_COMPUTER } from '@/api/types';
 import { useAuth } from '@/auth/AuthProvider';
 import { Loading, Notice, Skeleton } from '@/components/bits';
 import { InstanceSummary, LOGOS } from '@/components/config';
@@ -613,6 +614,16 @@ function RunDetails({
             useCase={entry.useCase ?? null}
             values={instances}
             correlation={instances.correlation ?? DEFAULT_CORRELATION}
+            algorithms={entry.algorithms}
+            environments={entry.environments.map((env) => ({
+              env,
+              // Uploaded files were not run on a server computer.
+              machine:
+                entry.source === 'upload'
+                  ? undefined
+                  : COMPUTERS.find((c) => c.id === (run?.request.computers?.[env] ?? DEFAULT_COMPUTER))
+                      ?.label,
+            }))}
           />
         ) : (
           !error && <p className="text-muted-foreground">{t('common.loading')}</p>
