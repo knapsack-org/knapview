@@ -92,7 +92,7 @@ const PRO: MeResponse = {
   type: 'pro',
   rules: {
     weeklyCredits: 500,
-    maxInstances: 100,
+    maxInstances: 50,
     maxItems: 100,
     maxCoefficient: 1000,
     blockedAlgorithms: ['ising', 'qc'],
@@ -261,8 +261,8 @@ describe('server UI hidden without VITE_API_BASE (plan P9)', () => {
       <W80Form catalog={narrowed} onSubmit={() => undefined} busy={false} submitError={null} account={PRO} />,
     );
     expect(html).toContain('Not available to your Pro account: ising, qc.');
-    // The default: 100 simulations × 2 environments = 200 credits.
-    expect(html).toContain('This run costs 200 credits · 450 of 500 left this week');
+    // The default 100 comes down to the pro maximum: 50 simulations × 2 environments = 100 credits.
+    expect(html).toContain('This run costs 100 credits · 450 of 500 left this week');
     expect(html).not.toMatch(/<button type="submit"[^>]*disabled=""/);
     const broke = { ...PRO, credits: { ...PRO.credits!, used: 480, remaining: 20 } };
     const off = render(
@@ -905,7 +905,7 @@ describe('W-11 use case (ADR 0026)', () => {
     expect(errors).toEqual([]);
     expect(request?.use_case).toBe(id);
     // The number of simulations is the choice nearest to the saved 100 that the use case allows, not the preset's.
-    const count = id === 'cargo_loading' ? 10 : 100;
+    const count = id === 'cargo_loading' ? 50 : 100;
     expect(request?.instances).toEqual({ ...USE_CASES[id].preset, count });
   });
 
