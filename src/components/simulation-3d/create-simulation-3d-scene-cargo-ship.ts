@@ -1,19 +1,18 @@
 /**
- * The cargo loading scene of W-11 and W-14 (ADR 0031, amended by ADR 0032): a Panamax at anchor top right, the yard
- * bottom left with one box per 25 waiting containers, a parked reach stacker bottom right, and a sea, clouds and sun
+ * The cargo loading scene of W-11 and W-14 (ADR 0031, amended by ADR 0032 and 0035): a Panamax at anchor top right, the
+ * yard bottom left with one box per waiting container, a parked reach stacker bottom right, and a sea, clouds and sun
  * that move. Plain three.js and no DOM: `simulation-3d-view` owns the renderer, the loop and the resize, and loads this
  * module (with three) only when the block comes into view. Units are metres, y up; the camera stands on land and looks
  * out to sea; the quay wall is the plane z = 0, water at z < 0.
  */
 import * as THREE from 'three';
-import { MAX_ITEMS } from '@/api/types';
+import { USE_CASES } from '@/api/types';
 
 // For the view, so its one import() brings only the parts of three in use.
 export { PCFShadowMap, WebGLRenderer } from 'three';
 
-/** The yard draws one box per this many waiting containers, rounded up (81 to 120 boxes for 2,001 to 3,000). */
-export const PER_BOX = 25;
-const MAX_BOXES = Math.ceil(MAX_ITEMS / PER_BOX);
+/** The yard draws one box per waiting container, up to the largest cargo simulation (ADR 0035: 100). */
+export const MAX_BOXES = USE_CASES.cargo_loading.preset.max_items;
 
 export interface ShipSpec {
   length: number;
@@ -435,7 +434,7 @@ function buildShipGeometry(s: ShipSpec): THREE.BufferGeometry {
 export interface Simulation3dScene {
   scene: THREE.Scene;
   camera: THREE.PerspectiveCamera;
-  /** The largest simulation's container count: the yard shows one box per PER_BOX, rounded up. */
+  /** The largest simulation's container count: the yard shows one box each, at most MAX_BOXES. */
   setMaxItems: (n: number) => void;
   /** Moves everything to scene time t in seconds, so the same t always gives the same picture. */
   tick: (t: number) => void;
@@ -576,7 +575,7 @@ export function createSimulation3dSceneCargoShip({ maxItems }: { maxItems: numbe
   scene.add(ship);
 
   function setMaxItems(n: number) {
-    yard.count = Math.ceil(Math.min(MAX_ITEMS, Math.max(0, Math.round(n))) / PER_BOX);
+    yard.count = Math.min(MAX_BOXES, Math.max(0, Math.round(n)));
   }
 
   const p = new THREE.Vector3();

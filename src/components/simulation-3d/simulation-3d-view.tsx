@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { MAX_ITEMS, USE_CASES, type UseCaseId } from '@/api/types';
+import { USE_CASES, type UseCaseId } from '@/api/types';
 import { Icon } from '@/components/Icon';
 import { useT } from '@/i18n/useT';
 
 const SHIP_ITEMS = USE_CASES.cargo_loading.preset.capacity_items ?? 0;
+// Older cargo runs (ADR 0032, up to 3,000 containers) show the largest simulation of today.
+const MAX_CONTAINERS = USE_CASES.cargo_loading.preset.max_items;
 
 /**
  * The use-case scene under the instance settings of W-11 and W-14 (ADR 0031). Cargo loading draws the port scene;
@@ -25,7 +27,7 @@ export function Simulation3dView({
       />
     );
   }
-  return <CargoScene items={Math.min(MAX_ITEMS, Math.max(0, Math.round(maxItems)))} />;
+  return <CargoScene items={Math.min(MAX_CONTAINERS, Math.max(0, Math.round(maxItems)))} />;
 }
 
 /**

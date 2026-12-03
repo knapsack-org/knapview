@@ -83,24 +83,24 @@ export interface UseCase {
   };
 }
 // Same values as the contracts (change them there first). Units are in the `uc.<id>.desc` texts: cargo 1 item = one
-// 40 ft container, 1 unit = 100 kg, the ship takes the weight of 2,000 average containers (ADR 0032); cutting
+// 40 ft container, 1 unit = 100 kg, weights average 3,000 kg, the ship takes the weight of 50 average containers
+// (ADR 0035); cutting
 // 1 cm / 2 €, capacity = capacity_ratio × total weight.
 export const USE_CASES: Record<UseCaseId, UseCase> = {
   cargo_loading: {
     rules: {
       count: { min: 10, max: 100 },
-      items: { min: 2001, max: 3000 },
-      max_coefficient: { value: 305 },
-      capacity_items: { value: 2000 },
+      items: { min: 80, max: 100 },
+      max_coefficient: { value: 59 },
+      capacity_items: { value: 50 },
     },
     families: ['uncorrelated'],
-    algorithms: ['bnb', 'dp', 'ga', 'greedy', 'ilp'],
     preset: {
       count: 10,
-      min_items: 2001,
-      max_items: 3000,
-      max_coefficient: 305,
-      capacity_items: 2000,
+      min_items: 80,
+      max_items: 100,
+      max_coefficient: 59,
+      capacity_items: 50,
       correlation: { families: ['uncorrelated'], weak_noise_ratio: 0.1, strong_offset_ratio: 0.1 },
     },
   },
