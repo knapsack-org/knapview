@@ -13,6 +13,9 @@ export function Link({ href, ...rest }: Omit<ComponentProps<typeof RouterLink>, 
 
 export const usePathname = (): string => useLocation().pathname;
 
+/** The URL fragment without `#`, decoded (the docs page keeps its category and entry there). */
+export const useHash = (): string => decodeURIComponent((useLocation().hash ?? '').slice(1));
+
 /** Detail pages take their subject from the query string (`/instances/details?id=96`): kept so old links still work. */
 export function useQueryParam(name: string): string | null {
   return useSearchParams()[0].get(name);
