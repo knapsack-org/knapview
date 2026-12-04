@@ -731,19 +731,19 @@ export function DocsView() {
   // Phones show the list until an entry is chosen; Start here has its overview as the entry.
   const reading = entry !== null || category === 'start';
   return (
-    <div className="xl:grid xl:grid-cols-[8.5rem_16rem_minmax(0,1fr)] xl:items-start">
+    <div className="xl:grid xl:grid-cols-[16rem_minmax(0,1fr)] xl:items-start">
       <nav
         aria-label={t('docs.categories')}
-        className={`-mx-4 mb-4 flex gap-1.5 overflow-x-auto px-4 pb-1 xl:sticky xl:top-24 xl:mx-0 xl:mb-0 xl:flex-col xl:gap-0.5 xl:overflow-visible xl:px-0 xl:pr-3 ${reading && category !== 'start' ? 'max-xl:hidden' : ''}`}
+        className={`-mx-4 mb-4 flex gap-1.5 overflow-x-auto px-4 pb-1 xl:col-span-2 xl:mx-0 xl:flex-wrap xl:px-0 ${reading && category !== 'start' ? 'max-xl:hidden' : ''}`}
       >
         {DOC_CATEGORIES.map((c) => (
           <Link
             key={c}
             href={docHash(c)}
             aria-current={c === category ? 'true' : undefined}
-            className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm whitespace-nowrap xl:rounded-md xl:border-0 xl:px-2.5 ${
+            className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm whitespace-nowrap ${
               c === category
-                ? 'bg-foreground text-background border-foreground xl:bg-accent xl:text-foreground font-medium'
+                ? 'bg-foreground text-background border-foreground font-medium'
                 : 'border-border text-muted-foreground hover:bg-accent hover:text-foreground'
             }`}
           >
