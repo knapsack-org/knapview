@@ -952,16 +952,15 @@ export const ALGORITHM_TOPICS: Topic[] = [
     text: {
       en: {
         title: 'QUBO with tabu search, variant B',
-        lead: 'Today the same method as [[qubo]], with the same settings under `qubo_b.*`: it returns the same packing on every instance.',
+        lead: 'The method of [[qubo]] with its defaults fixed: penalty max vᵢ + 1 and the slack-optimal search only. It returns the same packing on every instance.',
         sections: [
           {
             blocks: [
               p(
-                "It is kept to host the model of MATLAB's Quantum Computing support package in a later version. Formulas and settings: [QUBO with tabu search](#algo-qubo).",
+                "Its MATLAB code also carries, switched off, the solvers of MATLAB's Quantum Computing support package. Formulas and settings: [QUBO with tabu search](#algo-qubo).",
               ),
               params('en', [
-                ['qubo_b.penalty', 'auto', PENALTY.en],
-                ['qubo_b.tabu.*', 'as QUBO A', 'Same keys and defaults as `qubo.tabu.*`'],
+                ['qubo_b.tabu.*', 'as QUBO A', 'Same keys and defaults as `qubo.tabu.*`, without `mode`'],
                 ['qubo_b.repeats', '1', REPEATS.en],
               ]),
             ],
@@ -970,16 +969,15 @@ export const ALGORITHM_TOPICS: Topic[] = [
       },
       fr: {
         title: 'QUBO avec recherche tabou, variante B',
-        lead: 'Aujourd’hui la même méthode que [[qubo]], avec les mêmes réglages sous `qubo_b.*` : elle rend la même solution sur chaque instance.',
+        lead: 'La méthode de [[qubo]] avec ses défauts fixés : pénalité max vᵢ + 1 et la seule recherche slack-optimal. Elle rend la même solution sur chaque instance.',
         sections: [
           {
             blocks: [
               p(
-                'Elle est gardée pour accueillir plus tard le modèle du support package Quantum Computing de MATLAB. Formules et réglages : [QUBO avec recherche tabou](#algo-qubo).',
+                'Son code MATLAB contient aussi, désactivés, les solveurs du support package Quantum Computing de MATLAB. Formules et réglages : [QUBO avec recherche tabou](#algo-qubo).',
               ),
               params('fr', [
-                ['qubo_b.penalty', 'auto', PENALTY.fr],
-                ['qubo_b.tabu.*', 'comme QUBO A', 'Mêmes clés et défauts que `qubo.tabu.*`'],
+                ['qubo_b.tabu.*', 'comme QUBO A', 'Mêmes clés et défauts que `qubo.tabu.*`, sans `mode`'],
                 ['qubo_b.repeats', '1', REPEATS.fr],
               ]),
             ],
@@ -1024,7 +1022,11 @@ export const ALGORITHM_TOPICS: Topic[] = [
             heading: 'Parameters',
             blocks: [
               params('en', [
-                ['qc.penalty, qc.tabu.*', 'as QUBO A', 'The active tabu path'],
+                [
+                  'qc.tabu.*',
+                  'as QUBO A, without `mode`',
+                  'The active tabu path (penalty max vᵢ + 1, slack-optimal)',
+                ],
                 ['qc.qaoa.layers', '2', 'QAOA depth p'],
                 ['qc.qaoa.shots', '200', 'Samples of the final state'],
                 ['qc.qaoa.grid', '12', 'Grid points per angle (G)'],
@@ -1066,7 +1068,11 @@ export const ALGORITHM_TOPICS: Topic[] = [
             heading: 'Paramètres',
             blocks: [
               params('fr', [
-                ['qc.penalty, qc.tabu.*', 'comme QUBO A', 'Le chemin tabou actif'],
+                [
+                  'qc.tabu.*',
+                  'comme QUBO A, sans `mode`',
+                  'Le chemin tabou actif (pénalité max vᵢ + 1, slack-optimal)',
+                ],
                 ['qc.qaoa.layers', '2', 'Profondeur p du QAOA'],
                 ['qc.qaoa.shots', '200', "Tirages de l'état final"],
                 ['qc.qaoa.grid', '12', 'Points de grille par angle (G)'],
