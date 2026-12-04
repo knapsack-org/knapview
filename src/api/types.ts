@@ -302,6 +302,36 @@ export interface AccountRules {
   /** Worker computers it may ask for, `DEFAULT_COMPUTER` always among them (ADR 0033). */
   computers: ComputerId[];
 }
+/** Rules of each account type, copied from contracts `ACCOUNT_RULES` (change them there first); the docs show them. */
+export const ACCOUNT_RULES: Record<Exclude<AccountLevel, 'viewer'>, AccountRules> = {
+  pro: {
+    weeklyCredits: 500,
+    maxInstances: 50,
+    maxItems: 100,
+    maxCoefficient: LIMITS.maxCoefficient,
+    blockedAlgorithms: ['ising', 'qc'],
+    environments: [...ENVIRONMENTS],
+    computers: [DEFAULT_COMPUTER],
+  },
+  premium: {
+    weeklyCredits: 2000,
+    maxInstances: 100,
+    maxItems: LIMITS.maxItems,
+    maxCoefficient: LIMITS.maxCoefficient,
+    blockedAlgorithms: [],
+    environments: [...ENVIRONMENTS],
+    computers: COMPUTERS.map((c) => c.id),
+  },
+  administrator: {
+    weeklyCredits: null,
+    maxInstances: 100,
+    maxItems: LIMITS.maxItems,
+    maxCoefficient: LIMITS.maxCoefficient,
+    blockedAlgorithms: [],
+    environments: [...ENVIRONMENTS],
+    computers: COMPUTERS.map((c) => c.id),
+  },
+};
 /** `GET /api/v1/me`. */
 export interface MeResponse {
   type: AccountLevel;

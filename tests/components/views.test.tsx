@@ -18,6 +18,10 @@ import { QuboView } from '@/views/QuboView';
 import { SettingsView, settingsTab, tabForKey } from '@/views/SettingsView';
 import { DocsView } from '@/views/DocsView';
 import { WIDGET_DOCS } from '@/docs/widgets';
+import { ALGORITHM_TOPICS } from '@/docs/text/topics-algorithms';
+import { SIMULATION_TOPICS } from '@/docs/text/topics-simulation';
+import { ACCOUNT_TOPICS } from '@/docs/text/topics-account';
+import type { TopicText } from '@/docs/topics';
 import { en } from '@/i18n/en';
 import { PALETTES, PALETTE_BOOT_SCRIPT } from '@/state/palette-boot';
 import { ChipText, PageSkeleton } from '@/components/bits';
@@ -27,20 +31,22 @@ import { AlgorithmsConfig, EnvironmentsConfig, algoItemsOfRun, envInfoOfRun } fr
 import { loadFixture } from '../helpers';
 
 // The views only need links and the current query string from the router.
-const query = vi.hoisted(() => ({ current: '' }));
+const query = vi.hoisted(() => ({ current: '', hash: '' }));
 vi.mock('react-router', () => ({
   Link: (props: { to: string; className?: string; children?: ReactNode }) =>
     createElement('a', { href: props.to, className: props.className }, props.children),
-  useLocation: () => ({ pathname: '/simulation/active' }),
+  useLocation: () => ({ pathname: '/simulation/active', hash: query.hash }),
   useNavigate: () => () => undefined,
   useSearchParams: () => [new URLSearchParams(query.current)],
 }));
 
+const TOPICS = [...ALGORITHM_TOPICS, ...SIMULATION_TOPICS, ...ACCOUNT_TOPICS];
 const matlab = loadFixture('matlab');
 const python = loadFixture('python');
 
-function render(view: ReactNode, runs: LoadedRun[], locale: Locale = 'en', search = ''): string {
+function render(view: ReactNode, runs: LoadedRun[], locale: Locale = 'en', search = '', hash = ''): string {
   query.current = search;
+  query.hash = hash;
   return renderToStaticMarkup(
     <LanguageProvider initial={locale}>
       <RunsProvider initial={runs}>{view}</RunsProvider>
@@ -373,25 +379,11 @@ describe('widget documentation', () => {
   it('no entry or text names a hidden or retired widget', () => {
     for (const id of ['W-20', 'W-22', 'W-41']) {
       expect(WIDGET_DOCS.map((d) => d.id)).not.toContain(id);
-      for (const locale of ['en', 'fr'] as const) expect(render(<DocsView />, [], locale)).not.toContain(id);
+      for (const locale of ['en', 'fr'] as const)
+        for (const hash of ['', '#widgets'])
+          expect(render(<DocsView />, [], locale, '', hash)).not.toContain(id);
       expect(JSON.stringify(en)).not.toContain(id);
     }
-  });
-
-  it('each entry has goal, parameters, representation and a link back to its widget; scaffolds say so', () => {
-    const html = render(<DocsView />, []);
-    for (const [id, route] of [
-      ['W-32', '/algorithms'],
-      ['W-14', '/simulation/active'],
-    ]) {
-      expect(html).toContain(`id="${id}"`);
-      expect(html).toContain(`href="${route}#${id}-title"`);
-    }
-    for (const label of ['Main goal', 'Chart parameters', 'Why this representation'])
-      expect(html.split(label).length - 1).toBe(WIDGET_DOCS.length);
-    const written = WIDGET_DOCS.filter((d) => d.text).length;
-    expect(html.split('Not written yet.').length - 1).toBe(3 * (WIDGET_DOCS.length - written));
-    expect(html).toContain('<code');
   });
 
   it('every entry is written, in both languages', () => {
@@ -404,7 +396,57 @@ describe('widget documentation', () => {
       }
       expect(d.text.en.parameters.length).toBe(d.text.fr.parameters.length);
     }
-    expect(render(<DocsView />, [], 'fr')).toContain('Pourquoi cette représentation');
+    for (const tp of TOPICS) {
+      const shape = (x: TopicText) =>
+        x.sections.map((s) =>
+          s.blocks.map((b) => (b.kind === 'table' ? `table${b.rows.length}x${b.head.length}` : b.kind)),
+        );
+      expect(shape(tp.text.fr), tp.id).toEqual(shape(tp.text.en));
+    }
+  });
+});
+
+describe('documentation page (concept C)', () => {
+  const docs = (hash = '', locale: Locale = 'en') => render(<DocsView />, [], locale, '', hash);
+  const title = (html: string) =>
+    html.match(/<h2 id="doc-title"[^>]*>(.*?)<\/h2>/)?.[1].replace(/<[^>]+>/g, '');
+
+  it('opens on the overview, which links to the four categories', () => {
+    const html = docs();
+    expect(title(html)).toBe('Overview');
+    for (const c of ['widgets', 'algorithms', 'simulation', 'account'])
+      expect(html).toContain(`href="/docs#${c}"`);
+    expect(html).toContain('href="/docs#algo-gap"');
+    expect(title(docs('#nothing-here'))).toBe('Overview');
+  });
+
+  it('shows one entry, named by the fragment, with a link back to its widget', () => {
+    const html = docs('#W-32');
+    expect(title(html)).toBe('Ranking by median time');
+    expect(html).toContain('href="/algorithms#W-32-title"');
+    for (const label of ['Main goal', 'Chart parameters', 'Why this representation'])
+      expect(html.split(label).length - 1).toBe(1);
+    expect(html).toContain('href="/docs#W-33"'); // next entry
+    expect(docs('#W-32', 'fr')).toContain('Pourquoi cette représentation');
+  });
+
+  it('a category fragment opens its first entry; algorithm entries carry their chip', () => {
+    expect(title(docs('#algorithms'))).toBe(title(docs('#algo-gap')));
+    const html = docs('#algo-ga');
+    expect(title(html)).toMatch(/GA/);
+    expect(html).toContain('font-mono'); // formulas and parameter keys
+  });
+
+  it('the account table compares Pro, Premium and Administrator', () => {
+    const html = docs('#account-types');
+    for (const name of ['Pro', 'Premium', 'Administrator', '500', '2,000', 'Unlimited'])
+      expect(html).toContain(name);
+    expect(html).not.toContain('Your type'); // no account loaded
+  });
+
+  it('every link between entries points to an entry that exists', () => {
+    const ids = new Set([...WIDGET_DOCS.map((d) => d.id), ...TOPICS.map((t) => t.id)]);
+    for (const [, id] of JSON.stringify(TOPICS).matchAll(/\]\(#([\w-]+)\)/g)) expect(ids).toContain(id);
   });
 });
 
