@@ -109,7 +109,7 @@ describe('export helpers', () => {
 
 describe('colours and dictionaries', () => {
   it('gives known algorithms distinct fixed colours and unknown ones a neutral colour (N-2)', () => {
-    const known = ['dp', 'bnb', 'ilp', 'qubo', 'qubo_chz', 'fptas', 'ga', 'greedy', 'ising', 'sa'].map(
+    const known = ['dp', 'bnb', 'ilp', 'qubo_octave', 'qubo_chz', 'fptas', 'ga', 'greedy', 'ising', 'sa'].map(
       algoColor,
     );
     expect(new Set(known).size).toBe(10);
@@ -119,11 +119,11 @@ describe('colours and dictionaries', () => {
   });
 
   it('names algorithms by their capitalised initials in chips', () => {
-    expect(['dp', 'bnb', 'ilp', 'qubo', 'qubo_chz'].map(algoShort)).toEqual([
+    expect(['dp', 'bnb', 'ilp', 'qubo_octave', 'qubo_chz'].map(algoShort)).toEqual([
       'DP',
       'BnB',
       'ILP',
-      'QUBO',
+      'QUBO Octave',
       'QUBO CHZ',
     ]);
     expect(algoShort('simulated_annealing')).toBe('SIMULATED ANNEALING');
@@ -148,10 +148,10 @@ describe('colours and dictionaries', () => {
       'dp',
       'bnb',
       'ilp',
-      'qubo',
-      'qubo_b',
+      'qubo_octave',
+      'qubo_matlab',
       'qubo_chz',
-      'qc',
+      'qubo_a10',
       'fptas',
       'ga',
       'greedy',
@@ -165,10 +165,22 @@ describe('colours and dictionaries', () => {
   });
 
   it('gives the 11 current algorithms 11 distinct colours and markers (ADR 0023)', () => {
-    const ids = ['bnb', 'dp', 'fptas', 'ga', 'greedy', 'ilp', 'ising', 'qc', 'qubo', 'qubo_b', 'sa'];
+    const ids = [
+      'bnb',
+      'dp',
+      'fptas',
+      'ga',
+      'greedy',
+      'ilp',
+      'ising',
+      'qubo_a10',
+      'qubo_octave',
+      'qubo_matlab',
+      'sa',
+    ];
     expect(new Set(ids.map(algoColor)).size).toBe(11);
     expect(new Set(ids.map(algoShape)).size).toBe(11);
-    expect(['qubo_b', 'qc'].map(algoShort)).toEqual(['QUBO B', 'QC']);
+    expect(['qubo_matlab', 'qubo_a10'].map(algoShort)).toEqual(['QUBO MATLAB', 'QUBO A10']);
   });
 
   it('has a French text for every English key (FR-07)', () => {

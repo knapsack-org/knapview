@@ -103,7 +103,7 @@ describe('chart components (React renders the SVG)', () => {
       <BoxPlot
         groups={[
           { key: 'a', label: 'dp', color: '#123456', values: [1, 2, 3, 4, 5] },
-          { key: 'b', label: 'qubo', color: '#654321', values: [2, 4, 6, 8] },
+          { key: 'b', label: 'qubo_octave', color: '#654321', values: [2, 4, 6, 8] },
         ]}
         axisLabel="Time"
         format={fmt}
@@ -221,7 +221,7 @@ describe('chart components (React renders the SVG)', () => {
       <Heatmap
         rows={[
           { key: 'dp', label: 'dp' },
-          { key: 'qubo', label: 'qubo' },
+          { key: 'qubo_octave', label: 'qubo_octave' },
         ]}
         columns={[1, 2, 3].map((i) => ({ key: String(i), label: String(i) }))}
         value={(r, c) => (r === 'dp' ? 0 : Number(c))}

@@ -6,7 +6,7 @@
  * The 20-colour chart palette assigns one colour to each semantic role — never to rank — so a
  * colour means the same entity everywhere (algorithm chips and charts alike):
  *
- *   0–10  algorithms         dp, bnb, ilp, qubo, qubo_b (was qubo_chz), fptas, ga, greedy, ising, sa, qc
+ *   0–10  algorithms         dp, bnb, ilp, qubo_octave, qubo_matlab, fptas, ga, greedy, ising, sa, qubo_a10
  *  10–12  instance families  uncorrelated, weakly correlated, strongly correlated (own list, see FAMILIES)
  *  13–15  W-84 time breakdown (build, solve, decode)
  *  16–18  W-87 feasibility    (feasible without repair, repaired, infeasible)
@@ -59,14 +59,14 @@ const ALGORITHMS = [
   '#18181b', // dp        — ink
   '#245edf', // bnb       — blue
   '#b35900', // ilp       — burnt orange
-  '#0072b2', // qubo      — deep cyan
-  '#8a3fa0', // qubo_b    — purple (qubo_chz until ADR 0015)
+  '#0072b2', // qubo_octave — deep cyan
+  '#8a3fa0', // qubo_matlab — purple
   '#a02d84', // fptas     — magenta
   '#006c6a', // ga        — teal
   '#6b6a00', // greedy    — olive
   '#334e86', // ising     — navy
   '#b63a5e', // sa        — rose
-  '#6d28d9', // qc        — violet
+  '#6d28d9', // qubo_a10  — violet
 ];
 
 /** Slots 10–12 of the palette: one fixed colour per instance family. */
@@ -92,15 +92,19 @@ const ALGO_SLOT: Record<string, number> = {
   dp: 0,
   bnb: 1,
   ilp: 2,
+  qubo_octave: 3,
+  qubo_matlab: 4,
+  // Former ids, kept for stored run files: qubo, qubo_b, qc were renamed (2026-12-07); qubo_chz was removed (ADR 0015).
   qubo: 3,
   qubo_b: 4,
-  qubo_chz: 4, // removed (ADR 0015), kept for old run files: it never shares a run with qubo_b
+  qubo_chz: 4,
+  qc: 10,
   fptas: 5,
   ga: 6,
   greedy: 7,
   ising: 8,
   sa: 9,
-  qc: 10,
+  qubo_a10: 10,
 };
 const FAMILY_SLOT: Record<string, number> = { uncorrelated: 0, weakly_correlated: 1, strongly_correlated: 2 };
 
@@ -136,7 +140,10 @@ const ALGO_SHORT: Record<string, string> = {
   dp: 'DP',
   bnb: 'BnB',
   ilp: 'ILP',
-  qubo: 'QUBO', // run files since ADR 0023 name it 'QUBO A' through their short_label
+  qubo_octave: 'QUBO Octave',
+  qubo_matlab: 'QUBO MATLAB',
+  qubo_a10: 'QUBO A10',
+  qubo: 'QUBO', // former ids: run files since ADR 0023 name it 'QUBO A' through their short_label
   qubo_b: 'QUBO B',
   qubo_chz: 'QUBO CHZ',
   qc: 'QC',

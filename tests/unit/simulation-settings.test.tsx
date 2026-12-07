@@ -31,7 +31,7 @@ const PRO: AccountRules = {
   maxInstances: 50,
   maxItems: 100,
   maxCoefficient: 1000,
-  blockedAlgorithms: ['ising', 'qc'],
+  blockedAlgorithms: ['ising', 'qubo_a10'],
   environments: ['matlab', 'python'],
   computers: ['c7g.xlarge-spot'],
 };
@@ -117,7 +117,7 @@ describe('reading saved settings never fails', () => {
       count: 50,
       environments: ['matlab'],
       computers: { matlab: 'c7g.2xlarge-spot' },
-      off: ['qc'],
+      off: ['qubo_a10'],
       config: { sa: { repeats: 3 } },
     };
     expect(parseSettings(JSON.stringify(whole))).toEqual(whole);

@@ -121,7 +121,7 @@ describe('pages show their widgets for the active run (FR-05)', () => {
   });
 
   it('Algorithm detail: W-50 leads with the optimal count, the type as a badge', () => {
-    const html = render(<AlgorithmView />, [python], 'en', 'id=qubo');
+    const html = render(<AlgorithmView />, [python], 'en', 'id=qubo_octave');
     expect(html).toContain('Optimal solutions found');
     expect(html).toContain('/ 100 instances');
     expect(html).toContain('>Heuristic</span>');
@@ -342,8 +342,8 @@ describe('algorithm chips', () => {
     expect(html).toMatch(
       /<span data-chip="" title="Branch and Bound \(Dantzig Bound, Depth-First\)"[^>]*>BnB<\/span>/,
     ); // W-30 chip, full name on hover
-    expect(html).toContain('>QUBO B</text>'); // chart chip
-    expect(html).toContain('<title>QUBO B + Tabu Search (slack-optimal)</title>'); // chart chip hover text
+    expect(html).toContain('>QUBO MATLAB</text>'); // chart chip
+    expect(html).toContain('<title>QUBO MATLAB + Tabu Search (slack-optimal)</title>'); // chart chip hover text
     expect(html).toContain('<title>Strongly correlated</title>'); // family chip in a chart
     expect(html).not.toMatch(/>bnb</); // the raw id is never shown as text
   });
@@ -369,7 +369,7 @@ describe('widget documentation', () => {
     for (const d of WIDGET_DOCS) expect(en).toHaveProperty([d.title]);
     for (const [view, search] of [
       [<ActiveView key="b" />, ''],
-      [<AlgorithmView key="a" />, 'id=qubo'],
+      [<AlgorithmView key="a" />, 'id=qubo_octave'],
       [<InstanceView key="i" />, 'id=96'],
       [<QuboView key="q" />, ''],
     ] as const)

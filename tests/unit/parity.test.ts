@@ -16,9 +16,9 @@ describe('compareRuns — MATLAB vs Python reference runs', () => {
       'greedy',
       'ilp',
       'ising',
-      'qc',
-      'qubo',
-      'qubo_b',
+      'qubo_a10',
+      'qubo_octave',
+      'qubo_matlab',
       'sa',
     ]);
     expect(parity.onlyInA).toEqual([]);

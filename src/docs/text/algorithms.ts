@@ -86,7 +86,7 @@ export const ALGORITHMS: DocTexts = {
       representation: [
         'Parts of a fixed whole per category is a stacked bar: the total is the same for every bar, so the size of each segment compares directly.',
         'Status colours instead of algorithm colours: here the colour says what happened, and the algorithm is named by the axis.',
-        'Reading: in both reference runs DP, BnB and ILP are 100 optimal; FPTAS 99, GA 86, QUBO A, QUBO B and QC 44, SA 39, Greedy 21 and Ising 5, all other results feasible but not optimal; no algorithm returns an infeasible solution.',
+        'Reading: in both reference runs DP, BnB and ILP are 100 optimal; FPTAS 99, GA 86, QUBO Octave, QUBO MATLAB and QUBO A10 44, SA 39, Greedy 21 and Ising 5, all other results feasible but not optimal; no algorithm returns an infeasible solution.',
       ],
     },
     fr: {
@@ -112,7 +112,7 @@ export const ALGORITHMS: DocTexts = {
       representation: [
         'Les parts d’un total fixe par catégorie : une barre empilée. Le total est le même pour chaque barre, la taille des segments se compare directement.',
         'Couleurs de statut plutôt que d’algorithme : ici la couleur dit ce qui s’est passé, et l’algorithme est nommé par l’axe.',
-        'Lecture : dans les deux runs de référence, DP, BnB et ILP sont optimaux 100 fois ; FPTAS 99 fois, GA 86, QUBO A, QUBO B et QC 44, SA 39, Greedy 21 et Ising 5, tous les autres résultats étant réalisables non optimaux ; aucun algorithme ne rend de solution non réalisable.',
+        'Lecture : dans les deux runs de référence, DP, BnB et ILP sont optimaux 100 fois ; FPTAS 99 fois, GA 86, QUBO Octave, QUBO MATLAB et QUBO A10 44, SA 39, Greedy 21 et Ising 5, tous les autres résultats étant réalisables non optimaux ; aucun algorithme ne rend de solution non réalisable.',
       ],
     },
   },
@@ -145,7 +145,7 @@ export const ALGORITHMS: DocTexts = {
       representation: [
         'A distribution per category is a box plot; adding the dots shows how many values sit at each level, which a box alone hides (44 of the QUBO gaps are exactly 0).',
         'Linear axis: gaps start at 0 and stay below 5 %, and a log scale cannot show 0.',
-        'Reading (both reference runs): exact methods are a flat line at 0. For QUBO A, QUBO B and QC the median gap is 0.62 %, the third quartile 1.95 % and the maximum 4.80 %; Ising has the widest box (median 4.37 %, maximum 21.39 %).',
+        'Reading (both reference runs): exact methods are a flat line at 0. For QUBO Octave, QUBO MATLAB and QUBO A10 the median gap is 0.62 %, the third quartile 1.95 % and the maximum 4.80 %; Ising has the widest box (median 4.37 %, maximum 21.39 %).',
       ],
     },
     fr: {
@@ -176,7 +176,7 @@ export const ALGORITHMS: DocTexts = {
       representation: [
         'Une distribution par catégorie : une boîte à moustaches ; ajouter les points montre combien de valeurs sont à chaque niveau, ce qu’une boîte seule cache (44 écarts QUBO valent exactement 0).',
         'Axe linéaire : les écarts partent de 0 et restent sous 5 %, et une échelle log ne peut pas montrer 0.',
-        'Lecture (deux runs de référence) : les méthodes exactes forment une ligne plate à 0. Pour QUBO A, QUBO B et QC, l’écart médian est de 0,62 %, le troisième quartile de 1,95 % et le maximum de 4,80 % ; Ising a la boîte la plus large (médiane 4,37 %, maximum 21,39 %).',
+        'Lecture (deux runs de référence) : les méthodes exactes forment une ligne plate à 0. Pour QUBO Octave, QUBO MATLAB et QUBO A10, l’écart médian est de 0,62 %, le troisième quartile de 1,95 % et le maximum de 4,80 % ; Ising a la boîte la plus large (médiane 4,37 %, maximum 21,39 %).',
       ],
     },
   },
@@ -369,7 +369,7 @@ export const ALGORITHMS: DocTexts = {
       representation: [
         'A trend against an ordered variable is a line chart; lines join the classes in order and their slope reads as growth.',
         'Classes rather than one point per instance: 100 instances with three families each would make a noisy cloud (that view is W-52 for one algorithm). The median of each class removes the outliers.',
-        'Log scale: equal slopes mean equal growth rates. In the Python reference run DP goes from 0.19 ms (10–14) to 1.26 ms (45–48), QUBO A from 109 ms to 522 ms: both grow about fivefold to sevenfold, but QUBO A stays several hundred times slower.',
+        'Log scale: equal slopes mean equal growth rates. In the Python reference run DP goes from 0.19 ms (10–14) to 1.26 ms (45–48), QUBO Octave from 109 ms to 522 ms: both grow about fivefold to sevenfold, but QUBO Octave stays several hundred times slower.',
       ],
     },
     fr: {
@@ -400,7 +400,7 @@ export const ALGORITHMS: DocTexts = {
       representation: [
         'Une tendance selon une variable ordonnée : des courbes. Les segments relient les classes dans l’ordre et leur pente se lit comme une croissance.',
         'Des classes plutôt qu’un point par instance : 100 instances de trois familles feraient un nuage bruité (cette vue est W-52 pour un algorithme). La médiane de chaque classe écarte les valeurs atypiques.',
-        'Échelle log : des pentes égales signifient des taux de croissance égaux. Dans le run Python de référence, DP passe de 0,19 ms (10–14) à 1,26 ms (45–48), QUBO A de 109 ms à 522 ms : les deux croissent d’un facteur 5 à 7 environ, mais QUBO A reste plusieurs centaines de fois plus lent.',
+        'Échelle log : des pentes égales signifient des taux de croissance égaux. Dans le run Python de référence, DP passe de 0,19 ms (10–14) à 1,26 ms (45–48), QUBO Octave de 109 ms à 522 ms : les deux croissent d’un facteur 5 à 7 environ, mais QUBO Octave reste plusieurs centaines de fois plus lent.',
       ],
     },
   },
@@ -510,8 +510,8 @@ export const ALGORITHMS: DocTexts = {
       ],
       representation: [
         'Two measures per algorithm and a trade-off between them is a scatter plot: each axis keeps its own unit and the position shows both at once.',
-        'Log time axis: in the Python reference run the medians go from 30 µs (Greedy) to 0.32 s (QUBO A), a factor above 10 000. On a linear axis the three exact methods would sit on top of each other.',
-        'Reading: the exact methods lie on the 0 % line; QUBO A, QUBO B and QC sit at 1.02 % and far to the right, on top of each other because their results are identical; Ising is the highest point (6.19 %).',
+        'Log time axis: in the Python reference run the medians go from 30 µs (Greedy) to 0.32 s (QUBO Octave), a factor above 10 000. On a linear axis the three exact methods would sit on top of each other.',
+        'Reading: the exact methods lie on the 0 % line; QUBO Octave, QUBO MATLAB and QUBO A10 sit at 1.02 % and far to the right, on top of each other because their results are identical; Ising is the highest point (6.19 %).',
         'Median and mean are summaries: the spread behind each point is in W-34 (gaps) and W-35 (times).',
       ],
     },
@@ -538,8 +538,8 @@ export const ALGORITHMS: DocTexts = {
       ],
       representation: [
         'Deux mesures par algorithme et un compromis entre elles : un nuage de points. Chaque axe garde son unité et la position montre les deux à la fois.',
-        'Axe des temps en log : dans le run Python de référence, les médianes vont de 30 µs (Greedy) à 0,32 s (QUBO A), un facteur supérieur à 10 000. Sur un axe linéaire, les trois méthodes exactes se superposeraient.',
-        'Lecture : les méthodes exactes sont sur la ligne 0 % ; QUBO A, QUBO B et QC sont à 1,02 % et loin à droite, superposées car leurs résultats sont identiques ; Ising est le point le plus haut (6,19 %).',
+        'Axe des temps en log : dans le run Python de référence, les médianes vont de 30 µs (Greedy) à 0,32 s (QUBO Octave), un facteur supérieur à 10 000. Sur un axe linéaire, les trois méthodes exactes se superposeraient.',
+        'Lecture : les méthodes exactes sont sur la ligne 0 % ; QUBO Octave, QUBO MATLAB et QUBO A10 sont à 1,02 % et loin à droite, superposées car leurs résultats sont identiques ; Ising est le point le plus haut (6,19 %).',
         'Médiane et moyenne résument : la dispersion derrière chaque point est dans W-34 (écarts) et W-35 (temps).',
       ],
     },
@@ -582,7 +582,7 @@ export const ALGORITHMS: DocTexts = {
       representation: [
         'One measure compared across a handful of categories is a bar chart: length along a common axis is the most precisely compared visual encoding, and bars sorted by length read as a ranking at once.',
         'Horizontal bars keep the algorithm names readable and turn the top-to-bottom order into the ranking.',
-        'Log scale by default: median times span several orders of magnitude (≈ 30 µs for Greedy to ≈ 0.3 s for QUBO A in the Python reference run; up to ≈ 7.5 s for Ising in Octave). On a linear axis the fast algorithms would shrink to nothing. Switch to linear to compare absolute differences.',
+        'Log scale by default: median times span several orders of magnitude (≈ 30 µs for Greedy to ≈ 0.3 s for QUBO Octave in the Python reference run; up to ≈ 7.5 s for Ising in Octave). On a linear axis the fast algorithms would shrink to nothing. Switch to linear to compare absolute differences.',
         'Median rather than mean: a few very slow instances do not move it. In the Octave reference run, branch and bound takes 19 s on instance 96 while its median is 9.5 ms.',
         'Wall times depend on the machine and the interpreter: compare the algorithms within one run, not the absolute values between runs.',
       ],
@@ -624,7 +624,7 @@ export const ALGORITHMS: DocTexts = {
       representation: [
         'Une seule mesure comparée entre quelques catégories : un diagramme en barres. La longueur le long d’un axe commun est l’encodage visuel que l’œil compare le plus précisément, et des barres triées se lisent immédiatement comme un classement.',
         'Les barres horizontales gardent les noms d’algorithmes lisibles et font de l’ordre de haut en bas le classement.',
-        'Échelle log par défaut : les temps médians couvrent plusieurs ordres de grandeur (≈ 30 µs pour Greedy à ≈ 0,3 s pour QUBO A dans le run Python de référence ; jusqu’à ≈ 7,5 s pour Ising sous Octave). Sur un axe linéaire, les algorithmes rapides deviendraient invisibles. Passer en linéaire pour comparer des écarts absolus.',
+        'Échelle log par défaut : les temps médians couvrent plusieurs ordres de grandeur (≈ 30 µs pour Greedy à ≈ 0,3 s pour QUBO Octave dans le run Python de référence ; jusqu’à ≈ 7,5 s pour Ising sous Octave). Sur un axe linéaire, les algorithmes rapides deviendraient invisibles. Passer en linéaire pour comparer des écarts absolus.',
         'Médiane plutôt que moyenne : quelques instances très lentes ne la déplacent pas. Dans le run Octave de référence, le branch and bound prend 19 s sur l’instance 96 alors que sa médiane est de 9,5 ms.',
         'Les temps dépendent de la machine et de l’interpréteur : comparer les algorithmes au sein d’un même run, pas les valeurs absolues entre runs.',
       ],

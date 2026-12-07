@@ -41,8 +41,8 @@ for (const slot of ['matlab', 'python'] as const) {
     });
 
     it('QUBO variants: 44 optimal, all feasible, mean gap 1.02 %, max gap 4.80 %', () => {
-      expect(quboAlgos(run)).toEqual(['ising', 'qc', 'qubo', 'qubo_b']);
-      for (const a of ['qubo', 'qubo_b', 'qc']) {
+      expect(quboAlgos(run)).toEqual(['ising', 'qubo_a10', 'qubo_octave', 'qubo_matlab']);
+      for (const a of ['qubo_octave', 'qubo_matlab', 'qubo_a10']) {
         expect(outcome(run, a)).toEqual({ optimal: 44, feasibleNotOptimal: 56, infeasible: 0 });
         expect(run.summary.algorithms[a].mean_gap_percent).toBeCloseTo(1.0216, 4);
         expect(run.summary.algorithms[a].max_gap_percent).toBeCloseTo(4.8, 6);
@@ -53,8 +53,13 @@ for (const slot of ['matlab', 'python'] as const) {
     });
 
     it('qubo, qubo_b and qc tie on every instance', () => {
-      expect(headToHead(run, 'qubo', 'qubo_b')).toEqual({ aWins: 0, ties: 100, bWins: 0, n: 100 });
-      expect(headToHead(run, 'qubo', 'qc')).toEqual({ aWins: 0, ties: 100, bWins: 0, n: 100 });
+      expect(headToHead(run, 'qubo_octave', 'qubo_matlab')).toEqual({
+        aWins: 0,
+        ties: 100,
+        bWins: 0,
+        n: 100,
+      });
+      expect(headToHead(run, 'qubo_octave', 'qubo_a10')).toEqual({ aWins: 0, ties: 100, bWins: 0, n: 100 });
     });
 
     it('heuristics: fptas 99, ga 86, sa 39, greedy 21, ising 5 optimal, all feasible', () => {
@@ -84,9 +89,9 @@ describe('rankings', () => {
       'dp',
       'bnb',
       'ga',
-      'qubo',
-      'qubo_b',
-      'qc',
+      'qubo_octave',
+      'qubo_matlab',
+      'qubo_a10',
       'sa',
       'ising',
     ]);
@@ -101,9 +106,9 @@ describe('rankings', () => {
       'ga',
       'sa',
       'ising',
-      'qubo_b',
-      'qc',
-      'qubo',
+      'qubo_matlab',
+      'qubo_a10',
+      'qubo_octave',
     ]);
   });
 });
@@ -121,16 +126,20 @@ describe('derived values', () => {
 
   it('time ratio against the reference is 1 for the reference itself (N-5)', () => {
     expect(timeRatio(run.instances[0], 'dp', 'dp')).toBe(1);
-    expect(timeRatio(run.instances[0], 'qubo', 'dp')).toBeGreaterThan(1);
+    expect(timeRatio(run.instances[0], 'qubo_octave', 'dp')).toBeGreaterThan(1);
   });
 
   it('finds the slowest algorithm of an instance', () => {
-    expect(['qubo', 'qubo_b', 'qc']).toContain(slowestAlgo(run.instances[0], run.algorithms));
+    expect(['qubo_octave', 'qubo_matlab', 'qubo_a10']).toContain(
+      slowestAlgo(run.instances[0], run.algorithms),
+    );
   });
 
   it('reports a summary figure that disagrees with the instances (FR-10)', () => {
     const edited = structuredClone(run);
-    edited.summary.algorithms.qubo.num_optimal = 45;
-    expect(consistency(edited)).toEqual([{ algo: 'qubo', field: 'num_optimal', summary: 45, computed: 44 }]);
+    edited.summary.algorithms.qubo_octave.num_optimal = 45;
+    expect(consistency(edited)).toEqual([
+      { algo: 'qubo_octave', field: 'num_optimal', summary: 45, computed: 44 },
+    ]);
   });
 });

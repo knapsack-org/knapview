@@ -93,10 +93,10 @@
       }
     },
     {
-      "id": "qc",
-      "label": "QC (QUBO + Tabu Search) (slack-optimal)",
-      "description": "Heuristic (quantum computing experiments): today the QUBO variant B code, the knapsack written as a QUBO minimised by a multi-start tabu search, then decoded and repaired. Its modules also hold a simulated QAOA and a ratio greedy.",
-      "short_label": "QC",
+      "id": "qubo_a10",
+      "label": "QUBO A10 + Tabu Search (slack-optimal)",
+      "description": "Heuristic (quantum computing experiments): today the QUBO MATLAB code, the knapsack written as a QUBO minimised by a multi-start tabu search, then decoded and repaired. Its modules also hold a simulated QAOA and a ratio greedy.",
+      "short_label": "QUBO A10",
       "exact": false,
       "reference": false,
       "config": {
@@ -119,10 +119,10 @@
       }
     },
     {
-      "id": "qubo",
-      "label": "QUBO A + Tabu Search (slack-optimal)",
-      "description": "Variant A. Heuristic: the knapsack written as a QUBO (capacity as a squared penalty with a binary-encoded slack), minimised by a multi-start tabu search, then decoded and repaired if infeasible.",
-      "short_label": "QUBO A",
+      "id": "qubo_octave",
+      "label": "QUBO Octave + Tabu Search (slack-optimal)",
+      "description": "Heuristic: the knapsack written as a QUBO (capacity as a squared penalty with a binary-encoded slack), minimised by a multi-start tabu search, then decoded and repaired if infeasible.",
+      "short_label": "QUBO Octave",
       "exact": false,
       "reference": false,
       "config": {
@@ -138,10 +138,10 @@
       }
     },
     {
-      "id": "qubo_b",
-      "label": "QUBO B + Tabu Search (slack-optimal)",
-      "description": "Variant B (same code as variant A for now). Heuristic: the knapsack written as a QUBO (capacity as a squared penalty with a binary-encoded slack), minimised by a multi-start tabu search, then decoded and repaired if infeasible.",
-      "short_label": "QUBO B",
+      "id": "qubo_matlab",
+      "label": "QUBO MATLAB + Tabu Search (slack-optimal)",
+      "description": "Same code as QUBO Octave for now; meant for the MATLAB Quantum Computing package. Heuristic: the knapsack written as a QUBO (capacity as a squared penalty with a binary-encoded slack), minimised by a multi-start tabu search, then decoded and repaired if infeasible.",
+      "short_label": "QUBO MATLAB",
       "exact": false,
       "reference": false,
       "config": {
@@ -192,7 +192,7 @@
     "seed": 2026
   },
   "reference_algorithm": "dp",
-  "description": "0-1 knapsack: Branch and Bound (Dantzig Bound, Depth-First), Dynamic Programming 0-1, FPTAS (Profit Scaling), Genetic Algorithm (Greedy Repair), Greedy by Value/Weight Ratio + Best Single Item, Integer Linear Programming (glpk), Ising Hamiltonian + Simulated Annealing, QC (QUBO + Tabu Search) (slack-optimal), QUBO A + Tabu Search (slack-optimal), QUBO B + Tabu Search (slack-optimal), Simulated Annealing, compared on quality (gap to the dp optimum) and execution cost (time, CPU, memory, operations)",
+  "description": "0-1 knapsack: Branch and Bound (Dantzig Bound, Depth-First), Dynamic Programming 0-1, FPTAS (Profit Scaling), Genetic Algorithm (Greedy Repair), Greedy by Value/Weight Ratio + Best Single Item, Integer Linear Programming (glpk), Ising Hamiltonian + Simulated Annealing, QUBO A10 + Tabu Search (slack-optimal), QUBO Octave + Tabu Search (slack-optimal), QUBO MATLAB + Tabu Search (slack-optimal), Simulated Annealing, compared on quality (gap to the dp optimum) and execution cost (time, CPU, memory, operations)",
   "created": "2026-11-26T13:04:49",
   "environment": {
     "interpreter": "GNU Octave",
@@ -231,9 +231,9 @@
       "greedy",
       "ilp",
       "ising",
-      "qc",
-      "qubo",
-      "qubo_b",
+      "qubo_a10",
+      "qubo_octave",
+      "qubo_matlab",
       "sa"
     ],
     "bnb": {
@@ -270,7 +270,7 @@
       "t_end_factor": 1,
       "repeats": 1
     },
-    "qc": {
+    "qubo_a10": {
       "penalty": "auto",
       "tabu": {
         "mode": "slack-optimal",
@@ -288,7 +288,7 @@
       },
       "repeats": 1
     },
-    "qubo": {
+    "qubo_octave": {
       "penalty": "auto",
       "tabu": {
         "mode": "slack-optimal",
@@ -299,7 +299,7 @@
       },
       "repeats": 1
     },
-    "qubo_b": {
+    "qubo_matlab": {
       "penalty": "auto",
       "tabu": {
         "mode": "slack-optimal",
@@ -680,8 +680,8 @@
           }
         ]
       },
-      "qc": {
-        "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+      "qubo_a10": {
+        "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
         "exact": false,
         "num_optimal": 44,
         "num_proven_optimal": 0,
@@ -731,8 +731,8 @@
           }
         ]
       },
-      "qubo": {
-        "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+      "qubo_octave": {
+        "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
         "exact": false,
         "num_optimal": 44,
         "num_proven_optimal": 0,
@@ -782,8 +782,8 @@
           }
         ]
       },
-      "qubo_b": {
-        "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+      "qubo_matlab": {
+        "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
         "exact": false,
         "num_optimal": 44,
         "num_proven_optimal": 0,
@@ -892,9 +892,9 @@
       "dp",
       "bnb",
       "ga",
-      "qubo",
-      "qubo_b",
-      "qc",
+      "qubo_octave",
+      "qubo_matlab",
+      "qubo_a10",
       "sa",
       "ising"
     ]
@@ -1235,8 +1235,8 @@
             "memory": 0.13179208932924433
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 345,
@@ -1293,8 +1293,8 @@
             "memory": 0.287056695761579
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 345,
@@ -1351,8 +1351,8 @@
             "memory": 0.287056695761579
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 345,
@@ -1779,8 +1779,8 @@
             "memory": 0.1706246482836241
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 218,
@@ -1835,8 +1835,8 @@
             "memory": 0.3933033202025886
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 218,
@@ -1891,8 +1891,8 @@
             "memory": 0.3933033202025886
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 218,
@@ -2336,8 +2336,8 @@
             "memory": 0.12677460382936304
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 369,
@@ -2396,8 +2396,8 @@
             "memory": 0.2740710185280671
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 369,
@@ -2456,8 +2456,8 @@
             "memory": 0.2740710185280671
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 369,
@@ -2907,8 +2907,8 @@
             "memory": 0.12194557418245544
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 476,
@@ -2967,8 +2967,8 @@
             "memory": 0.26363125351320965
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 476,
@@ -3027,8 +3027,8 @@
             "memory": 0.26363125351320965
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 476,
@@ -3470,8 +3470,8 @@
             "memory": 0.12867881258759079
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 315,
@@ -3528,8 +3528,8 @@
             "memory": 0.27586316728245636
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 315,
@@ -3586,8 +3586,8 @@
             "memory": 0.27586316728245636
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 315,
@@ -4045,8 +4045,8 @@
             "memory": 0.12610812835559995
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 378,
@@ -4107,8 +4107,8 @@
             "memory": 0.27035210388313147
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 378,
@@ -4169,8 +4169,8 @@
             "memory": 0.27035210388313147
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 378,
@@ -4625,8 +4625,8 @@
             "memory": 0.1191740412979351
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 495,
@@ -4685,8 +4685,8 @@
             "memory": 0.25548672566371683
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 495,
@@ -4745,8 +4745,8 @@
             "memory": 0.25548672566371683
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 495,
@@ -5187,8 +5187,8 @@
             "memory": 0.14272300469483568
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 275,
@@ -5245,8 +5245,8 @@
             "memory": 0.30322162862230856
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 275,
@@ -5303,8 +5303,8 @@
             "memory": 0.30322162862230856
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 275,
@@ -5763,8 +5763,8 @@
             "memory": 0.09646991880594402
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 484,
@@ -5825,8 +5825,8 @@
             "memory": 0.20495480708204758
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 484,
@@ -5887,8 +5887,8 @@
             "memory": 0.20495480708204758
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 484,
@@ -6343,8 +6343,8 @@
             "memory": 0.08806664935168722
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 489,
@@ -6403,8 +6403,8 @@
             "memory": 0.18710167222743893
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 489,
@@ -6463,8 +6463,8 @@
             "memory": 0.18710167222743893
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 489,
@@ -6931,8 +6931,8 @@
             "memory": 0.10511076990568106
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 397,
@@ -6993,8 +6993,8 @@
             "memory": 0.22121079184031586
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 397,
@@ -7055,8 +7055,8 @@
             "memory": 0.22121079184031586
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 397,
@@ -7542,8 +7542,8 @@
             "memory": 0.1339819940725829
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 394,
@@ -7608,8 +7608,8 @@
             "memory": 0.2819717049712017
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 394,
@@ -7674,8 +7674,8 @@
             "memory": 0.2819717049712017
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 394,
@@ -8159,8 +8159,8 @@
             "memory": 0.10510334217291847
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 568,
@@ -8223,8 +8223,8 @@
             "memory": 0.21905301726755602
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 568,
@@ -8287,8 +8287,8 @@
             "memory": 0.21905301726755602
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 568,
@@ -8755,8 +8755,8 @@
             "memory": 0.10095078843499057
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 429,
@@ -8815,8 +8815,8 @@
             "memory": 0.2103983978534347
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 429,
@@ -8875,8 +8875,8 @@
             "memory": 0.2103983978534347
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 429,
@@ -9368,8 +9368,8 @@
             "memory": 0.12106232657914986
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 437,
@@ -9436,8 +9436,8 @@
             "memory": 0.2523142210926388
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 437,
@@ -9504,8 +9504,8 @@
             "memory": 0.2523142210926388
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 437,
@@ -9995,8 +9995,8 @@
             "memory": 0.08469252144496799
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 709,
@@ -10059,8 +10059,8 @@
             "memory": 0.17477648906608675
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 709,
@@ -10123,8 +10123,8 @@
             "memory": 0.17477648906608675
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 709,
@@ -10584,8 +10584,8 @@
             "memory": 0.0876030992251937
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 506,
@@ -10642,8 +10642,8 @@
             "memory": 0.18078292926768308
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 506,
@@ -10700,8 +10700,8 @@
             "memory": 0.18078292926768308
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 506,
@@ -11195,8 +11195,8 @@
             "memory": 0.08283011400630673
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 650,
@@ -11263,8 +11263,8 @@
             "memory": 0.16317072859349666
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 650,
@@ -11331,8 +11331,8 @@
             "memory": 0.16317072859349666
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 650,
@@ -11824,8 +11824,8 @@
             "memory": 0.07097148232823217
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 571,
@@ -11888,8 +11888,8 @@
             "memory": 0.13980988218821444
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 571,
@@ -11952,8 +11952,8 @@
             "memory": 0.13980988218821444
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 571,
@@ -12428,8 +12428,8 @@
             "memory": 0.10545981527072093
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 436,
@@ -12492,8 +12492,8 @@
             "memory": 0.21547675169800778
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 436,
@@ -12556,8 +12556,8 @@
             "memory": 0.21547675169800778
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 436,
@@ -13061,8 +13061,8 @@
             "memory": 0.0798328012677706
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 679,
@@ -13129,8 +13129,8 @@
             "memory": 0.15595645483567214
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 679,
@@ -13197,8 +13197,8 @@
             "memory": 0.15595645483567214
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 679,
@@ -13707,8 +13707,8 @@
             "memory": 0.08797104750335333
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 782,
@@ -13775,8 +13775,8 @@
             "memory": 0.1718548325867436
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 782,
@@ -13843,8 +13843,8 @@
             "memory": 0.1718548325867436
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 782,
@@ -14339,8 +14339,8 @@
             "memory": 0.088671207367159
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 547,
@@ -14403,8 +14403,8 @@
             "memory": 0.17322262187189102
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 547,
@@ -14467,8 +14467,8 @@
             "memory": 0.17322262187189102
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 547,
@@ -14983,8 +14983,8 @@
             "memory": 0.09168238226489245
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 580,
@@ -15051,8 +15051,8 @@
             "memory": 0.18364171073628127
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 580,
@@ -15119,8 +15119,8 @@
             "memory": 0.18364171073628127
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 580,
@@ -15642,8 +15642,8 @@
             "memory": 0.08635133093984919
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 765,
@@ -15710,8 +15710,8 @@
             "memory": 0.16727665655826274
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 765,
@@ -15778,8 +15778,8 @@
             "memory": 0.16727665655826274
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 765,
@@ -16289,8 +16289,8 @@
             "memory": 0.08873964629505261
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 589,
@@ -16355,8 +16355,8 @@
             "memory": 0.17046115961495412
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 589,
@@ -16421,8 +16421,8 @@
             "memory": 0.17046115961495412
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 589,
@@ -16967,8 +16967,8 @@
             "memory": 0.1271122665389615
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 477,
@@ -17041,8 +17041,8 @@
             "memory": 0.25212081822535404
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 477,
@@ -17115,8 +17115,8 @@
             "memory": 0.25212081822535404
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 477,
@@ -17642,8 +17642,8 @@
             "memory": 0.0809673597777687
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 751,
@@ -17710,8 +17710,8 @@
             "memory": 0.15553127170227543
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 751,
@@ -17778,8 +17778,8 @@
             "memory": 0.15553127170227543
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 751,
@@ -18298,8 +18298,8 @@
             "memory": 0.08242428977411448
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 603,
@@ -18366,8 +18366,8 @@
             "memory": 0.15700655292635526
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 603,
@@ -18434,8 +18434,8 @@
             "memory": 0.15700655292635526
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 603,
@@ -18979,8 +18979,8 @@
             "memory": 0.08903363467909484
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 622,
@@ -19049,8 +19049,8 @@
             "memory": 0.17488910101634006
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 622,
@@ -19119,8 +19119,8 @@
             "memory": 0.17488910101634006
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 622,
@@ -19669,8 +19669,8 @@
             "memory": 0.07640533678668189
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 780,
@@ -19743,8 +19743,8 @@
             "memory": 0.14433349804897166
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 780,
@@ -19817,8 +19817,8 @@
             "memory": 0.14433349804897166
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 780,
@@ -20367,8 +20367,8 @@
             "memory": 0.09888693614528413
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 514,
@@ -20437,8 +20437,8 @@
             "memory": 0.1923960164030463
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 514,
@@ -20507,8 +20507,8 @@
             "memory": 0.1923960164030463
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 514,
@@ -21066,8 +21066,8 @@
             "memory": 0.0935589542429111
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 655,
@@ -21140,8 +21140,8 @@
             "memory": 0.17673753833955808
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 655,
@@ -21214,8 +21214,8 @@
             "memory": 0.17673753833955808
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 655,
@@ -21762,8 +21762,8 @@
             "memory": 0.07671524546136413
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 903,
@@ -21832,8 +21832,8 @@
             "memory": 0.14372817381906752
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 903,
@@ -21902,8 +21902,8 @@
             "memory": 0.14372817381906752
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 903,
@@ -22432,8 +22432,8 @@
             "memory": 0.0771983930527939
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 698,
@@ -22498,8 +22498,8 @@
             "memory": 0.14463336444426408
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 698,
@@ -22564,8 +22564,8 @@
             "memory": 0.14463336444426408
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 698,
@@ -23118,8 +23118,8 @@
             "memory": 0.07953243756218698
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 759,
@@ -23192,8 +23192,8 @@
             "memory": 0.14900626259416885
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 759,
@@ -23266,8 +23266,8 @@
             "memory": 0.14900626259416885
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 759,
@@ -23831,8 +23831,8 @@
             "memory": 0.10643630829827232
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 930,
@@ -23905,8 +23905,8 @@
             "memory": 0.20326067496195507
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 930,
@@ -23979,8 +23979,8 @@
             "memory": 0.20326067496195507
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 930,
@@ -24528,8 +24528,8 @@
             "memory": 0.08807275271073801
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 627,
@@ -24598,8 +24598,8 @@
             "memory": 0.16366736621196223
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 627,
@@ -24668,8 +24668,8 @@
             "memory": 0.16366736621196223
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 627,
@@ -25251,8 +25251,8 @@
             "memory": 0.08113812836710278
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 786,
@@ -25329,8 +25329,8 @@
             "memory": 0.14957365906441214
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 786,
@@ -25407,8 +25407,8 @@
             "memory": 0.14957365906441214
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 786,
@@ -26000,8 +26000,8 @@
             "memory": 0.0930891288193382
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1028,
@@ -26080,8 +26080,8 @@
             "memory": 0.171604668444289
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1028,
@@ -26160,8 +26160,8 @@
             "memory": 0.171604668444289
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1028,
@@ -26698,8 +26698,8 @@
             "memory": 0.08862034239677745
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 611,
@@ -26766,8 +26766,8 @@
             "memory": 0.1633667074480038
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 611,
@@ -26834,8 +26834,8 @@
             "memory": 0.1633667074480038
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 611,
@@ -27423,8 +27423,8 @@
             "memory": 0.0886589155847229
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 745,
@@ -27503,8 +27503,8 @@
             "memory": 0.16214958431273566
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 745,
@@ -27583,8 +27583,8 @@
             "memory": 0.16214958431273566
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 745,
@@ -28177,8 +28177,8 @@
             "memory": 0.09179856585158687
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1042,
@@ -28255,8 +28255,8 @@
             "memory": 0.16789173649564693
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1042,
@@ -28333,8 +28333,8 @@
             "memory": 0.16789173649564693
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1042,
@@ -28913,8 +28913,8 @@
             "memory": 0.07515334504697084
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 754,
@@ -28987,8 +28987,8 @@
             "memory": 0.1363835307102397
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 754,
@@ -29061,8 +29061,8 @@
             "memory": 0.1363835307102397
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 754,
@@ -29670,8 +29670,8 @@
             "memory": 0.08150629802632031
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 825,
@@ -29752,8 +29752,8 @@
             "memory": 0.14791246740917566
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 825,
@@ -29834,8 +29834,8 @@
             "memory": 0.14791246740917566
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 825,
@@ -30451,8 +30451,8 @@
             "memory": 0.08163209061658135
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1071,
@@ -30531,8 +30531,8 @@
             "memory": 0.1481407478348342
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1071,
@@ -30611,8 +30611,8 @@
             "memory": 0.1481407478348342
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1071,
@@ -31184,8 +31184,8 @@
             "memory": 0.07897469668954687
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 745,
@@ -31258,8 +31258,8 @@
             "memory": 0.1422266406625972
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 745,
@@ -31332,8 +31332,8 @@
             "memory": 0.1422266406625972
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 745,
@@ -31941,8 +31941,8 @@
             "memory": 0.08602565871154642
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 788,
@@ -32021,8 +32021,8 @@
             "memory": 0.15492481721616774
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 788,
@@ -32101,8 +32101,8 @@
             "memory": 0.15492481721616774
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 788,
@@ -32708,8 +32708,8 @@
             "memory": 0.06964951861862533
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 942,
@@ -32788,8 +32788,8 @@
             "memory": 0.12543279647954966
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 942,
@@ -32868,8 +32868,8 @@
             "memory": 0.12543279647954966
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 942,
@@ -33463,8 +33463,8 @@
             "memory": 0.08459955222628703
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 684,
@@ -33537,8 +33537,8 @@
             "memory": 0.15121718315493357
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 684,
@@ -33611,8 +33611,8 @@
             "memory": 0.15121718315493357
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 684,
@@ -34230,8 +34230,8 @@
             "memory": 0.07294941054072249
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 925,
@@ -34312,8 +34312,8 @@
             "memory": 0.13039317684891039
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 925,
@@ -34394,8 +34394,8 @@
             "memory": 0.13039317684891039
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 925,
@@ -35012,8 +35012,8 @@
             "memory": 0.08024525860561624
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1327,
@@ -35094,8 +35094,8 @@
             "memory": 0.14238171284693485
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1327,
@@ -35176,8 +35176,8 @@
             "memory": 0.14238171284693485
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1327,
@@ -35767,8 +35767,8 @@
             "memory": 0.0695922926839131
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 824,
@@ -35845,8 +35845,8 @@
             "memory": 0.12347981681982229
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 824,
@@ -35923,8 +35923,8 @@
             "memory": 0.12347981681982229
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 824,
@@ -36553,8 +36553,8 @@
             "memory": 0.06746440086633541
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 989,
@@ -36633,8 +36633,8 @@
             "memory": 0.11970423073530709
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 989,
@@ -36713,8 +36713,8 @@
             "memory": 0.11970423073530709
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 989,
@@ -37353,8 +37353,8 @@
             "memory": 0.07603241381852263
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1240,
@@ -37439,8 +37439,8 @@
             "memory": 0.13393604641978948
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1240,
@@ -37525,8 +37525,8 @@
             "memory": 0.13393604641978948
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1240,
@@ -38138,8 +38138,8 @@
             "memory": 0.06749208931016915
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 912,
@@ -38210,8 +38210,8 @@
             "memory": 0.11889170884922248
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 912,
@@ -38282,8 +38282,8 @@
             "memory": 0.11889170884922248
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 912,
@@ -38915,8 +38915,8 @@
             "memory": 0.07582480479313586
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 930,
@@ -38999,8 +38999,8 @@
             "memory": 0.13357032960685575
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 930,
@@ -39083,8 +39083,8 @@
             "memory": 0.13357032960685575
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 930,
@@ -39719,8 +39719,8 @@
             "memory": 0.06888888888888889
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1169,
@@ -39803,8 +39803,8 @@
             "memory": 0.12049635701275045
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1169,
@@ -39887,8 +39887,8 @@
             "memory": 0.12049635701275045
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1169,
@@ -40495,8 +40495,8 @@
             "memory": 0.07138542846357115
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 855,
@@ -40569,8 +40569,8 @@
             "memory": 0.12486315590788977
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 855,
@@ -40643,8 +40643,8 @@
             "memory": 0.12486315590788977
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 855,
@@ -41300,8 +41300,8 @@
             "memory": 0.07530692136819624
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 979,
@@ -41388,8 +41388,8 @@
             "memory": 0.13081200382432825
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 979,
@@ -41476,8 +41476,8 @@
             "memory": 0.13081200382432825
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 979,
@@ -42154,8 +42154,8 @@
             "memory": 0.08316130625022981
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1531,
@@ -42246,8 +42246,8 @@
             "memory": 0.14445547518870452
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1531,
@@ -42338,8 +42338,8 @@
             "memory": 0.14445547518870452
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1531,
@@ -42965,8 +42965,8 @@
             "memory": 0.06384257112325342
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 948,
@@ -43045,8 +43045,8 @@
             "memory": 0.11089783656269532
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 948,
@@ -43125,8 +43125,8 @@
             "memory": 0.11089783656269532
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 948,
@@ -43797,8 +43797,8 @@
             "memory": 0.07830521624767005
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 960,
@@ -43885,8 +43885,8 @@
             "memory": 0.13509920616147375
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 960,
@@ -43973,8 +43973,8 @@
             "memory": 0.13509920616147375
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 960,
@@ -44622,8 +44622,8 @@
             "memory": 0.07246110337702363
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1351,
@@ -44706,8 +44706,8 @@
             "memory": 0.12501641669512228
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1351,
@@ -44790,8 +44790,8 @@
             "memory": 0.12501641669512228
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1351,
@@ -45446,8 +45446,8 @@
             "memory": 0.06569112858179663
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 990,
@@ -45528,8 +45528,8 @@
             "memory": 0.1125845932872543
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 990,
@@ -45610,8 +45610,8 @@
             "memory": 0.1125845932872543
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 990,
@@ -46283,8 +46283,8 @@
             "memory": 0.061638292182904
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1169,
@@ -46369,8 +46369,8 @@
             "memory": 0.10563864872091987
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1169,
@@ -46455,8 +46455,8 @@
             "memory": 0.10563864872091987
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1169,
@@ -47116,8 +47116,8 @@
             "memory": 0.07838407653419782
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1393,
@@ -47204,8 +47204,8 @@
             "memory": 0.13433837364829634
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1393,
@@ -47292,8 +47292,8 @@
             "memory": 0.13433837364829634
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1393,
@@ -47938,8 +47938,8 @@
             "memory": 0.054742528494755104
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1246,
@@ -48018,8 +48018,8 @@
             "memory": 0.09161689543967494
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1246,
@@ -48098,8 +48098,8 @@
             "memory": 0.09161689543967494
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1246,
@@ -48787,8 +48787,8 @@
             "memory": 0.0667604174376434
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1119,
@@ -48875,8 +48875,8 @@
             "memory": 0.1136740433720672
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1119,
@@ -48963,8 +48963,8 @@
             "memory": 0.1136740433720672
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1119,
@@ -49649,8 +49649,8 @@
             "memory": 0.06698450890403838
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1223,
@@ -49741,8 +49741,8 @@
             "memory": 0.11405560753909905
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1223,
@@ -49833,8 +49833,8 @@
             "memory": 0.11405560753909905
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1223,
@@ -50497,8 +50497,8 @@
             "memory": 0.0716274216337054
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 927,
@@ -50579,8 +50579,8 @@
             "memory": 0.12118546277148766
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 927,
@@ -50661,8 +50661,8 @@
             "memory": 0.12118546277148766
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 927,
@@ -51365,8 +51365,8 @@
             "memory": 0.07932484468644165
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1026,
@@ -51461,8 +51461,8 @@
             "memory": 0.13420862839043277
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1026,
@@ -51557,8 +51557,8 @@
             "memory": 0.13420862839043277
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1026,
@@ -52263,8 +52263,8 @@
             "memory": 0.06508321429757831
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1553,
@@ -52357,8 +52357,8 @@
             "memory": 0.10942763179749526
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1553,
@@ -52451,8 +52451,8 @@
             "memory": 0.10942763179749526
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1553,
@@ -53095,8 +53095,8 @@
             "memory": 0.07321867689156969
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 937,
@@ -53175,8 +53175,8 @@
             "memory": 0.12310618800965685
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 937,
@@ -53255,8 +53255,8 @@
             "memory": 0.12310618800965685
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 937,
@@ -53947,8 +53947,8 @@
             "memory": 0.059750473210152186
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1310,
@@ -54037,8 +54037,8 @@
             "memory": 0.09884085488417339
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1310,
@@ -54127,8 +54127,8 @@
             "memory": 0.09884085488417339
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1310,
@@ -54837,8 +54837,8 @@
             "memory": 0.0698856373226042
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1597,
@@ -54935,8 +54935,8 @@
             "memory": 0.11678564451953624
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1597,
@@ -55033,8 +55033,8 @@
             "memory": 0.11678564451953624
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1597,
@@ -55733,8 +55733,8 @@
             "memory": 0.06329636492874813
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1077,
@@ -55817,8 +55817,8 @@
             "memory": 0.10577433442903836
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1077,
@@ -55901,8 +55901,8 @@
             "memory": 0.10577433442903836
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1077,
@@ -56618,8 +56618,8 @@
             "memory": 0.0587946561953135
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1378,
@@ -56712,8 +56712,8 @@
             "memory": 0.09617621324000171
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1378,
@@ -56806,8 +56806,8 @@
             "memory": 0.09617621324000171
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1378,
@@ -57523,8 +57523,8 @@
             "memory": 0.06280920137701479
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1578,
@@ -57619,8 +57619,8 @@
             "memory": 0.10274320041948795
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1578,
@@ -57715,8 +57715,8 @@
             "memory": 0.10274320041948795
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1578,
@@ -58401,8 +58401,8 @@
             "memory": 0.06371983463128546
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1061,
@@ -58483,8 +58483,8 @@
             "memory": 0.10584619267378137
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1061,
@@ -58565,8 +58565,8 @@
             "memory": 0.10584619267378137
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1061,
@@ -59302,8 +59302,8 @@
             "memory": 0.0659309758921173
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1231,
@@ -59396,8 +59396,8 @@
             "memory": 0.10887884435323926
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1231,
@@ -59490,8 +59490,8 @@
             "memory": 0.10887884435323926
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1231,
@@ -60211,8 +60211,8 @@
             "memory": 0.057639471252036695
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1774,
@@ -60307,8 +60307,8 @@
             "memory": 0.09377494717808854
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1774,
@@ -60403,8 +60403,8 @@
             "memory": 0.09377494717808854
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1774,
@@ -61098,8 +61098,8 @@
             "memory": 0.07202590841206401
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1002,
@@ -61184,8 +61184,8 @@
             "memory": 0.11894405573837993
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1002,
@@ -61270,8 +61270,8 @@
             "memory": 0.11894405573837993
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1002,
@@ -62004,8 +62004,8 @@
             "memory": 0.06121870376766172
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1374,
@@ -62100,8 +62100,8 @@
             "memory": 0.09906800760852195
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1374,
@@ -62196,8 +62196,8 @@
             "memory": 0.09906800760852195
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1374,
@@ -62930,8 +62930,8 @@
             "memory": 0.06160358126578864
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1739,
@@ -63028,8 +63028,8 @@
             "memory": 0.09969084090237108
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1739,
@@ -63126,8 +63126,8 @@
             "memory": 0.09969084090237108
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1739,
@@ -63823,8 +63823,8 @@
             "memory": 0.06433700135036659
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1177,
@@ -63907,8 +63907,8 @@
             "memory": 0.10357076626120844
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1177,
@@ -63991,8 +63991,8 @@
             "memory": 0.10357076626120844
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1177,
@@ -64752,8 +64752,8 @@
             "memory": 0.07141074708894174
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1209,
@@ -64852,8 +64852,8 @@
             "memory": 0.1165956628012904
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1209,
@@ -64952,8 +64952,8 @@
             "memory": 0.1165956628012904
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1209,
@@ -65690,8 +65690,8 @@
             "memory": 0.05765229338257839
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1629,
@@ -65786,8 +65786,8 @@
             "memory": 0.09280961308458026
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1629,
@@ -65882,8 +65882,8 @@
             "memory": 0.09280961308458026
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1629,
@@ -66604,8 +66604,8 @@
             "memory": 0.061249364185149285
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1204,
@@ -66692,8 +66692,8 @@
             "memory": 0.09809543460944173
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1204,
@@ -66780,8 +66780,8 @@
             "memory": 0.09809543460944173
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1204,
@@ -67558,8 +67558,8 @@
             "memory": 0.07326329815711516
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1190,
@@ -67656,8 +67656,8 @@
             "memory": 0.11896363009053812
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1190,
@@ -67754,8 +67754,8 @@
             "memory": 0.11896363009053812
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1190,
@@ -68517,8 +68517,8 @@
             "memory": 0.06772870605895266
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1566,
@@ -68619,8 +68619,8 @@
             "memory": 0.10792789608100804
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1566,
@@ -68721,8 +68721,8 @@
             "memory": 0.10792789608100804
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1566,
@@ -69453,8 +69453,8 @@
             "memory": 0.0656318806115382
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1181,
@@ -69539,8 +69539,8 @@
             "memory": 0.10458653652821252
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1181,
@@ -69625,8 +69625,8 @@
             "memory": 0.10458653652821252
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1181,
@@ -70397,8 +70397,8 @@
             "memory": 0.06314165558185131
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1412,
@@ -70499,8 +70499,8 @@
             "memory": 0.1006182819451642
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1412,
@@ -70601,8 +70601,8 @@
             "memory": 0.1006182819451642
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1412,
@@ -71375,8 +71375,8 @@
             "memory": 0.0707479616790491
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1943,
@@ -71479,8 +71479,8 @@
             "memory": 0.112183911611579
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1943,
@@ -71583,8 +71583,8 @@
             "memory": 0.112183911611579
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1943,
@@ -72312,8 +72312,8 @@
             "memory": 0.06249343508382542
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1243,
@@ -72400,8 +72400,8 @@
             "memory": 0.09909484077509396
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1243,
@@ -72488,8 +72488,8 @@
             "memory": 0.09909484077509396
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1243,
@@ -73252,8 +73252,8 @@
             "memory": 0.05565429588205389
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1584,
@@ -73354,8 +73354,8 @@
             "memory": 0.08825012709710219
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1584,
@@ -73456,8 +73456,8 @@
             "memory": 0.08825012709710219
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1584,
@@ -74230,8 +74230,8 @@
             "memory": 0.0576554561098044
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1980,
@@ -74332,8 +74332,8 @@
             "memory": 0.09098166193196282
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1980,
@@ -74434,8 +74434,8 @@
             "memory": 0.09098166193196282
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1980,
@@ -75157,8 +75157,8 @@
             "memory": 0.06218385881681108
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1221,
@@ -75247,8 +75247,8 @@
             "memory": 0.09812758760803435
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1221,
@@ -75337,8 +75337,8 @@
             "memory": 0.09812758760803435
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1221,
@@ -76134,8 +76134,8 @@
             "memory": 0.05903612513916004
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1541,
@@ -76236,8 +76236,8 @@
             "memory": 0.09271890479033221
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1541,
@@ -76338,8 +76338,8 @@
             "memory": 0.09271890479033221
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1541,
@@ -77134,8 +77134,8 @@
             "memory": 0.06826747266689055
           }
         },
-        "qc": {
-          "algorithm": "QC (QUBO + Tabu Search) (slack-optimal)",
+        "qubo_a10": {
+          "algorithm": "QUBO A10 + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1863,
@@ -77242,8 +77242,8 @@
             "memory": 0.10721715362513527
           }
         },
-        "qubo": {
-          "algorithm": "QUBO A + Tabu Search (slack-optimal)",
+        "qubo_octave": {
+          "algorithm": "QUBO Octave + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1863,
@@ -77350,8 +77350,8 @@
             "memory": 0.10721715362513527
           }
         },
-        "qubo_b": {
-          "algorithm": "QUBO B + Tabu Search (slack-optimal)",
+        "qubo_matlab": {
+          "algorithm": "QUBO MATLAB + Tabu Search (slack-optimal)",
           "exact": false,
           "proven_optimal": false,
           "value": 1863,

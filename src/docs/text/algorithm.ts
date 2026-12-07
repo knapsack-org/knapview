@@ -305,7 +305,7 @@ export const ALGORITHM: DocTexts = {
       representation: [
         'A ranked list, because the next step is to open the instance; a chart would add nothing to ten rows.',
         'Gap first, then time: for a heuristic the worst instances are the ones with the largest error; for an exact method every gap is 0 and the list becomes the slowest instances.',
-        'Reading: for QUBO A, QUBO B and QC the top three are strongly correlated instances 90 (4.80 %), 81 (3.90 %) and 69 (3.45 %); for branch and bound the list starts with instance 96.',
+        'Reading: for QUBO Octave, QUBO MATLAB and QUBO A10 the top three are strongly correlated instances 90 (4.80 %), 81 (3.90 %) and 69 (3.45 %); for branch and bound the list starts with instance 96.',
       ],
     },
     fr: {
@@ -327,7 +327,7 @@ export const ALGORITHM: DocTexts = {
       representation: [
         'Une liste classée, car l’étape suivante est d’ouvrir l’instance ; un graphique n’apporterait rien à dix lignes.',
         'L’écart d’abord, puis le temps : pour une heuristique, les pires instances sont celles où l’erreur est la plus grande ; pour une méthode exacte, tous les écarts valent 0 et la liste devient celle des instances les plus lentes.',
-        'Lecture : pour QUBO A, QUBO B et QC, les trois premières sont les instances fortement corrélées 90 (4,80 %), 81 (3,90 %) et 69 (3,45 %) ; pour le branch and bound, la liste commence par l’instance 96.',
+        'Lecture : pour QUBO Octave, QUBO MATLAB et QUBO A10, les trois premières sont les instances fortement corrélées 90 (4,80 %), 81 (3,90 %) et 69 (3,45 %) ; pour le branch and bound, la liste commence par l’instance 96.',
       ],
     },
   },

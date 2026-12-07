@@ -86,7 +86,7 @@ export const ALGORITHM_TOPICS: Topic[] = [
                   ['[[greedy]]', '20'],
                   ['[[dp]], [[fptas]]', '5'],
                   ['[[ilp]]', '3'],
-                  ['[[bnb]], [[sa]], [[ga]], [[ising]], [[qubo]], [[qubo_b]], [[qc]]', '1'],
+                  ['[[bnb]], [[sa]], [[ga]], [[ising]], [[qubo_octave]], [[qubo_matlab]], [[qubo_a10]]', '1'],
                 ],
                 [1],
               ),
@@ -108,7 +108,7 @@ export const ALGORITHM_TOPICS: Topic[] = [
                   ['[[greedy]]', '20'],
                   ['[[dp]], [[fptas]]', '5'],
                   ['[[ilp]]', '3'],
-                  ['[[bnb]], [[sa]], [[ga]], [[ising]], [[qubo]], [[qubo_b]], [[qc]]', '1'],
+                  ['[[bnb]], [[sa]], [[ga]], [[ising]], [[qubo_octave]], [[qubo_matlab]], [[qubo_a10]]', '1'],
                 ],
                 [1],
               ),
@@ -132,7 +132,7 @@ export const ALGORITHM_TOPICS: Topic[] = [
             blocks: [
               list(
                 'A master seed starts the instance generator; its state runs through all instances, in order.',
-                'Each randomised algorithm ([[sa]], [[ga]], [[ising]], [[qubo]], [[qubo_b]], [[qc]]) seeds its own stream on instance k with `seed + 1000 · k`.',
+                'Each randomised algorithm ([[sa]], [[ga]], [[ising]], [[qubo_octave]], [[qubo_matlab]], [[qubo_a10]]) seeds its own stream on instance k with `seed + 1000 · k`.',
                 'The same seed and settings give the same instances and the same packings in both environments.',
               ),
             ],
@@ -147,7 +147,7 @@ export const ALGORITHM_TOPICS: Topic[] = [
             blocks: [
               list(
                 "Une graine maîtresse lance le générateur d'instances ; son état traverse toutes les instances, dans l'ordre.",
-                'Chaque algorithme aléatoire ([[sa]], [[ga]], [[ising]], [[qubo]], [[qubo_b]], [[qc]]) initialise son propre flux sur l’instance k avec `seed + 1000 · k`.',
+                'Chaque algorithme aléatoire ([[sa]], [[ga]], [[ising]], [[qubo_octave]], [[qubo_matlab]], [[qubo_a10]]) initialise son propre flux sur l’instance k avec `seed + 1000 · k`.',
                 'La même graine et les mêmes réglages donnent les mêmes instances et les mêmes solutions dans les deux environnements.',
               ),
             ],
@@ -752,7 +752,7 @@ export const ALGORITHM_TOPICS: Topic[] = [
     text: {
       en: {
         title: 'Ising model and annealing',
-        lead: 'The QUBO of [[qubo]] written in spins σ = ±1 and solved by single-spin-flip annealing, as an Ising machine would.',
+        lead: 'The QUBO of [[qubo_octave]] written in spins σ = ±1 and solved by single-spin-flip annealing, as an Ising machine would.',
         sections: [
           {
             blocks: [
@@ -794,7 +794,7 @@ export const ALGORITHM_TOPICS: Topic[] = [
       },
       fr: {
         title: "Modèle d'Ising et recuit",
-        lead: 'Le QUBO de [[qubo]] écrit en spins σ = ±1 et résolu par recuit spin par spin, comme le ferait une machine d’Ising.',
+        lead: 'Le QUBO de [[qubo_octave]] écrit en spins σ = ±1 et résolu par recuit spin par spin, comme le ferait une machine d’Ising.',
         sections: [
           {
             blocks: [
@@ -837,14 +837,14 @@ export const ALGORITHM_TOPICS: Topic[] = [
     },
   },
   {
-    id: 'algo-qubo',
+    id: 'algo-qubo_octave',
     category: 'algorithms',
     group: 'docs.group.heuristic',
-    algo: 'qubo',
+    algo: 'qubo_octave',
     text: {
       en: {
-        title: 'QUBO with tabu search',
-        lead: 'Writes the capacity limit as a penalty with slack bits, then minimises it with a multi-start tabu search. This is variant A.',
+        title: 'QUBO Octave with tabu search',
+        lead: 'Writes the capacity limit as a penalty with slack bits, then minimises it with a multi-start tabu search. Runs in GNU Octave and Python.',
         sections: [
           {
             blocks: [
@@ -873,21 +873,21 @@ export const ALGORITHM_TOPICS: Topic[] = [
             heading: 'Parameters',
             blocks: [
               params('en', [
-                ['qubo.penalty', 'auto', PENALTY.en],
+                ['qubo_octave.penalty', 'auto', PENALTY.en],
                 [
-                  'qubo.tabu.mode',
+                  'qubo_octave.tabu.mode',
                   'slack-optimal',
                   '`slack-optimal` (item bits) or `all-bits` (any of the n + K bits)',
                 ],
-                ['qubo.tabu.restarts', '20', 'Independent random starts'],
-                ['qubo.tabu.max_iter_factor', '100', 'Iterations per restart = factor · N'],
+                ['qubo_octave.tabu.restarts', '20', 'Independent random starts'],
+                ['qubo_octave.tabu.max_iter_factor', '100', 'Iterations per restart = factor · N'],
                 [
-                  'qubo.tabu.stall_factor',
+                  'qubo_octave.tabu.stall_factor',
                   '20',
                   'A restart ends after factor · N iterations without improving',
                 ],
-                ['qubo.tabu.tenure_min', '10', 'Base of the tabu tenure T'],
-                ['qubo.repeats', '1', REPEATS.en],
+                ['qubo_octave.tabu.tenure_min', '10', 'Base of the tabu tenure T'],
+                ['qubo_octave.repeats', '1', REPEATS.en],
               ]),
               p('N is the number of searched bits: n in slack-optimal mode, n + K in all-bits mode.'),
             ],
@@ -895,8 +895,8 @@ export const ALGORITHM_TOPICS: Topic[] = [
         ],
       },
       fr: {
-        title: 'QUBO avec recherche tabou',
-        lead: "Écrit la limite de capacité comme une pénalité avec des bits d'écart, puis la minimise par une recherche tabou à départs multiples. C'est la variante A.",
+        title: 'QUBO Octave avec recherche tabou',
+        lead: "Écrit la limite de capacité comme une pénalité avec des bits d'écart, puis la minimise par une recherche tabou à départs multiples. Tourne sous GNU Octave et Python.",
         sections: [
           {
             blocks: [
@@ -925,17 +925,21 @@ export const ALGORITHM_TOPICS: Topic[] = [
             heading: 'Paramètres',
             blocks: [
               params('fr', [
-                ['qubo.penalty', 'auto', PENALTY.fr],
+                ['qubo_octave.penalty', 'auto', PENALTY.fr],
                 [
-                  'qubo.tabu.mode',
+                  'qubo_octave.tabu.mode',
                   'slack-optimal',
                   "`slack-optimal` (bits des objets) ou `all-bits` (n'importe lequel des n + K bits)",
                 ],
-                ['qubo.tabu.restarts', '20', 'Départs aléatoires indépendants'],
-                ['qubo.tabu.max_iter_factor', '100', 'Itérations par départ = facteur · N'],
-                ['qubo.tabu.stall_factor', '20', 'Un départ finit après facteur · N itérations sans progrès'],
-                ['qubo.tabu.tenure_min', '10', 'Base de la durée tabou T'],
-                ['qubo.repeats', '1', REPEATS.fr],
+                ['qubo_octave.tabu.restarts', '20', 'Départs aléatoires indépendants'],
+                ['qubo_octave.tabu.max_iter_factor', '100', 'Itérations par départ = facteur · N'],
+                [
+                  'qubo_octave.tabu.stall_factor',
+                  '20',
+                  'Un départ finit après facteur · N itérations sans progrès',
+                ],
+                ['qubo_octave.tabu.tenure_min', '10', 'Base de la durée tabou T'],
+                ['qubo_octave.repeats', '1', REPEATS.fr],
               ]),
               p('N est le nombre de bits explorés : n en mode slack-optimal, n + K en mode all-bits.'),
             ],
@@ -945,40 +949,48 @@ export const ALGORITHM_TOPICS: Topic[] = [
     },
   },
   {
-    id: 'algo-qubo_b',
+    id: 'algo-qubo_matlab',
     category: 'algorithms',
     group: 'docs.group.heuristic',
-    algo: 'qubo_b',
+    algo: 'qubo_matlab',
     text: {
       en: {
-        title: 'QUBO with tabu search, variant B',
-        lead: 'The method of [[qubo]] with its defaults fixed: penalty max vᵢ + 1 and the slack-optimal search only. It returns the same packing on every instance.',
+        title: 'QUBO MATLAB with tabu search',
+        lead: 'The method of [[qubo_octave]] with its defaults fixed: penalty max vᵢ + 1 and the slack-optimal search only. It returns the same packing on every instance.',
         sections: [
           {
             blocks: [
               p(
-                "Its MATLAB code also carries, switched off, the solvers of MATLAB's Quantum Computing support package. Formulas and settings: [QUBO with tabu search](#algo-qubo).",
+                "Its MATLAB code also carries, switched off, the solvers of MATLAB's Quantum Computing support package. Formulas and settings: [QUBO Octave with tabu search](#algo-qubo_octave).",
               ),
               params('en', [
-                ['qubo_b.tabu.*', 'as QUBO A', 'Same keys and defaults as `qubo.tabu.*`, without `mode`'],
-                ['qubo_b.repeats', '1', REPEATS.en],
+                [
+                  'qubo_matlab.tabu.*',
+                  'as QUBO Octave',
+                  'Same keys and defaults as `qubo_octave.tabu.*`, without `mode`',
+                ],
+                ['qubo_matlab.repeats', '1', REPEATS.en],
               ]),
             ],
           },
         ],
       },
       fr: {
-        title: 'QUBO avec recherche tabou, variante B',
-        lead: 'La méthode de [[qubo]] avec ses défauts fixés : pénalité max vᵢ + 1 et la seule recherche slack-optimal. Elle rend la même solution sur chaque instance.',
+        title: 'QUBO MATLAB avec recherche tabou',
+        lead: 'La méthode de [[qubo_octave]] avec ses défauts fixés : pénalité max vᵢ + 1 et la seule recherche slack-optimal. Elle rend la même solution sur chaque instance.',
         sections: [
           {
             blocks: [
               p(
-                'Son code MATLAB contient aussi, désactivés, les solveurs du support package Quantum Computing de MATLAB. Formules et réglages : [QUBO avec recherche tabou](#algo-qubo).',
+                'Son code MATLAB contient aussi, désactivés, les solveurs du support package Quantum Computing de MATLAB. Formules et réglages : [QUBO Octave avec recherche tabou](#algo-qubo_octave).',
               ),
               params('fr', [
-                ['qubo_b.tabu.*', 'comme QUBO A', 'Mêmes clés et défauts que `qubo.tabu.*`, sans `mode`'],
-                ['qubo_b.repeats', '1', REPEATS.fr],
+                [
+                  'qubo_matlab.tabu.*',
+                  'comme QUBO Octave',
+                  'Mêmes clés et défauts que `qubo_octave.tabu.*`, sans `mode`',
+                ],
+                ['qubo_matlab.repeats', '1', REPEATS.fr],
               ]),
             ],
           },
@@ -987,14 +999,14 @@ export const ALGORITHM_TOPICS: Topic[] = [
     },
   },
   {
-    id: 'algo-qc',
+    id: 'algo-qubo_a10',
     category: 'algorithms',
     group: 'docs.group.heuristic',
-    algo: 'qc',
+    algo: 'qubo_a10',
     text: {
       en: {
-        title: 'QC: QUBO with QAOA and greedy modules',
-        lead: "Meant for quantum-computing experiments. Its active path is [[qubo_b]]'s tabu search; a simulated QAOA and a greedy solver sit next to it, switched off in the code.",
+        title: 'QUBO A10: QUBO with QAOA and greedy modules',
+        lead: "Meant for quantum-computing experiments. Its active path is [[qubo_matlab]]'s tabu search; a simulated QAOA and a greedy solver sit next to it, switched off in the code.",
         sections: [
           {
             blocks: [
@@ -1002,7 +1014,7 @@ export const ALGORITHM_TOPICS: Topic[] = [
                 ['Type', HEUR.en],
                 ['QAOA time', 'O(evaluations · p · N · 2ᴺ)'],
                 ['QAOA memory', 'O(N · 2ᴺ)'],
-                ['QAOA requires', 'N = n + K ≤ `qc.qaoa.max_qubits`'],
+                ['QAOA requires', 'N = n + K ≤ `qubo_a10.qaoa.max_qubits`'],
               ),
             ],
           },
@@ -1023,24 +1035,24 @@ export const ALGORITHM_TOPICS: Topic[] = [
             blocks: [
               params('en', [
                 [
-                  'qc.tabu.*',
-                  'as QUBO A, without `mode`',
+                  'qubo_a10.tabu.*',
+                  'as QUBO Octave, without `mode`',
                   'The active tabu path (penalty max vᵢ + 1, slack-optimal)',
                 ],
-                ['qc.qaoa.layers', '2', 'QAOA depth p'],
-                ['qc.qaoa.shots', '200', 'Samples of the final state'],
-                ['qc.qaoa.grid', '12', 'Grid points per angle (G)'],
-                ['qc.qaoa.refine', '4', 'Coordinate-search rounds'],
-                ['qc.qaoa.max_qubits', '20', 'Largest N = n + K accepted'],
-                ['qc.repeats', '1', REPEATS.en],
+                ['qubo_a10.qaoa.layers', '2', 'QAOA depth p'],
+                ['qubo_a10.qaoa.shots', '200', 'Samples of the final state'],
+                ['qubo_a10.qaoa.grid', '12', 'Grid points per angle (G)'],
+                ['qubo_a10.qaoa.refine', '4', 'Coordinate-search rounds'],
+                ['qubo_a10.qaoa.max_qubits', '20', 'Largest N = n + K accepted'],
+                ['qubo_a10.repeats', '1', REPEATS.en],
               ]),
             ],
           },
         ],
       },
       fr: {
-        title: 'QC : QUBO avec modules QAOA et glouton',
-        lead: "Prévu pour les expériences d'informatique quantique. Son chemin actif est la recherche tabou de [[qubo_b]] ; un QAOA simulé et un solveur glouton sont à côté, désactivés dans le code.",
+        title: 'QUBO A10 : QUBO avec modules QAOA et glouton',
+        lead: "Prévu pour les expériences d'informatique quantique. Son chemin actif est la recherche tabou de [[qubo_matlab]] ; un QAOA simulé et un solveur glouton sont à côté, désactivés dans le code.",
         sections: [
           {
             blocks: [
@@ -1048,7 +1060,7 @@ export const ALGORITHM_TOPICS: Topic[] = [
                 ['Type', HEUR.fr],
                 ['Temps QAOA', 'O(évaluations · p · N · 2ᴺ)'],
                 ['Mémoire QAOA', 'O(N · 2ᴺ)'],
-                ['QAOA exige', 'N = n + K ≤ `qc.qaoa.max_qubits`'],
+                ['QAOA exige', 'N = n + K ≤ `qubo_a10.qaoa.max_qubits`'],
               ),
             ],
           },
@@ -1069,16 +1081,16 @@ export const ALGORITHM_TOPICS: Topic[] = [
             blocks: [
               params('fr', [
                 [
-                  'qc.tabu.*',
-                  'comme QUBO A, sans `mode`',
+                  'qubo_a10.tabu.*',
+                  'comme QUBO Octave, sans `mode`',
                   'Le chemin tabou actif (pénalité max vᵢ + 1, slack-optimal)',
                 ],
-                ['qc.qaoa.layers', '2', 'Profondeur p du QAOA'],
-                ['qc.qaoa.shots', '200', "Tirages de l'état final"],
-                ['qc.qaoa.grid', '12', 'Points de grille par angle (G)'],
-                ['qc.qaoa.refine', '4', 'Tours de recherche par coordonnées'],
-                ['qc.qaoa.max_qubits', '20', 'Plus grand N = n + K accepté'],
-                ['qc.repeats', '1', REPEATS.fr],
+                ['qubo_a10.qaoa.layers', '2', 'Profondeur p du QAOA'],
+                ['qubo_a10.qaoa.shots', '200', "Tirages de l'état final"],
+                ['qubo_a10.qaoa.grid', '12', 'Points de grille par angle (G)'],
+                ['qubo_a10.qaoa.refine', '4', 'Tours de recherche par coordonnées'],
+                ['qubo_a10.qaoa.max_qubits', '20', 'Plus grand N = n + K accepté'],
+                ['qubo_a10.repeats', '1', REPEATS.fr],
               ]),
             ],
           },
