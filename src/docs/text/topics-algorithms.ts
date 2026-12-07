@@ -10,6 +10,111 @@ const PENALTY = {
 };
 const params = (lang: 'en' | 'fr', rows: string[][]) => table(KEY[lang], rows, [0, 1]);
 
+/** qaoa and qaoa_a10 share their code; only the lead and the extra note differ. */
+function qaoaTopic(
+  algo: 'qaoa' | 'qaoa_a10',
+  en: { title: string; lead: string; note?: string },
+  fr: { title: string; lead: string; note?: string },
+): Topic {
+  const k = (key: string) => `${algo}.qaoa.${key}`;
+  return {
+    id: `algo-${algo}`,
+    category: 'algorithms',
+    group: 'docs.group.heuristic',
+    algo,
+    text: {
+      en: {
+        title: en.title,
+        lead: en.lead,
+        sections: [
+          {
+            blocks: [
+              facts(
+                ['Type', HEUR.en],
+                ['Time', 'O(evaluations · p · N · 2ᴺ)'],
+                ['Memory', 'O(N · 2ᴺ)'],
+                ['Requires', `N = n + K ≤ \`${k('max_qubits')}\``],
+              ),
+              ...(en.note ? [p(en.note)] : []),
+            ],
+          },
+          {
+            heading: 'QAOA, simulated',
+            blocks: [
+              formula(
+                'Ẽ(z) = (E(z) − Emin) / (Emax − Emin)',
+                'start |+⟩ on N qubits, then p layers:',
+                '  cost phase e^(−iγ Ẽ), then mixer e^(−iβ X) on every qubit',
+                'F(γ, β) = Σ |ψ_z|² · Ẽ(z), minimised on a G × G grid, then refined',
+                '`shots` samples; the lowest-energy one is decoded and repaired',
+              ),
+            ],
+          },
+          {
+            heading: 'Parameters',
+            blocks: [
+              params('en', [
+                [k('layers'), '2', 'QAOA depth p'],
+                [k('shots'), '200', 'Samples of the final state'],
+                [k('grid'), '12', 'Grid points per angle (G)'],
+                [k('refine'), '4', 'Coordinate-search rounds'],
+                [k('max_qubits'), '20', 'Largest N = n + K accepted; a larger instance stops the run'],
+                [`${algo}.repeats`, '1', REPEATS.en],
+              ]),
+            ],
+          },
+        ],
+      },
+      fr: {
+        title: fr.title,
+        lead: fr.lead,
+        sections: [
+          {
+            blocks: [
+              facts(
+                ['Type', HEUR.fr],
+                ['Temps', 'O(évaluations · p · N · 2ᴺ)'],
+                ['Mémoire', 'O(N · 2ᴺ)'],
+                ['Exige', `N = n + K ≤ \`${k('max_qubits')}\``],
+              ),
+              ...(fr.note ? [p(fr.note)] : []),
+            ],
+          },
+          {
+            heading: 'QAOA, simulé',
+            blocks: [
+              formula(
+                'Ẽ(z) = (E(z) − Emin) / (Emax − Emin)',
+                'départ |+⟩ sur N qubits, puis p couches :',
+                '  phase de coût e^(−iγ Ẽ), puis mélangeur e^(−iβ X) sur chaque qubit',
+                'F(γ, β) = Σ |ψ_z|² · Ẽ(z), minimisée sur une grille G × G, puis affinée',
+                '`shots` tirages ; celui de plus basse énergie est décodé et réparé',
+              ),
+            ],
+          },
+          {
+            heading: 'Paramètres',
+            blocks: [
+              params('fr', [
+                [k('layers'), '2', 'Profondeur p du QAOA'],
+                [k('shots'), '200', "Tirages de l'état final"],
+                [k('grid'), '12', 'Points de grille par angle (G)'],
+                [k('refine'), '4', 'Tours de recherche par coordonnées'],
+                [
+                  k('max_qubits'),
+                  '20',
+                  'Plus grand N = n + K accepté ; une instance plus grande arrête le run',
+                ],
+                [`${algo}.repeats`, '1', REPEATS.fr],
+              ]),
+            ],
+          },
+        ],
+      },
+    },
+  };
+}
+
 export const ALGORITHM_TOPICS: Topic[] = [
   {
     id: 'algo-gap',
@@ -1098,4 +1203,28 @@ export const ALGORITHM_TOPICS: Topic[] = [
       },
     },
   },
+  qaoaTopic(
+    'qaoa',
+    {
+      title: 'QAOA: QUBO solved by a simulated QAOA',
+      lead: 'Meant for quantum-computing experiments: the knapsack as a QUBO (the model of [[qubo_octave]]), solved by a QAOA simulated on a state vector. Not offered on the Run page: an instance above `max_qubits` stops the whole run.',
+      note: 'A commented block in the code calls the MATLAB Quantum Computing package instead: `knapsack2qubo`, then `solve` with `qaoa`.',
+    },
+    {
+      title: 'QAOA : QUBO résolu par un QAOA simulé',
+      lead: "Prévu pour les expériences d'informatique quantique : le sac à dos en QUBO (le modèle de [[qubo_octave]]), résolu par un QAOA simulé sur un vecteur d'état. Pas proposé sur la page Run : une instance au-delà de `max_qubits` arrête tout le run.",
+      note: 'Un bloc commenté du code appelle à la place le package MATLAB Quantum Computing : `knapsack2qubo`, puis `solve` avec `qaoa`.',
+    },
+  ),
+  qaoaTopic(
+    'qaoa_a10',
+    {
+      title: 'QAOA A10: QAOA with its own QUBO module',
+      lead: 'Same code as [[qaoa]]; its QUBO comes from its own module `knapsack2qubo_a10` (the model of [[qubo_matlab]]), which carries a greedy call switched off in the code. Not offered on the Run page.',
+    },
+    {
+      title: 'QAOA A10 : QAOA avec son propre module QUBO',
+      lead: 'Même code que [[qaoa]] ; son QUBO vient de son propre module `knapsack2qubo_a10` (le modèle de [[qubo_matlab]]), qui porte un appel glouton désactivé dans le code. Pas proposé sur la page Run.',
+    },
+  ),
 ];
