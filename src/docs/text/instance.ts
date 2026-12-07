@@ -317,7 +317,7 @@ export const INSTANCE: DocTexts = {
       representation: [
         'Definition tables, because these are heterogeneous fields of one run, read one by one.',
         'The raw solution next to the final one shows whether the repair step changed anything. On instance 96 under Python, QUBO has penalty 106, 57 variables (46 items + 11 slack bits), energy −1 584, and a raw solution that is already feasible: nothing was repaired.',
-        'Showing unknown keys keeps the widget useful when `qubo_b` gains new fields.',
+        'Showing unknown keys keeps the widget useful when `qubo_matlab` gains new fields.',
       ],
     },
     fr: {
@@ -342,7 +342,7 @@ export const INSTANCE: DocTexts = {
       representation: [
         'Des tableaux de définitions, car ce sont des champs hétérogènes d’une exécution, à lire un par un.',
         'La solution brute à côté de la solution finale montre si l’étape de réparation a changé quelque chose. Sur l’instance 96 sous Python, QUBO a une pénalité de 106, 57 variables (46 objets + 11 bits d’écart), une énergie de −1 584 et une solution brute déjà réalisable : rien n’a été réparé.',
-        'Afficher les clés inconnues garde le widget utile quand `qubo_b` gagnera de nouveaux champs.',
+        'Afficher les clés inconnues garde le widget utile quand `qubo_matlab` gagnera de nouveaux champs.',
       ],
     },
   },

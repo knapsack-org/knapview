@@ -28,7 +28,7 @@ export const SIMULATION: DocTexts = {
       representation: [
         'A drop zone with a button covers both habits: dragging from a file explorer and picking from a dialog.',
         'The slot is read from the file rather than chosen by hand, so a MATLAB run cannot end up in the Python slot.',
-        'Errors name the JSON path (for example `$.instances[3].results.qubo`) so a broken file can be fixed or the benchmark re-run.',
+        'Errors name the JSON path (for example `$.instances[3].results.qubo_octave`) so a broken file can be fixed or the benchmark re-run.',
       ],
     },
     fr: {
@@ -62,7 +62,7 @@ export const SIMULATION: DocTexts = {
       representation: [
         'Une zone de dépôt avec un bouton couvre les deux habitudes : glisser depuis l’explorateur de fichiers ou choisir dans une boîte de dialogue.',
         'L’emplacement est lu dans le fichier plutôt que choisi à la main : un run MATLAB ne peut pas finir dans l’emplacement Python.',
-        'Les erreurs donnent le chemin JSON (par exemple `$.instances[3].results.qubo`) pour corriger le fichier ou relancer le benchmark.',
+        'Les erreurs donnent le chemin JSON (par exemple `$.instances[3].results.qubo_octave`) pour corriger le fichier ou relancer le benchmark.',
       ],
     },
   },
@@ -300,7 +300,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Account',
           value:
-            'Only an administrator, premium or pro account runs (a guest is asked to sign in, a viewer is told why not). The account caps the sliders (pro: 100 items) and leaves out what it may not run (pro: without `ising` and `qc`), said in a note above the form; Settings offers only the numbers of simulations it allows. A line under the start button gives the run’s cost, simulations × environments credits, and what is left this week (renewed Monday 00:00 UTC); the button is off, with “Not enough credits”, when the cost is higher. Administrators have unlimited credits. A failed run gives its credits back.',
+            'Only an administrator, premium or pro account runs (a guest is asked to sign in, a viewer is told why not). The account caps the sliders (pro: 100 items) and leaves out what it may not run (pro: without `ising` and `qubo_a10`), said in a note above the form; Settings offers only the numbers of simulations it allows. A line under the start button gives the run’s cost, simulations × environments credits, and what is left this week (renewed Monday 00:00 UTC); the button is off, with “Not enough credits”, when the cost is higher. Administrators have unlimited credits. A failed run gives its credits back.',
         },
         {
           name: 'One run at a time',
@@ -380,7 +380,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Compte',
           value:
-            'Seul un compte administrateur, premium ou pro lance des runs (un invité est invité à se connecter, un lecteur apprend pourquoi non). Le compte plafonne les curseurs (pro : 100 objets) et retire ce qu’il ne peut pas lancer (pro : sans `ising` ni `qc`), indiqué dans une note au-dessus du formulaire ; les paramètres ne proposent que les nombres de simulations qu’il autorise. Une ligne sous le bouton de lancement donne le coût du run, simulations × environnements crédits, et ce qu’il reste cette semaine (renouvelés le lundi à 00:00 UTC) ; le bouton est désactivé, avec « Crédits insuffisants », si le coût dépasse. Les administrateurs ont des crédits illimités. Un run en échec rend ses crédits.',
+            'Seul un compte administrateur, premium ou pro lance des runs (un invité est invité à se connecter, un lecteur apprend pourquoi non). Le compte plafonne les curseurs (pro : 100 objets) et retire ce qu’il ne peut pas lancer (pro : sans `ising` ni `qubo_a10`), indiqué dans une note au-dessus du formulaire ; les paramètres ne proposent que les nombres de simulations qu’il autorise. Une ligne sous le bouton de lancement donne le coût du run, simulations × environnements crédits, et ce qu’il reste cette semaine (renouvelés le lundi à 00:00 UTC) ; le bouton est désactivé, avec « Crédits insuffisants », si le coût dépasse. Les administrateurs ont des crédits illimités. Un run en échec rend ses crédits.',
         },
         {
           name: 'Un run à la fois',

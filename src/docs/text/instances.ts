@@ -158,7 +158,7 @@ export const INSTANCES: DocTexts = {
       representation: [
         'Hundreds of values on two categorical axes is a heatmap: colour packs one value into each cell, and rows and columns stay aligned for comparison.',
         'A single-hue ramp because the values are magnitudes with no midpoint; darker always means worse (larger gap or longer time).',
-        'Reading on the gap: the three exact rows are uniformly light (gap 0), the QUBO A, QUBO B and QC rows are identical with dark cells clustered on strongly correlated instances, and Ising is the darkest row. On the time with its log scale, the QUBO, SA and Ising rows are dark everywhere and branch and bound has a few dark cells.',
+        'Reading on the gap: the three exact rows are uniformly light (gap 0), the QUBO Octave, QUBO MATLAB and QUBO A10 rows are identical with dark cells clustered on strongly correlated instances, and Ising is the darkest row. On the time with its log scale, the QUBO, SA and Ising rows are dark everywhere and branch and bound has a few dark cells.',
       ],
     },
     fr: {
@@ -192,7 +192,7 @@ export const INSTANCES: DocTexts = {
       representation: [
         'Des centaines de valeurs sur deux axes de catégories : une carte de chaleur. La couleur loge une valeur dans chaque cellule, et lignes et colonnes restent alignées pour comparer.',
         'Une rampe à une teinte car les valeurs sont des grandeurs sans point milieu ; plus foncé signifie toujours pire (écart plus grand ou temps plus long).',
-        'Lecture sur l’écart : les trois lignes exactes sont uniformément claires (écart 0), les lignes QUBO A, QUBO B et QC sont identiques, avec des cellules foncées regroupées sur les instances fortement corrélées, et Ising est la ligne la plus foncée. Sur le temps, avec son échelle log, les lignes QUBO, SA et Ising sont foncées partout et le branch and bound a quelques cellules foncées.',
+        'Lecture sur l’écart : les trois lignes exactes sont uniformément claires (écart 0), les lignes QUBO Octave, QUBO MATLAB et QUBO A10 sont identiques, avec des cellules foncées regroupées sur les instances fortement corrélées, et Ising est la ligne la plus foncée. Sur le temps, avec son échelle log, les lignes QUBO, SA et Ising sont foncées partout et le branch and bound a quelques cellules foncées.',
       ],
     },
   },

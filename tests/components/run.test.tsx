@@ -95,7 +95,7 @@ const PRO: MeResponse = {
     maxInstances: 50,
     maxItems: 100,
     maxCoefficient: 1000,
-    blockedAlgorithms: ['ising', 'qc'],
+    blockedAlgorithms: ['ising', 'qubo_a10'],
     environments: ['matlab', 'python'],
     computers: ['c7g.xlarge-spot'],
   },
@@ -260,7 +260,7 @@ describe('server UI hidden without VITE_API_BASE (plan P9)', () => {
     const html = render(
       <W80Form catalog={narrowed} onSubmit={() => undefined} busy={false} submitError={null} account={PRO} />,
     );
-    expect(html).toContain('Not available to your Pro account: ising, qc.');
+    expect(html).toContain('Not available to your Pro account: ising, qubo_a10.');
     // The default 100 comes down to the pro maximum: 50 simulations × 2 environments = 100 credits.
     expect(html).toContain('This run costs 100 credits · 450 of 500 left this week');
     expect(html).not.toMatch(/<button type="submit"[^>]*disabled=""/);

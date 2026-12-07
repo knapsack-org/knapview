@@ -309,7 +309,7 @@ export const ACCOUNT_RULES: Record<Exclude<AccountLevel, 'viewer'>, AccountRules
     maxInstances: 50,
     maxItems: 100,
     maxCoefficient: LIMITS.maxCoefficient,
-    blockedAlgorithms: ['ising', 'qc'],
+    blockedAlgorithms: ['ising', 'qubo_a10'],
     environments: [...ENVIRONMENTS],
     computers: [DEFAULT_COMPUTER],
   },

@@ -19,9 +19,9 @@ describe('parseRun — reference runs', () => {
       'greedy',
       'ilp',
       'ising',
-      'qc',
-      'qubo',
-      'qubo_b',
+      'qubo_a10',
+      'qubo_octave',
+      'qubo_matlab',
       'sa',
     ]); // alphabetical (schema 3)
   });
