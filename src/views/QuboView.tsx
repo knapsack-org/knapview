@@ -521,11 +521,8 @@ export function W68VsExact({ run, ids }: Many) {
 function Loaded({ run }: { run: Run }) {
   const { t } = useLabels();
   const variants = quboAlgos(run);
-  // QUBO Octave and MATLAB first when the file has them (qubo and qubo_b in older files); isQuboLike also matches ising and qubo_a10.
-  const defaults = [
-    ...['qubo_octave', 'qubo_matlab', 'qubo', 'qubo_b'].filter((v) => variants.includes(v)),
-    ...variants,
-  ];
+  // QUBO Octave and MATLAB first when the file has them; isQuboLike also matches ising, qubo_a10, qaoa and qaoa_a10.
+  const defaults = [...['qubo_octave', 'qubo_matlab'].filter((v) => variants.includes(v)), ...variants];
   const [a, setA] = useState(defaults[0] ?? '');
   const [b, setB] = useState(defaults.find((v) => v !== defaults[0]) ?? '');
 

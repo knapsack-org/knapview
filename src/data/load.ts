@@ -1,4 +1,5 @@
 import { registerShortLabels } from '@/domain/colors';
+import { renameFormerIds } from '@/domain/formerIds';
 import { KNOWN_PROJECTS, slotFromProject, type Slot } from './normalize';
 import { RunSchema, SUPPORTED_SCHEMA_VERSION, type Run } from './schema';
 
@@ -67,6 +68,8 @@ export function parseRun(text: string, fileName: string): LoadResult {
       },
     ]);
   }
+
+  renameFormerIds(obj);
 
   // Schema 4: instances without weights/values need their instance set joined first (joinInstances); others embed them.
   const fileRef = (obj.instance_set as { file?: unknown } | undefined)?.file;

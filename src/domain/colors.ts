@@ -6,7 +6,7 @@
  * The 20-colour chart palette assigns one colour to each semantic role — never to rank — so a
  * colour means the same entity everywhere (algorithm chips and charts alike):
  *
- *   0–10  algorithms         dp, bnb, ilp, qubo_octave, qubo_matlab, fptas, ga, greedy, ising, sa, qubo_a10
+ *   0–12  algorithms         dp, bnb, ilp, qubo_octave, qubo_matlab, fptas, ga, greedy, ising, sa, qubo_a10, qaoa, qaoa_a10
  *  10–12  instance families  uncorrelated, weakly correlated, strongly correlated (own list, see FAMILIES)
  *  13–15  W-84 time breakdown (build, solve, decode)
  *  16–18  W-87 feasibility    (feasible without repair, repaired, infeasible)
@@ -20,6 +20,8 @@
  * surface. Charts still carry a legend, direct labels or a data-table view, and scatter plots
  * double the colour with a marker shape.
  */
+import { currentId } from './formerIds';
+
 export const SURFACE = '#ffffff';
 export const INK = '#18181b';
 export const INK_2 = '#52525b';
@@ -54,7 +56,7 @@ const SHAPES: Shape[] = [
   'triangleDown',
 ];
 
-/** Slots 0–10 of the palette: one fixed colour per algorithm id. */
+/** Slots 0–12 of the palette: one fixed colour per algorithm id (former ids: see FORMER_IDS). */
 const ALGORITHMS = [
   '#18181b', // dp        — ink
   '#245edf', // bnb       — blue
@@ -67,6 +69,8 @@ const ALGORITHMS = [
   '#334e86', // ising     — navy
   '#b63a5e', // sa        — rose
   '#6d28d9', // qubo_a10  — violet
+  '#a16207', // qaoa      — amber
+  '#9d174d', // qaoa_a10  — wine
 ];
 
 /** Slots 10–12 of the palette: one fixed colour per instance family. */
@@ -94,29 +98,27 @@ const ALGO_SLOT: Record<string, number> = {
   ilp: 2,
   qubo_octave: 3,
   qubo_matlab: 4,
-  // Former ids, kept for stored run files: qubo, qubo_b, qc were renamed (2026-12-07); qubo_chz was removed (ADR 0015).
-  qubo: 3,
-  qubo_b: 4,
-  qubo_chz: 4,
-  qc: 10,
+  qubo_chz: 4, // removed (ADR 0015), kept for stored run files
   fptas: 5,
   ga: 6,
   greedy: 7,
   ising: 8,
   sa: 9,
   qubo_a10: 10,
+  qaoa: 11,
+  qaoa_a10: 12,
 };
 const FAMILY_SLOT: Record<string, number> = { uncorrelated: 0, weakly_correlated: 1, strongly_correlated: 2 };
 
 /** N-2: an algorithm id the viewer does not know gets a neutral colour. */
 export function algoColor(id: string): string {
-  const slot = ALGO_SLOT[id];
+  const slot = ALGO_SLOT[currentId(id)];
   return slot === undefined ? NEUTRAL : ALGORITHMS[slot];
 }
 
 export function algoShape(id: string): Shape {
-  const slot = ALGO_SLOT[id];
-  return slot === undefined ? 'cross' : SHAPES[slot];
+  const slot = ALGO_SLOT[currentId(id)];
+  return slot === undefined ? 'cross' : SHAPES[slot % SHAPES.length];
 }
 
 export function familyColor(family: string): string {
@@ -143,10 +145,9 @@ const ALGO_SHORT: Record<string, string> = {
   qubo_octave: 'QUBO Octave',
   qubo_matlab: 'QUBO MATLAB',
   qubo_a10: 'QUBO A10',
-  qubo: 'QUBO', // former ids: run files since ADR 0023 name it 'QUBO A' through their short_label
-  qubo_b: 'QUBO B',
+  qaoa: 'QAOA',
+  qaoa_a10: 'QAOA A10',
   qubo_chz: 'QUBO CHZ',
-  qc: 'QC',
   fptas: 'FPTAS',
   ga: 'GA',
   greedy: 'Greedy',
@@ -159,7 +160,7 @@ export function registerShortLabels(entries: { id: string; short_label: string |
   for (const e of entries) if (e.short_label) RUN_SHORT.set(e.id, e.short_label);
 }
 export const algoShort = (id: string): string =>
-  RUN_SHORT.get(id) ?? ALGO_SHORT[id] ?? id.replace(/_/g, ' ').toUpperCase();
+  RUN_SHORT.get(id) ?? ALGO_SHORT[currentId(id)] ?? id.replace(/_/g, ' ').toUpperCase();
 
 /**
  * Algorithm chip: one light background for every algorithm (no border), the text in the algorithm's colour. Every
@@ -167,7 +168,8 @@ export const algoShort = (id: string): string =>
  */
 // shortcut: #f7f7f8 is the lightest grey that keeps ILP orange at 4.5:1 (4.52); a darker chip needs darker inks.
 export const CHIP_BG = '#f7f7f8';
-export const algoInk = (id: string): string => (ALGO_SLOT[id] === undefined ? INK_2 : algoColor(id));
+export const algoInk = (id: string): string =>
+  ALGO_SLOT[currentId(id)] === undefined ? INK_2 : algoColor(id);
 
 /** Short names of the instance families in chips; an unknown family shows the initials of its words. */
 const FAMILY_SHORT: Record<string, string> = {

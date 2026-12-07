@@ -843,7 +843,7 @@ describe('W-12 progress', () => {
     expect(html.match(/data-phase-state="pending"/g)).toHaveLength(2);
     expect(html).toContain('6 / 12');
     expect(html).toContain('0 / 12'); // matlab: no progress yet, total from the request
-    expect(html).toMatch(/<span data-chip=""[^>]*>QUBO<\/span>/);
+    expect(html).toMatch(/<span data-chip=""[^>]*>QUBO Octave<\/span>/); // former id qubo shows its new name
     expect(html).toContain('30 s');
     expect(html).toContain('c7g.xlarge · spot');
     expect(html).toContain('Waiting'); // matlab has no progress yet
