@@ -38,7 +38,10 @@ export function Simulation3dView({
     weak_noise_ratio: string | number;
     strong_offset_ratio: string | number;
   };
-  /** W-11: shares a wrapping row with the settings panel and fills its height, instead of keeping 3:1. */
+  /**
+   * W-11: shares a wrapping row with the settings panel and fills its height, instead of keeping 3:1. 514 px is the
+   * height of the open panel (Custom), so closing it keeps the height of the block (ADR 0041).
+   */
   fill?: boolean;
 }) {
   const { t, f } = useT();
@@ -202,7 +205,7 @@ export function Simulation3dView({
     >
       <div
         ref={boxRef}
-        className={`bg-muted relative w-full overflow-hidden ${fill ? 'min-h-[min(580px,75cqw)] grow' : 'aspect-[4/3] rounded-xl @[40rem]:aspect-[3/1]'}`}
+        className={`bg-muted relative w-full overflow-hidden ${fill ? 'min-h-[min(514px,75cqw)] grow' : 'aspect-[4/3] rounded-xl @[40rem]:aspect-[3/1]'}`}
       >
         {status !== 'failed' && (
           <canvas

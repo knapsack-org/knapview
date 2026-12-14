@@ -16,6 +16,7 @@ import {
   COMPUTERS,
   DEFAULT_COMPUTER,
   type Environment,
+  type Family,
   type JsonSchema,
   type AccountRules,
   type MeResponse,
@@ -378,18 +379,13 @@ export function buildRequest(
     errors.push({ path: 'instances.min_items', key: 'w11.err.minMax' });
   const families = FAMILIES.filter((id) => form.correlation.families.includes(id));
   if (families.length === 0) errors.push({ path: 'instances.correlation.families', key: 'w11.err.families' });
-  const weak = readNumber(
-    form.correlation.weak_noise_ratio,
-    'instances.correlation.weak_noise_ratio',
-    errors,
-    CORRELATION_RATIO,
-  );
-  const strong = readNumber(
-    form.correlation.strong_offset_ratio,
-    'instances.correlation.strong_offset_ratio',
-    errors,
-    CORRELATION_RATIO,
-  );
+  // A ratio counts only while its family is on: off, its field is disabled, and the server fills in the default.
+  const ratio = (family: Family, key: 'weak_noise_ratio' | 'strong_offset_ratio') =>
+    families.includes(family)
+      ? readNumber(form.correlation[key], `instances.correlation.${key}`, errors, CORRELATION_RATIO)
+      : null;
+  const weak = ratio('weakly_correlated', 'weak_noise_ratio');
+  const strong = ratio('strongly_correlated', 'strong_offset_ratio');
 
   const typed: Record<string, number | null | undefined> = {
     'instances.count': plan.count,
@@ -662,7 +658,6 @@ export function W80Form({
               max_items: errorAt('instances.max_items'),
               max_coefficient: errorAt('instances.max_coefficient'),
               capacity_ratio: errorAt('instances.capacity_ratio'),
-              families: errorAt('instances.correlation.families'),
               weak_noise_ratio: errorAt('instances.correlation.weak_noise_ratio'),
               strong_offset_ratio: errorAt('instances.correlation.strong_offset_ratio'),
             }}
