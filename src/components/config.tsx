@@ -15,7 +15,7 @@ import {
 import { AlgoChip, ChipText, FamilyChip } from '@/components/bits';
 import { Icon } from '@/components/Icon';
 import { Simulation3dView } from '@/components/simulation-3d/simulation-3d-view';
-import { flatten, show } from '@/data/normalize';
+import { flatten, numberOrNull, show } from '@/data/normalize';
 import type { Run } from '@/data/schema';
 import { algoShort } from '@/domain/colors';
 import { algoLabel } from '@/domain/selectors';
@@ -709,17 +709,11 @@ export function InstanceConfig(props: InstanceConfigProps) {
           onChange={props.onCorrelation}
         />
       </SettingsBlock>
-      <Simulation3dView useCase={useCase} maxItems={numberOrNull(values.max_items)} />
+      <Simulation3dView useCase={useCase} values={values} correlation={props.correlation} />
       {underScene && <div className="border-border overflow-hidden rounded-xl border">{items}</div>}
     </div>
   );
 }
-
-/** A number as typed or stored; null when it is not one yet (an empty or half-typed field). */
-const numberOrNull = (v: string | number): number | null => {
-  const n = typeof v === 'number' ? v : v.trim() === '' ? NaN : Number(v);
-  return Number.isFinite(n) ? n : null;
-};
 
 /** A translated line whose `**words**` are bold. */
 const bold = (text: string) =>

@@ -1,51 +1,77 @@
 import { useEffect, useRef, useState } from 'react';
-import { USE_CASES, type UseCaseId } from '@/api/types';
+import { DEFAULT_CORRELATION, DEFAULT_INSTANCE_CONFIG, LIMITS, USE_CASES, type UseCaseId } from '@/api/types';
+import { numberOrNull } from '@/data/normalize';
 import { useT } from '@/i18n/useT';
+import type { SceneInput, Simulation3dScene } from './scene-common';
 
 const SHIP_ITEMS = USE_CASES.cargo_loading.preset.capacity_items ?? 0;
 // Older cargo runs (ADR 0032, up to 3,000 containers) show the largest simulation of today.
 const MAX_CONTAINERS = USE_CASES.cargo_loading.preset.max_items;
 
+const DEFAULTS: SceneInput = {
+  items: DEFAULT_INSTANCE_CONFIG.max_items,
+  ratio: DEFAULT_INSTANCE_CONFIG.capacity_ratio,
+  family: DEFAULT_CORRELATION.families[0],
+  noise: DEFAULT_CORRELATION.weak_noise_ratio,
+  offset: DEFAULT_CORRELATION.strong_offset_ratio,
+};
+
 /**
- * The use-case scene under the instance settings of W-11 and W-14 (ADR 0031). Cargo loading draws the port scene;
- * Custom, the other use cases and an item maximum not typed yet keep the empty dashed block.
+ * The 3D scene of the instance settings in W-11 and W-14 (ADR 0031, 0040): the port for cargo loading, solid cubes and
+ * a glass cube for Custom and the other use cases. A setting that is not a number yet keeps its last picture.
+ *
+ * three and the scenes load when the block nears the viewport. The dashed block shows until the first frame, and again
+ * for good when WebGL is missing or its context is lost. The loop runs only while the block is on screen, the tab is
+ * visible, the scene moves and the reader allows motion; otherwise one still frame shows the input.
  */
 export function Simulation3dView({
   useCase,
-  maxItems,
+  values,
+  correlation,
 }: {
   useCase: UseCaseId | null;
-  maxItems: number | null;
+  /** As typed (W-11) or stored (W-14). */
+  values: { max_items: string | number; capacity_ratio?: string | number };
+  correlation: {
+    families: string[];
+    weak_noise_ratio: string | number;
+    strong_offset_ratio: string | number;
+  };
 }) {
-  if (useCase !== 'cargo_loading' || maxItems === null) {
-    return (
-      <div
-        aria-hidden="true"
-        data-use-case={useCase ?? 'custom'}
-        className="border-input bg-muted mt-2 aspect-[3/1] w-full rounded-xl border border-dashed"
-      />
-    );
-  }
-  return <CargoScene items={Math.min(MAX_CONTAINERS, Math.max(0, Math.round(maxItems)))} />;
-}
-
-/**
- * three and the scene load when the block nears the viewport. The dashed block shows until the first frame, and again
- * for good when WebGL is missing or its context is lost. The loop runs only while the block is on screen, the tab is
- * visible and the reader allows motion; otherwise one still frame shows the input.
- */
-function CargoScene({ items }: { items: number }) {
   const { t, f } = useT();
+  const cargo = useCase === 'cargo_loading';
+  const [shown, setShown] = useState(DEFAULTS);
+  const valid = (v: string | number | undefined, last: number) => {
+    const n = v === undefined ? null : numberOrNull(v);
+    return n === null || n < 0 ? last : n;
+  };
+  const items = Math.min(
+    cargo ? MAX_CONTAINERS : LIMITS.maxItems,
+    Math.round(valid(values.max_items, shown.items)),
+  );
+  const ratio = valid(values.capacity_ratio, shown.ratio);
+  const family = correlation.families[0] ?? shown.family;
+  const noise = valid(correlation.weak_noise_ratio, shown.noise);
+  const offset = valid(correlation.strong_offset_ratio, shown.offset);
+  if (
+    items !== shown.items ||
+    ratio !== shown.ratio ||
+    family !== shown.family ||
+    noise !== shown.noise ||
+    offset !== shown.offset
+  )
+    setShown({ items, ratio, family, noise, offset });
+
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [status, setStatus] = useState<'loading' | 'drawn' | 'failed'>('loading');
   // What the loop reads; `changed` is the running scene's hook, a no-op until it exists.
-  const input = useRef({ items, changed: () => {} });
+  const input = useRef({ cargo, shown, changed: () => {} });
 
   useEffect(() => {
-    Object.assign(input.current, { items });
+    Object.assign(input.current, { cargo, shown });
     input.current.changed();
-  }, [items]);
+  }, [cargo, shown]);
 
   useEffect(() => {
     const box = boxRef.current;
@@ -57,8 +83,8 @@ function CargoScene({ items }: { items: number }) {
     let teardown = () => {};
 
     async function start(box: HTMLDivElement, canvas: HTMLCanvasElement) {
-      const { createSimulation3dSceneCargoShip, PCFShadowMap, WebGLRenderer } =
-        await import('./create-simulation-3d-scene-cargo-ship');
+      const { createSimulation3dSceneCargoShip, createSimulation3dSceneCustom, PCFShadowMap, WebGLRenderer } =
+        await import('./scenes');
       if (unmounted) return;
       let renderer: InstanceType<typeof WebGLRenderer>;
       try {
@@ -70,7 +96,12 @@ function CargoScene({ items }: { items: number }) {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = PCFShadowMap;
-      const view = createSimulation3dSceneCargoShip({ maxItems: input.current.items });
+      const build = (): Simulation3dScene =>
+        (input.current.cargo ? createSimulation3dSceneCargoShip : createSimulation3dSceneCustom)(
+          input.current.shown,
+        );
+      let view = build();
+      let viewIsCargo = input.current.cargo;
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
       let running = false;
       let drawn = false;
@@ -92,7 +123,7 @@ function CargoScene({ items }: { items: number }) {
         draw();
       };
       update = () => {
-        const run = !reduced.matches && onScreen && document.visibilityState === 'visible';
+        const run = view.animated && !reduced.matches && onScreen && document.visibilityState === 'visible';
         if (run !== running) {
           running = run;
           last = null;
@@ -117,8 +148,16 @@ function CargoScene({ items }: { items: number }) {
       document.addEventListener('visibilitychange', update);
       canvas.addEventListener('webglcontextlost', lost);
       input.current.changed = () => {
-        view.setMaxItems(input.current.items);
-        update();
+        if (viewIsCargo === input.current.cargo) {
+          view.set(input.current.shown);
+          update();
+          return;
+        }
+        // Another use case: its scene takes over the same renderer.
+        view.dispose();
+        view = build();
+        viewIsCargo = input.current.cargo;
+        fit();
       };
       teardown = () => {
         resizer.disconnect();
@@ -154,7 +193,7 @@ function CargoScene({ items }: { items: number }) {
   }, []);
 
   return (
-    <div className="@container mt-2" data-use-case="cargo_loading">
+    <div className="@container relative mt-2" data-use-case={useCase ?? 'custom'}>
       <div
         ref={boxRef}
         className="bg-muted relative aspect-[4/3] w-full overflow-hidden rounded-xl @[40rem]:aspect-[3/1]"
@@ -163,7 +202,11 @@ function CargoScene({ items }: { items: number }) {
           <canvas
             ref={canvasRef}
             role="img"
-            aria-label={t('scene3d.alt', { ship: f.int(SHIP_ITEMS), n: f.int(items) })}
+            aria-label={
+              cargo
+                ? t('scene3d.alt', { ship: f.int(SHIP_ITEMS), n: f.int(items) })
+                : t('scene3d.altCustom', { n: f.int(items) })
+            }
             className="absolute inset-0 block size-full"
           />
         )}
@@ -174,6 +217,11 @@ function CargoScene({ items }: { items: number }) {
           />
         )}
       </div>
+      {status !== 'failed' && (
+        <p className="text-muted-foreground @[30rem]:bg-background px-4 py-2 text-sm @[30rem]:absolute @[30rem]:right-3 @[30rem]:bottom-3 @[30rem]:max-w-[50%] @[30rem]:rounded-lg @[30rem]:px-3 @[30rem]:py-1.5">
+          {t(cargo ? 'scene3d.noteCargo' : 'scene3d.noteCustom')}
+        </p>
+      )}
     </div>
   );
 }
