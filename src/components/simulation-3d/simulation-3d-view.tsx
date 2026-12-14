@@ -28,6 +28,7 @@ export function Simulation3dView({
   useCase,
   values,
   correlation,
+  fill = false,
 }: {
   useCase: UseCaseId | null;
   /** As typed (W-11) or stored (W-14). */
@@ -37,6 +38,8 @@ export function Simulation3dView({
     weak_noise_ratio: string | number;
     strong_offset_ratio: string | number;
   };
+  /** W-11: shares a wrapping row with the settings panel and fills its height, instead of keeping 3:1. */
+  fill?: boolean;
 }) {
   const { t, f } = useT();
   const cargo = useCase === 'cargo_loading';
@@ -193,10 +196,13 @@ export function Simulation3dView({
   }, []);
 
   return (
-    <div className="@container relative mt-2" data-use-case={useCase ?? 'custom'}>
+    <div
+      className={`@container relative ${fill ? 'bg-card flex min-w-0 grow-999 basis-133 flex-col' : 'mt-2'}`}
+      data-use-case={useCase ?? 'custom'}
+    >
       <div
         ref={boxRef}
-        className="bg-muted relative aspect-[4/3] w-full overflow-hidden rounded-xl @[40rem]:aspect-[3/1]"
+        className={`bg-muted relative w-full overflow-hidden ${fill ? 'min-h-[min(580px,75cqw)] grow' : 'aspect-[4/3] rounded-xl @[40rem]:aspect-[3/1]'}`}
       >
         {status !== 'failed' && (
           <canvas
@@ -213,7 +219,7 @@ export function Simulation3dView({
         {status !== 'drawn' && (
           <div
             aria-hidden="true"
-            className="border-input bg-muted absolute inset-0 rounded-xl border border-dashed"
+            className={`border-input bg-muted absolute inset-0 border-dashed ${fill ? '' : 'rounded-xl border'}`}
           />
         )}
       </div>

@@ -111,6 +111,8 @@ export interface RunForm extends AlgorithmChoice {
   correlation: { families: string[]; weak_noise_ratio: string; strong_offset_ratio: string };
   /** The algorithms were changed for this run; until then they follow Settings. */
   ownAlgorithms: boolean;
+  /** The values typed for the other use cases, given back on return; never sent. */
+  kept?: Partial<Record<UseCaseId | 'custom', Pick<RunForm, 'instances' | 'correlation'>>>;
 }
 
 export interface FormError {
@@ -183,26 +185,22 @@ export function initialForm(
 }
 
 /**
- * Picking a use case fills in its preset (ADR 0026, D4); Custom keeps the values and frees them, except an item range
- * above the run limit (cargo loading, ADR 0032), which goes back to the defaults. A preset without a capacity ratio
- * (a ship in items) leaves the typed ratio for Custom. The number of simulations is not the form's (ADR 0034).
+ * Picking a use case fills in its preset (ADR 0026, D4), and the values typed for each one come back on return
+ * (ADR 0040). A preset without a capacity ratio (a ship in items) leaves the typed one. The number of simulations is
+ * not the form's (ADR 0034).
  */
 export function applyUseCase(form: RunForm, id: UseCaseId | null): RunForm {
-  if (!id) {
-    if (Number(form.instances.max_items) <= LIMITS.maxItems) return { ...form, useCase: null };
-    const { min_items, max_items } = DEFAULT_INSTANCE_CONFIG;
-    return {
-      ...form,
-      useCase: null,
-      instances: { ...form.instances, min_items: String(min_items), max_items: String(max_items) },
-    };
-  }
-  const p = USE_CASES[id].preset;
+  const { instances, correlation } = form;
+  const kept = { ...form.kept, [form.useCase ?? 'custom']: { instances, correlation } };
+  const back = kept[id ?? 'custom'];
+  if (back) return { ...form, ...back, kept, useCase: id };
+  const p = id ? USE_CASES[id].preset : { ...DEFAULT_INSTANCE_CONFIG, correlation: DEFAULT_CORRELATION };
   return {
     ...form,
+    kept,
     useCase: id,
     instances: Object.fromEntries(
-      INSTANCE_FIELDS.map((k) => [k, String(p[k] ?? form.instances[k])]),
+      INSTANCE_FIELDS.map((k) => [k, String(p[k] ?? instances[k])]),
     ) as RunForm['instances'],
     correlation: {
       families: [...p.correlation.families],
@@ -211,6 +209,10 @@ export function applyUseCase(form: RunForm, id: UseCaseId | null): RunForm {
     },
   };
 }
+
+/** An error under a field of the instance settings panel. */
+export const hasInstanceError = (errors: FormError[]) =>
+  errors.some((e) => e.path.startsWith('instances.') && e.path !== 'instances.count');
 
 /** One typed instance value. */
 export const setInstance = (form: RunForm, key: InstanceField, value: string): RunForm => ({
@@ -579,6 +581,7 @@ export function W80Form({
   });
   useEffect(() => saveRunDraft(userId, form), [userId, form]);
   const [errors, setErrors] = useState<FormError[]>([]);
+  const [panelOpen, setPanelOpen] = useState(true);
   const algos = catalogAlgorithms(catalog);
   const offered = offeredAlgorithms(algos, form.useCase);
   const errorAt = (path: string) => {
@@ -596,6 +599,7 @@ export function W80Form({
   const submit = () => {
     const { request, errors: found } = buildRequest(form, catalog, plan, bounds);
     setErrors(found);
+    if (hasInstanceError(found)) setPanelOpen(true); // an error in a closed panel would be hidden
     if (request) onSubmit(request);
   };
   // ADR 0028: what this run costs of the week's credits.
@@ -633,38 +637,37 @@ export function W80Form({
         {blocked && <Notice tone="info">{blocked}</Notice>}
         {/* A disabled fieldset disables every control inside it and keeps the values visible. */}
         <fieldset disabled={locked} className="min-w-0 space-y-8">
-          <fieldset className="min-w-0 space-y-3">
-            <legend className="text-foreground mb-3 text-sm font-semibold">{t('w11.instances')}</legend>
-            <InstanceConfig
-              values={form.instances}
-              useCase={form.useCase}
-              onUseCase={(id) =>
-                setForm((f) => capInstances(applyUseCase(f, id), withUseCaseItems(id, bounds)))
-              }
-              bounds={bounds}
-              correlation={form.correlation}
-              onCorrelation={(c) =>
-                setForm((f) => ({
-                  ...f,
-                  correlation: {
-                    families: c.families,
-                    weak_noise_ratio: String(c.weak_noise_ratio),
-                    strong_offset_ratio: String(c.strong_offset_ratio),
-                  },
-                }))
-              }
-              errors={{
-                min_items: errorAt('instances.min_items'),
-                max_items: errorAt('instances.max_items'),
-                max_coefficient: errorAt('instances.max_coefficient'),
-                capacity_ratio: errorAt('instances.capacity_ratio'),
-                families: errorAt('instances.correlation.families'),
-                weak_noise_ratio: errorAt('instances.correlation.weak_noise_ratio'),
-                strong_offset_ratio: errorAt('instances.correlation.strong_offset_ratio'),
-              }}
-              onChange={(k, v) => setForm((f) => setInstance(f, k, v))}
-            />
-          </fieldset>
+          <InstanceConfig
+            values={form.instances}
+            useCase={form.useCase}
+            onUseCase={(id) =>
+              setForm((f) => capInstances(applyUseCase(f, id), withUseCaseItems(id, bounds)))
+            }
+            open={panelOpen}
+            onOpen={setPanelOpen}
+            bounds={bounds}
+            correlation={form.correlation}
+            onCorrelation={(c) =>
+              setForm((f) => ({
+                ...f,
+                correlation: {
+                  families: c.families,
+                  weak_noise_ratio: String(c.weak_noise_ratio),
+                  strong_offset_ratio: String(c.strong_offset_ratio),
+                },
+              }))
+            }
+            errors={{
+              min_items: errorAt('instances.min_items'),
+              max_items: errorAt('instances.max_items'),
+              max_coefficient: errorAt('instances.max_coefficient'),
+              capacity_ratio: errorAt('instances.capacity_ratio'),
+              families: errorAt('instances.correlation.families'),
+              weak_noise_ratio: errorAt('instances.correlation.weak_noise_ratio'),
+              strong_offset_ratio: errorAt('instances.correlation.strong_offset_ratio'),
+            }}
+            onChange={(k, v) => setForm((f) => setInstance(f, k, v))}
+          />
 
           <fieldset className="min-w-0 space-y-3">
             <legend className="text-foreground mb-3 text-sm font-semibold">{t('w11.algorithms')}</legend>

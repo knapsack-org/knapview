@@ -245,12 +245,12 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Use case',
           value:
-            'Cards above the instance settings, one per use case: Cargo-ship loading (one Panamax, uncorrelated, 1 item = one 40 ft container, 1 weight unit = 100 kg, weights of 0.1 to 5.9 t, 3 t on average; each simulation offers 80 to 100 containers and the ship takes the weight of 50 average ones, `capacity_items` in place of the capacity ratio) and Custom (no use case, the default). Each card has an icon, the name, one line, the unit and the families it fixes; the chosen card’s story is below. Cutting stock is hidden for now (runs that used it still read with its name). Picking one fills in its preset; it fixes some settings (a lock, no slider) and limits others to a range (the slider then runs from the range’s minimum to its maximum, the range as caption); a status line says what it changed. The request carries `use_case`, and the server rejects values outside its rules at their field. At the bottom of the instances, a 3D scene with the items bottom left and the knapsack top right. For Custom, one solid cube per item of the item maximum (its volume is the weight, its shade the value, by the rule of the first checked family) and a glass cube that grows with the items and the capacity ratio; its size shows more or less capacity, not an exact volume. For cargo loading, a port: a Panamax at anchor top right, the yard bottom left with one box per container of the item maximum, and a parked reach stacker bottom right. The clouds, the waves near the quay and the sun’s glow move; with reduced motion the scene stays still. The scene loads when it comes into view; a value that is not a number yet keeps the last picture.',
+            'A choice beside the Instances title: Cargo-ship loading (one Panamax, uncorrelated, 1 item = one 40 ft container, 1 weight unit = 100 kg, weights of 0.1 to 5.9 t, 3 t on average; each simulation offers 80 to 100 containers and the ship takes the weight of 50 average ones, `capacity_items` in place of the capacity ratio) and Custom (no use case, the default). Cutting stock is hidden for now (runs that used it still read with its name). Picking one fills in its preset, and each use case keeps the values typed for it while the page is open; it fixes some settings (a lock, no slider) and limits others to a range (the slider then runs from the range’s minimum to its maximum); screen readers hear what it changed. The request carries `use_case`, and the server rejects values outside its rules at their field. Below, a 3D scene with the items bottom left and the knapsack top right. For Custom, one solid cube per item of the item maximum (its volume is the weight, its shade the value, by the rule of the first checked family) and a glass cube that grows with the items and the capacity ratio; its size shows more or less capacity, not an exact volume. For cargo loading, a port: a Panamax at anchor top right, the yard bottom left with one box per container of the item maximum, and a parked reach stacker bottom right. The clouds, the waves near the quay and the sun’s glow move; with reduced motion the scene stays still. The scene loads when it comes into view; a value that is not a number yet keeps the last picture.',
         },
         {
           name: 'Instances',
           value:
-            'The generator settings of each simulation, in one block: items, max coefficient, capacity ratio, families; the server draws the `seed` of each run. Each value is typed in place, with a slider under it that runs over the run limits, or over the use case range when there is one. Defaults: 10 to 48 items, the three families, both ratios 0.1. The number of simulations, the environments and the computers are chosen in Settings › Simulation (below).',
+            'The generator settings of each simulation, in a panel beside the 3D scene (under it on a narrow page): items, max coefficient, capacity ratio, families; the server draws the `seed` of each run. Settings, the panel’s header, closes it to a column with the five values; an error in one of them opens it again. Each value is typed, with a slider under it that runs over the run limits, or over the use case range when there is one. Defaults: 10 to 48 items, the three families, both ratios 0.1. The number of simulations, the environments and the computers are chosen in Settings › Simulation (below).',
         },
         {
           name: 'Number of simulations',
@@ -258,9 +258,9 @@ export const SIMULATION: DocTexts = {
             '`count`: how many simulations (instances) the run generates; every algorithm solves each of them. Chosen in Settings › Simulation among 10, 50 and 100, up to what the account allows (pro: 50; default 100). If the use case does not allow that number, the run takes the largest allowed choice below it, else the smallest, and says so beside the summary; if none fits, the run cannot start.',
         },
         {
-          name: 'Number of items per simulation',
+          name: 'Items per simulation',
           value:
-            '`min_items` < `max_items`, 1 to 200, on one track with two handles that cannot cross: the number of items of the first and of the last instance; sizes grow linearly in between, so later instances are bigger. For Cargo-ship loading (80 to 100) it sits under the 3D scene, whose yard follows the maximum.',
+            '`min_items` < `max_items`, 1 to 200, on one track with two handles that cannot cross: the number of items of the first and of the last instance; sizes grow linearly in between, so later instances are bigger. The 3D scene shows the maximum.',
         },
         {
           name: 'Max coefficient',
@@ -275,17 +275,17 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Families',
           value:
-            '`families`, at least one: how an item’s value relates to its weight. Uncorrelated: value drawn on its own, 1 to `max_coefficient`. Weakly correlated: value = weight plus a small random noise. Strongly correlated: value = weight plus a fixed offset (the hardest for branch and bound). Instances take the checked families in turn, in the order shown. One tile per family: a checkbox, the chip, the name and its ratio; a selected tile is tinted. When the use case fixes the families, they stay selected with a lock, the others are unavailable, and a line says why.',
+            '`families`, at least one: how an item’s value relates to its weight. Uncorrelated: value drawn on its own, 1 to `max_coefficient`. Weakly correlated: value = weight plus a small random noise. Strongly correlated: value = weight plus a fixed offset (the hardest for branch and bound). Instances take the checked families in turn, in the order shown. One row per family: a checkbox, the chip and the name, then its ratio while it is checked. When the use case fixes the families, they stay selected with a lock, the others are unavailable, and a line says why.',
         },
         {
           name: 'Weak noise ratio',
           value:
-            '“Noise ratio” in the Weakly correlated tile: a field while that family is checked, text otherwise. `weak_noise_ratio`, 0 to 1: for weakly correlated instances, the noise is drawn from −a to a with a = ⌊ratio × `max_coefficient`⌋. 0 gives value = weight.',
+            '“Noise ratio” under Weakly correlated, while that family is checked. `weak_noise_ratio`, 0 to 1: for weakly correlated instances, the noise is drawn from −a to a with a = ⌊ratio × `max_coefficient`⌋. 0 gives value = weight.',
         },
         {
           name: 'Strong offset ratio',
           value:
-            '“Offset ratio” in the Strongly correlated tile: a field while that family is checked, text otherwise. `strong_offset_ratio`, 0 to 1: for strongly correlated instances, every value is its weight plus ⌊ratio × `max_coefficient`⌋.',
+            '“Offset ratio” under Strongly correlated, while that family is checked. `strong_offset_ratio`, 0 to 1: for strongly correlated instances, every value is its weight plus ⌊ratio × `max_coefficient`⌋.',
         },
         {
           name: 'Environments',
@@ -305,7 +305,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'One run at a time',
           value:
-            'A user has at most one simulation queued or running. While it is, the form is read only (its values stay visible) and the server answers a second start with 409 `run-in-progress`; opening the page shows that run in W-12. The form unlocks when the run ends.',
+            'A user has at most one simulation queued or running. While it is, the form is read only (its values stay visible and the settings panel still opens) and the server answers a second start with 409 `run-in-progress`; opening the page shows that run in W-12. The form unlocks when the run ends.',
         },
         {
           name: 'Request',
@@ -325,12 +325,12 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Cas d’usage',
           value:
-            'Des cartes au-dessus des réglages des instances, une par cas d’usage : Chargement de porte-conteneurs (un Panamax, non corrélé, 1 objet = un conteneur de 40 pieds, 1 unité de poids = 100 kg, poids de 0,1 à 5,9 t, 3 t en moyenne ; chaque simulation propose de 80 à 100 conteneurs et le navire prend le poids de 50 conteneurs moyens, `capacity_items` à la place du ratio de capacité) et Personnalisé (aucun cas d’usage, par défaut). Chaque carte porte une icône, le nom, une ligne, l’unité et les familles qu’elle fixe ; l’histoire de la carte choisie est dessous. La découpe de barres est masquée pour l’instant (les runs qui l’ont utilisée gardent son nom). En choisir un remplit ses valeurs prédéfinies ; il fixe certains réglages (un cadenas, pas de curseur) et en limite d’autres à une plage (le curseur va alors du minimum au maximum de la plage, la plage en légende) ; une ligne d’état dit ce qu’il a changé. La requête porte `use_case`, et le serveur refuse les valeurs hors de ses règles, à leur champ. En bas des instances, une scène 3D avec les objets en bas à gauche et le sac à dos en haut à droite. Pour Personnalisé, un cube plein par objet du maximum d’objets (son volume est le poids, sa teinte la valeur, selon la règle de la première famille cochée) et un cube de verre qui grandit avec les objets et le ratio de capacité ; sa taille montre plus ou moins de capacité, pas un volume exact. Pour le chargement de porte-conteneurs, un port : un Panamax au mouillage en haut à droite, le parc en bas à gauche avec une boîte par conteneur du maximum d’objets, et un chariot porte-conteneurs garé en bas à droite. Les nuages, les vagues près du quai et l’éclat du soleil bougent ; si le mouvement est réduit, la scène reste fixe. La scène se charge quand elle arrive à l’écran ; une valeur qui n’est pas encore un nombre garde la dernière image.',
+            'Un choix à côté du titre Instances : Chargement de porte-conteneurs (un Panamax, non corrélé, 1 objet = un conteneur de 40 pieds, 1 unité de poids = 100 kg, poids de 0,1 à 5,9 t, 3 t en moyenne ; chaque simulation propose de 80 à 100 conteneurs et le navire prend le poids de 50 conteneurs moyens, `capacity_items` à la place du ratio de capacité) et Personnalisé (aucun cas d’usage, par défaut). La découpe de barres est masquée pour l’instant (les runs qui l’ont utilisée gardent son nom). En choisir un remplit ses valeurs prédéfinies, et chaque cas d’usage garde les valeurs saisies pour lui tant que la page est ouverte ; il fixe certains réglages (un cadenas, pas de curseur) et en limite d’autres à une plage (le curseur va alors du minimum au maximum de la plage) ; les lecteurs d’écran annoncent ce qu’il a changé. La requête porte `use_case`, et le serveur refuse les valeurs hors de ses règles, à leur champ. Dessous, une scène 3D avec les objets en bas à gauche et le sac à dos en haut à droite. Pour Personnalisé, un cube plein par objet du maximum d’objets (son volume est le poids, sa teinte la valeur, selon la règle de la première famille cochée) et un cube de verre qui grandit avec les objets et le ratio de capacité ; sa taille montre plus ou moins de capacité, pas un volume exact. Pour le chargement de porte-conteneurs, un port : un Panamax au mouillage en haut à droite, le parc en bas à gauche avec une boîte par conteneur du maximum d’objets, et un chariot porte-conteneurs garé en bas à droite. Les nuages, les vagues près du quai et l’éclat du soleil bougent ; si le mouvement est réduit, la scène reste fixe. La scène se charge quand elle arrive à l’écran ; une valeur qui n’est pas encore un nombre garde la dernière image.',
         },
         {
           name: 'Instances',
           value:
-            'Les réglages du générateur de chaque simulation, en un bloc : objets, coefficient max, ratio de capacité, familles ; le serveur tire la `seed` de chaque run. Chaque valeur se saisit sur place, avec un curseur dessous qui couvre les limites du run, ou la plage du cas d’usage s’il y en a une. Par défaut : 10 à 48 objets, les trois familles, les deux ratios à 0,1. Le nombre de simulations, les environnements et les machines se choisissent dans Paramètres › Simulation (ci-dessous).',
+            'Les réglages du générateur de chaque simulation, dans un panneau à côté de la scène 3D (dessous sur une page étroite) : objets, coefficient max, ratio de capacité, familles ; le serveur tire la `seed` de chaque run. Réglages, l’en-tête du panneau, le réduit à une colonne avec les cinq valeurs ; une erreur dans l’une d’elles le rouvre. Chaque valeur se saisit, avec un curseur dessous qui couvre les limites du run, ou la plage du cas d’usage s’il y en a une. Par défaut : 10 à 48 objets, les trois familles, les deux ratios à 0,1. Le nombre de simulations, les environnements et les machines se choisissent dans Paramètres › Simulation (ci-dessous).',
         },
         {
           name: 'Nombre de simulations',
@@ -338,9 +338,9 @@ export const SIMULATION: DocTexts = {
             '`count` : combien de simulations (instances) le run génère ; chaque algorithme les résout toutes. Choisi dans Paramètres › Simulation parmi 10, 50 et 100, jusqu’à ce que le compte autorise (pro : 50 ; 100 par défaut). Si le cas d’usage n’autorise pas ce nombre, le run prend le plus grand choix autorisé en dessous, sinon le plus petit, et le dit à côté du résumé ; si aucun ne convient, le run ne peut pas démarrer.',
         },
         {
-          name: 'Nombre d’objets par simulation',
+          name: 'Objets par simulation',
           value:
-            '`min_items` < `max_items`, 1 à 200, sur une piste à deux poignées qui ne peuvent pas se croiser : le nombre d’objets de la première et de la dernière instance ; la taille croît linéairement entre les deux, les dernières instances sont donc les plus grandes. Pour le chargement de porte-conteneurs (80 à 100), elle est sous la scène 3D, dont le parc suit le maximum.',
+            '`min_items` < `max_items`, 1 à 200, sur une piste à deux poignées qui ne peuvent pas se croiser : le nombre d’objets de la première et de la dernière instance ; la taille croît linéairement entre les deux, les dernières instances sont donc les plus grandes. La scène 3D montre le maximum.',
         },
         {
           name: 'Coefficient max',
@@ -355,17 +355,17 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Familles',
           value:
-            '`families`, au moins une : le lien entre la valeur d’un objet et son poids. Non corrélée : valeur tirée seule, de 1 à `max_coefficient`. Faiblement corrélée : valeur = poids plus un petit bruit aléatoire. Fortement corrélée : valeur = poids plus un décalage fixe (la plus difficile pour le branch and bound). Les instances prennent les familles cochées à tour de rôle, dans l’ordre affiché. Une tuile par famille : une case, la puce, le nom et son ratio ; une tuile choisie est teintée. Quand le cas d’usage fixe les familles, elles restent choisies avec un cadenas, les autres sont indisponibles et une ligne dit pourquoi.',
+            '`families`, au moins une : le lien entre la valeur d’un objet et son poids. Non corrélée : valeur tirée seule, de 1 à `max_coefficient`. Faiblement corrélée : valeur = poids plus un petit bruit aléatoire. Fortement corrélée : valeur = poids plus un décalage fixe (la plus difficile pour le branch and bound). Les instances prennent les familles cochées à tour de rôle, dans l’ordre affiché. Une ligne par famille : une case, la puce et le nom, puis son ratio quand elle est cochée. Quand le cas d’usage fixe les familles, elles restent choisies avec un cadenas, les autres sont indisponibles et une ligne dit pourquoi.',
         },
         {
           name: 'Ratio du bruit faible',
           value:
-            '« Ratio de bruit » dans la tuile Faiblement corrélée : un champ quand cette famille est cochée, du texte sinon. `weak_noise_ratio`, 0 à 1 : pour les instances faiblement corrélées, le bruit est tiré de −a à a avec a = ⌊ratio × `max_coefficient`⌋. 0 donne valeur = poids.',
+            '« Ratio de bruit » sous Faiblement corrélée, quand cette famille est cochée. `weak_noise_ratio`, 0 à 1 : pour les instances faiblement corrélées, le bruit est tiré de −a à a avec a = ⌊ratio × `max_coefficient`⌋. 0 donne valeur = poids.',
         },
         {
           name: 'Ratio du décalage fort',
           value:
-            '« Ratio de décalage » dans la tuile Fortement corrélée : un champ quand cette famille est cochée, du texte sinon. `strong_offset_ratio`, 0 à 1 : pour les instances fortement corrélées, chaque valeur vaut son poids plus ⌊ratio × `max_coefficient`⌋.',
+            '« Ratio de décalage » sous Fortement corrélée, quand cette famille est cochée. `strong_offset_ratio`, 0 à 1 : pour les instances fortement corrélées, chaque valeur vaut son poids plus ⌊ratio × `max_coefficient`⌋.',
         },
         {
           name: 'Environnements',
@@ -385,7 +385,7 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Un run à la fois',
           value:
-            'Un utilisateur a au plus une simulation en file ou en cours. Pendant ce temps, le formulaire est en lecture seule (ses valeurs restent visibles) et le serveur répond à un second lancement par 409 `run-in-progress` ; ouvrir la page affiche ce run dans W-12. Le formulaire se débloque quand le run se termine.',
+            'Un utilisateur a au plus une simulation en file ou en cours. Pendant ce temps, le formulaire est en lecture seule (ses valeurs restent visibles et le panneau des réglages s’ouvre toujours) et le serveur répond à un second lancement par 409 `run-in-progress` ; ouvrir la page affiche ce run dans W-12. Le formulaire se débloque quand le run se termine.',
         },
         {
           name: 'Requête',

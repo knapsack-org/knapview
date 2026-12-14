@@ -53,7 +53,7 @@ export const DEFAULT_CORRELATION: Correlation = {
 /** Partial algorithm settings; `repeats` ≤ LIMITS.maxRepeats, the rest is checked against the algorithm's config schema. */
 export type RequestAlgorithmConfig = { repeats?: number } & Record<string, unknown>;
 
-/** Run use cases (ADR 0026), copied from contracts `use-cases.ts`; labels and descriptions are i18n `uc.<id>.*`. */
+/** Run use cases (ADR 0026), copied from contracts `use-cases.ts`; labels are i18n `uc.<id>.label`. */
 export const USE_CASE_IDS = ['cargo_loading', 'cutting_stock'] as const;
 export type UseCaseId = (typeof USE_CASE_IDS)[number];
 /** The use cases W-11 offers (user, 2026-11-27: cutting stock hidden for now). Hidden ones stay valid in requests and run files. */
@@ -82,7 +82,7 @@ export interface UseCase {
     correlation: Correlation;
   };
 }
-// Same values as the contracts (change them there first). Units are in the `uc.<id>.desc` texts: cargo 1 item = one
+// Same values as the contracts (change them there first). Units: cargo 1 item = one
 // 40 ft container, 1 unit = 100 kg, weights average 3,000 kg, the ship takes the weight of 50 average containers
 // (ADR 0035); cutting
 // 1 cm / 2 €, capacity = capacity_ratio × total weight.
