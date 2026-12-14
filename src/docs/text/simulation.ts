@@ -275,17 +275,17 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Families',
           value:
-            '`families`, at least one: how an item’s value relates to its weight. Uncorrelated: value drawn on its own, 1 to `max_coefficient`. Weakly correlated: value = weight plus a small random noise. Strongly correlated: value = weight plus a fixed offset (the hardest for branch and bound). Instances take the checked families in turn, in the order shown. One row per family: a checkbox, the chip and the name, then its ratio while it is checked. When the use case fixes the families, they stay selected with a lock, the others are unavailable, and a line says why.',
+            '`families`, at least one: how an item’s value relates to its weight. Uncorrelated: value drawn on its own, 1 to `max_coefficient`. Weakly correlated: value = weight plus a small random noise. Strongly correlated: value = weight plus a fixed offset (the hardest for branch and bound). Instances take the checked families in turn, in the order shown. “Correlation” is one bar of three checkboxes: None (uncorrelated), Weak and Strong. The text beside the title says what is wrong with the choice, or that the use case fixes it.',
         },
         {
           name: 'Weak noise ratio',
           value:
-            '“Noise ratio” under Weakly correlated, while that family is checked. `weak_noise_ratio`, 0 to 1: for weakly correlated instances, the noise is drawn from −a to a with a = ⌊ratio × `max_coefficient`⌋. 0 gives value = weight.',
+            '“Weak noise” under the bar, greyed out while Weak is off: it is then not sent. `weak_noise_ratio`, 0 to 1: for weakly correlated instances, the noise is drawn from −a to a with a = ⌊ratio × `max_coefficient`⌋. 0 gives value = weight.',
         },
         {
           name: 'Strong offset ratio',
           value:
-            '“Offset ratio” under Strongly correlated, while that family is checked. `strong_offset_ratio`, 0 to 1: for strongly correlated instances, every value is its weight plus ⌊ratio × `max_coefficient`⌋.',
+            '“Strong offset” under the bar, greyed out while Strong is off: it is then not sent. `strong_offset_ratio`, 0 to 1: for strongly correlated instances, every value is its weight plus ⌊ratio × `max_coefficient`⌋.',
         },
         {
           name: 'Environments',
@@ -355,17 +355,17 @@ export const SIMULATION: DocTexts = {
         {
           name: 'Familles',
           value:
-            '`families`, au moins une : le lien entre la valeur d’un objet et son poids. Non corrélée : valeur tirée seule, de 1 à `max_coefficient`. Faiblement corrélée : valeur = poids plus un petit bruit aléatoire. Fortement corrélée : valeur = poids plus un décalage fixe (la plus difficile pour le branch and bound). Les instances prennent les familles cochées à tour de rôle, dans l’ordre affiché. Une ligne par famille : une case, la puce et le nom, puis son ratio quand elle est cochée. Quand le cas d’usage fixe les familles, elles restent choisies avec un cadenas, les autres sont indisponibles et une ligne dit pourquoi.',
+            '`families`, au moins une : le lien entre la valeur d’un objet et son poids. Non corrélée : valeur tirée seule, de 1 à `max_coefficient`. Faiblement corrélée : valeur = poids plus un petit bruit aléatoire. Fortement corrélée : valeur = poids plus un décalage fixe (la plus difficile pour le branch and bound). Les instances prennent les familles cochées à tour de rôle, dans l’ordre affiché. « Corrélation » est une barre de trois cases : Aucune (non corrélées), Faible et Forte. Le texte à côté du titre dit ce qui ne va pas dans le choix, ou que le cas d’usage le fixe.',
         },
         {
           name: 'Ratio du bruit faible',
           value:
-            '« Ratio de bruit » sous Faiblement corrélée, quand cette famille est cochée. `weak_noise_ratio`, 0 à 1 : pour les instances faiblement corrélées, le bruit est tiré de −a à a avec a = ⌊ratio × `max_coefficient`⌋. 0 donne valeur = poids.',
+            '« Bruit faible » sous la barre, grisé quand Faible est décoché : il n’est alors pas envoyé. `weak_noise_ratio`, 0 à 1 : pour les instances faiblement corrélées, le bruit est tiré de −a à a avec a = ⌊ratio × `max_coefficient`⌋. 0 donne valeur = poids.',
         },
         {
           name: 'Ratio du décalage fort',
           value:
-            '« Ratio de décalage » sous Fortement corrélée, quand cette famille est cochée. `strong_offset_ratio`, 0 à 1 : pour les instances fortement corrélées, chaque valeur vaut son poids plus ⌊ratio × `max_coefficient`⌋.',
+            '« Décalage fort » sous la barre, grisé quand Forte est décoché : il n’est alors pas envoyé. `strong_offset_ratio`, 0 à 1 : pour les instances fortement corrélées, chaque valeur vaut son poids plus ⌊ratio × `max_coefficient`⌋.',
         },
         {
           name: 'Environnements',

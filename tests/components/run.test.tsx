@@ -387,14 +387,24 @@ describe('W-11 with the server catalog', () => {
     };
     expect(build(form, serverCatalog).request?.instances?.correlation).toEqual({
       families: ['uncorrelated', 'strongly_correlated'], // the generator's order
-      weak_noise_ratio: 0,
       strong_offset_ratio: 0.25,
     });
     form.correlation = { families: [], weak_noise_ratio: '1.5', strong_offset_ratio: '0.1' };
     expect(build(form, serverCatalog).errors).toEqual([
       { path: 'instances.correlation.families', key: 'w11.err.families' },
+    ]);
+    // A ratio is checked and sent only while its family is on (ADR 0041).
+    form.correlation.families = ['weakly_correlated'];
+    expect(build(form, serverCatalog).errors).toEqual([
       { path: 'instances.correlation.weak_noise_ratio', key: 'w11.err.range', params: { min: 0, max: 1 } },
     ]);
+    form.correlation.families = ['strongly_correlated'];
+    expect(build(form, serverCatalog).errors).toEqual([]);
+    expect(build(form, serverCatalog).request?.instances?.correlation).toEqual({
+      families: ['strongly_correlated'],
+      weak_noise_ratio: undefined,
+      strong_offset_ratio: 0.1,
+    });
   });
 
   it('applies the repeats bound of the schema', () => {
@@ -464,7 +474,7 @@ describe('W-11 run form', () => {
     expect(html).not.toContain('>schedule<'); // nested groups keep their defaults
   });
 
-  it('shows the families: three checked, the two ratios beside the families they shape (ADR 0023, 0040)', () => {
+  it('shows the families: three checked, the two ratios under them (ADR 0023, 0041)', () => {
     const html = render(
       <W80Form catalog={catalog} onSubmit={() => undefined} busy={false} submitError={null} />,
     );
@@ -473,11 +483,12 @@ describe('W-11 run form', () => {
       [...families.matchAll(/<input type="checkbox"[^>]*>/g)].filter((m) => m[0].includes('checked')),
     ).toHaveLength(3);
     for (const text of [
-      'Uncorrelated',
-      'Weakly correlated',
-      'Strongly correlated',
-      'Noise ratio',
-      'Offset ratio',
+      'None<span class="sr-only">, Uncorrelated<',
+      'Weak<span class="sr-only">, Weakly correlated<',
+      'Strong<span class="sr-only">, Strongly correlated<',
+      '>Weak noise<',
+      '>Strong offset<',
+      'rotated in this order',
     ])
       expect(families).toContain(text);
     expect(families.match(/inputMode="decimal"/gi)).toHaveLength(2); // both ratios can be typed
@@ -901,7 +912,16 @@ describe('W-11 use case (ADR 0026)', () => {
     expect(errors).toEqual([]);
     expect(request?.use_case).toBe(id);
     // The number of simulations is the saved 100 (both use cases allow it), not the preset's.
-    expect(request?.instances).toEqual({ ...USE_CASES[id].preset, count: 100 });
+    // Only the ratio of its own family is sent.
+    const { correlation, ...preset } = USE_CASES[id].preset;
+    expect(request?.instances).toEqual({
+      ...preset,
+      count: 100,
+      correlation: {
+        families: correlation.families,
+        ...(id === 'cutting_stock' ? { strong_offset_ratio: correlation.strong_offset_ratio } : {}),
+      },
+    });
   });
 
   it('each use case keeps its own typed values; only the current ones are sent (ADR 0040)', () => {
@@ -1012,13 +1032,23 @@ describe('W-11 use case (ADR 0026)', () => {
     expect(panel(custom)).not.toContain('<dl');
   });
 
-  it('a family’s ratio shows only while the family is on, or while it has an error', () => {
-    const one = { ...custom, correlation: { ...custom.correlation, families: ['uncorrelated'] } };
-    expect(panel(one)).not.toContain('correlation.weak_noise_ratio');
-    const html = panel(one, { errors: { weak_noise_ratio: 'Enter a number.' } });
-    expect(html).toContain('correlation.weak_noise_ratio');
-    expect(html).toContain('Enter a number.');
-    expect(html).not.toContain('correlation.strong_offset_ratio');
+  it('a family that is off keeps its ratio in place, disabled, with its value and no error (ADR 0041)', () => {
+    const one = {
+      ...custom,
+      correlation: { families: ['strongly_correlated'], weak_noise_ratio: 'x', strong_offset_ratio: '0.3' },
+    };
+    const errors = { weak_noise_ratio: 'Enter a number.', strong_offset_ratio: 'Between 0 and 1.' };
+    const input = (html: string, key: string) =>
+      new RegExp(`<input [^>]*title="correlation\\.${key}[^>]*>`).exec(html)![0];
+    const html = panel(one, { errors });
+    expect(input(html, 'weak_noise_ratio')).toMatch(/disabled="".*value="x"/);
+    expect(html).not.toContain('Enter a number.');
+    expect(input(html, 'strong_offset_ratio')).toMatch(/aria-invalid="true".*value="0.3"/);
+    expect(input(html, 'strong_offset_ratio')).not.toContain('disabled=""');
+    expect(html).toMatch(/role="status"[^>]*>Strong offset · Between 0 and 1\.</);
+    // No family at all: said at once, before any ratio.
+    const none = panel({ ...one, correlation: { ...one.correlation, families: [] } }, { errors });
+    expect(none).toMatch(/role="status"[^>]*>Choose at least one family\.</);
   });
 
   it('edit: fixed values are text with a lock, bounded ones keep their slider and describe the range', () => {
@@ -1030,9 +1060,11 @@ describe('W-11 use case (ADR 0026)', () => {
       /<input type="radio" class="sr-only" name="[^"]+" checked=""\/>.*?Cargo-ship loading/,
     );
     expect(html).not.toContain('Cutting stock');
-    // Its family is on and locked; the two others are unavailable and say why.
-    const why = /<p id="([^"]+-why)"[^>]*>Cargo-ship loading only offers: Uncorrelated\.<\/p>/.exec(html)![1];
-    expect(html.split(`aria-describedby="${why}"`)).toHaveLength(3);
+    // Its family is on, the two others off; all three are locked and say why.
+    const why = /<span id="([^"]+-message)" role="status"[^>]*>.*?fixed by the use case<\/span>/.exec(
+      html,
+    )![1];
+    expect(html.split(`aria-describedby="${why}"`)).toHaveLength(4);
     expect(html).not.toContain('Number of simulations'); // in Settings
     expect(html).toContain('Items per simulation');
     // The ship in place of the capacity ratio: 50 containers, 50 × 30 × 100 kg.
@@ -1046,15 +1078,14 @@ describe('W-11 use case (ADR 0026)', () => {
     // A use-case range is the slider's own min and max, not a band on the run limits; the field describes it.
     expect(html).toMatch(/aria-describedby="([^"]+-range)".*<span id="\1" class="sr-only">80 to 100</s);
     expect(html).toMatch(/aria-label="min_items"[^>]*min="80" max="100"/);
-    // A lock on the max coefficient, the ship capacity and the one family on offer.
+    // A lock on the max coefficient, the ship capacity and the families.
     expect(html.match(/fixed by the use case/g)).toHaveLength(3);
-    // 3 disabled checkboxes, only Uncorrelated checked; no ratio, its family uses none.
+    // 3 disabled checkboxes, only None checked; its family uses no ratio.
     const boxes = [...html.matchAll(/<input type="checkbox"[^>]*>/g)].map((m) => m[0]);
     expect(boxes).toHaveLength(3);
     expect(boxes.every((b) => b.includes('disabled=""'))).toBe(true);
     expect(boxes.filter((b) => b.includes('checked=""'))).toHaveLength(1);
-    expect(html).not.toContain('Noise ratio');
-    expect(html).not.toContain('Offset ratio');
+    expect(html.match(/<input [^>]*title="correlation\.[^>]*disabled=""/g)).toHaveLength(2);
     expect(html).toContain('data-use-case="cargo_loading"');
   });
 

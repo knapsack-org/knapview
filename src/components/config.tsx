@@ -17,7 +17,7 @@ import { Icon } from '@/components/Icon';
 import { Simulation3dView } from '@/components/simulation-3d/simulation-3d-view';
 import { flatten, numberOrNull, show } from '@/data/normalize';
 import type { Run } from '@/data/schema';
-import { algoShort } from '@/domain/colors';
+import { algoShort, familyInk } from '@/domain/colors';
 import { algoLabel } from '@/domain/selectors';
 import type { Key } from '@/i18n/en';
 import { useT, type Translate } from '@/i18n/useT';
@@ -97,7 +97,7 @@ export interface CorrelationValues {
   weak_noise_ratio: string | number;
   strong_offset_ratio: string | number;
 }
-export type CorrelationKey = 'families' | 'weak_noise_ratio' | 'strong_offset_ratio';
+export type RatioKey = 'weak_noise_ratio' | 'strong_offset_ratio';
 
 /** The use-case rule of a setting; null = free within the run limits. */
 export const ruleOf = (useCase: UseCaseId | null, key: UseCaseRuleKey): UseCaseRule | null =>
@@ -322,15 +322,15 @@ function ItemsField({
 }
 
 /** Which ratio of the correlation block each family uses; uncorrelated items use none. */
-const FAMILY_RATIO: Partial<Record<Family, 'weak_noise_ratio' | 'strong_offset_ratio'>> = {
+const FAMILY_RATIO: Partial<Record<Family, RatioKey>> = {
   weakly_correlated: 'weak_noise_ratio',
   strongly_correlated: 'strong_offset_ratio',
 };
 
 /**
- * The families in the generator's order: a checkbox, the chip and the name, and, while the family is on, the ratio
- * that shapes it. Where a use case fixes the families, its own stay on and locked, and the others are unavailable,
- * with the reason below.
+ * The families in the generator's order, as one bar of checkboxes, then the ratios that shape two of them. Nothing
+ * here comes or goes with a choice, so the block keeps its height (ADR 0041): the ratio of a family that is off is
+ * disabled and keeps its value, and the one message (an error, or why the choice is fixed) takes the caption's place.
  * shortcut: the form keeps the generator's order (the benchmarks accept any order); a reorder control is the upgrade
  * if a run ever needs another rotation.
  */
@@ -351,38 +351,56 @@ function FamilyFields({
 }) {
   const { t, family } = useT();
   const id = useId();
-  const only = useCase ? USE_CASES[useCase].families : undefined;
+  const fixed = !!useCase;
+  const none = value.families.length === 0;
+  const ratios = FAMILIES.flatMap((fam) => {
+    const key = FAMILY_RATIO[fam];
+    if (!key) return [];
+    const on = value.families.includes(fam);
+    const label = t(key === 'weak_noise_ratio' ? 'cfg.fam.noise' : 'cfg.fam.offset');
+    return [{ key, on, label, error: on ? errors?.[key] : undefined }];
+  });
+  const wrong = ratios.find((r) => r.error);
+  const error = none ? t('w11.err.families') : wrong && `${wrong.label} · ${wrong.error}`;
   return (
-    <div className="space-y-1 text-sm">
-      <div className="flex min-h-9 items-center justify-between gap-3">
-        <span id={id} title="correlation.families" className="text-foreground font-medium">
-          {t('cfg.inst.families')}
-        </span>
-        <span className="text-muted-foreground">
-          {only ? t('cfg.uc.fixed') : t('cfg.inst.familiesCaption')}
-        </span>
-      </div>
-      <div role="group" aria-labelledby={id}>
-        {FAMILIES.map((fam) => {
-          const on = value.families.includes(fam);
-          const unavailable = !!only && !only.includes(fam);
-          const ratio = FAMILY_RATIO[fam];
-          const error = ratio && errors?.[ratio];
-          const ratioRule = ratio ? rule(ratio) : null;
-          const ratioId = `${id}-${fam}`;
-          return (
-            <div key={fam} data-family={fam}>
-              {/* The name keeps its contrast when unavailable: the checkbox and the reason say it. */}
+    <div className="space-y-2 text-sm">
+      <div className="space-y-1">
+        <div className="flex h-9 items-center justify-between gap-3">
+          <span id={id} title="correlation.families" className="text-foreground font-medium">
+            {t('cfg.fam.title')}
+          </span>
+          {/* Two lines fit in the row. */}
+          <span
+            id={`${id}-message`}
+            role="status"
+            className={`flex items-center gap-1.5 text-right leading-tight ${error ? 'text-destructive' : 'text-muted-foreground'}`}
+          >
+            {fixed && !error && <Icon name="lock" size={14} />}
+            {error || t(fixed ? 'cfg.uc.fixedBy' : 'cfg.inst.familiesCaption')}
+          </span>
+        </div>
+        <div
+          role="group"
+          aria-labelledby={id}
+          className="border-input divide-border grid h-10 grid-cols-3 divide-x overflow-hidden rounded-md border"
+        >
+          {FAMILIES.map((fam) => {
+            const on = value.families.includes(fam);
+            return (
               <label
-                className={`flex min-h-10 items-center gap-2 ${unavailable ? 'text-muted-foreground' : 'text-foreground'} ${only ? '' : 'cursor-pointer'}`}
+                key={fam}
+                data-family={fam}
+                title={family(fam)}
+                className={`flex items-center justify-center gap-2 font-medium ${on ? 'bg-background' : 'bg-muted text-muted-foreground'} ${fixed ? '' : 'cursor-pointer'}`}
+                style={on ? { color: familyInk(fam) } : undefined}
               >
                 <input
                   type="checkbox"
                   className={checkbox}
                   checked={on}
-                  disabled={!!only}
-                  aria-invalid={!!errors?.families}
-                  aria-describedby={unavailable ? `${id}-why` : undefined}
+                  disabled={fixed}
+                  aria-invalid={none}
+                  aria-describedby={none || fixed ? `${id}-message` : undefined}
                   onChange={(e) =>
                     onChange({
                       ...value,
@@ -392,56 +410,44 @@ function FamilyFields({
                     })
                   }
                 />
-                {/* The short code is a visual cue; the name that follows is what a screen reader reads. */}
-                <span aria-hidden="true">
-                  <FamilyChip id={fam} />
-                </span>
-                {family(fam)}
-                {only && on && (
-                  <span className="text-muted-foreground">
-                    <Icon name="lock" size={14} />
-                    <span className="sr-only">{t('cfg.uc.fixedBy')}</span>
-                  </span>
-                )}
+                {t(`cfg.fam.${fam}`)}
+                <span className="sr-only">, {family(fam)}</span>
               </label>
-              {/* A ratio is checked even while its family is off, so its error still needs the field. */}
-              {ratio && (on || error) && (
-                <div className="text-muted-foreground pb-2 pl-6">
-                  <PanelField
-                    id={ratioId}
-                    label={t(ratio === 'weak_noise_ratio' ? 'cfg.fam.noise' : 'cfg.fam.offset')}
-                    labelFor={isFixed(ratioRule) ? undefined : ratioId}
-                    range={caption(ratioRule, CORRELATION_RATIO)}
-                    error={error}
-                    value={
-                      isFixed(ratioRule) ? (
-                        <FixedValue text={String(value[ratio])} />
-                      ) : (
-                        <input
-                          id={ratioId}
-                          title={`correlation.${ratio} · ${caption(ratioRule, CORRELATION_RATIO)}`}
-                          className={`${panelInput} w-18`}
-                          inputMode="decimal"
-                          value={String(value[ratio])}
-                          aria-invalid={!!error}
-                          aria-describedby={describe(ratioId, error)}
-                          onChange={(e) => onChange({ ...value, [ratio]: e.target.value })}
-                        />
-                      )
-                    }
+            );
+          })}
+        </div>
+      </div>
+      <div className="flex h-9 items-center justify-between gap-3">
+        {ratios.map(({ key, on, label, error }) => {
+          const r = rule(key);
+          const range = caption(r, CORRELATION_RATIO);
+          return (
+            <div key={key} className="text-muted-foreground flex items-center gap-1.5 leading-tight">
+              <label htmlFor={isFixed(r) ? undefined : `${id}-${key}`}>{label}</label>
+              {isFixed(r) ? (
+                <FixedValue text={String(value[key])} />
+              ) : (
+                <>
+                  <input
+                    id={`${id}-${key}`}
+                    title={`correlation.${key} · ${range}`}
+                    className={`${panelInput} w-14 ${on ? '' : 'border-border! bg-muted! text-muted-foreground!'}`}
+                    inputMode="decimal"
+                    value={String(value[key])}
+                    disabled={!on}
+                    aria-invalid={!!error}
+                    aria-describedby={`${id}-${key}-range`}
+                    onChange={(e) => onChange({ ...value, [key]: e.target.value })}
                   />
-                </div>
+                  <span id={`${id}-${key}-range`} className="sr-only">
+                    {range} {error}
+                  </span>
+                </>
               )}
             </div>
           );
         })}
       </div>
-      {only && (
-        <p id={`${id}-why`} className="text-muted-foreground">
-          {t('cfg.fam.only', { name: ucLabel(t, useCase), families: only.map(family).join(', ') })}
-        </p>
-      )}
-      {errors?.families && <p className="text-destructive">{errors.families}</p>}
     </div>
   );
 }
@@ -541,7 +547,7 @@ type InstanceConfigProps = {
   onUseCase: (id: UseCaseId | null) => void;
   onChange: (key: Exclude<keyof RequestInstances, 'count'>, value: string) => void;
   onCorrelation: (value: CorrelationValues) => void;
-  errors?: Partial<Record<Exclude<keyof RequestInstances, 'count'> | CorrelationKey, string>>;
+  errors?: Partial<Record<Exclude<keyof RequestInstances, 'count'> | RatioKey, string>>;
   /** Tighter bounds than `INSTANCE_BOUNDS` (the account's caps, ADR 0028). */
   bounds?: Record<keyof RequestInstances, Bounds>;
   /** The settings panel is open. */
