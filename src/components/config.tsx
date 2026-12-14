@@ -74,9 +74,9 @@ const numOf = (text: string | number, fallback: number) => {
   return Number.isFinite(n) ? n : fallback;
 };
 
-/** The value of a strip cell, typed in place: no box, a dashed underline that turns solid on focus. */
-const inlineInput =
-  'h-9 w-full min-w-0 border-0 border-b border-dashed border-input bg-transparent p-0 text-xl font-semibold tracking-tight text-foreground tabular-nums focus-visible:border-solid focus-visible:border-foreground aria-[invalid=true]:border-destructive';
+/** A number typed in the settings panel. */
+const panelInput =
+  'h-9 rounded-md border border-input bg-background px-2 text-right text-sm font-semibold text-foreground tabular-nums aria-[invalid=true]:border-destructive';
 const field =
   'h-8 w-full min-w-0 rounded-md border border-input bg-background px-2 text-sm text-foreground tabular-nums aria-[invalid=true]:border-destructive';
 const checkbox = 'accent-primary size-4 shrink-0';
@@ -105,184 +105,189 @@ export const ruleOf = (useCase: UseCaseId | null, key: UseCaseRuleKey): UseCaseR
 export const isFixed = (r: UseCaseRule | null): r is { value: number } => r !== null && 'value' in r;
 const isRange = (r: UseCaseRule | null): r is { min: number; max: number } => r !== null && 'min' in r;
 
-function StripCell({
+/** The tooltip and screen-reader description of a number: its allowed range, then its error. */
+const describe = (id: string, error?: string) => (error ? `${id}-range ${id}-error` : `${id}-range`);
+
+/** One setting of the panel: its name and value on one line, the slider below. */
+function PanelField({
+  id,
   label,
-  caption,
-  htmlFor,
-  title,
+  labelFor,
+  range,
   error,
-  wide,
+  value,
   children,
 }: {
+  id: string;
   label: string;
-  caption: string;
-  htmlFor?: string;
-  title: string;
+  labelFor?: string;
+  range?: string;
   error?: string;
-  /** Spans the row of the two-column strip (the last of three cells). */
-  wide?: boolean;
-  children: ReactNode;
+  value: ReactNode;
+  children?: ReactNode;
 }) {
   return (
-    <div
-      className={`bg-card flex min-w-0 flex-col gap-1.5 px-4 pt-3 pb-3.5 ${wide ? '@2xs:col-span-2 @3xl:col-span-1' : ''}`}
-    >
-      {/* One line: a caption that changes with the use case must not push the cell taller. */}
-      <div className="flex min-w-0 items-baseline justify-between gap-x-2 text-sm">
-        {htmlFor ? (
-          <label htmlFor={htmlFor} title={title} className="text-foreground font-medium whitespace-nowrap">
+    <div className="space-y-1">
+      <div className="flex min-h-9 items-center justify-between gap-3 text-sm">
+        {labelFor ? (
+          <label htmlFor={labelFor} className="text-foreground font-medium">
             {label}
           </label>
         ) : (
-          <span title={title} className="text-foreground font-medium whitespace-nowrap">
-            {label}
-          </span>
+          <span className="text-foreground font-medium">{label}</span>
         )}
-        <span className="text-muted-foreground min-w-0 truncate tabular-nums">{caption}</span>
+        {value}
       </div>
       {children}
-      {error && <span className="text-destructive text-sm">{error}</span>}
+      {range && (
+        <span id={`${id}-range`} className="sr-only">
+          {range}
+        </span>
+      )}
+      {error && (
+        <p id={`${id}-error`} className="text-destructive text-sm">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
 
-/** A value the use case fixes: text with a lock, as tall as an editable cell (value row and slider row). */
+/** A value the use case fixes: text with a lock. */
 function FixedValue({ text }: { text: string }) {
   const { t } = useT();
   return (
-    <>
-      <span className="text-foreground flex h-9 items-center gap-2 text-xl font-semibold tracking-tight tabular-nums">
-        <span className="text-muted-foreground">
-          <Icon name="lock" size={16} />
-        </span>
-        {text}
-        <span className="sr-only">{t('cfg.uc.fixedBy')}</span>
+    <span className="text-foreground flex items-center gap-1.5 text-sm font-semibold tabular-nums">
+      <span className="text-muted-foreground">
+        <Icon name="lock" size={14} />
       </span>
-      <span aria-hidden="true" className="h-6" />
-    </>
+      {text}
+      <span aria-hidden="true" className="text-muted-foreground font-normal">
+        {t('cfg.uc.fixed')}
+      </span>
+      <span className="sr-only">{t('cfg.uc.fixedBy')}</span>
+    </span>
   );
 }
 
-/** A slider runs over the range its use case suggests (inclusive, inside the run limits), else over the run limits. */
 /** The slider's range: the use case's band inside the field's bounds (an account may cap them, ADR 0028). */
 const sliderBounds = (b: Bounds, rule: UseCaseRule | null): Bounds =>
   isRange(rule) ? { min: Math.max(b.min, rule.min), max: Math.min(b.max, rule.max), integer: b.integer } : b;
 
-/** One capped number: the value typed in place and a slider on the same text value. */
-function EditCell({
+/** One capped number: typed, or set with a slider on the same text value. */
+function NumberField({
   name,
   label,
-  caption,
+  range,
   value,
   bounds,
   rule,
   onChange,
   error,
-  wide,
-  extra,
 }: {
   name: string;
   label: string;
-  caption: string;
+  range: string;
   value: string;
   bounds: Bounds;
   rule: UseCaseRule | null;
   onChange: (v: string) => void;
   error?: string;
-  wide?: boolean;
-  /** Below the value (the capacity line under the capacity ratio). */
-  extra?: ReactNode;
 }) {
   const id = useId();
   const { step, lo, hi } = sliderRange(sliderBounds(bounds, rule));
-  const thumb = Math.min(hi, Math.max(lo, numOf(value, lo)));
-  const cell = { label, caption, title: name, error, wide };
-  if (isFixed(rule))
-    return (
-      <StripCell {...cell}>
-        <FixedValue text={value} />
-        {extra}
-      </StripCell>
-    );
+  if (isFixed(rule)) return <PanelField id={id} label={label} value={<FixedValue text={value} />} />;
   return (
-    <StripCell {...cell} htmlFor={id}>
-      <input
-        id={id}
-        className={inlineInput}
-        inputMode={bounds.integer ? 'numeric' : 'decimal'}
-        value={value}
-        aria-invalid={!!error}
-        onChange={(e) => onChange(e.target.value)}
-      />
-      <div className="relative h-6 min-w-0">
+    <PanelField
+      id={id}
+      label={label}
+      labelFor={id}
+      range={range}
+      error={error}
+      value={
         <input
-          type="range"
-          aria-label={name}
-          className="accent-primary h-6 w-full min-w-0 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
-          min={lo}
-          max={hi}
-          step={step}
-          value={thumb}
-          onChange={(e) => onChange(String(Number(Number(e.target.value).toPrecision(3))))}
+          id={id}
+          title={`${name} · ${range}`}
+          className={`${panelInput} w-18`}
+          inputMode={bounds.integer ? 'numeric' : 'decimal'}
+          value={value}
+          aria-invalid={!!error}
+          aria-describedby={describe(id, error)}
+          onChange={(e) => onChange(e.target.value)}
         />
-      </div>
-      {extra}
-    </StripCell>
+      }
+    >
+      <input
+        type="range"
+        aria-label={name}
+        className="accent-primary block h-6 w-full min-w-0 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+        min={lo}
+        max={hi}
+        step={step}
+        value={Math.min(hi, Math.max(lo, numOf(value, lo)))}
+        onChange={(e) => onChange(String(Number(Number(e.target.value).toPrecision(3))))}
+      />
+    </PanelField>
   );
 }
 
 /**
- * The item range: both values typed in place, and two handles on one track that cannot cross or meet (the lower
- * value always stays below the upper one).
+ * The item range: both values typed, and two handles on one track that cannot cross or meet (the lower value always
+ * stays below the upper one).
  */
-function ItemsCell({
-  label,
-  caption,
+function ItemsField({
+  range,
   min: minValue,
   max: maxValue,
   rule,
   onMin,
   onMax,
   error,
-  bounds = ITEMS,
+  bounds,
 }: {
-  label: string;
-  caption: string;
+  range: string;
   min: string;
   max: string;
   rule: UseCaseRule | null;
   onMin: (v: string) => void;
   onMax: (v: string) => void;
   error?: string;
-  bounds?: Bounds;
+  bounds: Bounds;
 }) {
   const { t } = useT();
+  const id = useId();
+  const label = t('cfg.inst.items');
   const { min: lo, max: hi } = sliderBounds(bounds, rule);
   const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
   const a = clamp(numOf(minValue, lo), lo, hi - 1);
   const b = clamp(numOf(maxValue, hi), a + 1, hi);
   const pct = (v: number) => ((v - lo) / (hi - lo)) * 100;
+  const input = (name: string, value: string, onChange: (v: string) => void) => (
+    <input
+      title={`${name} · ${range}`}
+      className={`${panelInput} w-14`}
+      inputMode="numeric"
+      value={value}
+      aria-label={`${label}: ${name}`}
+      aria-invalid={!!error}
+      aria-describedby={describe(id, error)}
+      onChange={(e) => onChange(e.target.value)}
+    />
+  );
   return (
-    <StripCell label={label} caption={caption} title="min_items, max_items" error={error}>
-      <div className="flex items-center gap-3">
-        <input
-          className={`${inlineInput} w-16`}
-          inputMode="numeric"
-          value={minValue}
-          aria-label={`${label}: min_items`}
-          aria-invalid={!!error}
-          onChange={(e) => onMin(e.target.value)}
-        />
-        <span className="text-muted-foreground text-sm">{t('cfg.to')}</span>
-        <input
-          className={`${inlineInput} w-16`}
-          inputMode="numeric"
-          value={maxValue}
-          aria-label={`${label}: max_items`}
-          aria-invalid={!!error}
-          onChange={(e) => onMax(e.target.value)}
-        />
-      </div>
+    <PanelField
+      id={id}
+      label={label}
+      range={range}
+      error={error}
+      value={
+        <span className="text-muted-foreground flex items-center gap-2">
+          {input('min_items', minValue, onMin)}
+          {t('cfg.to')}
+          {input('max_items', maxValue, onMax)}
+        </span>
+      }
+    >
       <div className="dual-range relative h-6 min-w-0">
         <div
           aria-hidden="true"
@@ -312,7 +317,7 @@ function ItemsCell({
           onChange={(e) => onMax(String(Math.max(Number(e.target.value), a + 1)))}
         />
       </div>
-    </StripCell>
+    </PanelField>
   );
 }
 
@@ -323,13 +328,13 @@ const FAMILY_RATIO: Partial<Record<Family, 'weak_noise_ratio' | 'strong_offset_r
 };
 
 /**
- * The families as compact tiles in the generator's order: a checkbox, the chip, the name, and the ratio that shapes
- * the weakly and strongly correlated ones (a field while the family is on, text while it is off). Where a use case
- * fixes the families, its own stay on and locked, and the others are unavailable, with the reason below.
+ * The families in the generator's order: a checkbox, the chip and the name, and, while the family is on, the ratio
+ * that shapes it. Where a use case fixes the families, its own stay on and locked, and the others are unavailable,
+ * with the reason below.
  * shortcut: the form keeps the generator's order (the benchmarks accept any order); a reorder control is the upgrade
  * if a run ever needs another rotation.
  */
-function FamilyTiles({
+function FamilyFields({
   value,
   useCase,
   rule,
@@ -348,36 +353,28 @@ function FamilyTiles({
   const id = useId();
   const only = useCase ? USE_CASES[useCase].families : undefined;
   return (
-    <div className="border-border space-y-2.5 border-t px-4 pt-3 pb-4">
-      <div className="flex min-w-0 items-baseline justify-between gap-x-2 text-sm">
+    <div className="space-y-1 text-sm">
+      <div className="flex min-h-9 items-center justify-between gap-3">
         <span id={id} title="correlation.families" className="text-foreground font-medium">
           {t('cfg.inst.families')}
         </span>
-        <span className="text-muted-foreground min-w-0 truncate">
+        <span className="text-muted-foreground">
           {only ? t('cfg.uc.fixed') : t('cfg.inst.familiesCaption')}
         </span>
       </div>
-      <div role="group" aria-labelledby={id} className="grid grid-cols-1 gap-2 @3xl:grid-cols-3">
+      <div role="group" aria-labelledby={id}>
         {FAMILIES.map((fam) => {
           const on = value.families.includes(fam);
           const unavailable = !!only && !only.includes(fam);
           const ratio = FAMILY_RATIO[fam];
+          const error = ratio && errors?.[ratio];
           const ratioRule = ratio ? rule(ratio) : null;
-          const label = ratio && t(ratio === 'weak_noise_ratio' ? 'cfg.fam.noise' : 'cfg.fam.offset');
-          const surface = on
-            ? 'border-foreground bg-accent ring-foreground ring-1'
-            : unavailable
-              ? 'border-border border-dashed'
-              : 'border-border hover:border-muted-foreground';
+          const ratioId = `${id}-${fam}`;
           return (
-            <div
-              key={fam}
-              data-family={fam}
-              className={`flex min-h-13 min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-xl border px-3 py-1.5 text-sm ${surface}`}
-            >
-              {/* The name keeps its contrast when unavailable: the checkbox, the dashes and the reason say it. */}
+            <div key={fam} data-family={fam}>
+              {/* The name keeps its contrast when unavailable: the checkbox and the reason say it. */}
               <label
-                className={`flex min-h-9 items-center gap-2 font-medium ${unavailable ? 'text-muted-foreground' : 'text-foreground'} ${only ? '' : 'cursor-pointer'}`}
+                className={`flex min-h-10 items-center gap-2 ${unavailable ? 'text-muted-foreground' : 'text-foreground'} ${only ? '' : 'cursor-pointer'}`}
               >
                 <input
                   type="checkbox"
@@ -407,52 +404,50 @@ function FamilyTiles({
                   </span>
                 )}
               </label>
-              {!ratio ? (
-                <span className="text-muted-foreground">{t('cfg.fam.noRatio')}</span>
-              ) : on && !isFixed(ratioRule) ? (
-                <label
-                  title={`correlation.${ratio} · ${caption(ratioRule, CORRELATION_RATIO)}`}
-                  className="text-muted-foreground flex items-center gap-2"
-                >
-                  {label}
-                  <input
-                    className="border-input bg-background text-foreground aria-[invalid=true]:border-destructive h-8 w-16 rounded-md border px-2 text-right tabular-nums"
-                    inputMode="decimal"
-                    value={String(value[ratio])}
-                    aria-invalid={!!errors?.[ratio]}
-                    aria-describedby={errors?.[ratio] ? `${id}-${ratio}` : undefined}
-                    onChange={(e) => onChange({ ...value, [ratio]: e.target.value })}
+              {/* A ratio is checked even while its family is off, so its error still needs the field. */}
+              {ratio && (on || error) && (
+                <div className="text-muted-foreground pb-2 pl-6">
+                  <PanelField
+                    id={ratioId}
+                    label={t(ratio === 'weak_noise_ratio' ? 'cfg.fam.noise' : 'cfg.fam.offset')}
+                    labelFor={isFixed(ratioRule) ? undefined : ratioId}
+                    range={caption(ratioRule, CORRELATION_RATIO)}
+                    error={error}
+                    value={
+                      isFixed(ratioRule) ? (
+                        <FixedValue text={String(value[ratio])} />
+                      ) : (
+                        <input
+                          id={ratioId}
+                          title={`correlation.${ratio} · ${caption(ratioRule, CORRELATION_RATIO)}`}
+                          className={`${panelInput} w-18`}
+                          inputMode="decimal"
+                          value={String(value[ratio])}
+                          aria-invalid={!!error}
+                          aria-describedby={describe(ratioId, error)}
+                          onChange={(e) => onChange({ ...value, [ratio]: e.target.value })}
+                        />
+                      )
+                    }
                   />
-                </label>
-              ) : (
-                <span className="text-muted-foreground tabular-nums">
-                  {label} {String(value[ratio])}
-                </span>
-              )}
-              {ratio && errors?.[ratio] && (
-                <span id={`${id}-${ratio}`} className="text-destructive w-full pb-1">
-                  {errors[ratio]}
-                </span>
+                </div>
               )}
             </div>
           );
         })}
       </div>
       {only && (
-        <p id={`${id}-why`} className="text-muted-foreground text-sm">
+        <p id={`${id}-why`} className="text-muted-foreground">
           {t('cfg.fam.only', { name: ucLabel(t, useCase), families: only.map(family).join(', ') })}
         </p>
       )}
-      {errors?.families && <p className="text-destructive text-sm">{errors.families}</p>}
+      {errors?.families && <p className="text-destructive">{errors.families}</p>}
     </div>
   );
 }
 
 const ucLabel = (t: Translate, id: UseCaseId | null) => t((id ? `uc.${id}.label` : 'uc.custom.label') as Key);
-const ucDesc = (t: Translate, id: UseCaseId | null) => t((id ? `uc.${id}.desc` : 'uc.custom.desc') as Key);
-const ucKey = (id: UseCaseId | null, part: 'tagline' | 'unit') => `uc.${id ?? 'custom'}.${part}` as Key;
-
-/** One weight unit of a use case's story, in the capacity line's unit (100 kg in t; cm in m). */
+/** One weight unit of a use case, in the capacity line's unit (100 kg in t; cm in m). */
 const UNIT: Record<UseCaseId, { size: number; suffix: string }> = {
   cargo_loading: { size: 0.1, suffix: ' t' },
   cutting_stock: { size: 0.01, suffix: ' m' },
@@ -474,47 +469,25 @@ export function capacityRange(v: Omit<InstanceValues, 'count'>): { lo: number; h
   return { lo: ratio * min * mean, hi: ratio * max * mean };
 }
 
-/** "Capacity ≈ 5 to 25.1 t" under the capacity cell, in the use case's unit (tonnes, metres) or without one. */
-function CapacityLine({
-  values,
-  useCase,
-}: {
-  values: Omit<InstanceValues, 'count'>;
-  useCase: UseCaseId | null;
-}) {
+/** "≈ 5 to 25.1 t": the expected capacity in the use case's unit (tonnes, metres) or without one; "–" while unknown. */
+function useCapacityText() {
   const { t, f } = useT();
-  const range = capacityRange(values);
-  const unit = useCase ? UNIT[useCase] : null;
-  // The unit comes once, after the range.
-  const suffix = unit?.suffix ?? '';
-  const text = (x: number) => (unit ? f.num(x * unit.size, 1) : f.int(Math.round(x)));
-  const value =
-    range &&
-    (range.lo === range.hi
-      ? t('cfg.capacity.one', { value: text(range.lo) })
-      : t('cfg.capacity.value', { lo: text(range.lo), hi: text(range.hi) }));
-  return (
-    <>
-      <p className="bg-muted text-foreground mt-1 flex items-center gap-2 rounded-md px-2.5 py-2 text-sm">
-        <span className="text-muted-foreground">
-          <Icon name="scale" size={16} />
-        </span>
-        <span className="text-muted-foreground">{t('cfg.capacity')}</span>
-        <strong className="font-semibold tabular-nums">{value ? `${value}${suffix}` : '–'}</strong>
-      </p>
-      <p className="text-muted-foreground text-sm">
-        {values.capacity_items === undefined
-          ? t('cfg.capacity.hint')
-          : t('cfg.capacity.hintShip', { n: f.int(values.capacity_items) })}
-      </p>
-    </>
-  );
+  return (values: Omit<InstanceValues, 'count'>, useCase: UseCaseId | null) => {
+    const range = capacityRange(values);
+    if (!range) return '–';
+    const unit = useCase ? UNIT[useCase] : null;
+    const text = (x: number) => (unit ? f.num(x * unit.size, 1) : f.int(Math.round(x)));
+    const value =
+      range.lo === range.hi
+        ? t('cfg.capacity.one', { value: text(range.lo) })
+        : t('cfg.capacity.value', { lo: text(range.lo), hi: text(range.hi) });
+    return `${value}${unit?.suffix ?? ''}`; // the unit comes once, after the range
+  };
 }
 
 /**
- * The use cases as radio cards (icon, name, one line, unit and families), the chosen one's story below, and a status
- * line saying what a switch did (the change lands in many cells at once). The story keeps its height, so switching
- * never moves the blocks below. Hidden use cases (`VISIBLE_USE_CASE_IDS`) get no card.
+ * The use cases as one row of radio buttons. A switch changes many values at once, so a status line says what it did.
+ * Hidden use cases (`VISIBLE_USE_CASE_IDS`) get no button.
  */
 function UseCaseField({
   value,
@@ -526,7 +499,6 @@ function UseCaseField({
   const { t } = useT();
   const name = useId();
   const [notice, setNotice] = useState('');
-  const options: (UseCaseId | null)[] = [...VISIBLE_USE_CASE_IDS, null];
   const pick = (id: UseCaseId | null) => {
     onChange(id);
     if (!id) return setNotice(t('cfg.uc.noticeCustom'));
@@ -536,60 +508,27 @@ function UseCaseField({
     setNotice(t('cfg.uc.notice', { name: ucLabel(t, id), fixed, ranged }));
   };
   return (
-    <fieldset className="min-w-0 space-y-2.5">
-      <legend className="text-foreground mb-2.5 text-sm font-semibold">{t('cfg.uc.label')}</legend>
-      <div className="grid grid-cols-1 gap-3 @xl:grid-cols-2">
-        {options.map((id) => {
-          const on = id === value;
-          const families = id ? USE_CASES[id].families : undefined;
-          return (
-            <label
-              key={id ?? 'custom'}
-              className={`has-focus-visible:outline-ring relative flex min-w-0 cursor-pointer gap-3 rounded-xl border p-3.5 transition-colors duration-150 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 motion-reduce:transition-none ${on ? 'border-foreground bg-card ring-foreground shadow-sm ring-1' : 'border-border bg-muted/40 hover:border-muted-foreground'}`}
-            >
-              <input type="radio" name={name} className="sr-only" checked={on} onChange={() => pick(id)} />
-              <span
-                aria-hidden="true"
-                className={`grid size-11 shrink-0 place-items-center rounded-lg ${on ? 'bg-primary text-primary-foreground' : 'bg-secondary text-foreground'}`}
-              >
-                <Icon name={id ? 'cargo' : 'sliders'} size={24} />
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="flex items-center justify-between gap-2">
-                  <span className="text-foreground text-base font-semibold tracking-tight">
-                    {ucLabel(t, id)}
-                  </span>
-                  {on && <Icon name="check" size={18} />}
-                </span>
-                <span className="text-muted-foreground text-sm">{t(ucKey(id, 'tagline'))}</span>
-                <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                  <span className="bg-muted text-foreground inline-flex h-6 items-center rounded-md px-2 text-sm">
-                    {t(ucKey(id, 'unit'))}
-                  </span>
-                  {families?.map((f) => (
-                    <FamilyChip key={f} id={f} />
-                  ))}
-                </span>
-              </span>
-            </label>
-          );
-        })}
-      </div>
-      {/* Every story sits in one grid cell, the others invisible: the box keeps the longest one's height. */}
-      <p className="text-muted-foreground grid max-w-[72ch] text-sm">
-        {options.map((id) => (
-          <span key={id ?? 'custom'} className={`[grid-area:1/1] ${id === value ? '' : 'invisible'}`}>
-            {ucDesc(t, id)}
-          </span>
+    <fieldset className="min-w-0">
+      <legend className="sr-only">{t('cfg.uc.label')}</legend>
+      <div className="bg-muted flex flex-wrap gap-1 rounded-lg p-1">
+        {[...VISIBLE_USE_CASE_IDS, null].map((id) => (
+          <label
+            key={id ?? 'custom'}
+            className={`has-focus-visible:outline-ring relative flex min-h-9 cursor-pointer items-center rounded-md px-3.5 text-sm font-medium has-focus-visible:outline-2 has-focus-visible:outline-offset-2 ${id === value ? 'bg-background text-foreground ring-foreground shadow-sm ring-1' : 'text-muted-foreground hover:text-foreground'}`}
+          >
+            <input
+              type="radio"
+              name={name}
+              className="sr-only"
+              checked={id === value}
+              onChange={() => pick(id)}
+            />
+            {ucLabel(t, id)}
+          </label>
         ))}
-      </p>
-      <p role="status" className="text-info flex min-h-5 items-center gap-1.5 text-sm">
-        {notice && (
-          <>
-            <Icon name="info" size={16} />
-            {notice}
-          </>
-        )}
+      </div>
+      <p role="status" className="sr-only">
+        {notice}
       </p>
     </fieldset>
   );
@@ -605,113 +544,146 @@ type InstanceConfigProps = {
   errors?: Partial<Record<Exclude<keyof RequestInstances, 'count'> | CorrelationKey, string>>;
   /** Tighter bounds than `INSTANCE_BOUNDS` (the account's caps, ADR 0028). */
   bounds?: Record<keyof RequestInstances, Bounds>;
+  /** The settings panel is open. */
+  open: boolean;
+  onOpen: (open: boolean) => void;
 };
 
-/** A titled block of setting cells (Each simulation). */
-function SettingsBlock({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
-  const id = useId();
-  return (
-    <section aria-labelledby={id} className="border-border overflow-hidden rounded-xl border">
-      <div className="border-border bg-muted/40 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b px-4 py-2.5">
-        <h4 id={id} className="text-foreground text-sm font-semibold">
-          {title}
-        </h4>
-        {hint && <span className="text-muted-foreground text-sm">{hint}</span>}
-      </div>
-      {children}
-    </section>
-  );
-}
-
 /**
- * The generator settings (the seed is the server's, see W-11), led by the use case: an Each simulation block (items,
- * max coefficient, capacity ratio with the capacity it gives, and the families with the ratio each one uses). The
- * number of simulations is in Settings (ADR 0034).
+ * The generator settings (the seed is the server's, see W-11): the use case, then its 3D scene beside a panel with the
+ * settings (ADR 0040). Closed, the panel keeps their values in view. It is a native <details>: a disabled fieldset
+ * (a run in progress) locks the fields but still lets it open and close. The number of simulations is in Settings
+ * (ADR 0034).
  */
 export function InstanceConfig(props: InstanceConfigProps) {
   const { t, f } = useT();
-  const { values, useCase, errors } = props;
+  const title = useId();
+  const capacityText = useCapacityText();
+  const { values, useCase, errors, open, correlation } = props;
   const B = withUseCaseItems(useCase, props.bounds ?? INSTANCE_BOUNDS);
   const caption = (rule: UseCaseRule | null, b: Bounds) => {
     const r = sliderBounds(b, rule);
     return isFixed(rule) ? t('cfg.uc.fixed') : t('cfg.range', { min: f.num(r.min), max: f.num(r.max) });
   };
   const rule = (key: UseCaseRuleKey) => ruleOf(useCase, key);
-  // The scene shows the waiting containers, so cargo sets how many there are right under it (backlog T9).
-  const underScene = useCase === 'cargo_loading';
   // ADR 0032: a use case that fixes the ship's capacity in items shows it in place of the capacity ratio.
   const ship = rule('capacity_items');
-  const capacityValues = isFixed(ship) ? { ...values, capacity_items: ship.value } : values;
-  const items = (
-    <ItemsCell
-      label={t('cfg.inst.items')}
-      caption={caption(rule('items'), B.max_items)}
-      bounds={B.max_items}
-      min={String(values.min_items)}
-      max={String(values.max_items)}
-      rule={rule('items')}
-      error={errors?.min_items ?? errors?.max_items}
-      onMin={(v) => props.onChange('min_items', v)}
-      onMax={(v) => props.onChange('max_items', v)}
-    />
-  );
+  const capacity = capacityText(isFixed(ship) ? { ...values, capacity_items: ship.value } : values, useCase);
+  const shipText = isFixed(ship) ? t('cfg.inst.shipValue', { n: f.int(ship.value) }) : null;
+  const shown = (v: string | number | undefined) => {
+    const n = v === undefined ? null : numberOrNull(v);
+    return n === null ? '–' : f.num(n);
+  };
+  const facts: [string, ReactNode][] = [
+    [
+      t(useCase === 'cargo_loading' ? 'cfg.panel.containers' : 'cfg.panel.items'),
+      `${shown(values.min_items)} ${t('cfg.to')} ${shown(values.max_items)}`,
+    ],
+    [t('cfg.inst.maxCoef'), shown(values.max_coefficient)],
+    shipText ? [t('cfg.inst.ship'), shipText] : [t('cfg.inst.ratio'), shown(values.capacity_ratio)],
+    [t('cfg.capacity'), capacity],
+    [
+      t('cfg.inst.families'),
+      <span key="families" className="flex flex-wrap gap-1">
+        {correlation.families.length === 0
+          ? '–'
+          : correlation.families.map((id) => <FamilyChip key={id} id={id} />)}
+      </span>,
+    ],
+  ];
   return (
-    <div className="@container space-y-4">
-      <UseCaseField value={useCase} onChange={props.onUseCase} />
-      <SettingsBlock title={t('cfg.block.sim')} hint={t('cfg.block.simHint')}>
-        <div
-          className={`bg-border grid grid-cols-1 gap-px @2xs:grid-cols-2 ${underScene ? '' : '@3xl:grid-cols-[1.5fr_1fr_1.2fr]'}`}
-        >
-          {!underScene && items}
-          <EditCell
-            name="max_coefficient"
-            label={t('cfg.inst.maxCoef')}
-            caption={caption(rule('max_coefficient'), B.max_coefficient)}
-            value={String(values.max_coefficient)}
-            bounds={B.max_coefficient}
-            rule={rule('max_coefficient')}
-            error={errors?.max_coefficient}
-            onChange={(v) => props.onChange('max_coefficient', v)}
-          />
-          {isFixed(ship) ? (
-            <EditCell
-              wide={!underScene}
-              name="capacity_items"
-              label={t('cfg.inst.ship')}
-              caption={t('cfg.uc.fixed')}
-              value={t('cfg.inst.shipValue', { n: f.int(ship.value) })}
-              bounds={USE_CASE_ITEMS}
-              rule={ship}
-              onChange={() => undefined}
-              extra={<CapacityLine values={capacityValues} useCase={useCase} />}
-            />
-          ) : (
-            <EditCell
-              wide
-              name="capacity_ratio"
-              label={t('cfg.inst.ratio')}
-              caption={caption(rule('capacity_ratio'), B.capacity_ratio)}
-              value={String(values.capacity_ratio)}
-              bounds={B.capacity_ratio}
-              rule={rule('capacity_ratio')}
-              error={errors?.capacity_ratio}
-              onChange={(v) => props.onChange('capacity_ratio', v)}
-              extra={<CapacityLine values={values} useCase={useCase} />}
-            />
+    <section aria-labelledby={title} className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h3 id={title} className="text-foreground text-sm font-semibold">
+          {t('w11.instances')}
+        </h3>
+        <UseCaseField value={useCase} onChange={props.onUseCase} />
+      </div>
+      {/* The panel wraps under the scene when the two do not fit. No container query here: Chrome 156 drops the layout
+          of a size container whose content changes in the same frame as a sibling is added (the form's error notice). */}
+      <div className="border-border bg-border flex flex-wrap gap-px overflow-hidden rounded-xl border shadow-sm">
+        <Simulation3dView fill useCase={useCase} values={values} correlation={correlation} />
+        <div className={`bg-card min-w-0 grow ${open ? 'basis-90' : 'basis-44'}`}>
+          <details open={open} onToggle={(e) => props.onOpen(e.currentTarget.open)}>
+            <summary className="bg-muted text-foreground hover:bg-accent flex h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 text-sm font-semibold -outline-offset-2! [&::-webkit-details-marker]:hidden">
+              {t('cfg.panel.title')}
+              <span className="text-muted-foreground flex items-center gap-1 font-normal">
+                {open && <span aria-hidden="true">{t('cfg.panel.hide')}</span>}
+                {/* Beside the scene (always, on a wide page) the panel closes to the right; under it, upwards. */}
+                <span className={open ? 'rotate-180 xl:-rotate-90' : 'xl:rotate-90'}>
+                  <Icon name="chevron-down" />
+                </span>
+              </span>
+            </summary>
+            <div className="divide-border divide-y px-4 *:py-3">
+              <ItemsField
+                range={caption(rule('items'), B.max_items)}
+                bounds={B.max_items}
+                min={String(values.min_items)}
+                max={String(values.max_items)}
+                rule={rule('items')}
+                error={errors?.min_items ?? errors?.max_items}
+                onMin={(v) => props.onChange('min_items', v)}
+                onMax={(v) => props.onChange('max_items', v)}
+              />
+              <NumberField
+                name="max_coefficient"
+                label={t('cfg.inst.maxCoef')}
+                range={caption(rule('max_coefficient'), B.max_coefficient)}
+                value={String(values.max_coefficient)}
+                bounds={B.max_coefficient}
+                rule={rule('max_coefficient')}
+                error={errors?.max_coefficient}
+                onChange={(v) => props.onChange('max_coefficient', v)}
+              />
+              <div className="space-y-2">
+                {shipText ? (
+                  <PanelField
+                    id={`${title}-ship`}
+                    label={t('cfg.inst.ship')}
+                    value={<FixedValue text={shipText} />}
+                  />
+                ) : (
+                  <NumberField
+                    name="capacity_ratio"
+                    label={t('cfg.inst.ratio')}
+                    range={caption(rule('capacity_ratio'), B.capacity_ratio)}
+                    value={String(values.capacity_ratio)}
+                    bounds={B.capacity_ratio}
+                    rule={rule('capacity_ratio')}
+                    error={errors?.capacity_ratio}
+                    onChange={(v) => props.onChange('capacity_ratio', v)}
+                  />
+                )}
+                <p className="bg-muted text-muted-foreground flex min-h-9 items-center gap-2 rounded-md px-2.5 text-sm">
+                  <Icon name="scale" size={16} />
+                  {t('cfg.capacity')}
+                  <strong className="text-foreground ml-auto font-semibold tabular-nums">{capacity}</strong>
+                </p>
+              </div>
+              <FamilyFields
+                value={correlation}
+                useCase={useCase}
+                rule={rule}
+                caption={caption}
+                errors={errors}
+                onChange={props.onCorrelation}
+              />
+            </div>
+          </details>
+          {!open && (
+            <dl className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] text-sm">
+              {facts.map(([name, value]) => (
+                <div key={name} className="space-y-1 px-4 py-3">
+                  <dt className="text-muted-foreground">{name}</dt>
+                  <dd className="text-foreground font-semibold tabular-nums">{value}</dd>
+                </div>
+              ))}
+            </dl>
           )}
         </div>
-        <FamilyTiles
-          value={props.correlation}
-          useCase={useCase}
-          rule={rule}
-          caption={caption}
-          errors={errors}
-          onChange={props.onCorrelation}
-        />
-      </SettingsBlock>
-      <Simulation3dView useCase={useCase} values={values} correlation={props.correlation} />
-      {underScene && <div className="border-border overflow-hidden rounded-xl border">{items}</div>}
-    </div>
+      </div>
+    </section>
   );
 }
 

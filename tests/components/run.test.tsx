@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { User } from 'oidc-client-ts';
-import { createElement, type ReactNode } from 'react';
+import { createElement, type ComponentProps, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '@/api/client';
@@ -33,6 +33,7 @@ import {
   setInstance,
   buildRequest,
   formLocked,
+  hasInstanceError,
   initialForm,
   isRunInProgress,
   type RunForm,
@@ -463,12 +464,11 @@ describe('W-11 run form', () => {
     expect(html).not.toContain('>schedule<'); // nested groups keep their defaults
   });
 
-  it('shows the families as tiles: three checked, each with its ratio (ADR 0023, backlog T8)', () => {
+  it('shows the families: three checked, the two ratios beside the families they shape (ADR 0023, 0040)', () => {
     const html = render(
       <W80Form catalog={catalog} onSubmit={() => undefined} busy={false} submitError={null} />,
     );
-    // The family cards, up to the use-case preview that follows them.
-    const families = html.slice(html.indexOf('title="correlation.families"'), html.indexOf('data-use-case='));
+    const families = html.slice(html.indexOf('title="correlation.families"'), html.indexOf('</details>'));
     expect(
       [...families.matchAll(/<input type="checkbox"[^>]*>/g)].filter((m) => m[0].includes('checked')),
     ).toHaveLength(3);
@@ -478,14 +478,10 @@ describe('W-11 run form', () => {
       'Strongly correlated',
       'Noise ratio',
       'Offset ratio',
-      'No ratio',
     ])
       expect(families).toContain(text);
     expect(families.match(/inputMode="decimal"/gi)).toHaveLength(2); // both ratios can be typed
     expect(families).not.toContain('type="range"'); // minimal display: no slider (backlog T8)
-    expect(families.match(/data-family="[a-z_]+" class="[^"]*\bborder-foreground bg-accent\b/g)).toHaveLength(
-      3,
-    );
   });
 
   it('capped instance settings are sliders within their bounds, beside a field for an exact value', () => {
@@ -908,11 +904,27 @@ describe('W-11 use case (ADR 0026)', () => {
     expect(request?.instances).toEqual({ ...USE_CASES[id].preset, count: 100 });
   });
 
-  it('Custom again keeps the values and frees them', () => {
-    const back = applyUseCase(applyUseCase(custom, 'cargo_loading'), null);
+  it('each use case keeps its own typed values; only the current ones are sent (ADR 0040)', () => {
+    const typed = setInstance(custom, 'max_coefficient', '77');
+    const cargo = setInstance(applyUseCase(typed, 'cargo_loading'), 'min_items', '90');
+    expect(cargo.instances.max_coefficient).toBe('59');
+    const back = applyUseCase(cargo, null);
     expect(back.useCase).toBeNull();
-    expect(back.instances.max_coefficient).toBe('59');
-    expect(build(back, catalog).request).not.toHaveProperty('use_case');
+    expect([back.instances, back.correlation]).toEqual([typed.instances, typed.correlation]);
+    const { request } = build(back, catalog);
+    expect(request).toEqual(build(typed, catalog).request);
+    expect(request).not.toHaveProperty('kept');
+    expect(applyUseCase(back, 'cargo_loading').instances.min_items).toBe('90');
+    // Picking the current one changes no value.
+    expect(applyUseCase(typed, null).instances).toEqual(typed.instances);
+  });
+
+  it('only an error inside the settings panel opens it', () => {
+    const error = (path: string) => hasInstanceError([{ path, key: 'w11.err.number' }]);
+    expect(error('instances.max_items')).toBe(true);
+    expect(error('instances.correlation.weak_noise_ratio')).toBe(true);
+    expect(error('instances.count')).toBe(false); // in Settings (ADR 0034)
+    expect(error('algorithm_config.qubo.repeats')).toBe(false);
   });
 
   it('cargo loading: a ship of 50 containers sent as capacity_items, 80 to 100 items of 3 t on average (ADR 0035)', () => {
@@ -964,59 +976,85 @@ describe('W-11 use case (ADR 0026)', () => {
     });
   });
 
-  it('edit: fixed values are text with a lock, bounded ones keep their slider and caption the range', () => {
-    const form = applyUseCase(custom, 'cargo_loading');
-    const html = render(
+  const panel = (form: RunForm, props: Partial<ComponentProps<typeof InstanceConfig>> = {}) =>
+    render(
       <InstanceConfig
         values={form.instances}
         correlation={form.correlation}
-        useCase="cargo_loading"
+        useCase={form.useCase}
         onUseCase={() => undefined}
         onChange={() => undefined}
         onCorrelation={() => undefined}
+        open
+        onOpen={() => undefined}
+        {...props}
       />,
     );
-    // Radio cards: Cargo-ship loading (checked) and Custom; cutting stock is hidden for now.
+
+  it('closed, the panel keeps the five values in view', () => {
+    const html = panel(custom, { open: false });
+    expect(html).toContain('<details>');
+    const facts = [...html.matchAll(/<dt[^>]*>(.*?)<\/dt><dd[^>]*>(.*?)<\/dd>/g)].map((m) => [
+      m[1],
+      m[2].replace(/<[^>]+>/g, ' ').trim(),
+    ]);
+    expect(facts.slice(0, 4)).toEqual([
+      ['Items', '10 to 48'],
+      ['Max coefficient', '100'],
+      ['Capacity ratio', '0.5'],
+      ['Capacity', '≈ 253 to 1,212'],
+    ]);
+    expect(facts[4][0]).toBe('Families');
+    const cargo = panel(applyUseCase(custom, 'cargo_loading'), { open: false });
+    for (const text of ['>Containers<', '>80 to 100<', '>50 containers<', '>≈ 150 t<'])
+      expect(cargo).toContain(text);
+    expect(panel(custom)).toContain('<details open="">');
+    expect(panel(custom)).not.toContain('<dl');
+  });
+
+  it('a family’s ratio shows only while the family is on, or while it has an error', () => {
+    const one = { ...custom, correlation: { ...custom.correlation, families: ['uncorrelated'] } };
+    expect(panel(one)).not.toContain('correlation.weak_noise_ratio');
+    const html = panel(one, { errors: { weak_noise_ratio: 'Enter a number.' } });
+    expect(html).toContain('correlation.weak_noise_ratio');
+    expect(html).toContain('Enter a number.');
+    expect(html).not.toContain('correlation.strong_offset_ratio');
+  });
+
+  it('edit: fixed values are text with a lock, bounded ones keep their slider and describe the range', () => {
+    const form = applyUseCase(custom, 'cargo_loading');
+    const html = panel(form);
+    // Radio buttons: Cargo-ship loading (checked) and Custom; cutting stock is hidden for now.
     expect(html.match(/<input type="radio"/g)).toHaveLength(2);
     expect(html).toMatch(
       /<input type="radio" class="sr-only" name="[^"]+" checked=""\/>.*?Cargo-ship loading/,
     );
     expect(html).not.toContain('Cutting stock');
-    // The story states the knapsack problem; the capacity is a weight, not a number of containers.
-    expect(html).toContain('their total weight stays within the ship’s capacity');
-    expect(html).toContain('the capacity is the weight of 50 average ones');
-    // The items range comes after the scene, outside Each simulation.
-    expect(html.indexOf('aria-label="min_items"')).toBeGreaterThan(
-      html.indexOf('data-use-case="cargo_loading"'),
-    );
     // Its family is on and locked; the two others are unavailable and say why.
     const why = /<p id="([^"]+-why)"[^>]*>Cargo-ship loading only offers: Uncorrelated\.<\/p>/.exec(html)![1];
     expect(html.split(`aria-describedby="${why}"`)).toHaveLength(3);
-    expect(html.match(/data-family="[a-z_]+" class="[^"]*\bborder-dashed\b/g)).toHaveLength(2);
-    // Each simulation only (the number of simulations is in Settings); the capacity in tonnes under the ratio.
-    expect(html).toContain('>Each simulation</h4>');
-    expect(html).not.toContain('Number of simulations');
-    expect(html).toContain('Number of items per simulation');
+    expect(html).not.toContain('Number of simulations'); // in Settings
+    expect(html).toContain('Items per simulation');
     // The ship in place of the capacity ratio: 50 containers, 50 × 30 × 100 kg.
     expect(html).toContain('Ship capacity');
     expect(html).toContain('50 containers');
-    expect(html).toMatch(/Capacity<\/span><strong[^>]*>≈ 150 t</);
+    expect(html).toMatch(/Capacity<strong[^>]*>≈ 150 t</);
     expect(html).toMatch(/role="status"/);
     expect(html).not.toMatch(/aria-label="max_coefficient"/); // fixed: no slider
     expect(html).not.toMatch(/aria-label="capacity_ratio"/);
     expect(html).not.toMatch(/aria-label="capacity_items"/);
-    // A use-case range is the slider's own min and max, not a band on the run limits.
+    // A use-case range is the slider's own min and max, not a band on the run limits; the field describes it.
+    expect(html).toMatch(/aria-describedby="([^"]+-range)".*<span id="\1" class="sr-only">80 to 100</s);
     expect(html).toMatch(/aria-label="min_items"[^>]*min="80" max="100"/);
     // A lock on the max coefficient, the ship capacity and the one family on offer.
     expect(html.match(/fixed by the use case/g)).toHaveLength(3);
-    // Family tiles: 3 disabled checkboxes, only Uncorrelated checked; the ratios are text, with no field.
+    // 3 disabled checkboxes, only Uncorrelated checked; no ratio, its family uses none.
     const boxes = [...html.matchAll(/<input type="checkbox"[^>]*>/g)].map((m) => m[0]);
     expect(boxes).toHaveLength(3);
     expect(boxes.every((b) => b.includes('disabled=""'))).toBe(true);
     expect(boxes.filter((b) => b.includes('checked=""'))).toHaveLength(1);
-    expect(html).toMatch(/>Noise ratio 0\.1<\/span>/);
-    expect(html).toMatch(/>Offset ratio 0\.1<\/span>/);
-    expect(html).not.toContain('title="correlation.weak_noise_ratio');
+    expect(html).not.toContain('Noise ratio');
+    expect(html).not.toContain('Offset ratio');
     expect(html).toContain('data-use-case="cargo_loading"');
   });
 
