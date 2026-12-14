@@ -700,6 +700,11 @@ export const fr: Record<Key, string> = {
     'Vous avez un navire et plus de conteneurs qu’il ne peut en porter. Chaque conteneur a un poids et une valeur : ce que rapporte son transport. Choisissez les conteneurs à charger pour que leur valeur totale soit la plus élevée possible et que leur poids total ne dépasse pas la capacité du navire. Chaque conteneur est soit chargé entier, soit laissé à quai, et ne peut être chargé qu’une fois. Chaque simulation propose de 80 à 100 conteneurs de 3 t en moyenne ; la capacité correspond au poids de 50 conteneurs moyens.',
   'uc.cargo_loading.tagline': 'Remplir un Panamax ; plus de conteneurs attendent qu’il ne peut en prendre.',
   'uc.cargo_loading.unit': '1 objet = 1 conteneur',
+  'scene3d.altCustom':
+    'Scène 3D : {n} cubes pleins, les objets de la plus grande simulation, et un cube de verre, le sac à dos.',
+  'scene3d.noteCustom':
+    'Plus un cube est gros, plus il est lourd\u202f; plus il est foncé, plus il a de valeur. Le cube de verre grandit avec la capacité.',
+  'scene3d.noteCargo': 'Une boîte par conteneur en attente, dans la plus grande simulation.',
   'scene3d.alt':
     'Scène portuaire : un porte-conteneurs Panamax au mouillage qui prend {ship} conteneurs, {n} conteneurs en attente sur le parc et un chariot porte-conteneurs garé.',
   'uc.cutting_stock.tagline': 'Découper des commandes dans une barre en gâchant le moins de bois.',

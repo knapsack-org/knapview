@@ -676,6 +676,11 @@ export const en = {
     'You have one ship and more containers than it can carry. Each container has a weight and a value: what its transport pays. Choose which containers to load so that their total value is as high as possible and their total weight stays within the ship’s capacity. Each container is either loaded whole or left on the quay, and can be loaded only once. Each simulation offers 80 to 100 containers of 3 t on average; the capacity is the weight of 50 average ones.',
   'uc.cargo_loading.tagline': 'Fill a Panamax; more containers wait than it can take.',
   'uc.cargo_loading.unit': '1 item = 1 container',
+  'scene3d.altCustom':
+    '3D scene: {n} solid cubes, the items of the largest simulation, and a glass cube, the knapsack.',
+  'scene3d.noteCustom':
+    'Bigger cubes weigh more, darker cubes are worth more. The glass cube grows with the capacity.',
+  'scene3d.noteCargo': 'One box for each waiting container, in the largest simulation.',
   'scene3d.alt':
     'Port scene: a Panamax container ship at anchor that takes {ship} containers, {n} containers waiting in the yard and a parked reach stacker.',
   'uc.cutting_stock.tagline': 'Cut orders from one bar and waste the least wood.',

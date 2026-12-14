@@ -48,7 +48,11 @@ export function W02ActiveDataset() {
                 : [];
             })}
           />
-          <Simulation3dView useCase={runUseCase(run)} maxItems={run.instance_config.max_items} />
+          <Simulation3dView
+            useCase={runUseCase(run)}
+            values={run.instance_config}
+            correlation={run.instance_config.correlation ?? DEFAULT_CORRELATION}
+          />
         </section>
         <section>
           {/* The table's first cell names the section; the heading stays for screen readers. */}

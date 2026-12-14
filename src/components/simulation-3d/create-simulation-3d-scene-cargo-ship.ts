@@ -7,9 +7,18 @@
  */
 import * as THREE from 'three';
 import { USE_CASES } from '@/api/types';
-
-// For the view, so its one import() brings only the parts of three in use.
-export { PCFShadowMap, WebGLRenderer } from 'three';
+import {
+  box,
+  CAM_Z,
+  createStage,
+  disposeScene,
+  LAND_Y,
+  mergeParts,
+  mulberry32,
+  radialTexture,
+  type SceneInput,
+  type Simulation3dScene,
+} from './scene-common';
 
 /** The yard draws one box per waiting container, up to the largest cargo simulation (ADR 0035: 100). */
 export const MAX_BOXES = USE_CASES.cargo_loading.preset.max_items;
@@ -56,10 +65,6 @@ const ROW = 2.46; // box width plus lashing gap
 const TIER = 2.61;
 const BAY = 13.0; // 40 ft bay plus lashing gap
 const COAMING = 1.2; // hatch covers above the deck
-export const LAND_Y = 2; // quay top above still water
-const CAM_Z = 333;
-const HFOV = 56; // degrees, the same at every aspect so the left-to-right layout holds
-const FRAMES = { wide: { y: 45, pitch: 3.7 }, narrow: { y: 124, pitch: 12.8 } }; // 3:1 and 4:3 (prototype v2)
 const SHIP_STERN_X = 415;
 const SHIP_Z = -550;
 const SHIP_YAW = 0.08;
@@ -71,9 +76,6 @@ const SUN = { elevation: 4.2, azimuth: -21, distance: 7000, size: 260 };
 const COLORS = {
   horizon: '#dcebf4',
   zenith: '#6ea8d8',
-  skyLight: '#dbeeff',
-  groundLight: '#a59a86',
-  sunLight: '#fff2dc',
   sea: '#2d7aa1',
   seaNear: '#3c8ca6',
   foam: '#f2f7f9',
@@ -100,15 +102,6 @@ const BOX_COLORS = ['#b23b2e', '#2c5d9a', '#3c7a4c', '#8c949b', '#d4822f', '#e7e
   (c) => new THREE.Color(c),
 );
 
-/** A small seeded generator, so the deck load and the clouds look the same every time. */
-function mulberry32(seed: number): () => number {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 const wrap = (x: number, min: number, max: number) =>
   ((((x - min) % (max - min)) + (max - min)) % (max - min)) + min;
 
@@ -142,35 +135,6 @@ const extrudeHull = (shape: THREE.Shape, height: number, y0: number) =>
   new THREE.ExtrudeGeometry(shape, { depth: height, bevelEnabled: false })
     .rotateX(-Math.PI / 2)
     .translate(0, y0, 0);
-
-/** A box by its size, its centre in x and z, and its bottom in y. */
-const box = (w: number, h: number, d: number, x: number, y: number, z: number) =>
-  new THREE.BoxGeometry(w, h, d).translate(x, y + h / 2, z);
-
-/** One geometry with vertex colours from [geometry, colour] parts, so a model is one draw call. */
-function mergeParts(parts: [THREE.BufferGeometry, string][]): THREE.BufferGeometry {
-  const flat = parts.map(([geo, color]) => {
-    const g = geo.index ? geo.toNonIndexed() : geo;
-    if (g !== geo) geo.dispose();
-    return [g, new THREE.Color(color)] as const;
-  });
-  const count = flat.reduce((n, [g]) => n + g.attributes.position.count, 0);
-  const pos = new Float32Array(count * 3);
-  const col = new Float32Array(count * 3);
-  let o = 0;
-  for (const [g, c] of flat) {
-    const n = g.attributes.position.count;
-    pos.set(g.attributes.position.array, o * 3);
-    for (let i = 0; i < n; i++) c.toArray(col, (o + i) * 3);
-    o += n;
-    g.dispose();
-  }
-  const out = new THREE.BufferGeometry();
-  out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  out.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  out.computeVertexNormals();
-  return out;
-}
 
 /** Container rows across a width of 2 × halfB (lashing margin 0.5 m). */
 export const rowsAcross = (s: ShipSpec, halfB = s.beam / 2) => Math.floor((2 * halfB - 0.5) / 2.44);
@@ -235,24 +199,6 @@ export function waveHeight(x: number, z: number, t: number): number {
     Math.exp(-d / 38) *
     (0.5 * Math.sin(0.32 * d + 2.3 * t) + 0.16 * Math.sin(0.11 * x + 0.21 * d + 1.6 * t + 0.8));
   return swell + ripple;
-}
-
-/** A white square texture whose alpha falls off with r (0 at the centre, 1 at the edge). */
-function radialTexture(size: number, alphaAt: (r: number) => number): THREE.DataTexture {
-  const data = new Uint8Array(size * size * 4);
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      const r = Math.hypot(((x + 0.5) / size) * 2 - 1, ((y + 0.5) / size) * 2 - 1);
-      const i = (y * size + x) * 4;
-      data[i] = data[i + 1] = data[i + 2] = 255;
-      data[i + 3] = Math.round(255 * Math.min(1, Math.max(0, alphaAt(r))));
-    }
-  }
-  const tex = new THREE.DataTexture(data, size, size);
-  tex.magFilter = THREE.LinearFilter;
-  tex.minFilter = THREE.LinearFilter;
-  tex.needsUpdate = true;
-  return tex;
 }
 
 function buildSky(): THREE.Mesh {
@@ -431,42 +377,10 @@ function buildShipGeometry(s: ShipSpec): THREE.BufferGeometry {
   return mergeParts(parts);
 }
 
-export interface Simulation3dScene {
-  scene: THREE.Scene;
-  camera: THREE.PerspectiveCamera;
-  /** The largest simulation's container count: the yard shows one box each, at most MAX_BOXES. */
-  setMaxItems: (n: number) => void;
-  /** Moves everything to scene time t in seconds, so the same t always gives the same picture. */
-  tick: (t: number) => void;
-  /** Framing for a drawing area of width × height CSS pixels: 3:1, 4:3 or a blend; shadows from 640 px wide. */
-  resize: (width: number, height: number) => void;
-  /** Frees every geometry, material and texture of the scene; the counts, for tests. */
-  dispose: () => { geometries: number; materials: number };
-}
-
-export function createSimulation3dSceneCargoShip({ maxItems }: { maxItems: number }): Simulation3dScene {
-  const scene = new THREE.Scene();
+/** The yard shows one box per item of the largest simulation, at most MAX_BOXES; the other inputs change nothing. */
+export function createSimulation3dSceneCargoShip(input: Pick<SceneInput, 'items'>): Simulation3dScene {
+  const { scene, camera, frame } = createStage();
   scene.fog = new THREE.Fog(COLORS.horizon, 900, 7000);
-  const camera = new THREE.PerspectiveCamera(20, 3, 5, 12000);
-
-  const target = new THREE.Object3D();
-  target.position.set(-20, LAND_Y, 82);
-  const sunLight = new THREE.DirectionalLight(COLORS.sunLight, 2.4);
-  sunLight.target = target;
-  sunLight.position.copy(target.position).add(new THREE.Vector3(-420, 760, 380).setLength(700));
-  sunLight.castShadow = true;
-  sunLight.shadow.mapSize.set(1024, 1024);
-  Object.assign(sunLight.shadow.camera, {
-    left: -150,
-    right: 150,
-    top: 90,
-    bottom: -90,
-    near: 300,
-    far: 1100,
-  });
-  sunLight.shadow.camera.updateProjectionMatrix();
-  sunLight.shadow.bias = -0.0004;
-  scene.add(new THREE.HemisphereLight(COLORS.skyLight, COLORS.groundLight, 1.8), sunLight, target);
 
   const sky = buildSky();
   const sea = buildSea();
@@ -548,7 +462,7 @@ export function createSimulation3dSceneCargoShip({ maxItems }: { maxItems: numbe
   clouds.name = 'clouds';
   clouds.frustumCulled = false;
   scene.add(clouds);
-  let cloudBaseY = FRAMES.wide.y;
+  let cloudBaseY = 0; // set by resize
 
   const slots = deckSlots(SHIP, mulberry32(23));
   const deckBoxes = new THREE.InstancedMesh(
@@ -574,8 +488,8 @@ export function createSimulation3dSceneCargoShip({ maxItems }: { maxItems: numbe
   ship.rotation.y = SHIP_YAW;
   scene.add(ship);
 
-  function setMaxItems(n: number) {
-    yard.count = Math.min(MAX_BOXES, Math.max(0, Math.round(n)));
+  function set({ items }: Pick<SceneInput, 'items'>) {
+    yard.count = Math.min(MAX_BOXES, Math.max(0, Math.round(items)));
   }
 
   const p = new THREE.Vector3();
@@ -604,44 +518,14 @@ export function createSimulation3dSceneCargoShip({ maxItems }: { maxItems: numbe
   }
 
   function resize(width: number, height: number) {
-    const aspect = width / Math.max(1, height);
-    const k = Math.min(1, Math.max(0, (3 - aspect) / (3 - 4 / 3)));
-    const y = FRAMES.wide.y + (FRAMES.narrow.y - FRAMES.wide.y) * k;
-    const pitch = THREE.MathUtils.degToRad(FRAMES.wide.pitch + (FRAMES.narrow.pitch - FRAMES.wide.pitch) * k);
-    camera.aspect = aspect;
-    camera.fov = THREE.MathUtils.radToDeg(
-      2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(HFOV) / 2) / aspect),
-    );
-    camera.position.set(0, y, CAM_Z);
-    camera.lookAt(0, y - Math.tan(pitch) * 1000, CAM_Z - 1000);
-    camera.updateProjectionMatrix();
+    frame(width, height);
     sky.position.copy(camera.position);
     sun.position.copy(camera.position).addScaledVector(sunDir, SUN.distance);
-    cloudBaseY = y;
-    sunLight.castShadow = width >= 640;
+    cloudBaseY = camera.position.y;
   }
 
-  function dispose() {
-    const geometries = new Set<THREE.BufferGeometry>();
-    const materials = new Set<THREE.Material>();
-    scene.traverse((o) => {
-      if (o instanceof THREE.Mesh) geometries.add(o.geometry); // Sprites share one geometry: left alone
-      if (o instanceof THREE.Mesh || o instanceof THREE.Sprite) {
-        for (const m of ([] as THREE.Material[]).concat(o.material)) materials.add(m);
-      }
-      if (o instanceof THREE.InstancedMesh) o.dispose();
-    });
-    for (const m of materials) {
-      if (m instanceof THREE.SpriteMaterial) m.map?.dispose();
-      m.dispose();
-    }
-    for (const g of geometries) g.dispose();
-    sunLight.shadow.dispose();
-    return { geometries: geometries.size, materials: materials.size };
-  }
-
-  setMaxItems(maxItems);
+  set(input);
   resize(1200, 400);
   tick(0);
-  return { scene, camera, setMaxItems, tick, resize, dispose };
+  return { scene, camera, animated: true, set, tick, resize, dispose: () => disposeScene(scene) };
 }

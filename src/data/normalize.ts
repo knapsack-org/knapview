@@ -46,3 +46,9 @@ export function detailBool(details: Record<string, unknown>, key: string): boole
   const v = details[key];
   return typeof v === 'boolean' ? v : v === 1 ? true : v === 0 ? false : null;
 }
+
+/** A number as typed or stored; null when it is not one yet (an empty or half-typed field). */
+export const numberOrNull = (v: string | number): number | null => {
+  const n = typeof v === 'number' ? v : v.trim() === '' ? NaN : Number(v);
+  return Number.isFinite(n) ? n : null;
+};
